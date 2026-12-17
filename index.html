@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>사막룡이의 여행</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  /* 어그로체 (샌드박스네트워크, 상업·웹 임베딩 허용) */
+  @font-face{font-family:'SBAggro';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2108@1.1/SBAggroL.woff') format('woff');font-weight:300;font-display:swap}
+  @font-face{font-family:'SBAggro';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2108@1.1/SBAggroM.woff') format('woff');font-weight:500;font-display:swap}
+  @font-face{font-family:'SBAggro';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2108@1.1/SBAggroB.woff') format('woff');font-weight:700 900;font-display:swap}
+    html,body{margin:0;height:100%;background:#20283a;overflow:hidden;font-family:'SBAggro',"Pretendard Variable",Pretendard,system-ui,sans-serif;
+    touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+  #stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);overflow:hidden;background:#7fdbe8;--u:10px}
+  #stage canvas{display:block;width:100%;height:100%}
+  .hud{position:absolute;inset:0;pointer-events:none;color:#fff;font-weight:800;font-variant-numeric:tabular-nums;
+    text-shadow:0 0 calc(var(--u)*.25) rgba(20,60,90,.55),0 calc(var(--u)*.2) 0 rgba(20,60,90,.45)}
+  .dist{position:absolute;left:calc(var(--u)*2.2);top:calc(var(--u)*1.7);display:flex;align-items:center;gap:calc(var(--u)*.7);
+    font-size:calc(var(--u)*3.4);line-height:1}
+  .dist svg{width:.8em;height:1em;filter:drop-shadow(0 calc(var(--u)*.18) 0 rgba(30,70,100,.35))}
+  .dist small{font-size:.82em;margin-left:.12em}
+  .right{position:absolute;right:calc(var(--u)*2);top:calc(var(--u)*1.5);display:flex;align-items:center;gap:calc(var(--u)*1.1);
+    font-size:calc(var(--u)*3.2);line-height:1}
+  .coinIcon{width:1.3em;height:1.3em;border-radius:50%;display:grid;place-items:center;
+    background:radial-gradient(circle at 35% 30%,#ffe58a,#f8bd25 58%,#dc900d);box-shadow:inset 0 0 0 .09em #e8a113}
+  .coinIcon svg{width:62%;height:62%}
+  #coins{min-width:1.6em}
+  .iconBtn{pointer-events:auto;width:calc(var(--u)*4.6);height:calc(var(--u)*4.6);border:calc(var(--u)*.38) solid #fff;
+    border-radius:calc(var(--u)*1.1);background:rgba(30,90,120,.28);display:grid;place-items:center;cursor:pointer;padding:0;
+    box-shadow:0 calc(var(--u)*.18) 0 rgba(30,70,100,.3)}
+  .iconBtn svg{width:55%;height:55%}
+  .panel{position:absolute;inset:0;display:none;place-items:center;background:rgba(32,44,66,.30)}
+  .panel.show{display:grid}
+  .panel.light{background:transparent;place-items:start center;padding-top:calc(var(--u)*8.5);box-sizing:border-box}
+  .panel.light .card{padding:calc(var(--u)*1.4) calc(var(--u)*2.4);max-width:none}
+  .readyRow{display:flex;align-items:center;gap:calc(var(--u)*3);text-align:left}
+  .readyRow h1{font-size:calc(var(--u)*3.2);margin:0 0 calc(var(--u)*.5)}
+  .readyRow p{margin:0;font-size:calc(var(--u)*1.5)}
+  #intro{position:absolute;left:0;right:0;top:16%;text-align:center;pointer-events:none;opacity:0;color:#2f8f6b;
+    -webkit-text-stroke:calc(var(--u)*.55) #fff;paint-order:stroke fill;text-shadow:0 calc(var(--u)*.4) calc(var(--u)*.6) rgba(120,60,30,.25)}
+  #intro b{display:block;font-size:calc(var(--u)*6.4);font-weight:900;letter-spacing:-.02em}
+  #intro span{font-size:calc(var(--u)*2);font-weight:800;color:#6b4330;-webkit-text-stroke:calc(var(--u)*.4) #fff}
+  #intro small{display:block;margin-top:calc(var(--u)*1);font-size:calc(var(--u)*1.45);font-weight:700;color:#6b4330;-webkit-text-stroke:calc(var(--u)*.35) #fff}
+  .card{background:#fffaf2;color:#3d2b1f;border-radius:calc(var(--u)*1.8);padding:calc(var(--u)*2.6) calc(var(--u)*3.6) calc(var(--u)*2.8);
+    text-align:center;min-width:calc(var(--u)*38);max-width:calc(var(--u)*56);word-break:keep-all;
+    box-shadow:0 calc(var(--u)*.6) 0 #e6cfae,0 calc(var(--u)*1.6) calc(var(--u)*3) rgba(0,0,0,.22);font-variant-numeric:tabular-nums}
+  .card h1{margin:0 0 calc(var(--u)*.8);font-size:calc(var(--u)*4.4);color:#2f9c74;letter-spacing:-.02em}
+  .card h2{margin:0 0 calc(var(--u)*1.2);font-size:calc(var(--u)*3.4);color:#d9453a}
+  .card p{margin:0 0 calc(var(--u)*1.6);font-size:calc(var(--u)*1.75);line-height:1.55;color:#6b5443}
+  .keys{display:grid;grid-template-columns:auto auto;gap:calc(var(--u)*.7) calc(var(--u)*1.4);justify-content:center;align-items:center;
+    margin:0 0 calc(var(--u)*2);font-size:calc(var(--u)*1.7);color:#5a4434;text-align:left}
+  kbd{font-family:inherit;font-weight:800;background:#fff;border:1px solid #e2cdb0;border-bottom-width:3px;border-radius:calc(var(--u)*.6);
+    padding:.15em .55em;font-size:.92em;color:#3d2b1f;white-space:nowrap}
+  .stats{display:flex;justify-content:center;gap:calc(var(--u)*3);margin:0 0 calc(var(--u)*1.4)}
+  .stats div{font-size:calc(var(--u)*1.6);color:#8a6f5a}
+  .stats b{display:block;font-size:calc(var(--u)*3.4);color:#3d2b1f;line-height:1.15}
+  .newbest{display:inline-block;background:#fdeaa0;color:#8a5a00;font-weight:800;font-size:calc(var(--u)*1.6);
+    padding:.2em .8em;border-radius:99px;margin:0 0 calc(var(--u)*1.4)}
+  .btn{pointer-events:auto;font:inherit;font-weight:800;font-size:calc(var(--u)*2.2);background:#e8473b;color:#fff;border:0;
+    border-radius:calc(var(--u)*1.1);padding:.55em 1.8em;box-shadow:0 calc(var(--u)*.42) 0 #b5322a;cursor:pointer}
+  .btn:active{transform:translateY(calc(var(--u)*.3));box-shadow:0 calc(var(--u)*.12) 0 #b5322a}
+  .hint{margin-top:calc(var(--u)*1.2);font-size:calc(var(--u)*1.45);color:#a08670}
+  .touch{position:absolute;left:0;right:0;bottom:calc(var(--u)*2);display:none;justify-content:space-between;padding:0 calc(var(--u)*2.5);pointer-events:none}
+  .touch button{pointer-events:auto;width:calc(var(--u)*11);height:calc(var(--u)*11);border-radius:50%;border:calc(var(--u)*.4) solid rgba(255,255,255,.85);
+    background:rgba(255,255,255,.18);color:#fff;font:inherit;font-weight:800;font-size:calc(var(--u)*1.9);text-shadow:0 1px 2px rgba(0,0,0,.3)}
+  .touch button.on{background:rgba(255,255,255,.4)}
+  @media (pointer:coarse){ .touch.active{display:flex} }
+  #rotate{position:fixed;inset:0;display:none;place-items:center;background:#20283a;color:#fff;font:700 18px 'SBAggro',"Pretendard Variable",Pretendard,sans-serif;text-align:center;line-height:1.6;z-index:9}
+  @media (orientation:portrait) and (pointer:coarse){ #rotate{display:grid} }
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div class="hud">
+    <div class="dist">
+      <svg viewBox="0 0 24 30"><path fill="#fff" d="M12 0C5.4 0 0 5.3 0 11.9 0 20.6 12 30 12 30s12-9.4 12-18.1C24 5.3 18.6 0 12 0zm0 16.5a4.6 4.6 0 1 1 0-9.2 4.6 4.6 0 0 1 0 9.2z"/></svg>
+      <span id="dist">0000</span><small>m</small>
+    </div>
+    <div class="right">
+      <div class="coinIcon"><svg viewBox="0 0 24 24"><path fill="#f29a0e" d="M12 1.8l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.9l-6.4 3.5 1.4-7.1-5.3-5 7.2-.9z"/></svg></div>
+      <span id="coins">0</span>
+      <button class="iconBtn" id="btnSound" aria-label="소리 켜기/끄기"><svg id="icoSound" viewBox="0 0 24 24"></svg></button>
+      <button class="iconBtn" id="btnPause" aria-label="일시정지"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="5" height="18" rx="1.5" fill="#fff"/><rect x="14" y="3" width="5" height="18" rx="1.5" fill="#fff"/></svg></button>
+    </div>
+  </div>
+  <div class="touch" id="touch">
+    <button id="tDuck">엎드리기</button>
+    <button id="tJump">점프</button>
+  </div>
+  <div id="intro"><b>사막룡이의 여행</b><span>선인장·바위·회전초는 뛰어넘고, 머리 높이 익룡은 엎드려 피하세요</span><small>아무 키나 누르면 건너뜁니다</small></div>
+  <div class="panel" id="panel"><div class="card" id="card"></div></div>
+</div>
+<div id="rotate">화면을 가로로 돌려 주세요</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+/* ============ 기본 설정 ============ */
+const VIEW_H = 10, VIEW_W = VIEW_H * 16 / 9;          // 16:9 고정 화면 (월드 단위)
+const PITCH = THREE.MathUtils.degToRad(7);             // 살짝 내려다보는 측면 카메라
+const TAN = Math.tan(PITCH);
+const CAM_CY = 2.75;
+const DINO_X = -5.4;
+const BEST_KEY = 'desertDinoRunner.best';
+const yFor = (s, z) => s + z * TAN;                    // 깊이 z 에서 지면선 기준 화면 높이 s 에 놓이는 y
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.82;
+renderer.autoClear = false;
+stage.prepend(renderer.domElement);
+
+const bgScene = new THREE.Scene();               // 하늘·메사·언덕·구름: 직교 카메라
+bgScene.fog = new THREE.Fog(0xf6d7c0, 78, 175);
+const scene = new THREE.Scene();                 // 땅·공룡·장애물·코인: 원근 카메라 + 그림자
+{ // 하늘 그라데이션
+  const c = document.createElement('canvas'); c.width = 2; c.height = 256;
+  const g = c.getContext('2d'); const gr = g.createLinearGradient(0, 0, 0, 256);
+  gr.addColorStop(0, '#48cde3'); gr.addColorStop(0.55, '#8fe0ea'); gr.addColorStop(1, '#d4f2ee');
+  g.fillStyle = gr; g.fillRect(0, 0, 2, 256);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; bgScene.background = t;
+}
+const camera = new THREE.OrthographicCamera(-VIEW_W / 2, VIEW_W / 2, VIEW_H / 2, -VIEW_H / 2, 1, 320);
+const CAM_BASE = new THREE.Vector3(0, CAM_CY + 60 * TAN, 60);
+camera.position.copy(CAM_BASE); camera.lookAt(0, CAM_CY, 0);
+
+bgScene.add(new THREE.HemisphereLight(0xfff4e4, 0xe0946c, 1.9));
+{ const s2 = new THREE.DirectionalLight(0xffffff, 2.1); s2.position.set(-8, 14, 12); bgScene.add(s2); }
+// 놀이 장면: 스튜디오 반사광 + 부드러운 해 그림자 (참고 시트의 둥근 입체감)
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.35;
+scene.add(new THREE.HemisphereLight(0xfff4e4, 0xe0946c, 0.9));
+const sun = new THREE.DirectionalLight(0xfff3e0, 2.4); sun.position.set(-6, 12, 9);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 5; sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.02;
+Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 10, bottom: -4, near: 1, far: 40 });
+scene.add(sun, sun.target);
+const pcam = new THREE.PerspectiveCamera(26, 16 / 9, 0.5, 200);
+// 그림자 켜기: 만든 무리 안의 모든 메시
+const castAll = (o, recv = false) => { o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = recv; } }); return o; };
+
+/* ============ 공용 재질·도형 ============ */
+const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, flatShading: true, roughness: .9, metalness: 0, ...o });
+const mats = {
+  mint: M(0x66d1a6), belly: M(0xf7e3a8), spike: M(0xf6b23c), scarf: M(0xe8473b),
+  black: new THREE.MeshStandardMaterial({ color: 0x141414, roughness: .3 }),
+  cactus: M(0x4f9a4a), flower: M(0xf26ea6), flowerC: M(0xffd34d),
+  rock: M(0xdc8a5e), pebble: M(0xc9754e), sand: M(0xf3c55f), lip: M(0xe3a847),
+  ground: new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: .95 }),
+  grass: M(0xd9a53e), ptero: M(0x9b6bd8), pteroBelly: M(0xf2dcae),
+  pteroWing: M(0xbb93ec, { side: THREE.DoubleSide }),
+  coin: M(0xf8c22e, { metalness: .35, roughness: .35, emissive: 0x5a3800 }), star: M(0xf0a315, { metalness: .3, roughness: .4, emissive: 0x3a2000 }),
+  tumble: M(0xc99a5a), cloud: M(0xffffff, { emissive: 0x8d98a3 }), floor: M(0xf1c160),
+  dune1: M(0xf3c562), dune2: M(0xeab351), mesaN: M(0xe58c6c), mesaF: M(0xefae94),
+  shadow: new THREE.MeshBasicMaterial({ color: 0x6b3a1e, transparent: true, opacity: .1, depthWrite: false }),
+};
+const mesh = (g, m) => new THREE.Mesh(g, m);
+
+function hash3(x, y, z, s = 0) {
+  x = Math.round(x * 1e4) / 1e4; y = Math.round(y * 1e4) / 1e4; z = Math.round(z * 1e4) / 1e4;
+  const f = v => v - Math.floor(v);
+  const a = f(Math.sin(x * 12.9898 + y * 78.233 + z * 37.719 + s * 4.1) * 43758.5453);
+  const b = f(Math.sin(a * 91.7 + x * 3.1 + s) * 24634.6345);
+  const c = f(Math.sin(b * 45.3 + z * 7.7 + y) * 12345.678);
+  return [a, b, c];
+}
+// 꼭짓점 위치 기반 흔들기: 이음매 중복 꼭짓점이 같이 움직여 틈이 생기지 않음
+function jitter(geo, amt, seed = 0) {
+  const p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), h = hash3(x, y, z, seed);
+    p.setXYZ(i, x + (h[0] - .5) * amt, y + (h[1] - .5) * amt, z + (h[2] - .5) * amt);
+  }
+  geo.computeVertexNormals(); return geo;
+}
+
+const G = {
+  eye: new THREE.SphereGeometry(0.08, 8, 6),
+  nostril: new THREE.SphereGeometry(0.045, 6, 4),
+  spike: new THREE.ConeGeometry(0.2, 0.44, 4),
+  leg: new THREE.CylinderGeometry(0.21, 0.19, 0.48, 7),
+  foot: new THREE.BoxGeometry(0.46, 0.18, 0.36),
+  arm: new THREE.CylinderGeometry(0.12, 0.1, 0.42, 6),
+  rib1: new THREE.BoxGeometry(0.6, 0.2, 0.05), rib2: new THREE.BoxGeometry(0.5, 0.16, 0.05),
+  cactus: jitter(new THREE.CylinderGeometry(0.3, 0.33, 1, 7, 3), 0.04, 3),
+  cap: new THREE.SphereGeometry(0.3, 7, 4, 0, Math.PI * 2, 0, Math.PI / 2),
+  armH: new THREE.CylinderGeometry(0.15, 0.15, 0.5, 6), armV: new THREE.CylinderGeometry(0.15, 0.16, 0.6, 6),
+  armCap: new THREE.SphereGeometry(0.15, 6, 3, 0, Math.PI * 2, 0, Math.PI / 2),
+  petal: new THREE.ConeGeometry(0.09, 0.26, 4),
+  rock: jitter(new THREE.DodecahedronGeometry(0.6, 0), 0.12, 7),
+  pebble: jitter(new THREE.DodecahedronGeometry(0.22, 0), 0.06, 9),
+  grass: new THREE.ConeGeometry(0.05, 0.5, 3),
+  ring: new THREE.TorusGeometry(0.42, 0.045, 3, 9),
+  shadow: new THREE.CircleGeometry(1, 20).rotateX(-Math.PI / 2),
+  coin: new THREE.CylinderGeometry(0.38, 0.38, 0.12, 12).rotateX(Math.PI / 2),
+  cloud: new THREE.IcosahedronGeometry(1, 0),
+};
+{ // 별 모양
+  const s = new THREE.Shape();
+  for (let i = 0; i < 10; i++) { const r = i % 2 ? .11 : .25, a = Math.PI / 2 + i * Math.PI / 5; i ? s.lineTo(Math.cos(a) * r, Math.sin(a) * r) : s.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
+  G.star = new THREE.ExtrudeGeometry(s, { depth: 0.05, bevelEnabled: false });
+}
+
+/* ============ 공룡 (캐릭터 시트 기준: 큰 각진 머리, 납작 앞면 주둥이, 서양배 몸) ============ */
+// 모서리를 한 번 깎은 상자: 시트의 '면이 보이는 둥근 상자' 느낌. taper 는 위로 갈수록 좁힘
+function roundedBox(w, h, d, r, seg = 3, taper = 1) {
+  const g = new THREE.BoxGeometry(w, h, d, seg, seg, seg), p = g.attributes.position;
+  const hw = w / 2 - r, hh = h / 2 - r, hd = d / 2 - r, v = new THREE.Vector3(), c = new THREE.Vector3();
+  const cl = (x, m) => Math.max(-m, Math.min(m, x));
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i); c.set(cl(v.x, hw), cl(v.y, hh), cl(v.z, hd));
+    const dir = v.clone().sub(c); if (dir.lengthSq() > 1e-9) v.copy(c).addScaledVector(dir.normalize(), r);
+    const tf = 1 + (taper - 1) * ((v.y + h / 2) / h); v.x *= tf; v.z *= tf;
+    p.setXYZ(i, v.x, v.y, v.z);
+  }
+  g.computeVertexNormals(); return g;
+}
+const DG = {
+  body: roundedBox(1.0, 0.95, 0.9, 0.3, 3, 0.8),
+  belly: new THREE.SphereGeometry(0.5, 12, 8),
+  cran: roundedBox(1.16, 1.08, 1.22, 0.36, 3),
+  snout: roundedBox(0.95, 0.66, 1.1, 0.26, 3),
+  eye: new THREE.SphereGeometry(0.075, 10, 8),
+  nostril: new THREE.SphereGeometry(0.05, 8, 6),
+  spike: new THREE.OctahedronGeometry(1, 0),
+  leg: new THREE.CylinderGeometry(0.23, 0.24, 0.3, 8),
+  foot: roundedBox(0.48, 0.2, 0.42, 0.09, 2),
+  arm: roundedBox(0.24, 0.46, 0.24, 0.1, 2),
+  tail: new THREE.ConeGeometry(0.4, 1.25, 7),
+  ring: new THREE.TorusGeometry(0.43, 0.13, 6, 14),
+  knot: roundedBox(0.24, 0.26, 0.2, 0.08, 2),
+  rib1: new THREE.BoxGeometry(0.66, 0.26, 0.06), rib2: new THREE.BoxGeometry(0.56, 0.22, 0.06),
+};
+DG.tail.translate(0, 0.6, 0);
+function buildDino() {
+  const root = new THREE.Group();
+  const holder = new THREE.Group(); root.add(holder);
+  const upper = new THREE.Group(); upper.position.y = 0.5; holder.add(upper);
+  const body = mesh(DG.body, mats.mint); body.position.y = 0.45; upper.add(body);
+  const belly = mesh(DG.belly, mats.belly); belly.scale.set(0.3, 0.7, 0.62); belly.position.set(0.38, 0.38, 0); upper.add(belly);
+  const head = new THREE.Group(); head.position.set(0, 1.47, 0); upper.add(head);
+  head.add(mesh(DG.cran, mats.mint));
+  const snout = mesh(DG.snout, mats.mint); snout.position.set(0.6, -0.17, 0); head.add(snout);
+  for (const s of [1, -1]) {
+    const e = mesh(DG.eye, mats.black); e.position.set(0.47, 0.27, 0.46 * s); head.add(e);
+    const n = mesh(DG.nostril, mats.black); n.scale.set(0.5, 1.5, 0.9); n.position.set(1.065, -0.14, 0.15 * s); head.add(n);
+  }
+  // 가시: 옆에서 세모, 뒤에서 마름모
+  const spikeAt = (parent, x, y, rz, sc) => { const m = mesh(DG.spike, mats.spike); m.scale.set(0.24 * sc, 0.36 * sc, 0.16 * sc); m.position.set(x, y, 0); m.rotation.z = rz; parent.add(m); };
+  spikeAt(head, -0.02, 0.6, -0.05, 1.25);
+  spikeAt(head, -0.5, 0.4, 0.8, 1.1);
+  spikeAt(head, -0.63, -0.05, 1.35, 1.0);
+  spikeAt(upper, -0.46, 0.72, 1.3, 0.72);
+  spikeAt(upper, -0.52, 0.38, 1.5, 0.62);
+  const tail = new THREE.Group(); tail.position.set(-0.36, 0.14, 0); upper.add(tail);
+  const tm = mesh(DG.tail, mats.mint); tm.rotation.z = Math.PI / 2 + 0.36; tail.add(tm);
+  spikeAt(tail, -0.4, 0.17, 1.75, 0.6); spikeAt(tail, -0.78, 0.0, 1.85, 0.46);
+  const arms = [1, -1].map(s => { const p = new THREE.Group(); p.position.set(0.12, 0.8, 0.46 * s); const a = mesh(DG.arm, mats.mint); a.position.y = -0.17; p.add(a); upper.add(p); return p; });
+  const ring = mesh(DG.ring, mats.scarf); ring.rotation.x = Math.PI / 2; ring.scale.set(1, 0.95, 1.15); ring.position.set(0.02, 0.98, 0); upper.add(ring);
+  const knot = mesh(DG.knot, mats.scarf); knot.position.set(-0.4, 0.98, 0.12); upper.add(knot);
+  const ribbons = [[0.06, 0.18, 0, -0.25], [-0.1, 0.06, 1.3, 0.32]].map(([dy, dz, ph, off]) => {
+    const a = new THREE.Group(); a.position.set(-0.44, 0.98 + dy, dz); upper.add(a);
+    const s1 = mesh(DG.rib1, mats.scarf); s1.position.x = -0.31; a.add(s1);
+    const b = new THREE.Group(); b.position.x = -0.6; a.add(b);
+    const s2 = mesh(DG.rib2, mats.scarf); s2.position.x = -0.25; b.add(s2);
+    return { a, b, ph, off };
+  });
+  const legs = [0.24, -0.24].map(z => {
+    const p = new THREE.Group(); p.position.set(0.04, 0.42, z);
+    const th = mesh(DG.leg, mats.mint); th.position.y = -0.13; p.add(th);
+    const ft = mesh(DG.foot, mats.mint); ft.position.set(0.07, -0.32, 0); p.add(ft);
+    holder.add(p); return p;
+  });
+  return { root, holder, upper, head, tail, arms, legs, ribbons };
+}
+// 자세 목표값 → 부품. k=1 이면 바로 적용(시트 보기용)
+function poseTargets(kind, phase = 0) {
+  const P = { uRot: -.04, uY: .5, hRot: 0, tRot: 0, lA: 0, rA: 0, aA: .12, aB: .12, ribBase: .12, ribAmp: .07 };
+  if (kind === 'run' || kind === 'duck') {
+    const s = Math.sin(phase);
+    Object.assign(P, { lA: s * .85, rA: -s * .85, aA: -s * .7, aB: s * .7, uY: .5 + Math.abs(Math.cos(phase)) * .06, ribBase: -.12, ribAmp: .22, uRot: -.1 });
+    if (kind === 'duck') Object.assign(P, { uRot: -1.15, uY: .34, hRot: .85, tRot: .85, lA: P.lA * .55, rA: P.rA * .55, aA: -.5, aB: -.5, ribBase: 1.35 });
+  } else if (kind === 'jumpUp') Object.assign(P, { lA: .75, rA: -.3, aA: -1.0, aB: -1.0, uRot: .06, ribBase: .55, ribAmp: .2 });
+  else if (kind === 'jumpDown') Object.assign(P, { lA: .6, rA: -.2, aA: -1.2, aB: -1.2, uRot: -.14, ribBase: -.25, ribAmp: .2 });
+  else if (kind === 'land') Object.assign(P, { lA: .35, rA: -.35, aA: -.6, aB: -.6, uRot: -.25, uY: .44, ribBase: .3 });
+  else if (kind === 'hurt') Object.assign(P, { uRot: .28, hRot: .25, aA: -1.6, aB: -1.6, lA: .4, rA: -.4, ribBase: .6 });
+  return P;
+}
+function applyPose(d, P, t, k = 1, kk = 1) {
+  const u = d.upper;
+  u.rotation.z += (P.uRot - u.rotation.z) * k; u.position.y += (P.uY - u.position.y) * k;
+  d.head.rotation.z += (P.hRot - d.head.rotation.z) * k;
+  d.tail.rotation.z += (P.tRot + Math.sin(t * 7) * .06 - d.tail.rotation.z) * k;
+  d.legs[0].rotation.z += (P.lA - d.legs[0].rotation.z) * kk; d.legs[1].rotation.z += (P.rA - d.legs[1].rotation.z) * kk;
+  d.arms[0].rotation.z += (P.aA - d.arms[0].rotation.z) * kk; d.arms[1].rotation.z += (P.aB - d.arms[1].rotation.z) * kk;
+  for (const r of d.ribbons) {
+    r.a.rotation.z = P.ribBase + r.off + Math.sin(t * 14 + r.ph) * P.ribAmp; r.a.rotation.y = -.35 + Math.sin(t * 9 + r.ph) * .25;
+    r.b.rotation.z = Math.sin(t * 14 + r.ph - 1.2) * (P.ribAmp * 2 + .05);
+  }
+}
+const dino = (() => {
+  const parts = buildDino(); parts.root.rotation.y = -0.32; parts.root.position.x = DINO_X;
+  const shadow = mesh(G.shadow, mats.shadow); shadow.position.set(DINO_X + 0.1, 0.02, 0); shadow.scale.set(1.0, 1, 0.55);
+  castAll(parts.root); scene.add(parts.root, shadow);
+  return { ...parts, shadow, y: 0, vy: 0, grounded: true, ducking: false, holdJump: false, phase: 0, land: 0, dustT: 0 };
+})();
+
+/* ============ GLB 공룡 (힉스필드 Meshy, 시트 정면 그림 → 3D, 뼈대 24개) ============ */
+const DINO_H = 2.45;
+const SNOUT_STRETCH = 0.42;                            // 주둥이 앞쪽 늘림 비율                                   // 게임 속 키(월드 단위)
+const X_AXIS = new THREE.Vector3(1, 0, 0), _q = new THREE.Quaternion();
+function loadDinoModel(url, onDone) {
+  new GLTFLoader().load(url, gltf => {
+    const model = gltf.scene;
+    model.traverse(o => {
+      if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; if (o.material) { o.material.roughness = .72; o.material.metalness = 0; if (!url.endsWith('/dino.glb')) o.material.color.setRGB(.84, .97, .88); } }   // 바랜 색을 시트 쪽으로
+    });
+    // 주둥이 늘이기: 정면 한 장으로 만든 모델이라 주둥이가 짧음 → 머리 아래쪽 띠(코 높이)만 앞으로 늘림
+    const oldModel = url.endsWith('/dino.glb'), stretch = oldModel ? SNOUT_STRETCH : .28;   // 3면 모델은 주둥이만 조금 늘이고 꼬리 덧대기 안 함
+    const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+    model.traverse(o => {
+      if (!o.isSkinnedMesh && !o.isMesh) return;
+      const p = o.geometry.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const y = p.getY(i), z = p.getZ(i);
+        if (z <= 0) continue;
+        const w = sm(.45, .53, y) * (1 - sm(.7, .79, y));        // 코 높이에서 1, 눈·정수리·몸통은 0
+        p.setZ(i, z * (1 + stretch * w));
+      }
+      p.needsUpdate = true; o.geometry.computeVertexNormals(); o.geometry.computeBoundingBox(); o.geometry.computeBoundingSphere();
+    });
+    model.updateMatrixWorld(true);
+    const bones = {}; model.traverse(o => { if (o.isBone) bones[o.name] = o; });
+    // 뼈마다: 쉴 때 자세 + 부모 좌표에서 본 '옆으로 도는 축'(모델 X축)
+    const rig = {};
+    const pq = new THREE.Quaternion();
+    for (const [n, b] of Object.entries(bones)) {
+      b.parent.getWorldQuaternion(pq);
+      rig[n] = { b, rest: b.quaternion.clone(), axis: X_AXIS.clone().applyQuaternion(pq.clone().invert()).normalize() };
+    }
+    if (!oldModel && bones.Head) bones.Head.scale.setScalar(1.12);   // 시트처럼 머리를 조금 크게
+    const box = new THREE.Box3().setFromObject(model), size = box.getSize(new THREE.Vector3());
+    const sc = DINO_H / size.y; model.scale.setScalar(sc); model.position.y = -box.min.y * sc;
+    const hips = bones.Hips;
+    if (hips && oldModel) {
+      const tailMat = new THREE.MeshStandardMaterial({ color: 0x8fdcbc, roughness: .72 });
+      const spikeMat = new THREE.MeshStandardMaterial({ color: 0xf2b43c, roughness: .6 });
+      const hw = new THREE.Vector3(); hips.getWorldPosition(hw); model.updateMatrixWorld(true); model.worldToLocal(hw);
+      const tail = new THREE.Group(); model.add(tail);
+      tail.position.set(0, hw.y * .85, -.16);              // 엉덩이 뒤(모델 -z)
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(.15, .3, 10).translate(0, .15, 0), tailMat);
+      cone.rotation.x = -Math.PI / 2 - .5; cone.castShadow = true; tail.add(cone);
+      for (const [d, sc] of [[.09, 1], [.18, .75]]) {
+        const sp = new THREE.Mesh(new THREE.ConeGeometry(.045 * sc, .1 * sc, 4), spikeMat);
+        sp.position.set(0, .05 - d * .48 + .06, -d * .88); sp.rotation.x = -.5; sp.castShadow = true; tail.add(sp);
+      }
+    }
+    const wrap = new THREE.Group(); wrap.rotation.y = Math.PI / 2; wrap.add(model);   // 모델 앞(+z) → 게임 앞(+x)
+    onDone({ wrap, rig, model });
+  }, undefined, e => console.warn('GLB 불러오기 실패, 코드 도형 공룡 사용', e));
+}
+function turnBone(rig, name, ang) { const r = rig[name]; if (!r) return; _q.setFromAxisAngle(r.axis, ang); r.b.quaternion.copy(_q).multiply(r.rest); }
+// 자세 목표값(코드 공룡과 같은 값)을 GLB 뼈대에 옮김
+function applyPoseGLB(g, P) {
+  const R = g.rig;
+  turnBone(R, 'LeftUpLeg', -P.lA); turnBone(R, 'RightUpLeg', -P.rA);
+  turnBone(R, 'LeftLeg', Math.max(0, P.lA) * .6); turnBone(R, 'RightLeg', Math.max(0, P.rA) * .6);
+  turnBone(R, 'LeftArm', -P.aA * .8); turnBone(R, 'RightArm', -P.aB * .8);
+  turnBone(R, 'Spine', -P.uRot * .45); turnBone(R, 'Spine01', -P.uRot * .35); turnBone(R, 'Spine02', -P.uRot * .2);
+  turnBone(R, 'Head', -P.hRot * .7);
+  g.wrap.position.y = (P.uY - .5) * 1.2;
+}
+
+/* ============ 지형: 땅 블록 ============ */
+const SEG_W = 4, SEG_N = Math.ceil(VIEW_W * 2.4 / SEG_W) + 3, SEG_LEFT = -VIEW_W * 1.2;
+function groundGeo(seed) {
+  const g = new THREE.BoxGeometry(SEG_W, 9, 6, 4, 6, 1), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    if (z > 2.99 && Math.abs(x) < SEG_W / 2 - .01 && Math.abs(y) < 4.49) {
+      const h = hash3(x, y, z, seed); p.setXYZ(i, x + (h[0] - .5) * .55, y + (h[1] - .5) * .5, z + h[2] * .35);
+    }
+  }
+  const ng = g.toNonIndexed(); ng.computeVertexNormals();
+  const shades = [new THREE.Color(0xcb6740), new THREE.Color(0xbd5b38), new THREE.Color(0xd5774d), new THREE.Color(0xb35233)];
+  const cols = new Float32Array(ng.attributes.position.count * 3), pp = ng.attributes.position;
+  for (let t = 0; t < pp.count; t += 3) {
+    const cx = (pp.getX(t) + pp.getX(t + 1) + pp.getX(t + 2)) / 3, cy = (pp.getY(t) + pp.getY(t + 1) + pp.getY(t + 2)) / 3;
+    const c = shades[Math.floor(hash3(cx, cy, 0, seed)[0] * shades.length)];
+    for (let k = 0; k < 3; k++) cols.set([c.r, c.g, c.b], (t + k) * 3);
+  }
+  ng.setAttribute('color', new THREE.BufferAttribute(cols, 3)); return ng;
+}
+const groundGeos = [groundGeo(1), groundGeo(2), groundGeo(3)];
+const sandGeo = new THREE.BoxGeometry(SEG_W, 0.42, 6.2), lipGeo = new THREE.BoxGeometry(SEG_W, 0.14, 0.16);
+const segments = [];
+for (let i = 0; i < SEG_N; i++) {
+  const s = new THREE.Group();
+  const rock = mesh(groundGeos[i % 3], mats.ground); rock.position.y = -4.91; s.add(rock);
+  const sand = mesh(sandGeo, mats.sand); sand.position.y = -0.21; sand.receiveShadow = true; s.add(sand);
+  const lip = mesh(lipGeo, mats.lip); lip.position.set(0, -0.45, 3.12); s.add(lip);
+  // 땅 위 소품(뒤쪽)
+  for (let k = 0; k < 2; k++) {
+    if (Math.random() < .55) { const p = mesh(G.pebble, mats.pebble); p.position.set(rand(-1.8, 1.8), 0.05, rand(-2.4, -1.2)); p.scale.setScalar(rand(.6, 1.2)); p.rotation.y = rand(0, 3); s.add(p); }
+  }
+  if (Math.random() < .4) s.add(makeGrass(rand(-1.5, 1.5), -1.8, rand(.7, 1)));
+  s.position.x = SEG_LEFT + i * SEG_W; scene.add(s); segments.push(s);
+}
+function makeGrass(x, z, sc = 1) {
+  const g = new THREE.Group();
+  for (let i = 0; i < 6; i++) { const b = mesh(G.grass, mats.grass); b.position.set((i - 2.5) * .07, .22, rand(-.08, .08)); b.rotation.z = (i - 2.5) * .22; b.scale.y = rand(.7, 1.2); g.add(b); }
+  g.position.set(x, 0, z); g.scale.setScalar(sc); return g;
+}
+
+/* ============ 배경 레이어 (시차 스크롤) ============ */
+const floor = mesh(new THREE.PlaneGeometry(400, 16).rotateX(-Math.PI / 2), mats.floor); floor.position.set(0, -0.2, -11); bgScene.add(floor);
+const layers = [];
+function addLayer(factor, span, items) { layers.push({ factor, span, items }); items.forEach(o => bgScene.add(o)); }
+function makeMesa(w, h, mat, seed) {
+  const g = new THREE.Group();
+  const b = mesh(jitter(new THREE.CylinderGeometry(w * .42, w * .5, h * .55, 7, 2), .25, seed), mat); b.scale.z = .45; b.position.y = h * .275; g.add(b);
+  const t = mesh(jitter(new THREE.CylinderGeometry(w * .27, w * .36, h * .47, 7, 1), .2, seed + 1), mat); t.scale.z = .45; t.position.set(rand(-.12, .12) * w, h * .55 + h * .23, 0); g.add(t);
+  return g;
+}
+function makeArch(seed) {
+  const g = new THREE.Group();
+  const a = mesh(jitter(new THREE.TorusGeometry(1.7, 0.55, 5, 9, Math.PI), .18, seed), mats.mesaN); a.scale.set(1, 1.15, .55); g.add(a);
+  for (const s of [-1, 1]) { const f = mesh(jitter(new THREE.CylinderGeometry(.6, .75, 1.2, 6), .12, seed + s), mats.mesaN); f.scale.z = .55; f.position.set(s * 1.7, -.4, 0); g.add(f); }
+  return g;
+}
+function makeCloud() {
+  const g = new THREE.Group();
+  [[0, 0, 1.1], [1.1, -.15, .85], [-1.05, -.2, .8], [.4, .45, .75]].forEach(([x, y, r]) => { const c = mesh(G.cloud, mats.cloud); c.position.set(x, y, 0); c.scale.set(r * 1.15, r * .7, r * .6); g.add(c); });
+  return g;
+}
+{ // 먼 메사
+  const z = -62, span = 52, items = [];
+  for (let i = 0; i < 7; i++) { const w = rand(5, 9), h = rand(3, 4.4); const m = makeMesa(w, h, mats.mesaF, 20 + i); m.position.set(-span / 2 + i * span / 7 + rand(-1, 1), yFor(1.6, z), z); items.push(m); }
+  addLayer(.05, span, items);
+}
+{ // 가까운 메사 + 아치
+  const z = -36, span = 56, items = [];
+  for (let i = 0; i < 5; i++) {
+    let m; if (i === 2) { m = makeArch(40); m.position.set(-span / 2 + i * span / 5, yFor(2.6, z), z); }
+    else { const w = rand(5, 8), h = rand(3.4, 4.6); m = makeMesa(w * .85, h, mats.mesaN, 30 + i); m.position.set(-span / 2 + i * span / 5 + rand(-1, 1), yFor(1.5, z), z); }
+    items.push(m);
+  }
+  addLayer(.12, span, items);
+}
+{ // 모래 언덕
+  const z = -12, span = 50, items = [];
+  for (let i = 0; i < 9; i++) { const d = mesh(new THREE.SphereGeometry(1, 10, 5), i % 2 ? mats.dune1 : mats.dune2); d.scale.set(rand(4.5, 6.5), rand(.7, 1.0), 2); d.position.set(-span / 2 + i * span / 9, yFor(1.15, z) + rand(-.2, .2), z - (i % 2) * 2); items.push(d); }
+  addLayer(.3, span, items);
+}
+{ // 뒤쪽 선인장·풀 (장식)
+  const z = -8, span = 46, items = [];
+  for (let i = 0; i < 6; i++) {
+    const r = Math.random(); let o;
+    if (r < .5) { o = makeCactus(pick(["small", "tall"])).g; o.scale.setScalar(.7); }
+    else if (r < 2) o = makeGrass(0, 0, 1.3);
+    else { o = mesh(G.rock, mats.rock); o.scale.set(1.2, .7, 1); o.position.y = .2; }
+    const holder = new THREE.Group(); holder.add(o); holder.position.set(-span / 2 + i * span / 6 + rand(-2, 2), -.2, z); items.push(holder);
+  }
+  addLayer(.6, span, items);
+}
+{ // 구름
+  const z = -24, span = 50, items = [];
+  for (let i = 0; i < 6; i++) { const c = makeCloud(); c.scale.setScalar(rand(.7, 1.3)); c.position.set(-span / 2 + i * span / 6 + rand(-2, 2), yFor(rand(4.8, 6.8), z), z); c.userData.drift = rand(.15, .4); items.push(c); }
+  addLayer(.04, span, items);
+}
+
+/* ============ 장애물 ============ */
+function makeCactus(kind) {
+  const g = new THREE.Group();
+  const one = (x, h, armsL, armsR, flower) => {
+    const t = mesh(G.cactus, mats.cactus); t.scale.y = h; t.position.set(x, h / 2, 0); g.add(t);
+    const c = mesh(G.cap, mats.cactus); c.scale.y = .7; c.position.set(x, h, 0); g.add(c);
+    const arm = (side, y, len) => {
+      const a = mesh(G.armH, mats.cactus); a.rotation.z = Math.PI / 2; a.position.set(x + side * .42, y, 0); g.add(a);
+      const v = mesh(G.armV, mats.cactus); v.scale.y = len; v.position.set(x + side * .62, y + .3 * len, 0); g.add(v);
+      const vc = mesh(G.armCap, mats.cactus); vc.position.set(x + side * .62, y + .6 * len, 0); g.add(vc);
+    };
+    if (armsL) arm(-1, h * .45, armsL); if (armsR) arm(1, h * .55, armsR);
+    if (flower) {
+      for (let i = 0; i < 6; i++) { const p = mesh(G.petal, mats.flower); const a = i / 6 * Math.PI * 2; p.position.set(x + Math.cos(a) * .1, h + .28, Math.sin(a) * .1); p.rotation.set(Math.sin(a) * .5, 0, -Math.cos(a) * .5); g.add(p); }
+      const cc = mesh(G.eye, mats.flowerC); cc.position.set(x, h + .26, 0); g.add(cc);
+    }
+  };
+  let hw, h;
+  if (kind === 'small') { one(0, 1.35, 0, Math.random() < .5 ? .8 : 0, Math.random() < .5); hw = .42; h = 1.35; }
+  else if (kind === 'tall') { one(0, 1.95, 1, .8, Math.random() < .6); hw = .5; h = 1.95; }
+  else { one(-.42, 1.3, .7, 0, true); one(.48, 1.0, 0, 0, false); hw = .88; h = 1.3; }
+  g.rotation.y = rand(-.3, .3);
+  return { g, type: 'cactus', hw, y0: 0, y1: h, extra: 0 };
+}
+function makeRock() {
+  const g = new THREE.Group();
+  const r = mesh(G.rock, mats.rock); r.scale.set(1.3, .85, 1); r.position.y = .42; r.rotation.y = rand(0, 3); g.add(r);
+  const p = mesh(G.pebble, mats.pebble); p.position.set(.75, .1, .35); g.add(p);
+  return { g, type: 'rock', hw: .66, y0: 0, y1: .82, extra: 0 };
+}
+function makeTumble() {
+  const g = new THREE.Group(), ball = new THREE.Group(); g.add(ball);
+  for (let i = 0; i < 7; i++) { const r = mesh(G.ring, mats.tumble); r.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3)); r.scale.setScalar(rand(.8, 1.05)); ball.add(r); }
+  return { g, ball, type: 'tumble', hw: .42, y0: 0, y1: .9, extra: 3.2, ph: rand(0, 6), r: .45 };
+}
+function makePtero(level) {
+  const g = new THREE.Group(), body = new THREE.Group(); body.rotation.y = Math.PI + .35; g.add(body);
+  const b = mesh(jitter(new THREE.SphereGeometry(.4, 7, 5), .03, 11), mats.ptero); b.scale.set(1.4, .72, .72); body.add(b);
+  const bb = mesh(new THREE.SphereGeometry(.3, 6, 4), mats.pteroBelly); bb.scale.set(1.4, .6, .7); bb.position.set(.05, -.1, 0); body.add(bb);
+  const hd = mesh(new THREE.SphereGeometry(.26, 6, 4), mats.ptero); hd.position.set(.62, .2, 0); body.add(hd);
+  const bk = mesh(new THREE.ConeGeometry(.12, .9, 5), mats.pteroBelly); bk.rotation.z = -Math.PI / 2; bk.position.set(1.1, .14, 0); body.add(bk);
+  const cr = mesh(new THREE.ConeGeometry(.1, .55, 4), mats.ptero); cr.rotation.z = Math.PI / 2 + .3; cr.position.set(.3, .38, 0); body.add(cr);
+  for (const s of [1, -1]) { const e = mesh(G.eye, mats.black); e.scale.setScalar(.7); e.position.set(.74, .27, .19 * s); body.add(e); }
+  const tl = mesh(new THREE.ConeGeometry(.08, .5, 4), mats.ptero); tl.rotation.z = Math.PI / 2; tl.position.set(-.75, 0, 0); body.add(tl);
+  const wingGeo = new THREE.BufferGeometry(); wingGeo.setAttribute('position', new THREE.Float32BufferAttribute([-.45, 0, 0, .4, 0, 0, -.25, 0, 1.7, .4, 0, 0, .05, 0, 1.0, -.25, 0, 1.7], 3)); wingGeo.computeVertexNormals();
+  const wings = [1, -1].map(s => { const w = new THREE.Group(); w.position.set(0, .1, 0); const m = mesh(wingGeo, mats.pteroWing); m.scale.z = s; w.add(m); body.add(w); return { w, s }; });
+  const y0 = level === 'low' ? .55 : level === 'mid' ? 1.78 : 2.95;
+  g.position.y = y0 + .3;
+  return { g, wings, type: 'ptero', hw: .78, y0, y1: y0 + .62, extra: 1.6, ph: rand(0, 6), baseY: y0 + .3 };
+}
+
+/* ============ 코인 ============ */
+function makeCoin() {
+  const g = new THREE.Group();
+  g.add(mesh(G.coin, mats.coin));
+  const f = mesh(G.star, mats.star); f.position.z = .055; g.add(f);
+  const b = mesh(G.star, mats.star); b.rotation.y = Math.PI; b.position.z = -.055; g.add(b);
+  return g;
+}
+const obstacles = [], coins = [], dusts = [];
+function addCoin(x, y) { const g = castAll(makeCoin()); g.position.set(x, y, 0); scene.add(g); coins.push({ g, x, y, t: rand(0, 6) }); }
+function coinArc(cx, top) { for (let i = -2; i <= 2; i++) { const dx = i * 1.15; addCoin(cx + dx, Math.max(top, 1) + 1.35 - (dx * dx) * .17); } }
+function coinRow(x) { for (let i = 0; i < 4; i++) addCoin(x + i * 1.0, 1.0); }
+
+/* ============ 먼지 ============ */
+for (let i = 0; i < 14; i++) {
+  const m = mesh(G.cloud, new THREE.MeshStandardMaterial({ color: 0xfff7ec, flatShading: true, transparent: true, roughness: 1, emissive: 0x6d6258 }));
+  m.visible = false; scene.add(m); dusts.push({ m, life: 0 });
+}
+function puff(x, y, n = 1, big = false) {
+  for (let k = 0; k < n; k++) {
+    const d = dusts.find(d => d.life <= 0); if (!d) return;
+    d.life = d.max = big ? .55 : .42; d.x = x + rand(-.15, .15); d.y = y + rand(0, .15); d.vx = rand(-1.5, -.3); d.vy = rand(.6, 1.4); d.s = big ? rand(.18, .26) : rand(.1, .17);
+    d.m.visible = true; d.m.position.set(d.x, d.y, rand(.2, .5));
+  }
+}
+
+/* ============ 소리: 힉스필드로 만든 BGM·효과음 (audio/*.mp3), 못 불러오면 합성음 ============ */
+const audio = { ctx: null, master: null, sfx: null, bgm: null, muted: localStorage.getItem(BEST_KEY + '.mute') === '1', buf: {}, lead: {}, bgmSrc: null, bgmAt: 0, bgmOff: 0 };
+const SND_FILES = ['jump', 'coin', 'land', 'hit', 'duck'];
+// 파일마다 원래 크기가 달라(최대값 코인 0.11 ~ 점프 1.0) 최대값 기준으로 맞춤. len 은 재생 길이(초), 끝은 짧게 줄여 끊김 없앰
+const SND_VOL = { jump: { v: .6, len: .4 }, coin: { v: 5.5, len: .6 }, land: { v: .6, len: .25 }, hit: { v: 1.3, len: .95 }, duck: { v: 2.6, len: .4 } };
+function initAudio() {
+  if (audio.ctx) { if (audio.ctx.state === 'suspended') audio.ctx.resume(); return; }
+  const A = audio.ctx = new (window.AudioContext || window.webkitAudioContext)();
+  audio.master = A.createGain(); audio.master.gain.value = audio.muted ? 0 : .8; audio.master.connect(A.destination);
+  audio.sfx = A.createGain(); audio.sfx.gain.value = 1; audio.sfx.connect(audio.master);
+  audio.bgm = A.createGain(); audio.bgm.gain.value = .42; audio.bgm.connect(audio.master);
+  for (const n of SND_FILES) fetch('audio/' + n + '.mp3').then(r => r.arrayBuffer()).then(ab => A.decodeAudioData(ab)).then(bf => {
+    audio.buf[n] = bf;
+    const d = bf.getChannelData(0); let i = 0; while (i < d.length && Math.abs(d[i]) < .02) i++;   // 앞쪽 무음 건너뛰기
+    audio.lead[n] = Math.max(0, i / bf.sampleRate - .005);
+    if (n === 'bgm') {                                   // 반복 이음매 딸깍 소리 방지: 앞뒤 30ms 페이드
+      const f = Math.round(bf.sampleRate * .03);
+      for (let c = 0; c < bf.numberOfChannels; c++) { const x = bf.getChannelData(c); for (let k = 0; k < f; k++) { const w = k / f; x[k] *= w; x[x.length - 1 - k] *= w; } }
+    }
+  }).catch(e => console.warn('소리 파일 불러오기 실패:', n, e));
+}
+function tone(f, dur, type = 'square', vol = .15, slide = null) {
+  const A = audio.ctx; if (!A) return; const t = A.currentTime;
+  const o = A.createOscillator(), g = A.createGain(); o.type = type; o.frequency.setValueAtTime(f, t);
+  if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0008, t + dur);
+  o.connect(g).connect(audio.sfx); o.start(t); o.stop(t + dur + .03);
+}
+function playBuf(n) {
+  const A = audio.ctx, bf = audio.buf[n]; if (!A || !bf) return false;
+  const o = SND_VOL[n], t = A.currentTime, len = o.len;
+  const s = A.createBufferSource(), g = A.createGain(); s.buffer = bf;
+  g.gain.setValueAtTime(o.v, t); g.gain.setValueAtTime(o.v, t + len * .7); g.gain.linearRampToValueAtTime(0, t + len);
+  s.connect(g).connect(audio.sfx); s.start(t, audio.lead[n] || 0, len + .02); return true;
+}
+const sfx = {
+  jump: () => playBuf('jump') || tone(360, .17, 'square', .09, 780),
+  coin: () => playBuf('coin') || tone(1320, .12, 'square', .07),
+  land: () => playBuf('land') || tone(150, .09, 'sine', .22, 70),
+  hit:  () => playBuf('hit')  || tone(220, .45, 'sawtooth', .16, 55),
+  duck: () => playBuf('duck') || tone(300, .07, 'triangle', .1, 180),
+};
+// BGM 은 <audio> 로 재생: file:// 로 열어도 되고, 첫 입력부터 인트로·대기·게임오버 화면까지 계속 흐름
+const bgmEl = new Audio('audio/bgm.mp3'); bgmEl.loop = true; bgmEl.preload = 'auto';
+function bgmVol() { bgmEl.volume = audio.muted ? 0 : .38; }
+function bgmPlay(on) { audio.wantBgm = on; bgmVol(); if (on) bgmEl.play().catch(() => {}); else bgmEl.pause(); }
+function bgmRestart() {}
+const icoSound = document.getElementById('icoSound');
+function drawSoundIcon() {
+  icoSound.innerHTML = '<path fill="#fff" d="M3 9h4l5-4v14l-5-4H3z"/>' + (audio.muted
+    ? '<path d="M16 9l5 6M21 9l-5 6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>'
+    : '<path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>');
+}
+function toggleMute() {
+  audio.muted = !audio.muted; localStorage.setItem(BEST_KEY + '.mute', audio.muted ? '1' : '0');
+  if (audio.master) audio.master.gain.value = audio.muted ? 0 : .8; bgmVol(); drawSoundIcon();
+}
+drawSoundIcon();
+
+/* ============ 게임 상태 ============ */
+const S = { mode: 'intro', introT: 0, speed: 0, dist: 0, coins: 0, best: +(localStorage.getItem(BEST_KEY) || 0), spawnIn: 14, shake: 0, overT: 0, newBest: false };
+const elDist = document.getElementById('dist'), elCoins = document.getElementById('coins');
+const panel = document.getElementById('panel'), card = document.getElementById('card');
+const pad4 = n => String(Math.floor(n)).padStart(4, '0');
+const KEYS = `<div class="keys">
+  <kbd>스페이스 · ↑</kbd><span>점프 (길게 누르면 더 높이)</span>
+  <kbd>↓</kbd><span>엎드리기 · 공중에서 빨리 내려오기</span>
+  <kbd>P · Esc</kbd><span>일시정지</span>
+  <kbd>M</kbd><span>소리 켜고 끄기</span></div>`;
+function showPanel(kind) {
+  panel.classList.toggle('light', kind === 'ready');
+  if (kind === 'ready') card.innerHTML = `<div class="readyRow"><div><h1>사막룡이의 여행</h1>
+    <p><kbd>스페이스 · ↑</kbd> 점프 &nbsp; <kbd>↓</kbd> 엎드리기 &nbsp; <kbd>P</kbd> 일시정지 &nbsp; <kbd>M</kbd> 소리</p></div>
+    <button class="btn" data-act="start">시작하기</button></div>`;
+  else if (kind === 'pause') card.innerHTML = `<h2 style="color:#2f9c74">일시정지</h2>${KEYS}<button class="btn" data-act="resume">계속하기</button>`;
+  else if (kind === 'over') card.innerHTML = `<h2>앗, 부딪혔어요</h2>
+    ${S.newBest ? '<div class="newbest">최고 기록 경신</div>' : ''}
+    <div class="stats"><div>거리<b>${Math.floor(S.dist)} m</b></div><div>코인<b>${S.coins}</b></div><div>최고 기록<b>${Math.floor(S.best)} m</b></div></div>
+    <button class="btn" data-act="restart">다시 하기</button><div class="hint">스페이스 또는 R 키로도 다시 시작</div>`;
+  panel.classList.add('show');
+}
+card.addEventListener('click', e => { const a = e.target.closest('[data-act]')?.dataset.act; if (a === 'start' || a === 'restart') startGame(); else if (a === 'resume') resume(); });
+
+function clearWorld() {
+  for (const o of obstacles) scene.remove(o.g); obstacles.length = 0;
+  for (const c of coins) scene.remove(c.g); coins.length = 0;
+}
+function startGame() {
+  initAudio(); clearWorld();
+  Object.assign(S, { mode: 'run', speed: 9, dist: 0, coins: 0, spawnIn: 10, shake: 0, newBest: false });
+  Object.assign(dino, { y: 0, vy: 0, grounded: true, ducking: false, holdJump: false, land: 0 });
+  dino.root.rotation.z = 0;
+  elCoins.textContent = '0'; panel.classList.remove('show'); document.getElementById('touch').classList.add('active');
+  bgmRestart(); bgmPlay(true);
+}
+function pause() { if (S.mode !== 'run') return; S.mode = 'pause'; bgmPlay(false); showPanel('pause'); }
+function resume() { if (S.mode !== 'pause') return; S.mode = 'run'; panel.classList.remove('show'); bgmPlay(true); clock.getDelta(); }
+function gameOver() {
+  S.mode = 'over'; S.overT = 0; S.shake = .35; sfx.hit();
+  dino.vy = 7; dino.grounded = false; dino.ducking = false;
+  if (S.dist > S.best) { S.best = S.dist; S.newBest = true; localStorage.setItem(BEST_KEY, String(Math.floor(S.best))); }
+  setTimeout(() => { if (S.mode === 'over') showPanel('over'); }, 650);
+}
+
+/* ============ 입력 ============ */
+function jumpPress() {
+  if (S.mode === 'intro') { endIntro(); return; }
+  if (S.mode === 'ready') { startGame(); return; }
+  if (S.mode === 'over') { if (S.overT > .65) startGame(); return; }
+  if (S.mode === 'pause') { resume(); return; }
+  dino.holdJump = true;
+  if (dino.grounded) { dino.vy = 15.5; dino.grounded = false; sfx.jump(); puff(DINO_X - .2, .05, 3); }
+}
+function jumpRelease() { dino.holdJump = false; }
+function duck(on) {
+  if (S.mode !== 'run') return;
+  if (on && !dino.ducking && dino.grounded) sfx.duck();
+  dino.ducking = on;
+}
+function firstGesture() { initAudio(); if (S.mode !== 'pause') bgmPlay(true); removeEventListener('pointerdown', firstGesture, true); removeEventListener('keydown', firstGesture, true); }
+addEventListener('pointerdown', firstGesture, true); addEventListener('keydown', firstGesture, true);
+addEventListener('keydown', e => {
+  const k = e.code;
+  if (['Space', 'ArrowUp', 'ArrowDown', 'KeyW', 'KeyS'].includes(k)) e.preventDefault();
+  if (e.repeat) return;
+  if (S.mode === 'intro') { endIntro(); return; }
+  if (k === 'Space' || k === 'ArrowUp' || k === 'KeyW') jumpPress();
+  else if (k === 'ArrowDown' || k === 'KeyS') duck(true);
+  else if (k === 'KeyP' || k === 'Escape') S.mode === 'run' ? pause() : resume();
+  else if (k === 'KeyM') toggleMute();
+  else if (k === 'KeyR' && S.mode === 'over' && S.overT > .65) startGame();
+  else if (k === 'Enter' && (S.mode === 'ready' || (S.mode === 'over' && S.overT > .65))) startGame();
+});
+addEventListener('keyup', e => {
+  if (['Space', 'ArrowUp', 'KeyW'].includes(e.code)) jumpRelease();
+  if (['ArrowDown', 'KeyS'].includes(e.code)) duck(false);
+});
+renderer.domElement.addEventListener('pointerdown', e => { e.preventDefault(); jumpPress(); });
+addEventListener('pointerup', () => jumpRelease());
+const tDuck = document.getElementById('tDuck'), tJump = document.getElementById('tJump');
+tDuck.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); tDuck.classList.add('on'); duck(true); });
+for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) tDuck.addEventListener(ev, () => { tDuck.classList.remove('on'); duck(false); });
+tJump.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); jumpPress(); });
+document.getElementById('btnPause').addEventListener('click', e => { e.stopPropagation(); S.mode === 'run' ? pause() : resume(); });
+document.getElementById('btnSound').addEventListener('click', e => { e.stopPropagation(); initAudio(); toggleMute(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+
+/* ============ 갱신 ============ */
+function dinoBoxes() {
+  const x = DINO_X, y = dino.y;
+  if (dino.ducking && dino.grounded) return [{ x0: x - .55, x1: x + 1.25, y0: y, y1: y + 1.32 }];
+  return [{ x0: x - .45, x1: x + .55, y0: y + .05, y1: y + 1.45 }, { x0: x - .3, x1: x + 1.05, y0: y + 1.4, y1: y + 2.4 }];
+}
+const hit = (a, b, m = .08) => a.x0 + m < b.x1 && a.x1 - m > b.x0 && a.y0 + m < b.y1 && a.y1 - m > b.y0;
+
+function updateDino(dt, t) {
+  const d = dino;
+  // 물리
+  if (!d.grounded) {
+    let g = 46;
+    if (d.vy > 0 && !d.holdJump) g *= 2.4;          // 짧게 누르면 낮은 점프
+    if (d.ducking && S.mode === 'run') g *= 3;       // 공중에서 ↓ = 빨리 내려오기
+    d.vy -= g * dt; d.y += d.vy * dt;
+    if (d.y <= 0) {
+      d.y = 0; d.vy = 0; d.grounded = true; d.land = 1;
+      if (S.mode === 'run') { sfx.land(); puff(DINO_X, .05, 4, true); }
+    }
+  }
+  d.root.position.y = d.y;
+  // 자세
+  const k = 1 - Math.exp(-dt * 16), kk = 1 - Math.exp(-dt * 30);
+  let kind = 'stand';
+  if (S.mode === 'over') kind = 'hurt';
+  else if (S.mode === 'run' && !d.grounded) kind = d.vy > 0 ? 'jumpUp' : 'jumpDown';
+  else if (S.mode === 'run') { d.phase += dt * (8 + S.speed * .55); kind = d.ducking ? 'duck' : 'run'; }
+  const P = poseTargets(kind, d.phase);
+  if (kind === 'stand') { P.uY = .5 + Math.sin(t * 3) * .015; P.aA = P.aB = .1 + Math.sin(t * 3) * .05; }
+  applyPose(d, P, t, k, kk);
+  if (d.glb) { // 부드럽게 따라가도록 코드 공룡에 적용된 현재 값을 읽어서 사용
+    applyPoseGLB(d.glb, { lA: d.legs[0].rotation.z, rA: d.legs[1].rotation.z, aA: d.arms[0].rotation.z, aB: d.arms[1].rotation.z,
+      uRot: d.upper.rotation.z, uY: d.upper.position.y, hRot: d.head.rotation.z });
+  }
+  // 착지 찌그러짐
+  d.land = Math.max(0, d.land - dt * 6);
+  const sq = Math.sin(d.land * Math.PI) * .18;
+  d.holder.scale.set(1 + sq, 1 - sq, 1 + sq * .5);
+  // 그림자
+  const sh = Math.max(.35, 1 - d.y * .22); d.shadow.scale.set(sh * (d.ducking && d.grounded ? 1.35 : 1), 1, sh * .55); d.shadow.position.x = DINO_X + (d.ducking && d.grounded ? .4 : .1);
+  mats.shadow.opacity = .22;
+  // 먼지
+  if (S.mode === 'run' && d.grounded) { d.dustT -= dt; if (d.dustT <= 0) { d.dustT = .11; puff(DINO_X - .45, .05); } }
+}
+
+function spawn() {
+  const dd = S.dist, r = Math.random(); let o;
+  if (dd > 260 && r < .2) o = makePtero(pick(['low', 'mid', 'mid', 'high']));
+  else if (dd > 110 && r < .32) o = makeTumble();
+  else if (r < .48) o = makeRock();
+  else o = makeCactus(pick(dd > 80 ? ['small', 'tall', 'pair'] : ['small', 'small', 'tall']));
+  o.x = VIEW_W / 2 + 3; o.g.position.x = o.x; castAll(o.g); scene.add(o.g); obstacles.push(o);
+  if (o.type === 'cactus' || o.type === 'rock') { if (Math.random() < .42) coinArc(o.x, o.y1); else if (Math.random() < .3) coinRow(o.x + 4.5); }
+  else if (o.type === 'ptero' && o.y0 > 2) { if (Math.random() < .5) coinRow(o.x - 1.5); }
+  S.spawnIn = S.speed * .85 + rand(5, 5 + S.speed * .9);
+}
+
+function update(dt, t) {
+  const run = S.mode === 'run';
+  if (S.mode === 'pause') return;
+  if (S.mode === 'over') S.overT += dt;
+  if (run) {
+    S.speed = 9 + Math.min(11, S.dist / 80);
+    S.dist += S.speed * dt;
+    S.spawnIn -= S.speed * dt; if (S.spawnIn <= 0) spawn();
+    elDist.textContent = pad4(S.dist);
+  }
+  const v = run ? S.speed : 0;
+  // 땅
+  for (const s of segments) { s.position.x -= v * dt; if (s.position.x < SEG_LEFT - SEG_W) s.position.x += SEG_N * SEG_W; }
+  // 배경
+  for (const L of layers) for (const o of L.items) {
+    o.position.x -= (v * L.factor + (o.userData.drift || 0)) * dt;
+    if (o.position.x < -L.span / 2) o.position.x += L.span;
+  }
+  // 장애물
+  for (let i = obstacles.length - 1; i >= 0; i--) {
+    const o = obstacles[i];
+    if (run) o.x -= (S.speed + o.extra) * dt;
+    o.g.position.x = o.x;
+    if (o.type === 'tumble') {
+      const b = Math.abs(Math.sin(t * 5.5 + o.ph)); o.g.position.y = o.r + b * .75; o.y0 = o.g.position.y - o.r; o.y1 = o.g.position.y + o.r;
+      if (run) o.ball.rotation.z += (S.speed + o.extra) * dt / o.r;
+    } else if (o.type === 'ptero') {
+      o.g.position.y = o.baseY + Math.sin(t * 3 + o.ph) * .08;
+      for (const w of o.wings) w.w.rotation.x = w.s * Math.sin(t * 11 + o.ph) * .75;
+    }
+    if (o.x < -VIEW_W / 2 - 4) { scene.remove(o.g); obstacles.splice(i, 1); continue; }
+    if (run) { const ob = { x0: o.x - o.hw, x1: o.x + o.hw, y0: o.y0, y1: o.y1 }; if (dinoBoxes().some(b => hit(b, ob))) gameOver(); }
+  }
+  // 코인
+  const boxes = dinoBoxes();
+  for (let i = coins.length - 1; i >= 0; i--) {
+    const c = coins[i];
+    if (run) c.x -= S.speed * dt;
+    c.t += dt; c.g.position.x = c.x; c.g.rotation.y = c.t * 3; c.g.position.y = c.y + Math.sin(c.t * 4) * .05;
+    if (c.x < -VIEW_W / 2 - 2) { scene.remove(c.g); coins.splice(i, 1); continue; }
+    if (run && boxes.some(b => c.x > b.x0 - .3 && c.x < b.x1 + .3 && c.y > b.y0 - .3 && c.y < b.y1 + .3)) {
+      scene.remove(c.g); coins.splice(i, 1); S.coins++; elCoins.textContent = S.coins; sfx.coin();
+    }
+  }
+  updateDino(dt, t);
+  // 먼지
+  for (const d of dusts) {
+    if (d.life <= 0) continue;
+    d.life -= dt; if (d.life <= 0) { d.m.visible = false; continue; }
+    const p = 1 - d.life / d.max; d.x += (d.vx - v * .5) * dt; d.y += d.vy * dt * (1 - p);
+    d.m.position.x = d.x; d.m.position.y = d.y; d.m.scale.setScalar(d.s * (1 + p * 1.6)); d.m.material.opacity = .9 * (1 - p);
+  }
+  // 카메라
+  let cx = 0, zoom = 1;
+  if (S.mode === 'intro') {
+    S.introT += dt; const it = S.introT;
+    const e = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
+    const u = e((it - 1.2) / 3.4);
+    cx = 15 * (1 - u); zoom = .55 + .45 * u;
+    introEl.style.opacity = it < .3 ? it / .3 : it < 3.4 ? 1 : Math.max(0, 1 - (it - 3.4) / .6);
+    if (it > 5) endIntro();
+  }
+  let sx = 0, sy = 0; if (S.shake > 0) { S.shake -= dt; const a = S.shake * .5; sx = rand(-a, a); sy = rand(-a, a); }
+  placeCamera(cx + sx, zoom, sy);
+}
+
+/* ============ 화면 크기 (16:9 고정, 남는 곳은 레터박스) ============ */
+function resize() {
+  let w = innerWidth, h = w * 9 / 16; if (h > innerHeight) { h = innerHeight; w = h * 16 / 9; }
+  stage.style.width = w + 'px'; stage.style.height = h + 'px'; stage.style.setProperty('--u', (w / 100) + 'px');
+  renderer.setSize(w, h, false);
+}
+addEventListener('resize', resize); resize();
+
+function placeCamera(cx, zoom, dy = 0) {
+  const cy = CAM_CY / zoom;                       // 줌이 바뀌어도 지면선이 화면 같은 높이에 오도록
+  if (camera.zoom !== zoom) { camera.zoom = zoom; camera.updateProjectionMatrix(); }
+  camera.position.set(cx, cy + 60 * TAN + dy, 60); camera.lookAt(cx, cy + dy, 0);
+  // 원근 카메라: z=0 평면에서 보이는 높이가 직교 카메라와 같도록 거리 계산
+  const D = (VIEW_H / zoom) / (2 * Math.tan(THREE.MathUtils.degToRad(pcam.fov / 2)));
+  pcam.position.set(cx, cy + dy + D * Math.sin(PITCH), D * Math.cos(PITCH)); pcam.lookAt(cx, cy + dy, 0);
+  sun.position.set(cx - 6, 12, 9); sun.target.position.set(cx, 0, 0);
+}
+// 인트로: 앞으로 달릴 맵을 멀리서 한 번 보여 준 뒤 공룡 쪽으로 다가옴
+const introEl = document.getElementById('intro');
+function startIntro() {
+  S.mode = 'intro'; S.introT = 0; panel.classList.remove('show');
+  const c1 = makeCactus('tall'), r1 = makeRock(), p1 = makePtero('mid'), t1 = makeTumble(), c2 = makeCactus('pair');
+  [[c1, 4], [r1, 10], [c2, 16], [p1, 21], [t1, 27]].forEach(([o, x]) => { o.x = x; o.g.position.x = x; castAll(o.g); scene.add(o.g); obstacles.push(o); });
+  coinArc(4, c1.y1); coinRow(12.5);
+}
+function endIntro() {
+  if (S.mode !== 'intro') return;
+  S.mode = 'ready'; introEl.style.opacity = 0; placeCamera(0, 1); showPanel('ready');
+}
+loadDinoModel('models/dino3.glb', g => { dino.glb = g; dino.holder.visible = false; dino.root.add(g.wrap); });
+function draw() { renderer.clear(); renderer.render(bgScene, camera); renderer.clearDepth(); renderer.render(scene, pcam); }
+const clock = new THREE.Clock();
+let T = 0;
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 1 / 30); T += dt;
+  update(dt, T);
+  draw();
+});
+startIntro();
+window.__game = { audio, sfx, bgmEl, S, dino, obstacles, coins, renderer, startGame, update, scene, camera, buildDino, poseTargets, applyPose, endIntro, mats, draw, pcam, bgScene, loadDinoModel, applyPoseGLB };
+</script>
+</body>
+</html>
