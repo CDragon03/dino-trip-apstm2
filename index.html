@@ -46,6 +46,29 @@
     background:repeating-linear-gradient(-12deg,rgba(255,236,200,0) 0 calc(var(--u)*6),rgba(255,236,200,.35) calc(var(--u)*6.3) calc(var(--u)*6.6),rgba(255,236,200,0) calc(var(--u)*7) calc(var(--u)*13)),
       linear-gradient(rgba(232,190,130,.55),rgba(226,170,110,.35));background-size:calc(var(--u)*80) 100%,100% 100%;animation:wind 1.1s linear infinite}
   @keyframes wind{to{background-position:calc(var(--u)*-80) 0,0 0}}
+  .ammo{display:flex;gap:calc(var(--u)*.35);align-items:center;margin-right:calc(var(--u)*.6)}
+  .ammo i{width:calc(var(--u)*1.25);height:calc(var(--u)*1.7);background:#9ee8ff;border:calc(var(--u)*.22) solid #fff;
+    border-radius:50% 50% 50% 50% / 62% 62% 38% 38%;opacity:.28;box-shadow:0 calc(var(--u)*.15) 0 rgba(30,70,100,.3)}
+  .ammo i.on{opacity:1}
+  .map{display:flex;align-items:flex-start;justify-content:center;gap:0;margin-top:calc(var(--u)*1.4)}
+  .map .node{width:calc(var(--u)*11);text-align:center;position:relative}
+  .map .node::before{content:'';position:absolute;top:calc(var(--u)*2.1);left:-50%;width:100%;border-top:calc(var(--u)*.35) dashed #d8bf9c;z-index:0}
+  .map .node:first-child::before{display:none}
+  .map .dot{position:relative;z-index:1;width:calc(var(--u)*4.2);height:calc(var(--u)*4.2);margin:0 auto;border-radius:50%;display:grid;place-items:center;
+    color:#fff;font-size:calc(var(--u)*1.9);border:calc(var(--u)*.35) solid #fff;box-shadow:0 calc(var(--u)*.3) 0 rgba(0,0,0,.15)}
+  .map .node.done .dot{filter:saturate(.5) brightness(1.05)}
+  .map .node.now .dot{transform:scale(1.18);box-shadow:0 0 0 calc(var(--u)*.45) #ffd34d,0 calc(var(--u)*.3) 0 rgba(0,0,0,.15)}
+  .map .nm{display:block;margin-top:calc(var(--u)*.7);font-size:calc(var(--u)*1.45);color:#3d2b1f}
+  .map .ds{display:block;margin-top:calc(var(--u)*.3);font-size:calc(var(--u)*1.1);color:#8a6f5a;line-height:1.3;padding:0 calc(var(--u)*.4)}
+  .map .me{position:absolute;top:calc(var(--u)*-2.6);left:50%;transform:translateX(-50%);z-index:2;background:#5fcf9f;color:#fff;
+    font-size:calc(var(--u)*1.1);padding:calc(var(--u)*.25) calc(var(--u)*.7);border-radius:calc(var(--u)*.8);white-space:nowrap}
+  .restHead{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--u)*3)}
+  .restHead h2{margin:0;color:#2f9c74}
+  .restHead p{margin:calc(var(--u)*.4) 0 0;font-size:calc(var(--u)*1.5);color:#6b4330}
+  .panel.top{place-items:start center;padding-top:calc(var(--u)*7.5);background:transparent}
+  .panel.top .map .ds{display:none}
+  .panel.top .map{margin-top:calc(var(--u)*.6)}
+  .panel.top .hint{display:none}
   .panel{position:absolute;inset:0;display:none;place-items:center;background:rgba(32,44,66,.30)}
   .panel.show{display:grid}
   .panel.light{background:transparent;place-items:start center;padding-top:calc(var(--u)*8.5);box-sizing:border-box}
@@ -97,6 +120,7 @@
     </div>
     <div class="stageBar"><div id="stageName">1단계 · 모래 언덕</div><div class="pips" id="pips"></div></div>
     <div class="right">
+      <div class="ammo" id="ammo"><i></i><i></i><i></i></div>
       <div class="coinIcon"><svg viewBox="0 0 24 24"><path fill="#f29a0e" d="M12 1.8l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.9l-6.4 3.5 1.4-7.1-5.3-5 7.2-.9z"/></svg></div>
       <span id="coins">0</span>
       <button class="iconBtn" id="btnSound" aria-label="소리 켜기/끄기"><svg id="icoSound" viewBox="0 0 24 24"></svg></button>
@@ -105,6 +129,7 @@
   </div>
   <div class="touch" id="touch">
     <button id="tDuck">엎드리기</button>
+    <button id="tSpit">침</button>
     <button id="tJump">점프</button>
   </div>
   <div id="banner"><small id="bnSmall"></small><b id="bnBig"></b><span id="bnSub"></span></div>
@@ -123,7 +148,9 @@ const VIEW_H = 10, VIEW_W = VIEW_H * 16 / 9;          // 16:9 고정 화면 (월
 const PITCH = THREE.MathUtils.degToRad(7);             // 살짝 내려다보는 측면 카메라
 const TAN = Math.tan(PITCH);
 const CAM_CY = 2.75;
-const DINO_X = -5.4;
+const ZOOM = 0.8;                                       // 놀이 화면 줌(1보다 작을수록 넓게 보임)
+const VIEW_R = VIEW_W / 2 / ZOOM;                      // 놀이 화면 오른쪽 끝(월드 x)
+const DINO_X = -6.6;
 const BEST_KEY = 'desertDinoRunner.best';
 const yFor = (s, z) => s + z * TAN;                    // 깊이 z 에서 지면선 기준 화면 높이 s 에 놓이는 y
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -358,6 +385,20 @@ function loadDinoModel(url, onDone) {
       }
       p.needsUpdate = true; o.geometry.computeVertexNormals(); o.geometry.computeBoundingBox(); o.geometry.computeBoundingSphere();
     });
+    if (!oldModel) {
+      // 만화풍 3단 음영 + 진한 초록 외곽선(울퉁불퉁한 표면을 덜 보이게)
+      const grad = new THREE.DataTexture(new Uint8Array([150, 150, 150, 255, 215, 215, 215, 255, 255, 255, 255, 255]), 3, 1);
+      grad.minFilter = grad.magFilter = THREE.NearestFilter; grad.needsUpdate = true;
+      const skinned = []; model.traverse(o => { if (o.isSkinnedMesh) skinned.push(o); });
+      for (const o of skinned) {
+        const old = o.material;
+        o.material = new THREE.MeshToonMaterial({ map: old.map, color: new THREE.Color(.9, 1, .93), gradientMap: grad });
+        const om = new THREE.MeshBasicMaterial({ color: 0x1f5c47, side: THREE.BackSide });
+        om.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  transformed += normal * 0.012;'); };
+        const ol = new THREE.SkinnedMesh(o.geometry, om); ol.bind(o.skeleton, o.bindMatrix); ol.frustumCulled = false;
+        ol.position.copy(o.position); ol.quaternion.copy(o.quaternion); ol.scale.copy(o.scale); o.parent.add(ol);
+      }
+    }
     model.updateMatrixWorld(true);
     const bones = {}; model.traverse(o => { if (o.isBone) bones[o.name] = o; });
     // 뼈마다: 쉴 때 자세 + 부모 좌표에서 본 '옆으로 도는 축'(모델 X축)
@@ -401,7 +442,7 @@ function applyPoseGLB(g, P) {
 }
 
 /* ============ 지형: 땅 블록 ============ */
-const SEG_W = 4, SEG_N = Math.ceil(VIEW_W * 2.4 / SEG_W) + 3, SEG_LEFT = -VIEW_W * 1.2;
+const SEG_W = 2, SEG_N = Math.ceil(VIEW_W * 3.6 / SEG_W) + 3, SEG_LEFT = -VIEW_W * 1.2;
 function groundGeo(seed) {
   const g = new THREE.BoxGeometry(SEG_W, 9, 6, 4, 6, 1), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {
@@ -430,9 +471,9 @@ for (let i = 0; i < SEG_N; i++) {
   const lip = mesh(lipGeo, mats.lip); lip.position.set(0, -0.45, 3.12); s.add(lip);
   // 땅 위 소품(뒤쪽)
   for (let k = 0; k < 2; k++) {
-    if (Math.random() < .55) { const p = mesh(G.pebble, mats.pebble); p.position.set(rand(-1.8, 1.8), 0.05, rand(-2.4, -1.2)); p.scale.setScalar(rand(.6, 1.2)); p.rotation.y = rand(0, 3); s.add(p); }
+    if (Math.random() < .3) { const p = mesh(G.pebble, mats.pebble); p.position.set(rand(-.8, .8), 0.05, rand(-2.4, -1.2)); p.scale.setScalar(rand(.6, 1.2)); p.rotation.y = rand(0, 3); s.add(p); }
   }
-  if (Math.random() < .4) s.add(makeGrass(rand(-1.5, 1.5), -1.8, rand(.7, 1)));
+  if (Math.random() < .2) s.add(makeGrass(rand(-.7, .7), -1.8, rand(.7, 1)));
   s.position.x = SEG_LEFT + i * SEG_W; scene.add(s); segments.push(s);
 }
 function makeGrass(x, z, sc = 1) {
@@ -587,6 +628,30 @@ function tickBanner(dt) {
   bannerEl.style.opacity = (t < .3 ? t / .3 : BANNER.t < .5 ? Math.max(0, BANNER.t / .5) : 1).toFixed(3);
   bannerEl.style.transform = 'translateY(' + ((1 - Math.min(1, t / .3)) * -12).toFixed(1) + 'px)';
 }
+const REST_STOP = 1.3;                                 // 쉼터 도착까지 감속 시간(초)
+function startRest(i) {
+  S.mode = 'rest'; S.restT = 0; S.restV = S.speed; S.restTo = i; S.dist = i * STAGE_LEN;
+  // 앞에 남은 장애물·지형은 치움
+  for (let j = obstacles.length - 1; j >= 0; j--) { const o = obstacles[j]; if (o.x > DINO_X + 1) { puff(o.x, o.y1, 2); scene.remove(o.g); obstacles.splice(j, 1); } }
+  for (let j = terrain.length - 1; j >= 0; j--) { const t = terrain[j]; if (t.x0 > DINO_X + 1) { if (t.g) scene.remove(t.g); terrain.splice(j, 1); } }
+  dino.ducking = false;
+  const stopAt = DINO_X + 3.2, travel = S.restV * REST_STOP / 2;
+  const oa = makeOasis(); addTerrain({ type: 'decor', x0: stopAt + travel - 1, x1: stopAt + travel + 1, top: -Infinity, g: oa });
+  const done = i - 1, k = done % STAGES.length, lap = Math.floor(done / STAGES.length);
+  S.restShown = false;
+}
+function leaveRest() {
+  if (S.mode !== 'rest') return;
+  panel.classList.remove('show'); S.mode = 'run'; S.stageCoins0 = S.coins;
+  enterStage(S.restTo);
+}
+function mapHTML(cur, doneUpTo) {
+  return '<div class="map">' + STAGES.map((st, j) => {
+    const cls = j < doneUpTo ? 'done' : j === cur ? 'now' : '';
+    return `<div class="node ${cls}">${j === cur ? '<span class="me">사막룡이</span>' : ''}<div class="dot" style="background:${st.pal.mesaN}">${j + 1}</div>
+      <span class="nm">${st.name}</span><span class="ds">${st.sub}</span></div>`;
+  }).join('') + '</div>';
+}
 function enterStage(i) {
   S.stage = i;
   const d = stageDef(i), k = i % STAGES.length, lap = Math.floor(i / STAGES.length);
@@ -597,7 +662,7 @@ function enterStage(i) {
   } else showBanner((lap ? (lap + 1) + '바퀴 · ' : '') + (k + 1) + '단계', d.name, d.sub);
   // 단계가 바뀌면 잠깐 숨 돌릴 틈 + 축하 코인
   S.spawnIn = Math.max(S.spawnIn, S.speed * 2.2);
-  coinArc(VIEW_W / 2 + 6, 1.2);
+  coinArc(VIEW_R + 6, 1.2);
 }
 
 /* ============ 장애물 ============ */
@@ -718,6 +783,7 @@ const sfx = {
   land: () => playBuf('land') || tone(150, .09, 'sine', .22, 70),
   hit:  () => playBuf('hit')  || tone(220, .45, 'sawtooth', .16, 55),
   duck: () => playBuf('duck') || tone(300, .07, 'triangle', .1, 180),
+  spit: () => { tone(820, .09, 'triangle', .14, 320); setTimeout(() => tone(1200, .05, 'sine', .06), 40); },
 };
 // BGM 은 <audio> 로 재생: file:// 로 열어도 되고, 첫 입력부터 인트로·대기·게임오버 화면까지 계속 흐름
 const bgmEl = new Audio('audio/bgm.mp3'); bgmEl.loop = true; bgmEl.preload = 'auto';
@@ -744,40 +810,52 @@ const pad4 = n => String(Math.floor(n)).padStart(4, '0');
 const KEYS = `<div class="keys">
   <kbd>스페이스 · ↑</kbd><span>점프 (길게 누르면 더 높이)</span>
   <kbd>↓</kbd><span>엎드리기 · 공중에서 빨리 내려오기</span>
+  <kbd>Z · X</kbd><span>침 뱉기 (익룡·회전초를 맞히면 코인 3개)</span>
   <kbd>P · Esc</kbd><span>일시정지</span>
   <kbd>M</kbd><span>소리 켜고 끄기</span></div>`;
 function showPanel(kind) {
-  panel.classList.toggle('light', kind === 'ready');
+  panel.classList.toggle('light', kind === 'ready' || kind === 'rest'); panel.classList.toggle('top', kind === 'rest');
   if (kind === 'ready') card.innerHTML = `<div class="readyRow"><div><h1>사막룡이의 여행</h1>
-    <p><kbd>스페이스 · ↑</kbd> 점프 &nbsp; <kbd>↓</kbd> 엎드리기 &nbsp; <kbd>P</kbd> 일시정지 &nbsp; <kbd>M</kbd> 소리</p></div>
-    <button class="btn" data-act="start">시작하기</button></div>`;
+    <p><kbd>스페이스 · ↑</kbd> 점프 &nbsp; <kbd>↓</kbd> 엎드리기 &nbsp; <kbd>Z</kbd> 침 뱉기 &nbsp; <kbd>P</kbd> 일시정지 &nbsp; <kbd>M</kbd> 소리</p></div>
+    <button class="btn" data-act="start">시작하기</button></div>${mapHTML(0, 0)}`;
+  else if (kind === 'rest') {
+    const done = S.restTo - 1, k = done % STAGES.length, nk = S.restTo % STAGES.length, lap = Math.floor(S.restTo / STAGES.length);
+    card.innerHTML = `<div class="restHead"><div><h2>${k + 1}단계 ${STAGES[k].name} 통과!</h2>
+      <p>오아시스에서 잠깐 쉬어 가요. 이번 단계 코인 ${S.coins - (S.stageCoins0 || 0)}개 · 모은 코인 ${S.coins}개</p></div>
+      <button class="btn" data-act="go">${nk === 0 ? (lap + 1) + '바퀴째 출발' : (nk + 1) + '단계로 출발'}</button></div>
+      ${mapHTML(nk, nk === 0 ? 0 : nk)}<div class="hint">스페이스 또는 Enter 로 출발</div>`;
+  }
   else if (kind === 'pause') card.innerHTML = `<h2 style="color:#2f9c74">일시정지</h2>${KEYS}<button class="btn" data-act="resume">계속하기</button>`;
-  else if (kind === 'over') card.innerHTML = `<h2>앗, 부딪혔어요</h2>
+  else if (kind === 'over') card.innerHTML = `<h2>${S.fell ? '앗, 구덩이에 빠졌어요' : '앗, 부딪혔어요'}</h2>
     ${S.newBest ? '<div class="newbest">최고 기록 경신</div>' : ''}
     <div class="stats"><div>도착<b>${(Math.floor(stageOf(S.dist) / STAGES.length) ? (Math.floor(stageOf(S.dist) / STAGES.length) + 1) + '바퀴 ' : '') + (stageOf(S.dist) % STAGES.length + 1)}단계</b></div><div>거리<b>${Math.floor(S.dist)} m</b></div><div>코인<b>${S.coins}</b></div><div>최고 기록<b>${Math.floor(S.best)} m</b></div></div>
     <button class="btn" data-act="restart">다시 하기</button><div class="hint">스페이스 또는 R 키로도 다시 시작</div>`;
   panel.classList.add('show');
 }
-card.addEventListener('click', e => { const a = e.target.closest('[data-act]')?.dataset.act; if (a === 'start' || a === 'restart') startGame(); else if (a === 'resume') resume(); });
+card.addEventListener('click', e => { const a = e.target.closest('[data-act]')?.dataset.act; if (a === 'start' || a === 'restart') startGame(); else if (a === 'resume') resume(); else if (a === 'go') leaveRest(); });
 
 function clearWorld() {
   for (const o of obstacles) scene.remove(o.g); obstacles.length = 0;
   for (const c of coins) scene.remove(c.g); coins.length = 0;
+  for (const t of terrain) if (t.g) scene.remove(t.g); terrain.length = 0;
+  for (const p of spits) scene.remove(p.m); spits.length = 0;
+  for (const sg of segments) sg.visible = true;
 }
 function startGame() {
   initAudio(); clearWorld();
-  Object.assign(S, { mode: 'run', speed: 9, dist: 0, coins: 0, spawnIn: 10, shake: 0, newBest: false, stage: 0 });
+  Object.assign(S, { mode: 'run', speed: 9, dist: 0, coins: 0, spawnIn: 10, shake: 0, newBest: false, stage: 0, ammo: AMMO_MAX, ammoT: 0, fell: false, stageCoins0: 0 });
+  drawAmmo();
   setStagePalette(0, true); BANNER.t = 0; drawStageBar();
-  Object.assign(dino, { y: 0, vy: 0, grounded: true, ducking: false, holdJump: false, land: 0 });
+  Object.assign(dino, { y: 0, vy: 0, grounded: true, ducking: false, holdJump: false, land: 0, coyote: 0, spitT: 0 });
   dino.root.rotation.z = 0;
   elCoins.textContent = '0'; panel.classList.remove('show'); document.getElementById('touch').classList.add('active');
   bgmRestart(); bgmPlay(true);
 }
 function pause() { if (S.mode !== 'run') return; S.mode = 'pause'; bgmPlay(false); showPanel('pause'); }
 function resume() { if (S.mode !== 'pause') return; S.mode = 'run'; panel.classList.remove('show'); bgmPlay(true); clock.getDelta(); }
-function gameOver() {
-  S.mode = 'over'; S.overT = 0; S.shake = .35; sfx.hit();
-  dino.vy = 7; dino.grounded = false; dino.ducking = false;
+function gameOver(fell = false) {
+  S.mode = 'over'; S.overT = 0; S.shake = .35; sfx.hit(); S.fell = fell;
+  if (!fell) dino.vy = 7; dino.grounded = false; dino.ducking = false;
   if (S.dist > S.best) { S.best = S.dist; S.newBest = true; localStorage.setItem(BEST_KEY, String(Math.floor(S.best))); }
   setTimeout(() => { if (S.mode === 'over') showPanel('over'); }, 650);
 }
@@ -788,8 +866,9 @@ function jumpPress() {
   if (S.mode === 'ready') { startGame(); return; }
   if (S.mode === 'over') { if (S.overT > .65) startGame(); return; }
   if (S.mode === 'pause') { resume(); return; }
+  if (S.mode === 'rest') { if (S.restT > REST_STOP + .8) leaveRest(); return; }
   dino.holdJump = true;
-  if (dino.grounded) { dino.vy = 15.5; dino.grounded = false; sfx.jump(); puff(DINO_X - .2, .05, 3); }
+  if (dino.grounded || dino.coyote > 0) { dino.vy = 15.5; dino.grounded = false; dino.coyote = 0; sfx.jump(); puff(DINO_X - .2, dino.y + .05, 3); }
 }
 function jumpRelease() { dino.holdJump = false; }
 function duck(on) {
@@ -801,15 +880,17 @@ function firstGesture() { initAudio(); if (S.mode !== 'pause') bgmPlay(true); re
 addEventListener('pointerdown', firstGesture, true); addEventListener('keydown', firstGesture, true);
 addEventListener('keydown', e => {
   const k = e.code;
-  if (['Space', 'ArrowUp', 'ArrowDown', 'KeyW', 'KeyS'].includes(k)) e.preventDefault();
+  if (['Space', 'ArrowUp', 'ArrowDown', 'KeyW', 'KeyS', 'KeyZ', 'KeyX'].includes(k)) e.preventDefault();
   if (e.repeat) return;
   if (S.mode === 'intro') { endIntro(); return; }
   if (k === 'Space' || k === 'ArrowUp' || k === 'KeyW') jumpPress();
   else if (k === 'ArrowDown' || k === 'KeyS') duck(true);
+  else if (k === 'KeyZ' || k === 'KeyX') spit();
   else if (k === 'KeyP' || k === 'Escape') S.mode === 'run' ? pause() : resume();
   else if (k === 'KeyM') toggleMute();
   else if (k === 'KeyR' && S.mode === 'over' && S.overT > .65) startGame();
   else if (k === 'Enter' && (S.mode === 'ready' || (S.mode === 'over' && S.overT > .65))) startGame();
+  else if (k === 'Enter' && S.mode === 'rest' && S.restT > REST_STOP + .8) leaveRest();
 });
 addEventListener('keyup', e => {
   if (['Space', 'ArrowUp', 'KeyW'].includes(e.code)) jumpRelease();
@@ -821,6 +902,7 @@ const tDuck = document.getElementById('tDuck'), tJump = document.getElementById(
 tDuck.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); tDuck.classList.add('on'); duck(true); });
 for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) tDuck.addEventListener(ev, () => { tDuck.classList.remove('on'); duck(false); });
 tJump.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); jumpPress(); });
+document.getElementById('tSpit').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); spit(); });
 document.getElementById('btnPause').addEventListener('click', e => { e.stopPropagation(); S.mode === 'run' ? pause() : resume(); });
 document.getElementById('btnSound').addEventListener('click', e => { e.stopPropagation(); initAudio(); toggleMute(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
@@ -835,26 +917,52 @@ const hit = (a, b, m = .08) => a.x0 + m < b.x1 && a.x1 - m > b.x0 && a.y0 + m < 
 
 function updateDino(dt, t) {
   const d = dino;
-  // 물리
+  // 물리 (지형: 계단 바위·발판·구덩이)
+  const prevY = d.y;
+  if (d.grounded) {
+    const sup = supportAt(d.y);
+    if (sup < d.y - .01) { d.grounded = false; d.vy = 0; d.coyote = .09; }   // 끝에서 떨어짐 (잠깐은 점프 허용)
+  } else d.coyote = Math.max(0, (d.coyote || 0) - dt);
   if (!d.grounded) {
     let g = 46;
     if (d.vy > 0 && !d.holdJump) g *= 2.4;          // 짧게 누르면 낮은 점프
     if (d.ducking && S.mode === 'run') g *= 3;       // 공중에서 ↓ = 빨리 내려오기
     d.vy -= g * dt; d.y += d.vy * dt;
-    if (d.y <= 0) {
-      d.y = 0; d.vy = 0; d.grounded = true; d.land = 1;
-      if (S.mode === 'run') { sfx.land(); puff(DINO_X, .05, 4, true); }
+    if (d.vy <= 0) {
+      const sup = supportAt(Math.max(prevY, d.y + .3));
+      if (d.y <= sup) {
+        d.y = sup; d.vy = 0; d.grounded = true; d.land = 1; d.coyote = 0;
+        if (S.mode === 'run') { sfx.land(); puff(DINO_X, sup + .05, 4, true); }
+      }
     }
+    if (d.y < -1.6 && S.mode === 'run') gameOver(true);
+    if (d.y < -14) { d.y = -14; d.vy = 0; }
   }
-  d.root.position.y = d.y;
+  // 춤 (쉼터)
+  let danceY = 0;
+  if (S.mode === 'rest' && S.restT > REST_STOP && d.grounded) {
+    const b = (S.restT - REST_STOP) * 2.4;
+    danceY = Math.abs(Math.sin(b * Math.PI)) * .45;
+    const spin = (b % 4) > 3 ? ((b % 1)) * Math.PI * 2 : 0;
+    d.root.rotation.y = -0.32 + spin;
+  } else d.root.rotation.y = -0.32;
+  d.root.position.y = d.y + danceY;
   // 자세
   const k = 1 - Math.exp(-dt * 16), kk = 1 - Math.exp(-dt * 30);
   let kind = 'stand';
   if (S.mode === 'over') kind = 'hurt';
   else if (S.mode === 'run' && !d.grounded) kind = d.vy > 0 ? 'jumpUp' : 'jumpDown';
   else if (S.mode === 'run') { d.phase += dt * (8 + S.speed * .55); kind = d.ducking ? 'duck' : 'run'; }
+  else if (S.mode === 'rest' && !d.grounded) kind = d.vy > 0 ? 'jumpUp' : 'jumpDown';
+  else if (S.mode === 'rest' && S.restT < REST_STOP) { d.phase += dt * (8 + S.restV * .55); kind = 'run'; }
   const P = poseTargets(kind, d.phase);
-  if (kind === 'stand') { P.uY = .5 + Math.sin(t * 3) * .015; P.aA = P.aB = .1 + Math.sin(t * 3) * .05; }
+  if (S.mode === 'rest' && S.restT >= REST_STOP && d.grounded) {          // 춤: 팔 번갈아 들기, 몸 흔들기
+    const b = (S.restT - REST_STOP) * 2.4 * Math.PI;
+    Object.assign(P, { aA: -2.3 + Math.sin(b) * .5, aB: -2.3 - Math.sin(b) * .5, uRot: Math.sin(b) * .16, hRot: Math.sin(b * .5) * .2,
+      lA: Math.max(0, Math.sin(b)) * .5, rA: -Math.max(0, -Math.sin(b)) * .5, uY: .5 + Math.abs(Math.sin(b)) * .05 });
+  }
+  if (d.spitT > 0) { d.spitT -= dt; P.hRot -= .35; }
+  if (kind === 'stand' && S.mode !== 'rest') { P.uY = .5 + Math.sin(t * 3) * .015; P.aA = P.aB = .1 + Math.sin(t * 3) * .05; }
   applyPose(d, P, t, k, kk);
   if (d.glb) { // 부드럽게 따라가도록 코드 공룡에 적용된 현재 값을 읽어서 사용
     applyPoseGLB(d.glb, { lA: d.legs[0].rotation.z, rA: d.legs[1].rotation.z, aA: d.arms[0].rotation.z, aB: d.arms[1].rotation.z,
@@ -865,10 +973,104 @@ function updateDino(dt, t) {
   const sq = Math.sin(d.land * Math.PI) * .18;
   d.holder.scale.set(1 + sq, 1 - sq, 1 + sq * .5);
   // 그림자
-  const sh = Math.max(.35, 1 - d.y * .22); d.shadow.scale.set(sh * (d.ducking && d.grounded ? 1.35 : 1), 1, sh * .55); d.shadow.position.x = DINO_X + (d.ducking && d.grounded ? .4 : .1);
+  const gy = supportAt(d.y); d.shadow.visible = gy > -1;
+  const sh = Math.max(.35, 1 - (d.y - Math.max(gy, 0)) * .22); d.shadow.scale.set(sh * (d.ducking && d.grounded ? 1.35 : 1), 1, sh * .55); d.shadow.position.x = DINO_X + (d.ducking && d.grounded ? .4 : .1);
+  d.shadow.position.y = Math.max(gy, 0) + .02;
   mats.shadow.opacity = .22;
   // 먼지
-  if (S.mode === 'run' && d.grounded) { d.dustT -= dt; if (d.dustT <= 0) { d.dustT = .11; puff(DINO_X - .45, .05); } }
+  if (S.mode === 'run' && d.grounded) { d.dustT -= dt; if (d.dustT <= 0) { d.dustT = .11; puff(DINO_X - .45, d.y + .05); } }
+}
+
+/* ============ 지형: 계단 바위·모래 발판·구덩이 ============ */
+const terrain = [];                                   // { type:'block'|'plat'|'pit'|'decor', x0, x1, top, g }
+mats.pitWall = M(0x7a3820); mats.pitDeep = M(0x4a2414);
+function addTerrain(t) { if (t.g) { castAll(t.g, true); scene.add(t.g); } terrain.push(t); syncTerrain(t); return t; }
+function syncTerrain(t) { if (t.g) t.g.position.x = (t.x0 + t.x1) / 2; }
+function block(x, w, h) {                             // 올라설 수 있는 바위. 옆면에 부딪히면 끝
+  const g = new THREE.Group();
+  const body = mesh(jitter(new THREE.BoxGeometry(w, h, 2.6, Math.ceil(w), 2, 1), .05, Math.floor(x * 7)), mats.mesaN); body.position.y = h / 2; g.add(body);
+  const top = mesh(new THREE.BoxGeometry(w + .12, .22, 2.8), mats.sand); top.position.y = h - .02; g.add(top);
+  const lip = mesh(new THREE.BoxGeometry(w + .12, .1, .14), mats.lip); lip.position.set(0, h - .16, 1.42); g.add(lip);
+  return addTerrain({ type: 'block', x0: x, x1: x + w, top: h, g });
+}
+function plat(x, w, h) {                              // 떠 있는 모래 발판. 아래로는 지나가고 위에서만 올라섬
+  const g = new THREE.Group();
+  const top = mesh(new THREE.BoxGeometry(w, .3, 2.4), mats.sand); top.position.y = h - .15; g.add(top);
+  const under = mesh(jitter(new THREE.CylinderGeometry(w * .5, w * .2, .7, 7, 1), .06, 5), mats.mesaN); under.scale.z = .45; under.position.y = h - .62; g.add(under);
+  return addTerrain({ type: 'plat', x0: x, x1: x + w, top: h, g });
+}
+function pit(x, w) {                                  // 구덩이. 땅 조각 경계에 맞춤
+  let best = x, bd = 1e9;
+  for (const sg of segments) { const e = sg.position.x - SEG_W / 2; const dd = Math.abs(e - x); if (dd < bd) { bd = dd; best = e; } }
+  w = Math.round(w / SEG_W) * SEG_W;
+  const g = new THREE.Group();
+  const back = mesh(new THREE.BoxGeometry(w + .02, 7, .4), mats.pitWall); back.position.set(0, -3.6, -2.9); g.add(back);
+  const deep = mesh(new THREE.BoxGeometry(w + .02, .4, 6), mats.pitDeep); deep.position.set(0, -7, 0); g.add(deep);
+  return addTerrain({ type: 'pit', x0: best, x1: best + w, top: -Infinity, g });
+}
+const inPit = x => terrain.some(t => t.type === 'pit' && x > t.x0 + .15 && x < t.x1 - .15);
+const FOOT0 = -.35, FOOT1 = .45;
+function supportAt(y) {                                // 발 아래에서 y 이하인 가장 높은 면
+  const fx0 = DINO_X + FOOT0, fx1 = DINO_X + FOOT1;
+  let best = inPit(DINO_X + .05) ? -Infinity : 0;
+  for (const t of terrain) {
+    if ((t.type !== 'block' && t.type !== 'plat') || t.x1 <= fx0 || t.x0 >= fx1) continue;
+    if (t.top <= y + .06 && t.top > best) best = t.top;
+  }
+  return best;
+}
+
+/* ============ 쉼터 소품: 야자수·샘 ============ */
+mats.palm = M(0x9a6a3a); mats.leaf = M(0x4fb36a); mats.water = M(0x5cc8e8, { roughness: .25, metalness: .1, emissive: 0x0b3a4a });
+function makePalm(h = 3.2, lean = .25) {
+  const g = new THREE.Group();
+  for (let i = 0; i < 6; i++) { const seg = mesh(new THREE.CylinderGeometry(.13, .17, h / 6, 6), mats.palm); seg.position.set(Math.sin(i / 6 * lean * 3) * .5, h / 12 + i * h / 6, 0); seg.rotation.z = -lean * .4; g.add(seg); }
+  const topX = Math.sin(lean * 3) * .5;
+  for (let i = 0; i < 6; i++) { const lf = mesh(new THREE.ConeGeometry(.28, 1.7, 4), mats.leaf); const a = i / 6 * Math.PI * 2;
+    lf.position.set(topX + Math.cos(a) * .6, h + .1, Math.sin(a) * .5); lf.rotation.set(Math.sin(a) * 1.25, 0, -Math.cos(a) * 1.25); lf.scale.z = .35; g.add(lf); }
+  return g;
+}
+function makeOasis() {
+  const g = new THREE.Group();
+  const pool = mesh(new THREE.CylinderGeometry(2.2, 2.4, .12, 14), mats.water); pool.scale.z = .45; pool.position.set(.5, .03, -1.6); g.add(pool);
+  const p1 = makePalm(3.4, .3); p1.position.set(-1.3, 0, -1.9); g.add(p1);
+  const p2 = makePalm(2.6, -.25); p2.position.set(2.6, 0, -2.0); g.add(p2);
+  for (let i = 0; i < 5; i++) { const gr = makeGrass(rand(-2, 3.5), -1.1 + rand(-.3, .3), rand(.8, 1.2)); g.add(gr); }
+  return g;
+}
+
+/* ============ 침 뱉기 (Z·X 키, 터치 '침' 버튼) ============ */
+const spits = [], AMMO_MAX = 3, AMMO_RELOAD = 1.4;
+mats.spit = M(0xc9f6ff, { emissive: 0x2a6f86, roughness: .2 });
+const ammoEls = [...document.querySelectorAll('#ammo i')];
+function drawAmmo() { ammoEls.forEach((el, i) => el.classList.toggle('on', i < S.ammo)); }
+function spit() {
+  if (S.mode !== 'run' || S.ammo < 1) return;
+  S.ammo--; S.ammoT = 0; drawAmmo();
+  const y = dino.y + (dino.ducking && dino.grounded ? 1.0 : 1.95);
+  const m = mesh(new THREE.SphereGeometry(.24, 10, 8), mats.spit); m.scale.set(1.5, .95, .95); m.position.set(DINO_X + 1.4, y, .2); scene.add(m);
+  spits.push({ m, x: DINO_X + 1.4, y, vy: .6, life: 1.1 });
+  sfx.spit(); dino.spitT = .22;
+}
+function popMonster(o) {
+  scene.remove(o.g); obstacles.splice(obstacles.indexOf(o), 1);
+  puff(o.x, (o.y0 + o.y1) / 2, 6, true);
+  S.coins += 3; elCoins.textContent = S.coins; sfx.coin();
+  showPop(o.x, (o.y0 + o.y1) / 2);
+}
+const popEls = [];
+function showPop(x, y) {                                  // '+3' 글자 (화면 좌표로 변환)
+  const el = document.createElement('div'); el.textContent = '+3';
+  el.style.cssText = 'position:absolute;pointer-events:none;color:#ffd34d;font-size:calc(var(--u)*2.6);-webkit-text-stroke:calc(var(--u)*.4) #7a4b10;paint-order:stroke fill;transform:translate(-50%,-50%)';
+  stage.appendChild(el); popEls.push({ el, x, y, t: 0 });
+}
+function tickPops(dt) {
+  for (let i = popEls.length - 1; i >= 0; i--) {
+    const p = popEls[i]; p.t += dt; p.y += dt * 1.4;
+    const v = new THREE.Vector3(p.x, p.y, 0).project(pcam);
+    p.el.style.left = ((v.x + 1) / 2 * 100) + '%'; p.el.style.top = ((1 - v.y) / 2 * 100) + '%'; p.el.style.opacity = Math.max(0, 1 - p.t / .9);
+    if (p.t > .9) { p.el.remove(); popEls.splice(i, 1); }
+  }
 }
 
 function weighted(pool) { let sum = 0; for (const [, w] of pool) sum += w; let r = Math.random() * sum; for (const [k, w] of pool) { if ((r -= w) <= 0) return k; } return pool[0][0]; }
@@ -876,13 +1078,51 @@ const MAKERS = {
   cactusS: () => makeCactus('small'), cactusT: () => makeCactus('tall'), pair: () => makeCactus('pair'), rock: () => makeRock(), tumble: () => makeTumble(),
   pteroLow: () => makePtero('low'), pteroMid: () => makePtero('mid'), pteroHigh: () => makePtero('high'),
 };
+function put(type, x, base = 0) {
+  const o = MAKERS[type](); o.base = base; o.x = x; o.g.position.x = x;
+  if (o.type === 'ptero') { o.baseY += base; o.y0 += base; o.y1 += base; o.g.position.y = o.baseY; }
+  else if (o.type !== 'tumble') { o.y0 += base; o.y1 += base; o.g.position.y = base; }
+  castAll(o.g); scene.add(o.g); obstacles.push(o); return o;
+}
+function coinLine(x, y, n, step = 1) { for (let i = 0; i < n; i++) addCoin(x + i * step, y); }
+const AIR = () => S.speed * .66;                       // 한 번 점프로 날아가는 거리(대략)
+const REJUMP = () => S.speed * .75 + 2.5;              // 착지 후 다시 뛰려면 필요한 간격
+// 장애물 묶음: (시작 x) => 길이. 단계마다 쓰는 묶음과 비중이 다름
+const CHUNKS = {
+  single: X => { const o = put(weighted(stageDef(S.stage).pool), X);
+    if (o.type === 'cactus' || o.type === 'rock') { if (Math.random() < .45) coinArc(o.x, o.y1); }
+    else if (o.type === 'ptero' && o.y0 > 2) coinRow(o.x - 1.5);
+    return 1.5; },
+  twin: X => { put('cactusS', X); put('cactusS', X + 1.2); coinArc(X + .6, 1.4); return 2.2; },
+  triple: X => { put('cactusS', X); put('cactusS', X + 1.15); put('cactusS', X + 2.3); coinArc(X + 1.15, 1.5); return 3.2; },
+  rockCactus: X => { put('rock', X); put('cactusT', X + REJUMP()); return REJUMP() + 1; },
+  step: X => { block(X, 7, 1.1); coinLine(X + 1.2, 2.2, 5); return 7; },
+  stairs: X => { block(X, 4.5, 1.0); block(X + 4.5, 5.5, 1.9); coinLine(X + 5, 3.0, 4); return 10; },
+  stepCactus: X => { const cx = X + AIR() * .8 + REJUMP(), w = cx - X + 4; block(X, w, 1.0); put('cactusS', cx, 1.0); coinArc(cx, 2.4); return w; },
+  pit: X => { const p = pit(X, 4); coinArc((p.x0 + p.x1) / 2, .7); return 4.5; },
+  pitWide: X => { const p = pit(X, 6); coinArc((p.x0 + p.x1) / 2, 1.0); return 6.5; },
+  pitTwin: X => { const p = pit(X, 4); const p2 = pit(p.x1 + REJUMP(), 4); coinArc((p2.x0 + p2.x1) / 2, .7); return p2.x1 - X + .5; },
+  platform: X => { plat(X + 1, 6, 2.0); coinLine(X + 1.6, 2.9, 5); put('cactusT', X + 4); return 8; },
+  pitPlat: X => { const p = pit(X, 8); plat(p.x0 + 2.2, 3.6, 1.6); coinLine(p.x0 + 2.6, 2.5, 3); return p.x1 - X + .5; },
+  duck: X => { put('pteroMid', X); coinLine(X - 1.2, .9, 4); return 2; },
+  pteroLow: X => { put('pteroLow', X); return 2; },
+  monsters: X => { put('pteroMid', X); put('pteroMid', X + 6); put('pteroMid', X + 12); return 13; },
+  tumbles: X => { put('tumble', X); put('tumble', X + REJUMP() + 1.5); return REJUMP() + 3; },
+  blockPtero: X => { block(X, 10, 1.1); put('pteroMid', X + 6, 1.1); coinLine(X + 1, 2.2, 3); return 10; },
+};
+const STAGE_CHUNKS = [
+  [['single', 5], ['twin', 2], ['step', 2], ['pit', 1]],
+  [['single', 3], ['twin', 2], ['triple', 1], ['rockCactus', 1], ['step', 1], ['stairs', 2], ['stepCactus', 1], ['pit', 2]],
+  [['single', 2], ['tumbles', 2], ['pit', 2], ['pitWide', 1], ['platform', 2], ['pteroLow', 2], ['stairs', 1], ['pitTwin', 1]],
+  [['single', 2], ['duck', 3], ['monsters', 2], ['platform', 2], ['pitWide', 1], ['stepCactus', 1], ['blockPtero', 1]],
+  [['single', 2], ['triple', 1], ['tumbles', 1], ['pitTwin', 1], ['pitPlat', 1], ['monsters', 1], ['stairs', 1], ['blockPtero', 1], ['duck', 1], ['platform', 1]],
+];
 function spawn() {
-  const st = stageDef(S.stage || 0);
-  const o = MAKERS[weighted(st.pool)]();
-  o.x = VIEW_W / 2 + 3; o.g.position.x = o.x; castAll(o.g); scene.add(o.g); obstacles.push(o);
-  if (o.type === 'cactus' || o.type === 'rock') { if (Math.random() < .42) coinArc(o.x, o.y1); else if (Math.random() < .3) coinRow(o.x + 4.5); }
-  else if (o.type === 'ptero' && o.y0 > 2) { if (Math.random() < .5) coinRow(o.x - 1.5); }
-  S.spawnIn = (S.speed * .85 + rand(5, 5 + S.speed * .9)) * st.gap;
+  const left = STAGE_LEN - (S.dist % STAGE_LEN);
+  if (left < 45) { S.spawnIn = left + 60; return; }    // 단계 끝 직전은 비워 둠(쉼터 준비)
+  const k = (S.stage || 0) % STAGES.length, st = stageDef(S.stage || 0);
+  const len = CHUNKS[weighted(STAGE_CHUNKS[k])](VIEW_R + 3);
+  S.spawnIn = (len + S.speed * .85 + rand(4, 4 + S.speed * .8)) * st.gap;
 }
 
 function update(dt, t) {
@@ -892,15 +1132,25 @@ function update(dt, t) {
   if (run) {
     { const i = stageOf(S.dist), d = stageDef(i), lap = Math.floor(i / STAGES.length), k = (S.dist % STAGE_LEN) / STAGE_LEN;
       S.speed = Math.min(22, d.v0 + (d.v1 - d.v0) * k + lap * 4);
-      if (i !== S.stage) enterStage(i); }
-    S.dist += S.speed * dt;
+      if (i !== S.stage) { if (i > 0 && S.stage !== undefined && i === S.stage + 1) startRest(i); else enterStage(i); } }
+    if (S.mode === 'run') S.dist += S.speed * dt;
     drawStageBar();
-    S.spawnIn -= S.speed * dt; if (S.spawnIn <= 0) spawn();
+    if (S.mode === 'run') { S.spawnIn -= S.speed * dt; if (S.spawnIn <= 0) spawn(); }
+    S.ammoT += dt; if (S.ammo < AMMO_MAX && S.ammoT > AMMO_RELOAD) { S.ammo++; S.ammoT = 0; drawAmmo(); }
     elDist.textContent = pad4(S.dist);
   }
-  const v = run ? S.speed : 0;
+  if (S.mode === 'rest') { S.restT += dt; if (!S.restShown && S.restT > REST_STOP + .8) { S.restShown = true; showPanel('rest'); } S.restV2 = S.restT < REST_STOP ? S.restV * (1 - S.restT / REST_STOP) : 0; }
+  const v = run ? S.speed : S.mode === 'rest' ? S.restV2 : 0;
+  // 지형·소품 이동
+  for (let j = terrain.length - 1; j >= 0; j--) {
+    const tr = terrain[j]; tr.x0 -= v * dt; tr.x1 -= v * dt; syncTerrain(tr);
+    if (tr.x1 < -VIEW_R - 8) { if (tr.g) scene.remove(tr.g); terrain.splice(j, 1); }
+  }
   // 땅
-  for (const s of segments) { s.position.x -= v * dt; if (s.position.x < SEG_LEFT - SEG_W) s.position.x += SEG_N * SEG_W; }
+  for (const s of segments) {
+    s.position.x -= v * dt; if (s.position.x < SEG_LEFT - SEG_W) s.position.x += SEG_N * SEG_W;
+    s.visible = !terrain.some(t => t.type === 'pit' && s.position.x > t.x0 && s.position.x < t.x1);
+  }
   // 배경
   for (const L of layers) for (const o of L.items) {
     o.position.x -= (v * L.factor + (o.userData.drift || 0)) * dt;
@@ -909,25 +1159,46 @@ function update(dt, t) {
   // 장애물
   for (let i = obstacles.length - 1; i >= 0; i--) {
     const o = obstacles[i];
-    if (run) o.x -= (S.speed + o.extra) * dt;
+    o.x -= (v + (run ? o.extra : 0)) * dt;
     o.g.position.x = o.x;
     if (o.type === 'tumble') {
-      const b = Math.abs(Math.sin(t * 5.5 + o.ph)); o.g.position.y = o.r + b * .75; o.y0 = o.g.position.y - o.r; o.y1 = o.g.position.y + o.r;
+      const b = Math.abs(Math.sin(t * 5.5 + o.ph)); o.g.position.y = (o.base || 0) + o.r + b * .75; o.y0 = o.g.position.y - o.r; o.y1 = o.g.position.y + o.r;
       if (run) o.ball.rotation.z += (S.speed + o.extra) * dt / o.r;
     } else if (o.type === 'ptero') {
       o.g.position.y = o.baseY + Math.sin(t * 3 + o.ph) * .08;
       for (const w of o.wings) w.w.rotation.x = w.s * Math.sin(t * 11 + o.ph) * .75;
     }
-    if (o.x < -VIEW_W / 2 - 4) { scene.remove(o.g); obstacles.splice(i, 1); continue; }
+    if (o.x < -VIEW_R - 4) { scene.remove(o.g); obstacles.splice(i, 1); continue; }
     if (run) { const ob = { x0: o.x - o.hw, x1: o.x + o.hw, y0: o.y0, y1: o.y1 }; if (dinoBoxes().some(b => hit(b, ob))) gameOver(); }
   }
+  // 바위 옆면 충돌
+  if (run) for (const tr of terrain) {
+    if (tr.type !== 'block') continue;
+    const wall = { x0: tr.x0, x1: tr.x1, y0: -6, y1: tr.top - .32 };
+    if (dinoBoxes().some(b => hit(b, wall))) { gameOver(); break; }
+  }
+  // 침
+  for (let j = spits.length - 1; j >= 0; j--) {
+    const p = spits[j]; p.life -= dt; p.x += 17 * dt; p.vy -= 3 * dt; p.y += p.vy * dt;
+    p.m.position.set(p.x, p.y, .2); p.m.rotation.z = Math.atan2(p.vy, 17);
+    let gone = p.life <= 0 || p.x > VIEW_R + 2;
+    for (const o of obstacles) {
+      if (Math.abs(o.x - p.x) < o.hw + .25 && p.y > o.y0 - .25 && p.y < o.y1 + .25) {
+        if (o.type === 'ptero' || o.type === 'tumble') popMonster(o); else puff(p.x, p.y, 2);
+        gone = true; break;
+      }
+    }
+    if (!gone) for (const tr of terrain) if (tr.type === 'block' && p.x > tr.x0 && p.x < tr.x1 && p.y < tr.top) { puff(p.x, p.y, 2); gone = true; break; }
+    if (gone) { scene.remove(p.m); spits.splice(j, 1); }
+  }
+  tickPops(dt);
   // 코인
   const boxes = dinoBoxes();
   for (let i = coins.length - 1; i >= 0; i--) {
     const c = coins[i];
-    if (run) c.x -= S.speed * dt;
+    c.x -= v * dt;
     c.t += dt; c.g.position.x = c.x; c.g.rotation.y = c.t * 3; c.g.position.y = c.y + Math.sin(c.t * 4) * .05;
-    if (c.x < -VIEW_W / 2 - 2) { scene.remove(c.g); coins.splice(i, 1); continue; }
+    if (c.x < -VIEW_R - 2) { scene.remove(c.g); coins.splice(i, 1); continue; }
     if (run && boxes.some(b => c.x > b.x0 - .3 && c.x < b.x1 + .3 && c.y > b.y0 - .3 && c.y < b.y1 + .3)) {
       scene.remove(c.g); coins.splice(i, 1); S.coins++; elCoins.textContent = S.coins; sfx.coin();
     }
@@ -942,12 +1213,12 @@ function update(dt, t) {
     d.m.position.x = d.x; d.m.position.y = d.y; d.m.scale.setScalar(d.s * (1 + p * 1.6)); d.m.material.opacity = .9 * (1 - p);
   }
   // 카메라
-  let cx = 0, zoom = 1;
+  let cx = 0, zoom = ZOOM;
   if (S.mode === 'intro') {
     S.introT += dt; const it = S.introT;
     const e = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
     const u = e((it - 1.2) / 3.4);
-    cx = 15 * (1 - u); zoom = .55 + .45 * u;
+    cx = 15 * (1 - u); zoom = .5 + (ZOOM - .5) * u;
     introEl.style.opacity = it < .3 ? it / .3 : it < 3.4 ? 1 : Math.max(0, 1 - (it - 3.4) / .6);
     if (it > 5) endIntro();
   }
@@ -979,10 +1250,11 @@ function startIntro() {
   const c1 = makeCactus('tall'), r1 = makeRock(), p1 = makePtero('mid'), t1 = makeTumble(), c2 = makeCactus('pair');
   [[c1, 4], [r1, 10], [c2, 16], [p1, 21], [t1, 27]].forEach(([o, x]) => { o.x = x; o.g.position.x = x; castAll(o.g); scene.add(o.g); obstacles.push(o); });
   coinArc(4, c1.y1); coinRow(12.5);
+  block(30, 5, 1.1); plat(37, 5, 2.0); coinLine(37.5, 2.9, 4);
 }
 function endIntro() {
   if (S.mode !== 'intro') return;
-  S.mode = 'ready'; introEl.style.opacity = 0; placeCamera(0, 1); showPanel('ready');
+  S.mode = 'ready'; introEl.style.opacity = 0; placeCamera(0, ZOOM); showPanel('ready');
 }
 loadDinoModel('models/dino3.glb', g => { dino.glb = g; dino.holder.visible = false; dino.root.add(g.wrap); });
 function draw() { renderer.clear(); renderer.render(bgScene, camera); renderer.clearDepth(); renderer.render(scene, pcam); }
@@ -994,7 +1266,7 @@ renderer.setAnimationLoop(() => {
   draw();
 });
 startIntro();
-window.__game = { STAGES, stageOf, enterStage, setStagePalette, applyPalette, audio, sfx, bgmEl, S, dino, obstacles, coins, renderer, startGame, update, scene, camera, buildDino, poseTargets, applyPose, endIntro, mats, draw, pcam, bgScene, loadDinoModel, applyPoseGLB };
+window.__game = { terrain, spits, spit, supportAt, leaveRest, CHUNKS, put, block, plat, pit, ZOOM, VIEW_R, DINO_X, STAGES, stageOf, enterStage, setStagePalette, applyPalette, audio, sfx, bgmEl, S, dino, obstacles, coins, renderer, startGame, update, scene, camera, buildDino, poseTargets, applyPose, endIntro, mats, draw, pcam, bgScene, loadDinoModel, applyPoseGLB };
 </script>
 </body>
 </html>
