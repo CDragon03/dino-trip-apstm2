@@ -722,8 +722,17 @@ function makePtero(level) {
 
 // 모래 두더지: 모래 둔덕에 숨어 있다가 가까이 오면 고개를 내밀고 그대로 서 있음
 mats.mole = M(0x7a5638); mats.moleBelly = M(0xd9a877); mats.moleNose = M(0xf28f9c); mats.mound = M(0xe9b862);
+// 블렌더로 만든 두더지(blender/mole.py → models/mole.glb). 못 불러오면 아래 코드 도형으로 대신함
+let moleTpl = null;
+new GLTFLoader().load('models/mole.glb', gl => { gl.scene.traverse(o => { if (o.isMesh) { o.material.flatShading = true; o.material.needsUpdate = true; } }); moleTpl = gl.scene; });
 function makeMole() {
   const g = new THREE.Group();
+  if (moleTpl) {
+    const m = moleTpl.clone(true); g.add(m);
+    const body = m.getObjectByName('MoleBody'); body.rotation.y = .95;   // 얼굴을 화면 쪽으로
+    body.visible = false; body.position.y = -1.4;
+    return { g, body, type: 'mole', hw: .55, y0: 0, y1: .45, extra: 0, up: false, rise: 0, ph: rand(0, 6), spitPad: .5 };
+  }
   const mound = mesh(jitter(new THREE.SphereGeometry(.62, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2), .05, 7), mats.mound); mound.scale.set(1.25, .72, 1); g.add(mound);
   const body = new THREE.Group(); g.add(body);
   const face = new THREE.Group(); face.rotation.y = .75; body.add(face);   // 얼굴을 화면 쪽으로 돌림
