@@ -370,10 +370,10 @@ function loadDinoModel(url, onDone) {
   new GLTFLoader().load(url, gltf => {
     const model = gltf.scene;
     model.traverse(o => {
-      if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; if (o.material) { o.material.roughness = .72; o.material.metalness = 0; if (!url.endsWith('/dino.glb')) o.material.color.setRGB(.84, .97, .88); } }   // 바랜 색을 시트 쪽으로
+      if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; if (o.material) { o.material.roughness = .72; o.material.metalness = 0; if (url.endsWith('/dino3.glb')) o.material.color.setRGB(.84, .97, .88); } }   // 바랜 색을 시트 쪽으로
     });
     // 주둥이 늘이기: 정면 한 장으로 만든 모델이라 주둥이가 짧음 → 머리 아래쪽 띠(코 높이)만 앞으로 늘림
-    const oldModel = url.endsWith('/dino.glb'), stretch = oldModel ? SNOUT_STRETCH : .28;   // 3면 모델은 주둥이만 조금 늘이고 꼬리 덧대기 안 함
+    const oldModel = url.endsWith('/dino.glb'), lowPoly = url.endsWith('/dino4.glb'), stretch = oldModel ? SNOUT_STRETCH : lowPoly ? 0 : .28;   // 3면 모델은 주둥이만 조금 늘이고 꼬리 덧대기 안 함
     const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
     model.traverse(o => {
       if (!o.isSkinnedMesh && !o.isMesh) return;
@@ -386,7 +386,10 @@ function loadDinoModel(url, onDone) {
       }
       p.needsUpdate = true; o.geometry.computeVertexNormals(); o.geometry.computeBoundingBox(); o.geometry.computeBoundingSphere();
     });
-    if (!oldModel) {
+    if (lowPoly) {
+      // 배경과 같은 각진 무광 질감(면마다 한 색)
+      model.traverse(o => { if (o.isSkinnedMesh || o.isMesh) { const old = o.material; o.material = new THREE.MeshStandardMaterial({ map: old.map, flatShading: true, roughness: .9, metalness: 0 }); } });
+    } else if (!oldModel) {
       // 만화풍 3단 음영 + 진한 초록 외곽선(울퉁불퉁한 표면을 덜 보이게)
       const grad = new THREE.DataTexture(new Uint8Array([150, 150, 150, 255, 215, 215, 215, 255, 255, 255, 255, 255]), 3, 1);
       grad.minFilter = grad.magFilter = THREE.NearestFilter; grad.needsUpdate = true;
@@ -409,7 +412,7 @@ function loadDinoModel(url, onDone) {
       b.parent.getWorldQuaternion(pq);
       rig[n] = { b, rest: b.quaternion.clone(), axis: X_AXIS.clone().applyQuaternion(pq.clone().invert()).normalize() };
     }
-    if (!oldModel && bones.Head) bones.Head.scale.setScalar(1.12);   // 시트처럼 머리를 조금 크게
+    if (!oldModel && !lowPoly && bones.Head) bones.Head.scale.setScalar(1.12);   // 시트처럼 머리를 조금 크게
     const box = new THREE.Box3().setFromObject(model), size = box.getSize(new THREE.Vector3());
     const sc = DINO_H / size.y; model.scale.setScalar(sc); model.position.y = -box.min.y * sc;
     const hips = bones.Hips;
@@ -1257,7 +1260,7 @@ function endIntro() {
   if (S.mode !== 'intro') return;
   S.mode = 'ready'; introEl.style.opacity = 0; placeCamera(0, ZOOM); showPanel('ready');
 }
-loadDinoModel('models/dino3.glb', g => { dino.glb = g; dino.holder.visible = false; dino.root.add(g.wrap); });
+loadDinoModel('models/dino4.glb', g => { dino.glb = g; dino.holder.visible = false; dino.root.add(g.wrap); });
 function draw() { renderer.clear(); renderer.render(bgScene, camera); renderer.clearDepth(); renderer.render(scene, pcam); }
 const clock = new THREE.Clock();
 let T = 0;
