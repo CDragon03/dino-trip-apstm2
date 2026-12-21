@@ -840,9 +840,9 @@ function puff(x, y, n = 1, big = false) {
 
 /* ============ 소리: 힉스필드로 만든 BGM·효과음 (audio/*.mp3), 못 불러오면 합성음 ============ */
 const audio = { ctx: null, master: null, sfx: null, bgm: null, muted: localStorage.getItem(BEST_KEY + '.mute') === '1', buf: {}, lead: {}, bgmSrc: null, bgmAt: 0, bgmOff: 0 };
-const SND_FILES = ['jump', 'coin', 'land', 'hit', 'duck'];
+const SND_FILES = ['jump', 'coin', 'land', 'hit', 'duck', 'spit'];
 // 파일마다 원래 크기가 달라(최대값 코인 0.11 ~ 점프 1.0) 최대값 기준으로 맞춤. len 은 재생 길이(초), 끝은 짧게 줄여 끊김 없앰
-const SND_VOL = { jump: { v: .6, len: .4 }, coin: { v: 5.5, len: .6 }, land: { v: .6, len: .25 }, hit: { v: 1.3, len: .95 }, duck: { v: 2.6, len: .4 } };
+const SND_VOL = { jump: { v: .6, len: .4 }, coin: { v: 5.5, len: .6 }, land: { v: .6, len: .25 }, hit: { v: 1.3, len: .95 }, duck: { v: 2.6, len: .4 }, spit: { v: .55, len: .33 } };   // spit: 직접 녹음한 '퉤~!'
 function initAudio() {
   if (audio.ctx) { if (audio.ctx.state === 'suspended') audio.ctx.resume(); return; }
   const A = audio.ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -879,7 +879,8 @@ const sfx = {
   land: () => playBuf('land') || tone(150, .09, 'sine', .22, 70),
   hit:  () => playBuf('hit')  || tone(220, .45, 'sawtooth', .16, 55),
   duck: () => playBuf('duck') || tone(300, .07, 'triangle', .1, 180),
-  spit: () => {                                          // '퉤': ㅌ(짧은 바람) + 우→에 모음 + 침 튀는 소리
+  spit: () => {                                          // 녹음한 '퉤~!'. 파일이 없으면 합성 소리
+    if (playBuf('spit')) return;
     const A = audio.ctx; if (!A) return; const t = A.currentTime;
     nz(t, .03, 'highpass', 3200, null, .7, .5);
     voice(t + .015, .22, 340, 200, [[330, 560, 5, 1.4], [720, 1950, 7, 1], [2600, 2500, 6, .4]], .55);
@@ -1310,15 +1311,14 @@ const SPIT_WIND = .06, SPIT_ANIM = .38;                // 흡(고개 젖힘) 0.0
 function spit() {
   if (S.mode !== 'run' || S.ammo < 1 || dino.spitWind > 0) return;
   S.ammo--; S.ammoT = 0; drawAmmo();
-  dino.spitWind = SPIT_WIND; dino.spitT = SPIT_ANIM; sfx.inhale();
+  dino.spitWind = SPIT_WIND; dino.spitT = SPIT_ANIM; sfx.spit();   // 목소리는 누르는 순간 시작, 침은 0.06초 뒤 나감
 }
 function launchSpit() {
   const y = dino.y + (dino.ducking && dino.grounded ? 1.0 : 1.95), x = DINO_X + 1.4;
   const gl = makeGlob(); gl.g.position.set(x, y, .2); scene.add(gl.g);
   spits.push({ ...gl, m: gl.g, x, y, vy: .6, life: 1.1, t: 0, dt: 0 });
   for (let i = 0; i < 5; i++) drip(x - .1, y, rand(3, 7), rand(-1, 2.2), rand(.5, .9), .28);   // 입에서 튀는 방울
-  showWord(x + .2, y + .75, '퉤!', '#ffffff', '#2f7f9c', 2.4);
-  sfx.spit();
+  showWord(x + .2, y + .75, '퉤~!', '#ffffff', '#2f7f9c', 2.4);
 }
 function popMonster(o, n = 3) {
   scene.remove(o.g); obstacles.splice(obstacles.indexOf(o), 1);
