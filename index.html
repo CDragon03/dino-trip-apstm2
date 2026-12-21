@@ -32,9 +32,15 @@
     border-radius:calc(var(--u)*1.1);background:rgba(30,90,120,.28);display:grid;place-items:center;cursor:pointer;padding:0;
     box-shadow:0 calc(var(--u)*.18) 0 rgba(30,70,100,.3)}
   .iconBtn svg{width:55%;height:55%}
-  .stageBar{position:absolute;left:50%;top:calc(var(--u)*1.5);transform:translateX(-50%);text-align:center;font-size:calc(var(--u)*1.7);line-height:1}
-  .stageBar .pips{display:flex;gap:calc(var(--u)*.5);margin-top:calc(var(--u)*.7)}
-  .stageBar .pip{width:calc(var(--u)*5.2);height:calc(var(--u)*1.1);border-radius:calc(var(--u)*.6);background:rgba(30,70,100,.3);
+  .cols{position:absolute;left:calc(var(--u)*2.2);top:calc(var(--u)*1.4);display:flex;gap:calc(var(--u)*3.4);align-items:flex-start}
+  .col{display:flex;flex-direction:column;gap:calc(var(--u)*.5);line-height:1}
+  .col small{font-size:calc(var(--u)*1.35);letter-spacing:.06em;color:#fff6dc}
+  .col b{font-weight:inherit;font-size:calc(var(--u)*2.8);display:flex;align-items:center;gap:calc(var(--u)*.3);white-space:nowrap}
+  .col b em{font-style:normal;font-size:.7em}
+  .col .coinIcon{width:1em;height:1em}
+  #toRest,#bestHud,#dist{min-width:2.3em}
+  .stageBar .pips{display:flex;gap:calc(var(--u)*.4);margin-top:calc(var(--u)*.1)}
+  .stageBar .pip{width:calc(var(--u)*3.2);height:calc(var(--u)*.9);border-radius:calc(var(--u)*.6);background:rgba(30,70,100,.3);
     border:calc(var(--u)*.22) solid #fff;overflow:hidden;box-shadow:0 calc(var(--u)*.15) 0 rgba(30,70,100,.3)}
   .stageBar .pip i{display:block;height:100%;width:0;background:#ffd34d}
   #banner{position:absolute;left:0;right:0;top:22%;text-align:center;pointer-events:none;opacity:0;color:#fff;
@@ -46,7 +52,7 @@
     background:repeating-linear-gradient(-12deg,rgba(255,236,200,0) 0 calc(var(--u)*6),rgba(255,236,200,.35) calc(var(--u)*6.3) calc(var(--u)*6.6),rgba(255,236,200,0) calc(var(--u)*7) calc(var(--u)*13)),
       linear-gradient(rgba(232,190,130,.55),rgba(226,170,110,.35));background-size:calc(var(--u)*80) 100%,100% 100%;animation:wind 1.1s linear infinite}
   @keyframes wind{to{background-position:calc(var(--u)*-80) 0,0 0}}
-  .ammo{display:flex;gap:calc(var(--u)*.35);align-items:center;margin-right:calc(var(--u)*.6)}
+  .ammo{display:flex;gap:calc(var(--u)*.35);align-items:center;margin-right:calc(var(--u)*.6);height:calc(var(--u)*2.8)}
   .ammo i{width:calc(var(--u)*1.25);height:calc(var(--u)*1.7);background:#9ee8ff;border:calc(var(--u)*.22) solid #fff;
     border-radius:50% 50% 50% 50% / 62% 62% 38% 38%;opacity:.28;box-shadow:0 calc(var(--u)*.15) 0 rgba(30,70,100,.3)}
   .ammo i.on{opacity:1}
@@ -119,15 +125,15 @@
 <div id="stage">
   <div id="haze"></div>
   <div class="hud">
-    <div class="dist">
-      <svg viewBox="0 0 24 30"><path fill="#fff" d="M12 0C5.4 0 0 5.3 0 11.9 0 20.6 12 30 12 30s12-9.4 12-18.1C24 5.3 18.6 0 12 0zm0 16.5a4.6 4.6 0 1 1 0-9.2 4.6 4.6 0 0 1 0 9.2z"/></svg>
-      <span id="dist">0000</span><small>m</small>
+    <div class="cols">
+      <div class="col"><small>사막룡이</small><b><span id="dist">0000</span><em>m</em></b></div>
+      <div class="col"><small>코인</small><b><span class="coinIcon"><svg viewBox="0 0 24 24"><path fill="#f29a0e" d="M12 1.8l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.9l-6.4 3.5 1.4-7.1-5.3-5 7.2-.9z"/></svg></span><em>×</em><span id="coins">0</span></b></div>
+      <div class="col stageBar"><small>단계</small><b id="stageName">1 모래 언덕</b><div class="pips" id="pips"></div></div>
+      <div class="col"><small>다음 쉼터</small><b><span id="toRest">400</span><em>m</em></b></div>
+      <div class="col"><small>최고 기록</small><b><span id="bestHud">0</span><em>m</em></b></div>
     </div>
-    <div class="stageBar"><div id="stageName">1단계 · 모래 언덕</div><div class="pips" id="pips"></div></div>
     <div class="right">
-      <div class="ammo" id="ammo"><i></i><i></i><i></i></div>
-      <div class="coinIcon"><svg viewBox="0 0 24 24"><path fill="#f29a0e" d="M12 1.8l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.9l-6.4 3.5 1.4-7.1-5.3-5 7.2-.9z"/></svg></div>
-      <span id="coins">0</span>
+      <div class="col"><small>침</small><div class="ammo" id="ammo"><i></i><i></i><i></i></div></div>
       <button class="iconBtn" id="btnSound" aria-label="소리 켜기/끄기"><svg id="icoSound" viewBox="0 0 24 24"></svg></button>
       <button class="iconBtn" id="btnPause" aria-label="일시정지"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="5" height="18" rx="1.5" fill="#fff"/><rect x="14" y="3" width="5" height="18" rx="1.5" fill="#fff"/></svg></button>
     </div>
@@ -619,7 +625,7 @@ pipsEl.innerHTML = STAGES.map(() => '<div class="pip"><i></i></div>').join('');
 const pipFills = [...pipsEl.querySelectorAll('i')];
 function drawStageBar() {
   const i = stageOf(S.dist), lap = Math.floor(i / STAGES.length), k = i % STAGES.length;
-  stageNameEl.textContent = (lap ? (lap + 1) + '바퀴 · ' : '') + (k + 1) + '단계 · ' + STAGES[k].name;
+  stageNameEl.textContent = (lap ? (lap + 1) + '바퀴 ' : '') + (k + 1) + ' ' + STAGES[k].name;
   const inStage = (S.dist % STAGE_LEN) / STAGE_LEN;
   pipFills.forEach((el, j) => { el.style.width = (j < k ? 100 : j === k ? inStage * 100 : 0).toFixed(1) + '%'; });
 }
@@ -852,8 +858,39 @@ const sfx = {
   land: () => playBuf('land') || tone(150, .09, 'sine', .22, 70),
   hit:  () => playBuf('hit')  || tone(220, .45, 'sawtooth', .16, 55),
   duck: () => playBuf('duck') || tone(300, .07, 'triangle', .1, 180),
-  spit: () => { tone(820, .09, 'triangle', .14, 320); setTimeout(() => tone(1200, .05, 'sine', .06), 40); },
+  spit: () => {                                          // '퉤': ㅌ(짧은 바람) + 우→에 모음 + 침 튀는 소리
+    const A = audio.ctx; if (!A) return; const t = A.currentTime;
+    nz(t, .03, 'highpass', 3200, null, .7, .5);
+    voice(t + .015, .22, 340, 200, [[330, 560, 5, 1.4], [720, 1950, 7, 1], [2600, 2500, 6, .4]], .55);
+    nz(t + .03, .17, 'bandpass', 2700, 1300, 1.3, .22);
+  },
+  inhale: () => { const A = audio.ctx; if (A) nz(A.currentTime, .11, 'bandpass', 600, 1700, 1.2, .9); },
+  splat: (soft = false) => {                            // '철퍽'
+    const A = audio.ctx; if (!A) return; const t = A.currentTime, k = soft ? .45 : 1;
+    nz(t, .16, 'lowpass', 1600, 260, 1.2, .7 * k); tone(190, .11, 'sine', .3 * k, 55); nz(t + .012, .06, 'bandpass', 3200, null, 2, .25 * k);
+  },
+  bonk: () => { tone(560, .07, 'square', .14, 280); tone(170, .13, 'triangle', .32, 85); },
 };
+let noiseBuf = null;
+function nz(t0, dur, type, f0, f1, q, vol) {            // 걸러 낸 잡음 한 번
+  const A = audio.ctx;
+  if (!noiseBuf) { noiseBuf = A.createBuffer(1, A.sampleRate, A.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const src = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain(); src.buffer = noiseBuf;
+  f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t0); if (f1) f.frequency.exponentialRampToValueAtTime(f1, t0 + dur);
+  g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + .006); g.gain.exponentialRampToValueAtTime(.0008, t0 + dur);
+  src.connect(f).connect(g).connect(audio.sfx); src.start(t0, Math.random() * .5, dur + .05);
+}
+function voice(t0, dur, p0, p1, formants, vol) {        // 톱니파를 모음 대역에 통과시켜 사람 소리처럼
+  const A = audio.ctx, o = A.createOscillator(), g = A.createGain(); o.type = 'sawtooth';
+  o.frequency.setValueAtTime(p0, t0); o.frequency.exponentialRampToValueAtTime(p1, t0 + dur);
+  g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + .018); g.gain.setValueAtTime(vol, t0 + dur * .4); g.gain.exponentialRampToValueAtTime(.0008, t0 + dur);
+  for (const [a, b, q, v] of formants) {
+    const f = A.createBiquadFilter(), fg = A.createGain(); f.type = 'bandpass'; f.Q.value = q;
+    f.frequency.setValueAtTime(a, t0); f.frequency.exponentialRampToValueAtTime(b, t0 + dur * .5); fg.gain.value = v;
+    o.connect(f).connect(fg).connect(g);
+  }
+  g.connect(audio.sfx); o.start(t0); o.stop(t0 + dur + .05);
+}
 // BGM 은 <audio> 로 재생: file:// 로 열어도 되고, 첫 입력부터 인트로·대기·게임오버 화면까지 계속 흐름
 const bgmEl = new Audio('audio/bgm.mp3'); bgmEl.loop = true; bgmEl.preload = 'auto';
 function bgmVol() { bgmEl.volume = audio.muted ? 0 : .38; }
@@ -874,6 +911,11 @@ drawSoundIcon();
 /* ============ 게임 상태 ============ */
 const S = { mode: 'intro', introT: 0, speed: 0, dist: 0, coins: 0, best: +(localStorage.getItem(BEST_KEY) || 0), spawnIn: 14, shake: 0, overT: 0, newBest: false };
 const elDist = document.getElementById('dist'), elCoins = document.getElementById('coins');
+const elToRest = document.getElementById('toRest'), elBestHud = document.getElementById('bestHud');
+function drawHudExtra() {
+  elToRest.textContent = Math.ceil(STAGE_LEN - (S.dist || 0) % STAGE_LEN);
+  elBestHud.textContent = Math.floor(Math.max(S.best || 0, S.dist || 0));
+}
 const panel = document.getElementById('panel'), card = document.getElementById('card');
 const pad4 = n => String(Math.floor(n)).padStart(4, '0');
 const KEYS = `<div class="keys">
@@ -916,7 +958,8 @@ function startGame() {
   Object.assign(S, { mode: 'run', speed: 9, dist: 0, coins: 0, spawnIn: 10, shake: 0, newBest: false, stage: 0, ammo: AMMO_MAX, ammoT: 0, fell: false, stageCoins0: 0, firstDone: {}, hinted: S.hinted || {} });
   drawAmmo();
   setStagePalette(0, true); BANNER.t = 0; drawStageBar();
-  Object.assign(dino, { y: 0, vy: 0, grounded: true, ducking: false, holdJump: false, land: 0, coyote: 0, spitT: 0 });
+  Object.assign(dino, { y: 0, vy: 0, grounded: true, ducking: false, holdJump: false, land: 0, coyote: 0, spitT: 0, spitWind: 0 });
+  for (const q of splats) scene.remove(q.g); splats.length = 0; for (const d of drips) { d.life = 0; d.m.visible = false; }
   dino.root.rotation.z = 0;
   elCoins.textContent = '0'; panel.classList.remove('show'); document.getElementById('touch').classList.add('active');
   bgmRestart(); bgmPlay(true);
@@ -998,6 +1041,10 @@ function updateDino(dt, t) {
     if (d.vy > 0 && !d.holdJump) g *= 2.4;          // 짧게 누르면 낮은 점프
     if (d.ducking && S.mode === 'run') g *= 3;       // 공중에서 ↓ = 빨리 내려오기
     d.vy -= g * dt; d.y += d.vy * dt;
+    if (d.vy > 0 && S.mode === 'run') for (const tr of terrain) {
+      if (tr.type !== 'qblk' || tr.x1 <= DINO_X - .3 || tr.x0 >= DINO_X + 1.05) continue;
+      if (prevY + 2.4 <= tr.bottom + .05 && d.y + 2.4 > tr.bottom) { d.y = tr.bottom - 2.4; d.vy = -1; bumpBlock(tr); break; }
+    }
     if (d.vy <= 0) {
       const sup = supportAt(Math.max(prevY, d.y + .3));
       if (d.y <= sup) {
@@ -1031,7 +1078,14 @@ function updateDino(dt, t) {
     Object.assign(P, { aA: -2.3 + Math.sin(b) * .5, aB: -2.3 - Math.sin(b) * .5, uRot: Math.sin(b) * .16, hRot: Math.sin(b * .5) * .2,
       lA: Math.max(0, Math.sin(b)) * .5, rA: -Math.max(0, -Math.sin(b)) * .5, uY: .5 + Math.abs(Math.sin(b)) * .05 });
   }
-  if (d.spitT > 0) { d.spitT -= dt; P.hRot -= .35; }
+  let squash = 0;
+  if (d.spitT > 0) {
+    d.spitT -= dt; const u = 1 - d.spitT / SPIT_ANIM, w = SPIT_WIND / SPIT_ANIM;
+    const back = u < w ? Math.sin(u / w * Math.PI / 2) : Math.max(0, 1 - (u - w) / .12);
+    const fwd = u < w ? 0 : Math.sin(Math.min(1, (u - w) / (1 - w)) * Math.PI) * Math.exp(-(u - w) * 2.2);
+    P.hRot += back * .45 - fwd * .9; P.uRot = (P.uRot || 0) + back * .14 - fwd * .3; squash = fwd - back * .4;
+  }
+  d.root.scale.set(1 + squash * .1, 1 - squash * .1, 1 + squash * .05);
   if (kind === 'stand' && S.mode !== 'rest') { P.uY = .5 + Math.sin(t * 3) * .015; P.aA = P.aB = .1 + Math.sin(t * 3) * .05; }
   applyPose(d, P, t, k, kk);
   if (d.glb) { // 부드럽게 따라가도록 코드 공룡에 적용된 현재 값을 읽어서 사용
@@ -1069,6 +1123,25 @@ function plat(x, w, h) {                              // 떠 있는 모래 발�
   const under = mesh(jitter(new THREE.CylinderGeometry(w * .5, w * .2, .7, 7, 1), .06, 5), mats.mesaN); under.scale.z = .45; under.position.y = h - .62; g.add(under);
   return addTerrain({ type: 'plat', x0: x, x1: x + w, top: h, g });
 }
+mats.qblk = M(0xeaa24c); mats.qblkUsed = M(0x9a7a5c); mats.qstar = M(0xffd34d, { emissive: 0x7a5200 });
+const STAR_SHAPE = (() => { const sh = new THREE.Shape();
+  for (let i = 0; i < 10; i++) { const rr = i % 2 ? .13 : .3, a = Math.PI / 2 + i * Math.PI / 5; i ? sh.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : sh.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+  return sh; })();
+const G_STAR = new THREE.ExtrudeGeometry(STAR_SHAPE, { depth: .06, bevelEnabled: false });
+function qblock(x, bottom) {                          // 별 블록: 밑에서 머리로 치면 코인 3개. 위에 올라설 수 있음
+  const sz = .95, g = new THREE.Group();
+  const box = mesh(jitter(new THREE.BoxGeometry(sz, sz, 1.5, 2, 2, 1), .03, Math.floor(x * 13)), mats.qblk); box.position.y = bottom + sz / 2; g.add(box);
+  const star = mesh(G_STAR, mats.qstar); star.position.set(0, bottom + sz / 2, .76); g.add(star);
+  return addTerrain({ type: 'qblk', x0: x - sz / 2, x1: x + sz / 2, top: bottom + sz, bottom, g, box, star, used: false, bump: 0 });
+}
+const flyCoins = [];
+function bumpBlock(tr) {
+  tr.bump = .18; sfx.bonk();
+  if (tr.used) return;
+  tr.used = true; tr.box.material = mats.qblkUsed; tr.star.visible = false;
+  const c = castAll(makeCoin()); const cx = (tr.x0 + tr.x1) / 2; c.position.set(cx, tr.top, 0); scene.add(c); flyCoins.push({ g: c, x: cx, y: tr.top, t: 0 });
+  S.coins += 3; elCoins.textContent = S.coins; sfx.coin(); showPop(cx, tr.top + 1.4, 3);
+}
 function pit(x, w) {                                  // 구덩이. 땅 조각 경계에 맞춤
   let best = x, bd = 1e9;
   for (const sg of segments) { const e = sg.position.x - SEG_W / 2; const dd = Math.abs(e - x); if (dd < bd) { bd = dd; best = e; } }
@@ -1084,7 +1157,7 @@ function supportAt(y) {                                // 발 아래에서 y 이
   const fx0 = DINO_X + FOOT0, fx1 = DINO_X + FOOT1;
   let best = inPit(DINO_X + .05) ? -Infinity : 0;
   for (const t of terrain) {
-    if ((t.type !== 'block' && t.type !== 'plat') || t.x1 <= fx0 || t.x0 >= fx1) continue;
+    if ((t.type !== 'block' && t.type !== 'plat' && t.type !== 'qblk') || t.x1 <= fx0 || t.x0 >= fx1) continue;
     if (t.top <= y + .06 && t.top > best) best = t.top;
   }
   return best;
@@ -1111,16 +1184,51 @@ function makeOasis() {
 
 /* ============ 침 뱉기 (Z·X 키, 터치 '침' 버튼) ============ */
 const spits = [], AMMO_MAX = 3, AMMO_RELOAD = 1.4;
-mats.spit = M(0xc9f6ff, { emissive: 0x2a6f86, roughness: .2 });
+mats.spit = M(0xb8efff, { emissive: 0x2f8db4, roughness: .1 });
+mats.spitHi = M(0xffffff, { emissive: 0xffffff });
+const G_GLOB = new THREE.IcosahedronGeometry(.38, 1), G_DROP = new THREE.IcosahedronGeometry(.13, 0), G_HI = new THREE.SphereGeometry(.1, 6, 5);
+const drips = [];                                      // 침방울 (재사용)
+for (let i = 0; i < 40; i++) { const m = mesh(G_DROP, mats.spit); m.visible = false; scene.add(m); drips.push({ m, life: 0 }); }
+function drip(x, y, vx, vy, sc = 1, life = .4) {
+  const d = drips.find(d => d.life <= 0); if (!d) return;
+  Object.assign(d, { x, y, vx, vy, sc, life, max: life }); d.m.visible = true; d.m.position.set(x, y, .3); d.m.scale.setScalar(sc);
+}
+const splats = [];                                     // 철퍽 자국: 땅에는 웅덩이, 공중에는 납작한 침
+function splat(x, y, ground) {
+  const g = new THREE.Group();
+  const core = mesh(G_GLOB, mats.spit); g.add(core);
+  if (ground) core.scale.set(2.2, .22, 1.3);
+  else {
+    core.scale.set(1.9, 1.9, .5);
+    for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + rand(-.3, .3), b = mesh(G_DROP, mats.spit);
+      b.position.set(Math.cos(a) * rand(.55, .75), Math.sin(a) * rand(.55, .75), .05); b.scale.setScalar(rand(.8, 1.3)); g.add(b); }
+  }
+  g.position.set(x, y, .35); scene.add(g); splats.push({ g, x, y, t: 0, max: ground ? 1.3 : .45, ground });
+  for (let i = 0; i < (ground ? 4 : 7); i++) drip(x, y + .1, rand(-2.5, 3), rand(1.5, 4.5), rand(.6, 1.1), .45);
+}
+function makeGlob() {                                   // 침 덩어리 + 꼬리 방울 두 개
+  const g = new THREE.Group();
+  const core = mesh(G_GLOB, mats.spit); g.add(core);
+  const hi = mesh(G_HI, mats.spitHi); hi.position.set(.1, .17, .3); g.add(hi);
+  const t1 = mesh(G_DROP, mats.spit); t1.scale.setScalar(1.6); t1.position.x = -.52; g.add(t1);
+  const t2 = mesh(G_DROP, mats.spit); t2.position.x = -.86; g.add(t2);
+  return { g, core, t1, t2 };
+}
 const ammoEls = [...document.querySelectorAll('#ammo i')];
 function drawAmmo() { ammoEls.forEach((el, i) => el.classList.toggle('on', i < S.ammo)); }
+const SPIT_WIND = .06, SPIT_ANIM = .38;                // 흡(고개 젖힘) 0.06초 뒤 퉤
 function spit() {
-  if (S.mode !== 'run' || S.ammo < 1) return;
+  if (S.mode !== 'run' || S.ammo < 1 || dino.spitWind > 0) return;
   S.ammo--; S.ammoT = 0; drawAmmo();
-  const y = dino.y + (dino.ducking && dino.grounded ? 1.0 : 1.95);
-  const m = mesh(new THREE.SphereGeometry(.24, 10, 8), mats.spit); m.scale.set(1.5, .95, .95); m.position.set(DINO_X + 1.4, y, .2); scene.add(m);
-  spits.push({ m, x: DINO_X + 1.4, y, vy: .6, life: 1.1 });
-  sfx.spit(); dino.spitT = .22;
+  dino.spitWind = SPIT_WIND; dino.spitT = SPIT_ANIM; sfx.inhale();
+}
+function launchSpit() {
+  const y = dino.y + (dino.ducking && dino.grounded ? 1.0 : 1.95), x = DINO_X + 1.4;
+  const gl = makeGlob(); gl.g.position.set(x, y, .2); scene.add(gl.g);
+  spits.push({ ...gl, m: gl.g, x, y, vy: .6, life: 1.1, t: 0, dt: 0 });
+  for (let i = 0; i < 5; i++) drip(x - .1, y, rand(3, 7), rand(-1, 2.2), rand(.5, .9), .28);   // 입에서 튀는 방울
+  showWord(x + .2, y + .75, '퉤!', '#ffffff', '#2f7f9c', 2.4);
+  sfx.spit();
 }
 function popMonster(o, n = 3) {
   scene.remove(o.g); obstacles.splice(obstacles.indexOf(o), 1);
@@ -1129,17 +1237,24 @@ function popMonster(o, n = 3) {
   showPop(o.x, (o.y0 + o.y1) / 2, n);
 }
 const popEls = [];
+function showWord(x, y, text, color, stroke, size) {    // '퉤!', '철퍽!' 같은 만화 글자
+  const el = document.createElement('div'); el.textContent = text;
+  el.style.cssText = `position:absolute;pointer-events:none;color:${color};font-size:calc(var(--u)*${size});-webkit-text-stroke:calc(var(--u)*.45) ${stroke};paint-order:stroke fill;transform:translate(-50%,-50%);white-space:nowrap`;
+  stage.appendChild(el); popEls.push({ el, x, y, t: 0, pop: true, life: .55 }); tickPops(0);
+}
 function showPop(x, y, n = 3) {                           // '+3' 글자 (화면 좌표로 변환)
   const el = document.createElement('div'); el.textContent = '+' + n;
   el.style.cssText = 'position:absolute;pointer-events:none;color:#ffd34d;font-size:calc(var(--u)*2.6);-webkit-text-stroke:calc(var(--u)*.4) #7a4b10;paint-order:stroke fill;transform:translate(-50%,-50%)';
-  stage.appendChild(el); popEls.push({ el, x, y, t: 0 });
+  stage.appendChild(el); popEls.push({ el, x, y, t: 0 }); tickPops(0);
 }
 function tickPops(dt) {
   for (let i = popEls.length - 1; i >= 0; i--) {
     const p = popEls[i]; p.t += dt; p.y += dt * 1.4;
     const v = new THREE.Vector3(p.x, p.y, 0).project(pcam);
-    p.el.style.left = ((v.x + 1) / 2 * 100) + '%'; p.el.style.top = ((1 - v.y) / 2 * 100) + '%'; p.el.style.opacity = Math.max(0, 1 - p.t / .9);
-    if (p.t > .9) { p.el.remove(); popEls.splice(i, 1); }
+    const life = p.life || .9;
+    p.el.style.left = ((v.x + 1) / 2 * 100) + '%'; p.el.style.top = ((1 - v.y) / 2 * 100) + '%'; p.el.style.opacity = Math.max(0, Math.min(1, (1 - p.t / life) * 2));
+    if (p.pop) { const k = p.t < .09 ? .4 + p.t / .09 * .9 : 1.3 - Math.min(.3, (p.t - .09) * 2); p.el.style.transform = `translate(-50%,-50%) scale(${k.toFixed(2)}) rotate(-8deg)`; }
+    if (p.t > life) { p.el.remove(); popEls.splice(i, 1); }
   }
 }
 
@@ -1188,6 +1303,11 @@ const CHUNKS = {
   bats: X => { put('bat', X).ph = 0; put('bat', X + 7).ph = 2.5; return 8; },
   spirit: X => { put('spirit', X); coinLine(X - 1.5, .9, 3); return 2; },
   mole: X => { put('mole', X); coinArc(X, 1.6); return 1.5; },
+  bonus: X => { qblock(X, 3.3); qblock(X + .95, 3.3); qblock(X + 1.9, 3.3); coinLine(X - 2.4, 1.0, 2); return 3; },
+  skyStairs: X => { const w1 = 3 + AIR() * .5, x2 = X + w1 + AIR() * .5; plat(X, w1, 1.9); plat(x2, 4.6, 3.7); coinLine(x2 + .4, 4.7, 4); qblock(x2 + 2.3, 6.4);
+    put('cactusS', x2 + 1.6); coinArc(X + w1 / 2, 2.3); return x2 + 4.6 - X; },
+  highRoad: X => { const L = REJUMP() + 7; plat(X, L, 2.1); coinLine(X + .8, 3.1, Math.floor(L / 1.6), 1.5); qblock(X + L * .6, 5.0);   // 높은 길: 위는 코인·별 블록, 아래는 선인장 두 개
+    put('cactusT', X + 3); put('cactusS', X + 3 + REJUMP()); return L + .5; },
   blockPtero: X => { block(X, 10, 1.1); put('pteroMid', X + 6, 1.1); coinLine(X + 1, 2.2, 3); return 10; },
 };
 // 단계마다 대표 몬스터: 첫 등장 묶음, 처음 보일 때 띄우는 안내, 쉼터에서 보여 주는 소개
@@ -1206,11 +1326,11 @@ const HINTS = {
   spirit: ['모래 정령', '침 두 번!', '머리 높이에 떠 있어요. 엎드리면 피해요'],
 };
 const STAGE_CHUNKS = [
-  [['single', 5], ['twin', 2], ['step', 2], ['pit', 1], ['mole', 2]],
-  [['single', 3], ['twin', 2], ['triple', 1], ['rockCactus', 1], ['step', 1], ['stairs', 2], ['stepCactus', 1], ['pit', 2], ['scorpion', 2]],
-  [['single', 2], ['tumbles', 2], ['pit', 2], ['pitWide', 1], ['platform', 2], ['pteroLow', 2], ['stairs', 1], ['pitTwin', 1], ['tumbleSwarm', 2]],
-  [['single', 2], ['duck', 3], ['monsters', 2], ['platform', 2], ['pitWide', 1], ['stepCactus', 1], ['blockPtero', 1], ['bat', 2], ['bats', 1]],
-  [['single', 2], ['triple', 1], ['tumbles', 1], ['pitTwin', 1], ['pitPlat', 1], ['monsters', 1], ['stairs', 1], ['blockPtero', 1], ['duck', 1], ['platform', 1], ['spirit', 2], ['bat', 1], ['scorpion', 1], ['mole', 1]],
+  [['single', 5], ['twin', 2], ['step', 2], ['pit', 1], ['mole', 2], ['bonus', 2], ['skyStairs', 1]],
+  [['single', 3], ['twin', 2], ['triple', 1], ['rockCactus', 1], ['step', 1], ['stairs', 2], ['stepCactus', 1], ['pit', 2], ['scorpion', 2], ['bonus', 1], ['skyStairs', 2], ['highRoad', 1]],
+  [['single', 2], ['tumbles', 2], ['pit', 2], ['pitWide', 1], ['platform', 2], ['pteroLow', 2], ['stairs', 1], ['pitTwin', 1], ['tumbleSwarm', 2], ['bonus', 1], ['skyStairs', 1], ['highRoad', 2]],
+  [['single', 2], ['duck', 3], ['monsters', 2], ['platform', 2], ['pitWide', 1], ['stepCactus', 1], ['blockPtero', 1], ['bat', 2], ['bats', 1], ['bonus', 1], ['skyStairs', 1], ['highRoad', 1]],
+  [['single', 2], ['triple', 1], ['tumbles', 1], ['pitTwin', 1], ['pitPlat', 1], ['monsters', 1], ['stairs', 1], ['blockPtero', 1], ['duck', 1], ['platform', 1], ['spirit', 2], ['bat', 1], ['scorpion', 1], ['mole', 1], ['bonus', 1], ['skyStairs', 1], ['highRoad', 1]],
 ];
 function spawn() {
   const left = STAGE_LEN - (S.dist % STAGE_LEN);
@@ -1236,13 +1356,15 @@ function update(dt, t) {
     drawStageBar();
     if (S.mode === 'run') { S.spawnIn -= S.speed * dt; if (S.spawnIn <= 0) spawn(); }
     S.ammoT += dt; if (S.ammo < AMMO_MAX && S.ammoT > AMMO_RELOAD) { S.ammo++; S.ammoT = 0; drawAmmo(); }
-    elDist.textContent = pad4(S.dist);
+    if (dino.spitWind > 0 && (dino.spitWind -= dt) <= 0) launchSpit();
+    elDist.textContent = pad4(S.dist); drawHudExtra();
   }
   if (S.mode === 'rest') { S.restT += dt; if (!S.restShown && S.restT > REST_STOP + .8) { S.restShown = true; showPanel('rest'); } S.restV2 = S.restT < REST_STOP ? S.restV * (1 - S.restT / REST_STOP) : 0; }
   const v = run ? S.speed : S.mode === 'rest' ? S.restV2 : 0;
   // 지형·소품 이동
   for (let j = terrain.length - 1; j >= 0; j--) {
     const tr = terrain[j]; tr.x0 -= v * dt; tr.x1 -= v * dt; syncTerrain(tr);
+    if (tr.bump > 0) { tr.bump = Math.max(0, tr.bump - dt); tr.g.position.y = Math.sin((1 - tr.bump / .18) * Math.PI) * .28; }
     if (tr.x1 < -VIEW_R - 8) { if (tr.g) scene.remove(tr.g); terrain.splice(j, 1); }
   }
   // 땅
@@ -1302,21 +1424,43 @@ function update(dt, t) {
   }
   // 침
   for (let j = spits.length - 1; j >= 0; j--) {
-    const p = spits[j]; p.life -= dt; p.x += 17 * dt; p.vy -= 3 * dt; p.y += p.vy * dt;
+    const p = spits[j]; p.life -= dt; p.t += dt; p.x += 17 * dt; p.vy -= 3 * dt; p.y += p.vy * dt;
     p.m.position.set(p.x, p.y, .2); p.m.rotation.z = Math.atan2(p.vy, 17);
-    let gone = p.life <= 0 || p.x > VIEW_R + 2;
+    const wob = Math.sin(p.t * 38);                       // 출렁출렁
+    p.core.scale.set(1.25 + .25 * wob, .88 - .18 * wob, .9); p.t1.position.y = Math.sin(p.t * 30 + 1) * .07; p.t2.position.y = Math.sin(p.t * 30 + 2.2) * .1;
+    if ((p.dt -= dt) <= 0) { p.dt = .035; drip(p.x - .45, p.y + rand(-.08, .08), -1, rand(-.6, .4), rand(.45, .8), .32); }
+    let gone = p.x > VIEW_R + 2, hitAt = null;
     for (const o of obstacles) {
       if (o.g.visible && Math.abs(o.x - p.x) < o.hw + .25 && p.y > o.y0 - .25 && p.y < o.y1 + (o.spitPad || .25)) {
-        if (o.type === 'spirit') { if (--o.hp > 0) { o.hitT = .3; puff(p.x, p.y, 4, true); sfx.coin(); } else popMonster(o, 5); }
-        else if (o.type === 'ptero' || o.type === 'tumble' || o.type === 'scorpion' || o.type === 'bat' || (o.type === 'mole' && o.rise > .5)) popMonster(o);
-        else puff(p.x, p.y, 2);
+        const kill = o.type === 'ptero' || o.type === 'tumble' || o.type === 'scorpion' || o.type === 'bat' || (o.type === 'mole' && o.rise > .5);
+        splat(p.x, p.y, false); sfx.splat(!kill && o.type !== 'spirit');
+        if (o.type === 'spirit') { if (--o.hp > 0) { o.hitT = .3; showWord(p.x, p.y + .9, '철퍽!', '#e9fbff', '#2f7f9c', 2.2); } else { popMonster(o, 5); showWord(p.x, p.y + 1.2, '철퍽!', '#e9fbff', '#2f7f9c', 2.2); } }
+        else if (kill) { popMonster(o); showWord(p.x, p.y + 1.2, '철퍽!', '#e9fbff', '#2f7f9c', 2.2); }
         gone = true; break;
       }
     }
-    if (!gone) for (const tr of terrain) if (tr.type === 'block' && p.x > tr.x0 && p.x < tr.x1 && p.y < tr.top) { puff(p.x, p.y, 2); gone = true; break; }
+    if (!gone) for (const tr of terrain) {
+      if (tr.type === 'block' && p.x > tr.x0 && p.x < tr.x1 && p.y < tr.top) { splat(tr.x0 + .05, p.y, false); sfx.splat(true); gone = true; break; }
+      if (tr.type === 'qblk' && p.x > tr.x0 && p.x < tr.x1 && p.y > tr.bottom && p.y < tr.top) { splat(tr.x0, p.y, false); sfx.splat(true); gone = true; break; }
+    }
+    if (!gone && p.y < .1 && !inPit(p.x)) { splat(p.x, .05, true); sfx.splat(true); gone = true; }
+    if (!gone && p.life <= 0) { for (let i = 0; i < 5; i++) drip(p.x, p.y, rand(-1, 2), rand(-1, 1.5), rand(.5, .9), .35); gone = true; }
     if (gone) { scene.remove(p.m); spits.splice(j, 1); }
   }
+  for (let j = splats.length - 1; j >= 0; j--) {           // 철퍽 자국: 퍼졌다가 줄어듦
+    const q = splats[j]; q.t += dt; q.x -= v * dt; q.g.position.x = q.x;
+    const k = q.t < .08 ? .3 + q.t / .08 * .9 : Math.max(0, 1.2 - (q.t - .08) / (q.max - .08) * 1.2);
+    q.g.scale.setScalar(Math.min(1.2, k)); if (q.t > q.max) { scene.remove(q.g); splats.splice(j, 1); }
+  }
+  for (const d of drips) {                                // 침방울: 중력으로 떨어짐
+    if (d.life <= 0) continue; d.life -= dt; d.vy -= 14 * dt; d.x += (d.vx - v) * dt; d.y += d.vy * dt;
+    d.m.position.set(d.x, d.y, .3); d.m.scale.setScalar(d.sc * Math.max(.05, d.life / d.max)); if (d.life <= 0 || d.y < -.05) { d.life = 0; d.m.visible = false; }
+  }
   tickPops(dt);
+  for (let i = flyCoins.length - 1; i >= 0; i--) {       // 블록에서 튀어나온 코인
+    const c = flyCoins[i]; c.t += dt; c.x -= v * dt; c.g.position.set(c.x, c.y + Math.sin(Math.min(1, c.t / .45) * Math.PI) * 1.6, 0); c.g.rotation.y = c.t * 18;
+    if (c.t > .45) { scene.remove(c.g); flyCoins.splice(i, 1); }
+  }
   // 코인
   const boxes = dinoBoxes();
   for (let i = coins.length - 1; i >= 0; i--) {
@@ -1391,7 +1535,8 @@ renderer.setAnimationLoop(() => {
   draw();
 });
 startIntro();
-window.__game = { terrain, spits, spit, supportAt, leaveRest, CHUNKS, put, block, plat, pit, ZOOM, VIEW_R, DINO_X, STAGES, stageOf, enterStage, setStagePalette, applyPalette, audio, sfx, bgmEl, S, dino, obstacles, coins, renderer, startGame, update, scene, camera, buildDino, poseTargets, applyPose, endIntro, mats, draw, pcam, bgScene, loadDinoModel, applyPoseGLB };
+drawHudExtra();
+window.__game = { qblock, flyCoins, splats, drips, terrain, spits, spit, supportAt, leaveRest, CHUNKS, put, block, plat, pit, ZOOM, VIEW_R, DINO_X, STAGES, stageOf, enterStage, setStagePalette, applyPalette, audio, sfx, bgmEl, S, dino, obstacles, coins, renderer, startGame, update, scene, camera, buildDino, poseTargets, applyPose, endIntro, mats, draw, pcam, bgScene, loadDinoModel, applyPoseGLB };
 </script>
 </body>
 </html>
