@@ -979,10 +979,14 @@ card.addEventListener('click', e => { const a = e.target.closest('[data-act]')?.
 const RANK_CFG = { apiKey: 'AIzaSyCSHvVEcETEohPkGTpvMOuWBjJnNi1M7bY', authDomain: 'dino-trip-rank-apstm2.firebaseapp.com', projectId: 'dino-trip-rank-apstm2',
   storageBucket: 'dino-trip-rank-apstm2.firebasestorage.app', messagingSenderId: '21839762897', appId: '1:21839762897:web:d6b1e560cc3c43ca83bcf0' };
 const FB = 'https://www.gstatic.com/firebasejs/12.6.0/';
+const APPCHECK_KEY = '6LdR_EwuAAAAAOxiepDJ8uqHkkcNfSQl94Mkbhfs';   // 로봇 확인 사이트 열쇠(공개용, 게임 주소에서만 동작)
 let rankP = null;
 function rankApi() {
-  return rankP || (rankP = Promise.all([import(FB + 'firebase-app.js'), import(FB + 'firebase-firestore-lite.js')])
-    .then(([app, fsm]) => ({ db: fsm.getFirestore(app.initializeApp(RANK_CFG)), fsm })).catch(e => { rankP = null; throw e; }));
+  // 앱 체크: 게임 주소에서 로봇 확인을 통과한 요청만 순위 저장소가 받는다
+  return rankP || (rankP = Promise.all([import(FB + 'firebase-app.js'), import(FB + 'firebase-firestore-lite.js'), import(FB + 'firebase-app-check.js')])
+    .then(([app, fsm, ac]) => { const fa = app.initializeApp(RANK_CFG);
+      const check = ac.initializeAppCheck(fa, { provider: new ac.ReCaptchaEnterpriseProvider(APPCHECK_KEY), isTokenAutoRefreshEnabled: true });
+      return { db: fsm.getFirestore(fa), fsm, ac, check }; }).catch(e => { rankP = null; throw e; }));
 }
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 async function drawRank(myId) {
