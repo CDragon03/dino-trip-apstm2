@@ -665,7 +665,7 @@ function tickBanner(dt) {
 }
 const REST_STOP = 1.3;                                 // 쉼터 도착까지 감속 시간(초)
 function startRest(i) {
-  S.mode = 'rest'; S.restT = 0; S.restV = S.speed; S.restTo = i; S.dist = i * STAGE_LEN;
+  S.mode = 'rest'; S.restT = 0; S.restV = S.speed; S.restTo = i; S.dist = i * STAGE_LEN; sfx.yaho();
   // 앞에 남은 장애물·지형은 치움
   for (let j = obstacles.length - 1; j >= 0; j--) { const o = obstacles[j]; if (o.x > DINO_X + 1) { puff(o.x, o.y1, 2); scene.remove(o.g); obstacles.splice(j, 1); } }
   for (let j = terrain.length - 1; j >= 0; j--) { const t = terrain[j]; if (t.x0 > DINO_X + 1) { if (t.g) scene.remove(t.g); terrain.splice(j, 1); } }
@@ -840,9 +840,10 @@ function puff(x, y, n = 1, big = false) {
 
 /* ============ 소리: 힉스필드로 만든 BGM·효과음 (audio/*.mp3), 못 불러오면 합성음 ============ */
 const audio = { ctx: null, master: null, sfx: null, bgm: null, muted: localStorage.getItem(BEST_KEY + '.mute') === '1', buf: {}, lead: {}, bgmSrc: null, bgmAt: 0, bgmOff: 0 };
-const SND_FILES = ['jump', 'coin', 'land', 'hit', 'duck', 'spit'];
+const SND_FILES = ['jump', 'coin', 'land', 'hit', 'duck', 'spit', 'yaho', 'ouch'];
 // 파일마다 원래 크기가 달라(최대값 코인 0.11 ~ 점프 1.0) 최대값 기준으로 맞춤. len 은 재생 길이(초), 끝은 짧게 줄여 끊김 없앰
-const SND_VOL = { jump: { v: .6, len: .4 }, coin: { v: 5.5, len: .6 }, land: { v: .6, len: .25 }, hit: { v: 1.3, len: .95 }, duck: { v: 2.6, len: .4 }, spit: { v: .55, len: .33 } };   // spit: 직접 녹음한 '퉤~!'
+const SND_VOL = { jump: { v: .6, len: .4 }, coin: { v: 5.5, len: .6 }, land: { v: .6, len: .25 }, hit: { v: 1.3, len: .95 }, duck: { v: 2.6, len: .4 }, spit: { v: .55, len: .33 },
+  yaho: { v: 1.0, len: .75 }, ouch: { v: .55, len: .94 } };   // 직접 녹음: 단계 완료 '야호~', 죽을 때 '아프다'   // spit: 직접 녹음한 '퉤~!'
 function initAudio() {
   if (audio.ctx) { if (audio.ctx.state === 'suspended') audio.ctx.resume(); return; }
   const A = audio.ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -891,6 +892,8 @@ const sfx = {
     const A = audio.ctx; if (!A) return; const t = A.currentTime, k = soft ? .45 : 1;
     nz(t, .16, 'lowpass', 1600, 260, 1.2, .7 * k); tone(190, .11, 'sine', .3 * k, 55); nz(t + .012, .06, 'bandpass', 3200, null, 2, .25 * k);
   },
+  yaho: () => playBuf('yaho'),
+  ouch: () => playBuf('ouch'),
   bonk: () => { tone(560, .07, 'square', .14, 280); tone(170, .13, 'triangle', .32, 85); },
 };
 let noiseBuf = null;
@@ -1055,7 +1058,7 @@ function startGame() {
 function pause() { if (S.mode !== 'run') return; S.mode = 'pause'; bgmPlay(false); showPanel('pause'); }
 function resume() { if (S.mode !== 'pause') return; S.mode = 'run'; panel.classList.remove('show'); bgmPlay(true); clock.getDelta(); }
 function gameOver(fell = false) {
-  S.mode = 'over'; S.overT = 0; S.shake = .35; sfx.hit(); S.fell = fell;
+  S.mode = 'over'; S.overT = 0; S.shake = .35; sfx.hit(); setTimeout(sfx.ouch, 150); S.fell = fell;
   if (!fell) dino.vy = 7; dino.grounded = false; dino.ducking = false;
   if (S.dist > S.best) { S.best = S.dist; S.newBest = true; localStorage.setItem(BEST_KEY, String(Math.floor(S.best))); }
   setTimeout(() => { if (S.mode === 'over') showPanel('over'); }, 650);
