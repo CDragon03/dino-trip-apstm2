@@ -64,6 +64,10 @@
     font-size:calc(var(--u)*1.1);padding:calc(var(--u)*.25) calc(var(--u)*.7);border-radius:calc(var(--u)*.8);white-space:nowrap}
   .restHead{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--u)*3)}
   .restHead h2{margin:0;color:#2f9c74}
+  .nextMon{display:flex;align-items:center;gap:calc(var(--u)*1);margin:calc(var(--u)*.6) 0 calc(var(--u)*2.4)}
+  .nextMon img{width:calc(var(--u)*5.6);height:calc(var(--u)*5.6);flex:none;background:rgba(255,236,190,.7);border-radius:calc(var(--u)*1.2)}
+  .nextMon span{font-size:calc(var(--u)*1.45);color:#6b4330;line-height:1.35;text-align:left}
+  .nextMon b{display:block;color:#c2571f;font-size:calc(var(--u)*1.6)}
   .restHead p{margin:calc(var(--u)*.4) 0 0;font-size:calc(var(--u)*1.5);color:#6b4330}
   .panel.top{place-items:start center;padding-top:calc(var(--u)*7.5);background:transparent}
   .panel.top .map .ds{display:none}
@@ -551,20 +555,20 @@ const STAGES = [
     pool: [['cactusS', 4], ['cactusT', 2], ['rock', 3], ['mole', 3]],
     pal: { sky: ['#48cde3', '#8fe0ea', '#d4f2ee'], fog: '#f6d7c0', hemi: ['#fff4e4', '#e0946c'], bgI: 1.9, sunC: '#fff3e0', sunI: 2.4, fgI: .9,
       mesaN: '#e58c6c', mesaF: '#efae94', dune1: '#f3c562', dune2: '#eab351', floor: '#f1c160', cloud: '#8d98a3', exp: .82, night: 0, haze: 0 } },
-  { name: '붉은 협곡', sub: '장애물이 더 촘촘해져요', v0: 11.5, v1: 13.5, gap: .82,
-    pool: [['cactusS', 3], ['cactusT', 2], ['pair', 3], ['rock', 4], ['tumble', 1]],
+  { name: '붉은 협곡', sub: '전갈은 엎드려서 침으로 맞혀요', v0: 11.5, v1: 13.5, gap: .82,
+    pool: [['cactusS', 3], ['cactusT', 2], ['pair', 3], ['rock', 4], ['tumble', 1], ['scorpion', 3]],
     pal: { sky: ['#5fb9e0', '#9fd6e6', '#f3dcc6'], fog: '#f0b99a', hemi: ['#ffe7d2', '#c8623e'], bgI: 1.8, sunC: '#ffe1c4', sunI: 2.4, fgI: .85,
       mesaN: '#c8553b', mesaF: '#df7f62', dune1: '#eba95a', dune2: '#df9748', floor: '#e9ac5a', cloud: '#9a8f8a', exp: .82, night: 0, haze: 0 } },
-  { name: '노을 사막', sub: '굴러오는 회전초와 낮게 나는 익룡', v0: 13.5, v1: 15, gap: .9,
+  { name: '노을 사막', sub: '회전초 무리는 엎드려서 침으로 맞혀요', v0: 13.5, v1: 15, gap: .9,
     pool: [['cactusS', 2], ['pair', 2], ['rock', 2], ['tumble', 4], ['pteroLow', 2], ['pteroHigh', 1]],
     pal: { sky: ['#6f7fd0', '#f39a8a', '#ffd2a0'], fog: '#f6b48e', hemi: ['#ffd8b8', '#b85a52'], bgI: 1.6, sunC: '#ffc08a', sunI: 2.2, fgI: .8,
       mesaN: '#a8507a', mesaF: '#d27f96', dune1: '#f2a070', dune2: '#e48862', floor: '#eea070', cloud: '#e0909a', exp: .84, night: 0, haze: 0 } },
-  { name: '밤의 사막', sub: '머리 높이 익룡은 엎드려 피해요', v0: 15, v1: 16.5, gap: .9,
-    pool: [['cactusS', 2], ['cactusT', 2], ['rock', 2], ['tumble', 2], ['pteroMid', 4], ['pteroLow', 1]],
+  { name: '밤의 사막', sub: '물결치며 나는 박쥐는 높이 맞춰 침', v0: 15, v1: 16.5, gap: .9,
+    pool: [['cactusS', 2], ['cactusT', 2], ['rock', 2], ['tumble', 2], ['pteroMid', 4], ['pteroLow', 1], ['bat', 3]],
     pal: { sky: ['#18234f', '#34477e', '#6a6f9e'], fog: '#3f4774', hemi: ['#a9b8ff', '#5a4a6a'], bgI: 1.1, sunC: '#c6d2ff', sunI: 1.6, fgI: .75,
       mesaN: '#6a4f72', mesaF: '#58557f', dune1: '#a98a7a', dune2: '#957a70', floor: '#a88c78', cloud: '#55607e', exp: .95, night: 1, haze: 0 } },
-  { name: '모래 폭풍', sub: '바람이 거세요, 끝까지 달려요', v0: 16.5, v1: 18.5, gap: .86,
-    pool: [['cactusS', 2], ['cactusT', 2], ['pair', 2], ['rock', 3], ['tumble', 3], ['pteroLow', 1], ['pteroMid', 2], ['pteroHigh', 1]],
+  { name: '모래 폭풍', sub: '모래 정령은 침 두 번에 사라져요', v0: 16.5, v1: 18.5, gap: .86,
+    pool: [['cactusS', 2], ['cactusT', 2], ['pair', 2], ['rock', 3], ['tumble', 3], ['pteroLow', 1], ['pteroMid', 2], ['pteroHigh', 1], ['spirit', 2]],
     pal: { sky: ['#d9a66c', '#e8c08a', '#f2d7aa'], fog: '#e6c08e', hemi: ['#ffe9c8', '#b88a5a'], bgI: 1.7, sunC: '#ffe2b0', sunI: 2.0, fgI: .9,
       mesaN: '#c98d62', mesaF: '#dbb08a', dune1: '#e9b46a', dune2: '#ddA458', floor: '#e6b46c', cloud: '#b8a08a', exp: .84, night: 0, haze: 1 } },
 ];
@@ -700,7 +704,10 @@ function makeRock() {
   return { g, type: 'rock', hw: .66, y0: 0, y1: .82, extra: 0 };
 }
 function makeTumble() {
-  const g = new THREE.Group(), ball = new THREE.Group(); g.add(ball);
+  const g = new THREE.Group(), m = monClone('tumble');
+  if (m) { m.position.y = -.45; g.add(m); m.getObjectByName('TumbleFace').rotation.y = .6;
+    return { g, ball: m.getObjectByName('TumbleBall'), type: 'tumble', hw: .42, y0: 0, y1: .9, extra: 3.2, ph: rand(0, 6), r: .45 }; }
+  const ball = new THREE.Group(); g.add(ball);
   for (let i = 0; i < 7; i++) { const r = mesh(G.ring, mats.tumble); r.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3)); r.scale.setScalar(rand(.8, 1.05)); ball.add(r); }
   return { g, ball, type: 'tumble', hw: .42, y0: 0, y1: .9, extra: 3.2, ph: rand(0, 6), r: .45 };
 }
@@ -725,6 +732,34 @@ mats.mole = M(0x7a5638); mats.moleBelly = M(0xd9a877); mats.moleNose = M(0xf28f9
 // 블렌더로 만든 두더지(blender/mole.py → models/mole.glb). 못 불러오면 아래 코드 도형으로 대신함
 let moleTpl = null;
 new GLTFLoader().load('models/mole.glb', gl => { gl.scene.traverse(o => { if (o.isMesh) { o.material.flatShading = true; o.material.needsUpdate = true; } }); moleTpl = gl.scene; });
+// 블렌더 몬스터(blender/monsters.py → models/*.glb). 못 불러오면 각 함수의 코드 도형으로 대신함
+const monTpl = {};
+for (const n of ['scorpion', 'bat', 'spirit', 'tumble']) new GLTFLoader().load('models/' + n + '.glb', gl => {
+  gl.scene.traverse(o => { if (o.isMesh) { o.material.flatShading = true; o.material.needsUpdate = true; } }); monTpl[n] = gl.scene; });
+const monClone = n => monTpl[n] ? monTpl[n].clone(true) : null;
+// 전갈(2단계): 바닥을 기어 땅보다 조금 빨리 다가옴. 엎드려 쏜 침에 맞음
+function makeScorpion() {
+  const g = new THREE.Group(), m = monClone('scorpion'); let body, tail = null;
+  if (m) { g.add(m); body = m.getObjectByName('ScorpBody'); tail = m.getObjectByName('ScorpTail'); body.rotation.y = .55; }
+  else { body = mesh(new THREE.SphereGeometry(.5, 7, 5), mats.rock); body.scale.set(1.3, .6, .8); body.position.y = .3; g.add(body); }
+  return { g, body, tail, type: 'scorpion', hw: .62, y0: 0, y1: .95, extra: 1.2, ph: rand(0, 6) };
+}
+// 박쥐(4단계): 높이 1.25~2.25 사이를 물결치며 날아옴
+function makeBat() {
+  const g = new THREE.Group(), m = monClone('bat'); let wings = [];
+  if (m) { m.scale.setScalar(1.3); g.add(m); m.getObjectByName('BatBody').rotation.y = .5;
+    wings = ['WingL', 'WingR'].map(n => { const w = m.getObjectByName(n); return { w, r0: w.rotation.x }; }); }
+  else { const b = mesh(new THREE.SphereGeometry(.3, 7, 5), mats.ptero); b.position.y = 1; g.add(b); }
+  return { g, wings, type: 'bat', hw: .55, y0: 1.3, y1: 2.0, extra: 1.3, ph: rand(0, 6) };
+}
+// 모래 정령(5단계): 11 m 앞에서 갑자기 나타나 머리 높이에 떠 있음. 침 두 번
+function makeSpirit() {
+  const g = new THREE.Group(), m = monClone('spirit'); let swirl = null;
+  if (m) { m.scale.setScalar(1.1); m.position.y = -.04; g.add(m); m.getObjectByName('SpiritBody').rotation.y = .55; swirl = m.getObjectByName('SpiritSwirl'); }
+  else { const b = mesh(new THREE.SphereGeometry(.42, 7, 5), mats.sand); b.position.y = 2.05; g.add(b); }
+  g.visible = false;
+  return { g, swirl, type: 'spirit', hw: .5, y0: 1.6, y1: 2.5, extra: .8, ph: rand(0, 6), hp: 2, showT: 0, hitT: 0 };
+}
 function makeMole() {
   const g = new THREE.Group();
   if (moleTpl) {
@@ -855,7 +890,8 @@ function showPanel(kind) {
   else if (kind === 'rest') {
     const done = S.restTo - 1, k = done % STAGES.length, nk = S.restTo % STAGES.length, lap = Math.floor(S.restTo / STAGES.length);
     card.innerHTML = `<div class="restHead"><div><h2>${k + 1}단계 ${STAGES[k].name} 통과!</h2>
-      <p>오아시스에서 잠깐 쉬어 가요. 이번 단계 코인 ${S.coins - (S.stageCoins0 || 0)}개 · 모은 코인 ${S.coins}개</p></div>
+      <p>오아시스에서 잠깐 쉬어 가요. 이번 단계 코인 ${S.coins - (S.stageCoins0 || 0)}개 · 모은 코인 ${S.coins}개</p>
+      <div class="nextMon"><img src="models/icons/${STAGE_MON[nk].type}.png" alt=""><span><b>다음 단계 몬스터: ${STAGE_MON[nk].name}</b>${STAGE_MON[nk].how}</span></div></div>
       <button class="btn" data-act="go">${nk === 0 ? (lap + 1) + '바퀴째 출발' : (nk + 1) + '단계로 출발'}</button></div>
       ${mapHTML(nk, nk === 0 ? 0 : nk)}<div class="hint">스페이스 또는 Enter 로 출발</div>`;
   }
@@ -877,7 +913,7 @@ function clearWorld() {
 }
 function startGame() {
   initAudio(); clearWorld();
-  Object.assign(S, { mode: 'run', speed: 9, dist: 0, coins: 0, spawnIn: 10, shake: 0, newBest: false, stage: 0, ammo: AMMO_MAX, ammoT: 0, fell: false, stageCoins0: 0, firstMole: true, moleHint: true });
+  Object.assign(S, { mode: 'run', speed: 9, dist: 0, coins: 0, spawnIn: 10, shake: 0, newBest: false, stage: 0, ammo: AMMO_MAX, ammoT: 0, fell: false, stageCoins0: 0, firstDone: {}, hinted: S.hinted || {} });
   drawAmmo();
   setStagePalette(0, true); BANNER.t = 0; drawStageBar();
   Object.assign(dino, { y: 0, vy: 0, grounded: true, ducking: false, holdJump: false, land: 0, coyote: 0, spitT: 0 });
@@ -1086,15 +1122,15 @@ function spit() {
   spits.push({ m, x: DINO_X + 1.4, y, vy: .6, life: 1.1 });
   sfx.spit(); dino.spitT = .22;
 }
-function popMonster(o) {
+function popMonster(o, n = 3) {
   scene.remove(o.g); obstacles.splice(obstacles.indexOf(o), 1);
   puff(o.x, (o.y0 + o.y1) / 2, 6, true);
-  S.coins += 3; elCoins.textContent = S.coins; sfx.coin();
-  showPop(o.x, (o.y0 + o.y1) / 2);
+  S.coins += n; elCoins.textContent = S.coins; sfx.coin();
+  showPop(o.x, (o.y0 + o.y1) / 2, n);
 }
 const popEls = [];
-function showPop(x, y) {                                  // '+3' 글자 (화면 좌표로 변환)
-  const el = document.createElement('div'); el.textContent = '+3';
+function showPop(x, y, n = 3) {                           // '+3' 글자 (화면 좌표로 변환)
+  const el = document.createElement('div'); el.textContent = '+' + n;
   el.style.cssText = 'position:absolute;pointer-events:none;color:#ffd34d;font-size:calc(var(--u)*2.6);-webkit-text-stroke:calc(var(--u)*.4) #7a4b10;paint-order:stroke fill;transform:translate(-50%,-50%)';
   stage.appendChild(el); popEls.push({ el, x, y, t: 0 });
 }
@@ -1111,6 +1147,7 @@ function weighted(pool) { let sum = 0; for (const [, w] of pool) sum += w; let r
 const MAKERS = {
   cactusS: () => makeCactus('small'), cactusT: () => makeCactus('tall'), pair: () => makeCactus('pair'), rock: () => makeRock(), tumble: () => makeTumble(),
   pteroLow: () => makePtero('low'), pteroMid: () => makePtero('mid'), pteroHigh: () => makePtero('high'), mole: () => makeMole(),
+  scorpion: () => makeScorpion(), bat: () => makeBat(), spirit: () => makeSpirit(),
 };
 function put(type, x, base = 0) {
   const o = MAKERS[type](); o.base = base; o.x = x; o.g.position.x = x;
@@ -1126,6 +1163,7 @@ const CHUNKS = {
   single: X => { const o = put(weighted(stageDef(S.stage).pool), X);
     if (o.type === 'cactus' || o.type === 'rock') { if (Math.random() < .45) coinArc(o.x, o.y1); }
     else if (o.type === 'mole') coinArc(o.x, 1.6);
+    else if (o.type === 'scorpion') coinArc(o.x, 1.0);
     else if (o.type === 'ptero' && o.y0 > 2) coinRow(o.x - 1.5);
     return 1.5; },
   twin: X => { put('cactusS', X); put('cactusS', X + 1.2); coinArc(X + .6, 1.4); return 2.2; },
@@ -1143,22 +1181,46 @@ const CHUNKS = {
   pteroLow: X => { put('pteroLow', X); return 2; },
   monsters: X => { put('pteroMid', X); put('pteroMid', X + 6); put('pteroMid', X + 12); return 13; },
   tumbles: X => { put('tumble', X); put('tumble', X + REJUMP() + 1.5); return REJUMP() + 3; },
+  scorpion: X => { put('scorpion', X); coinArc(X, 1.0); return 2; },
+  tumbleSwarm: X => { const a = put('tumble', X), b = put('tumble', X + REJUMP() + 1), c = put('tumble', X + 2 * (REJUMP() + 1));
+    a.ph = 0; b.ph = 1.6; c.ph = 3.1; return 2 * (REJUMP() + 1) + 1.5; },
+  bat: X => { put('bat', X); return 2; },
+  bats: X => { put('bat', X).ph = 0; put('bat', X + 7).ph = 2.5; return 8; },
+  spirit: X => { put('spirit', X); coinLine(X - 1.5, .9, 3); return 2; },
   mole: X => { put('mole', X); coinArc(X, 1.6); return 1.5; },
   blockPtero: X => { block(X, 10, 1.1); put('pteroMid', X + 6, 1.1); coinLine(X + 1, 2.2, 3); return 10; },
 };
+// 단계마다 대표 몬스터: 첫 등장 묶음, 처음 보일 때 띄우는 안내, 쉼터에서 보여 주는 소개
+const STAGE_MON = [
+  { type: 'mole', chunk: 'mole', name: '모래 두더지', how: '고개를 내밀면 서서 침' },
+  { type: 'scorpion', chunk: 'scorpion', name: '전갈', how: '아래 키를 누른 채 침. 뛰어넘어도 돼요' },
+  { type: 'tumble', chunk: 'tumbleSwarm', name: '회전초 무리', how: '엎드려서 침, 아니면 차례로 뛰어넘기' },
+  { type: 'bat', chunk: 'bat', name: '박쥐', how: '낮게 오면 엎드려 쏘고 높게 오면 서서 쏘기' },
+  { type: 'spirit', chunk: 'spirit', name: '모래 정령', how: '서서 침 두 번. 엎드리면 피해요' },
+];
+const HINTS = {
+  mole: ['모래 두더지', '서서 Z 키로 침!', '고개를 내밀면 맞혀요. 터치 화면은 침 버튼'],
+  scorpion: ['전갈', '엎드려서 침!', '아래 키를 누른 채 Z. 뛰어넘어도 돼요'],
+  tumble: ['회전초 무리', '엎드려서 침!', '아니면 하나씩 뛰어넘어요'],
+  bat: ['박쥐', '높이 맞춰 침!', '낮으면 엎드려 쏘고 높으면 서서 쏴요'],
+  spirit: ['모래 정령', '침 두 번!', '머리 높이에 떠 있어요. 엎드리면 피해요'],
+};
 const STAGE_CHUNKS = [
   [['single', 5], ['twin', 2], ['step', 2], ['pit', 1], ['mole', 2]],
-  [['single', 3], ['twin', 2], ['triple', 1], ['rockCactus', 1], ['step', 1], ['stairs', 2], ['stepCactus', 1], ['pit', 2]],
-  [['single', 2], ['tumbles', 2], ['pit', 2], ['pitWide', 1], ['platform', 2], ['pteroLow', 2], ['stairs', 1], ['pitTwin', 1]],
-  [['single', 2], ['duck', 3], ['monsters', 2], ['platform', 2], ['pitWide', 1], ['stepCactus', 1], ['blockPtero', 1]],
-  [['single', 2], ['triple', 1], ['tumbles', 1], ['pitTwin', 1], ['pitPlat', 1], ['monsters', 1], ['stairs', 1], ['blockPtero', 1], ['duck', 1], ['platform', 1]],
+  [['single', 3], ['twin', 2], ['triple', 1], ['rockCactus', 1], ['step', 1], ['stairs', 2], ['stepCactus', 1], ['pit', 2], ['scorpion', 2]],
+  [['single', 2], ['tumbles', 2], ['pit', 2], ['pitWide', 1], ['platform', 2], ['pteroLow', 2], ['stairs', 1], ['pitTwin', 1], ['tumbleSwarm', 2]],
+  [['single', 2], ['duck', 3], ['monsters', 2], ['platform', 2], ['pitWide', 1], ['stepCactus', 1], ['blockPtero', 1], ['bat', 2], ['bats', 1]],
+  [['single', 2], ['triple', 1], ['tumbles', 1], ['pitTwin', 1], ['pitPlat', 1], ['monsters', 1], ['stairs', 1], ['blockPtero', 1], ['duck', 1], ['platform', 1], ['spirit', 2], ['bat', 1], ['scorpion', 1], ['mole', 1]],
 ];
 function spawn() {
   const left = STAGE_LEN - (S.dist % STAGE_LEN);
   if (left < 45) { S.spawnIn = left + 60; return; }    // 단계 끝 직전은 비워 둠(쉼터 준비)
   const k = (S.stage || 0) % STAGES.length, st = stageDef(S.stage || 0);
-  const first = S.firstMole && S.dist > 18; if (first) S.firstMole = false;
-  const len = CHUNKS[first ? 'mole' : weighted(STAGE_CHUNKS[k])](VIEW_R + 3);
+  const into = S.dist % STAGE_LEN, first = !S.firstDone[k] && into > (k === 0 ? 18 : 35);
+  if (first) S.firstDone[k] = true;
+  const n0 = obstacles.length;
+  const len = CHUNKS[first ? STAGE_MON[k].chunk : weighted(STAGE_CHUNKS[k])](VIEW_R + 3);
+  if (first && !S.hinted[k]) { S.hinted[k] = true; const o = obstacles.slice(n0).find(o => o.type === STAGE_MON[k].type); if (o) o.hint = STAGE_MON[k].type; }
   S.spawnIn = (len + S.speed * .85 + rand(4, 4 + S.speed * .8)) * st.gap;
 }
 
@@ -1204,19 +1266,33 @@ function update(dt, t) {
     } else if (o.type === 'mole') {
       const dx = o.x - DINO_X;
       if (!o.up && dx < 16.5 && Math.random() < dt * 12) puff(o.x + rand(-.4, .4), (o.base || 0) + .35, 1);   // 흙먼지 예고
-      if (!o.up && dx < 13) { o.up = true; puff(o.x, (o.base || 0) + .5, 5, true); sfx.jump();
-        if (S.moleHint) { S.moleHint = false; showBanner('모래 두더지', 'Z 키로 침!', '터치 화면은 침 버튼'); } }
+      if (!o.up && dx < 13) { o.up = true; puff(o.x, (o.base || 0) + .5, 5, true); sfx.jump(); }
       if (o.up) o.rise = Math.min(1, o.rise + dt / .2);
       const e = o.rise * o.rise * (3 - 2 * o.rise);
       o.body.visible = o.rise > 0;
       o.body.position.y = -1.4 * (1 - e) + (o.rise >= 1 ? Math.abs(Math.sin(t * 5 + o.ph)) * .07 : 0);
       o.y1 = (o.base || 0) + (o.rise > .5 ? 1.6 : .45);
+    } else if (o.type === 'scorpion') {
+      o.body.position.y = Math.abs(Math.sin(t * 12 + o.ph)) * .04;
+      if (o.tail) o.tail.rotation.z = Math.sin(t * 5 + o.ph) * .18;
+    } else if (o.type === 'bat') {
+      const c = (o.base || 0) + 1.75 + .5 * Math.sin(t * 1.8 + o.ph);   // 낮을 때는 뛰어넘고 높을 때는 엎드려 피함
+      o.g.position.y = c - 1.3; o.y0 = c - .36; o.y1 = c + .36;
+      for (const w of o.wings) w.w.rotation.x = w.r0 + Math.sign(w.r0) * Math.sin(t * 13 + o.ph) * .5;
+    } else if (o.type === 'spirit') {
+      const dx = o.x - DINO_X;
+      if (!o.g.visible && dx < 15 && Math.random() < dt * 10) puff(o.x + rand(-.5, .5), (o.base || 0) + rand(1.4, 2.4), 1);   // 모래바람 예고
+      if (!o.g.visible && dx < 11) { o.g.visible = true; puff(o.x, (o.base || 0) + 2, 6, true); sfx.jump(); }
+      if (o.g.visible) { o.showT = Math.min(1, o.showT + dt / .25); o.hitT = Math.max(0, o.hitT - dt);
+        o.g.scale.setScalar(o.showT * (1 + o.hitT * .8)); o.g.position.y = (o.base || 0) + Math.sin(t * 3 + o.ph) * .07;
+        if (o.swirl) o.swirl.rotation.y += dt * 6; }
     } else if (o.type === 'ptero') {
       o.g.position.y = o.baseY + Math.sin(t * 3 + o.ph) * .08;
       for (const w of o.wings) w.w.rotation.x = w.s * Math.sin(t * 11 + o.ph) * .75;
     }
     if (o.x < -VIEW_R - 4) { scene.remove(o.g); obstacles.splice(i, 1); continue; }
-    if (run) { const ob = { x0: o.x - o.hw, x1: o.x + o.hw, y0: o.y0, y1: o.y1 }; if (dinoBoxes().some(b => hit(b, ob))) gameOver(); }
+    if (o.hint && o.x - DINO_X < 15 && o.g.visible) { showBanner(...HINTS[o.hint]); o.hint = null; }
+    if (run && o.g.visible) { const ob = { x0: o.x - o.hw, x1: o.x + o.hw, y0: o.y0, y1: o.y1 }; if (dinoBoxes().some(b => hit(b, ob))) gameOver(); }
   }
   // 바위 옆면 충돌
   if (run) for (const tr of terrain) {
@@ -1230,8 +1306,10 @@ function update(dt, t) {
     p.m.position.set(p.x, p.y, .2); p.m.rotation.z = Math.atan2(p.vy, 17);
     let gone = p.life <= 0 || p.x > VIEW_R + 2;
     for (const o of obstacles) {
-      if (Math.abs(o.x - p.x) < o.hw + .25 && p.y > o.y0 - .25 && p.y < o.y1 + (o.spitPad || .25)) {
-        if (o.type === 'ptero' || o.type === 'tumble' || (o.type === 'mole' && o.rise > .5)) popMonster(o); else puff(p.x, p.y, 2);
+      if (o.g.visible && Math.abs(o.x - p.x) < o.hw + .25 && p.y > o.y0 - .25 && p.y < o.y1 + (o.spitPad || .25)) {
+        if (o.type === 'spirit') { if (--o.hp > 0) { o.hitT = .3; puff(p.x, p.y, 4, true); sfx.coin(); } else popMonster(o, 5); }
+        else if (o.type === 'ptero' || o.type === 'tumble' || o.type === 'scorpion' || o.type === 'bat' || (o.type === 'mole' && o.rise > .5)) popMonster(o);
+        else puff(p.x, p.y, 2);
         gone = true; break;
       }
     }

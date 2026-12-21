@@ -126,3 +126,9 @@ shot((-1.2, -5.6, 1.5), 'mole_hidden.png')
 body.location.z = 0
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'mole.blend'))
 print('DONE', OUT)
+# 쉼터 안내용 아이콘 (투명 배경 256px)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lowpoly import stage_render
+MODELS = sys.argv[sys.argv.index('--') + 2] if len(sys.argv) > sys.argv.index('--') + 2 else os.path.join(OUT, '..', 'models')
+os.makedirs(os.path.join(MODELS, 'icons'), exist_ok=True)
+stage_render(os.path.join(MODELS, 'icons', 'mole.png'), target=(0, 0, .75), cam=(-1.3, -4.6, 1.5), size=256, transparent=True, floor=False)
