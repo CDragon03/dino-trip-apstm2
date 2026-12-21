@@ -110,6 +110,27 @@
     border-radius:calc(var(--u)*1.1);padding:.55em 1.8em;box-shadow:0 calc(var(--u)*.42) 0 #b5322a;cursor:pointer}
   .btn:active{transform:translateY(calc(var(--u)*.3));box-shadow:0 calc(var(--u)*.12) 0 #b5322a}
   .hint{margin-top:calc(var(--u)*1.2);font-size:calc(var(--u)*1.45);color:#a08670}
+  .rank{margin:0 auto calc(var(--u)*1.4);width:calc(var(--u)*54);text-align:left}
+  .rankForm{display:flex;gap:calc(var(--u)*.8);justify-content:center;align-items:center;margin-bottom:calc(var(--u)*1)}
+  .rankForm input{pointer-events:auto;font:inherit;font-size:calc(var(--u)*1.8);padding:calc(var(--u)*.55) calc(var(--u)*1.1);width:calc(var(--u)*20);
+    border:calc(var(--u)*.25) solid #e0cdb4;border-radius:calc(var(--u)*.9);background:#fff;color:#3d2b1f;outline:none}
+  .rankForm input:focus{border-color:#f2a43a}
+  .rankForm .ok{font-size:calc(var(--u)*1.6);color:#2f9c74}
+  .btn.sm{font-size:calc(var(--u)*1.6);padding:.45em 1.1em;box-shadow:0 calc(var(--u)*.3) 0 #b5322a}
+  .rank h3{margin:0 0 calc(var(--u)*.5);font-size:calc(var(--u)*1.6);color:#8a6f5a;text-align:center}
+  #rkList{columns:2;column-gap:calc(var(--u)*3);margin:0;padding:0;list-style:none;font-size:calc(var(--u)*1.55);color:#3d2b1f}
+  #rkList li{display:flex;gap:calc(var(--u)*.8);padding:calc(var(--u)*.25) calc(var(--u)*.7);border-radius:calc(var(--u)*.5);break-inside:avoid}
+  #rkList li i{font-style:normal;width:1.4em;color:#c08a3a}
+  #rkList li span{flex:1;overflow:hidden;white-space:nowrap}
+  #rkList li b{font-variant-numeric:tabular-nums}
+  #rkList li.me{background:#fdeaa0}
+  #rkList.msg{columns:1}
+  #rkList li.dim{color:#a08670;justify-content:center}
+  .rankPop{position:absolute;inset:0;display:grid;place-items:center;background:rgba(32,44,66,.45);z-index:30}
+  .rankPop>div{background:#fffaf2;color:#3d2b1f;border-radius:calc(var(--u)*1.6);padding:calc(var(--u)*2.2) calc(var(--u)*3.2);text-align:center;
+    box-shadow:0 calc(var(--u)*.6) 0 rgba(0,0,0,.15);max-width:calc(var(--u)*44)}
+  .rankPop b{display:block;font-size:calc(var(--u)*2.4);color:#d9453a;margin-bottom:calc(var(--u)*.8)}
+  .rankPop p{margin:0 0 calc(var(--u)*1.6);font-size:calc(var(--u)*1.7);color:#6b5443;line-height:1.5}
   .touch{position:absolute;left:0;right:0;bottom:calc(var(--u)*2);display:none;justify-content:space-between;padding:0 calc(var(--u)*2.5);pointer-events:none}
   .touch button{pointer-events:auto;width:calc(var(--u)*11);height:calc(var(--u)*11);border-radius:50%;border:calc(var(--u)*.4) solid rgba(255,255,255,.85);
     background:rgba(255,255,255,.18);color:#fff;font:inherit;font-weight:800;font-size:calc(var(--u)*1.9);text-shadow:0 1px 2px rgba(0,0,0,.3)}
@@ -941,10 +962,76 @@ function showPanel(kind) {
   else if (kind === 'over') card.innerHTML = `<h2>${S.fell ? '앗, 구덩이에 빠졌어요' : '앗, 부딪혔어요'}</h2>
     ${S.newBest ? '<div class="newbest">최고 기록 경신</div>' : ''}
     <div class="stats"><div>도착<b>${(Math.floor(stageOf(S.dist) / STAGES.length) ? (Math.floor(stageOf(S.dist) / STAGES.length) + 1) + '바퀴 ' : '') + (stageOf(S.dist) % STAGES.length + 1)}단계</b></div><div>거리<b>${Math.floor(S.dist)} m</b></div><div>코인<b>${S.coins}</b></div><div>최고 기록<b>${Math.floor(S.best)} m</b></div></div>
+    <div class="rank"><div class="rankForm" id="rkForm"><input id="rkName" maxlength="10" placeholder="이름 (10자까지)" autocomplete="off" value="${esc(localStorage.getItem(BEST_KEY + '.name') || '')}">
+      <button class="btn sm" data-act="rank">기록 올리기</button></div>
+      <h3>전체 순위</h3><ol id="rkList" class="msg"><li class="dim">순위를 불러오는 중이에요</li></ol></div>
     <button class="btn" data-act="restart">다시 하기</button><div class="hint">스페이스 또는 R 키로도 다시 시작</div>`;
   panel.classList.add('show');
+  if (kind === 'over') { S.rankSent = false; drawRank(); }
 }
-card.addEventListener('click', e => { const a = e.target.closest('[data-act]')?.dataset.act; if (a === 'start' || a === 'restart') startGame(); else if (a === 'resume') resume(); else if (a === 'go') leaveRest(); });
+card.addEventListener('click', e => { const a = e.target.closest('[data-act]')?.dataset.act; if (a === 'start' || a === 'restart') startGame(); else if (a === 'resume') resume(); else if (a === 'go') leaveRest(); else if (a === 'rank') submitRank(); });
+
+/* ============ 전체 순위표 (Firebase 저장소, 규칙: rank/firestore.rules) ============ */
+const RANK_CFG = { apiKey: 'AIzaSyCSHvVEcETEohPkGTpvMOuWBjJnNi1M7bY', authDomain: 'dino-trip-rank-apstm2.firebaseapp.com', projectId: 'dino-trip-rank-apstm2',
+  storageBucket: 'dino-trip-rank-apstm2.firebasestorage.app', messagingSenderId: '21839762897', appId: '1:21839762897:web:d6b1e560cc3c43ca83bcf0' };
+const FB = 'https://www.gstatic.com/firebasejs/12.6.0/';
+let rankP = null;
+function rankApi() {
+  return rankP || (rankP = Promise.all([import(FB + 'firebase-app.js'), import(FB + 'firebase-firestore-lite.js')])
+    .then(([app, fsm]) => ({ db: fsm.getFirestore(app.initializeApp(RANK_CFG)), fsm })).catch(e => { rankP = null; throw e; }));
+}
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+async function drawRank(myId) {
+  const el = document.getElementById('rkList'); if (!el) return;
+  try {
+    const { db, fsm } = await rankApi();
+    const snap = await fsm.getDocs(fsm.query(fsm.collection(db, 'scores'), fsm.orderBy('dist', 'desc'), fsm.limit(10)));
+    const rows = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    if (!document.body.contains(el)) return;
+    el.className = rows.length ? '' : 'msg';
+    el.innerHTML = rows.length ? rows.map((r, i) => `<li class="${r.id === myId ? 'me' : ''}"><i>${i + 1}</i><span>${esc(r.name)}</span><b>${r.dist} m</b></li>`).join('')
+      : '<li class="dim">아직 기록이 없어요. 첫 번째로 올려 보세요</li>';
+  } catch (e) { console.warn('순위 불러오기 실패', e); el.className = 'msg'; el.innerHTML = '<li class="dim">순위를 불러오지 못했어요. 인터넷 연결을 확인해 주세요</li>'; }
+}
+const BAD_WORDS = ['시발', '씨발', '씨빨', '시빨', '병신', '븅신', '좆', '존나', '졸라', '개새', '새끼', '미친', '지랄', '닥쳐', '꺼져', '느금', '니미', '애미', '애비', '섹스', '보지', '자지',
+  'fuck', 'shit', 'bitch', 'sex', 'porn', 'ㅅㅂ', 'ㅆㅂ', 'ㅂㅅ', 'ㅈㄹ', 'ㅈㄴ'];
+function checkName(raw) {                               // 말이 안 되는 이름이면 이유를 돌려줌
+  const n = raw.replace(/\s+/g, ' ').trim(), flat = n.replace(/[\s0-9]/g, '').toLowerCase();
+  if (!n) return '이름을 적어 주세요.';
+  if (BAD_WORDS.some(w => flat.includes(w))) return '욕설이나 쓸 수 없는 말이 들어 있어요.';
+  if (/[ㄱ-ㅎㅏ-ㅣ]/.test(n)) return '자음이나 모음만 따로 쓴 글자는 쓸 수 없어요.';
+  if (!/^[가-힣a-zA-Z0-9 ]{1,10}$/.test(n)) return '한글, 영문, 숫자로 10자까지만 쓸 수 있어요.';
+  if (/^[0-9 ]+$/.test(n)) return '숫자만으로는 이름을 쓸 수 없어요.';
+  if (/(.)\1{3,}/.test(n.replace(/ /g, ''))) return '같은 글자를 4번 넘게 이어 쓸 수 없어요.';
+  return null;
+}
+function rankPopup(msg) {                               // 팝업을 띄우고 이름 칸을 비움
+  const inp = document.getElementById('rkName'); if (inp) { inp.value = ''; inp.blur(); }
+  const p = document.createElement('div'); p.className = 'rankPop';
+  p.innerHTML = `<div><b>올릴 수 없는 이름이에요</b><p>${esc(msg)}<br>적은 이름은 지웠어요.</p><button class="btn sm">확인</button></div>`;
+  const close = () => { p.remove(); document.getElementById('rkName')?.focus(); };
+  p.querySelector('button').addEventListener('click', e => { e.stopPropagation(); close(); });
+  p.addEventListener('keydown', e => e.stopPropagation());
+  stage.appendChild(p); p.querySelector('button').focus();
+}
+async function submitRank() {
+  const inp = document.getElementById('rkName'), form = document.getElementById('rkForm');
+  if (!inp || S.rankSent || S.mode !== 'over') return;
+  const name = inp.value.replace(/\s+/g, ' ').trim(), bad = checkName(name);
+  if (bad) { rankPopup(bad); return; }
+  S.rankSent = true; form.innerHTML = '<span class="ok">올리는 중이에요</span>';
+  try {
+    const { db, fsm } = await rankApi();
+    const ref = await fsm.addDoc(fsm.collection(db, 'scores'), { name, dist: Math.floor(S.dist), coins: S.coins, sec: Math.round((S.runSec || 0) * 10) / 10 + .1, ts: fsm.serverTimestamp() });
+    localStorage.setItem(BEST_KEY + '.name', name);
+    form.innerHTML = `<span class="ok">${esc(name)} 이름으로 ${Math.floor(S.dist)} m 기록을 올렸어요</span>`;
+    drawRank(ref.id);
+  } catch (e) {
+    console.warn('기록 올리기 실패', e); S.rankSent = false;
+    form.innerHTML = `<input id="rkName" maxlength="10" placeholder="이름 (10자까지)" autocomplete="off"><button class="btn sm" data-act="rank">기록 올리기</button>`;
+    rankPopup(/permission/i.test(e.code || e.message) ? '이 이름이나 기록은 순위표에 올릴 수 없어요.' : '인터넷 연결을 확인하고 다시 올려 주세요.');
+  }
+}
 
 function clearWorld() {
   for (const o of obstacles) scene.remove(o.g); obstacles.length = 0;
@@ -955,7 +1042,7 @@ function clearWorld() {
 }
 function startGame() {
   initAudio(); clearWorld();
-  Object.assign(S, { mode: 'run', speed: 9, dist: 0, coins: 0, spawnIn: 10, shake: 0, newBest: false, stage: 0, ammo: AMMO_MAX, ammoT: 0, fell: false, stageCoins0: 0, firstDone: {}, hinted: S.hinted || {} });
+  Object.assign(S, { mode: 'run', runSec: 0, rankSent: false, speed: 9, dist: 0, coins: 0, spawnIn: 10, shake: 0, newBest: false, stage: 0, ammo: AMMO_MAX, ammoT: 0, fell: false, stageCoins0: 0, firstDone: {}, hinted: S.hinted || {} });
   drawAmmo();
   setStagePalette(0, true); BANNER.t = 0; drawStageBar();
   Object.assign(dino, { y: 0, vy: 0, grounded: true, ducking: false, holdJump: false, land: 0, coyote: 0, spitT: 0, spitWind: 0 });
@@ -993,6 +1080,8 @@ function firstGesture() { initAudio(); if (S.mode !== 'pause') bgmPlay(true); re
 addEventListener('pointerdown', firstGesture, true); addEventListener('keydown', firstGesture, true);
 addEventListener('keydown', e => {
   const k = e.code;
+  if (e.target && e.target.tagName === 'INPUT') { if (k === 'Enter' || k === 'NumpadEnter') { e.preventDefault(); if (!e.isComposing) submitRank(); } return; }
+  if (document.querySelector('.rankPop')) return;
   if (['Space', 'ArrowUp', 'ArrowDown', 'KeyW', 'KeyS', 'KeyZ', 'KeyX'].includes(k)) e.preventDefault();
   if (e.repeat) return;
   if (S.mode === 'intro') { endIntro(); return; }
@@ -1006,6 +1095,7 @@ addEventListener('keydown', e => {
   else if (k === 'Enter' && S.mode === 'rest' && S.restT > REST_STOP + .8) leaveRest();
 });
 addEventListener('keyup', e => {
+  if (e.target && e.target.tagName === 'INPUT') return;
   if (['Space', 'ArrowUp', 'KeyW'].includes(e.code)) jumpRelease();
   if (['ArrowDown', 'KeyS'].includes(e.code)) duck(false);
 });
@@ -1352,7 +1442,7 @@ function update(dt, t) {
     { const i = stageOf(S.dist), d = stageDef(i), lap = Math.floor(i / STAGES.length), k = (S.dist % STAGE_LEN) / STAGE_LEN;
       S.speed = Math.min(22, d.v0 + (d.v1 - d.v0) * k + lap * 4);
       if (i !== S.stage) { if (i > 0 && S.stage !== undefined && i === S.stage + 1) startRest(i); else enterStage(i); } }
-    if (S.mode === 'run') S.dist += S.speed * dt;
+    if (S.mode === 'run') { S.dist += S.speed * dt; S.runSec += dt; }
     drawStageBar();
     if (S.mode === 'run') { S.spawnIn -= S.speed * dt; if (S.spawnIn <= 0) spawn(); }
     S.ammoT += dt; if (S.ammo < AMMO_MAX && S.ammoT > AMMO_RELOAD) { S.ammo++; S.ammoT = 0; drawAmmo(); }
@@ -1536,7 +1626,7 @@ renderer.setAnimationLoop(() => {
 });
 startIntro();
 drawHudExtra();
-window.__game = { qblock, flyCoins, splats, drips, terrain, spits, spit, supportAt, leaveRest, CHUNKS, put, block, plat, pit, ZOOM, VIEW_R, DINO_X, STAGES, stageOf, enterStage, setStagePalette, applyPalette, audio, sfx, bgmEl, S, dino, obstacles, coins, renderer, startGame, update, scene, camera, buildDino, poseTargets, applyPose, endIntro, mats, draw, pcam, bgScene, loadDinoModel, applyPoseGLB };
+window.__game = { checkName, submitRank, drawRank, rankApi, gameOver, qblock, flyCoins, splats, drips, terrain, spits, spit, supportAt, leaveRest, CHUNKS, put, block, plat, pit, ZOOM, VIEW_R, DINO_X, STAGES, stageOf, enterStage, setStagePalette, applyPalette, audio, sfx, bgmEl, S, dino, obstacles, coins, renderer, startGame, update, scene, camera, buildDino, poseTargets, applyPose, endIntro, mats, draw, pcam, bgScene, loadDinoModel, applyPoseGLB };
 </script>
 </body>
 </html>
