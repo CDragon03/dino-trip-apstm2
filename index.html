@@ -23,8 +23,10 @@
   .body h2{margin:0 0 6px;font-size:clamp(22px,2.4vw,28px)}
   .body p{margin:0;font-size:15px;font-weight:500;line-height:1.5;color:#7a5a82}
   .play{display:inline-block;margin-top:14px;background:#ff7a2e;color:#fff;font-weight:900;font-size:17px;padding:9px 22px;border-radius:14px;box-shadow:0 4px 0 #c95a1a}
-  footer{margin-top:34px;font-size:14px;font-weight:500;color:#7a5a82}
+  .ft{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:0} .ft key-cap{font-size:16px} .ft key-cap[k=space]{margin-left:18px} footer .ph{display:none} @media (pointer:coarse){.ft{display:none} footer .ph{display:block}}
+  footer{margin-top:26px;font-size:14px;font-weight:500;color:#7a5a82}
 </style>
+<script src="keys.js"></script>
 </head>
 <body>
 <main>
@@ -61,7 +63,7 @@
       <div class="body"><h2>아이스크림 배달</h2><p>다 녹기 전에 오아시스 마을까지 달려요. 빨리 달리면 덜 녹지만 탑이 휘청해요.</p><span class="play">배달하러 가기</span></div>
     </a>
   </div>
-  <footer>방향키와 스페이스로 해요. 휴대폰은 가로로 돌려서 해 주세요.</footer>
+  <footer><div class="ft"><key-cap k="arrows"></key-cap><span>움직이기</span><key-cap k="space"></key-cap><span>점프, 방구</span></div><div class="ph">휴대폰은 가로로 돌려서 해 주세요.</div></footer>
 </main>
 </body>
 </html>

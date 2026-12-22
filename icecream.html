@@ -27,7 +27,7 @@
   .ice .sc{display:flex;gap:calc(var(--u)*.5);margin-top:calc(var(--u)*.5)}
   .ice .sc i{width:calc(var(--u)*2.7);height:calc(var(--u)*2.7);border-radius:50%;background:rgba(0,0,0,.3);display:grid;place-items:center}
   .ice .sc i>span{display:block;width:100%;height:100%;border-radius:50%;box-shadow:inset 0 calc(var(--u)*-.35) 0 rgba(0,0,0,.14)}
-  .pw{left:50%;bottom:calc(var(--u)*6.2);transform:translateX(-50%);width:calc(var(--u)*24);padding:calc(var(--u)*.6) calc(var(--u)*1.4) calc(var(--u)*.8);text-align:center;font-size:calc(var(--u)*2)}
+  .pw{left:50%;bottom:calc(var(--u)*8);transform:translateX(-50%);width:calc(var(--u)*24);padding:calc(var(--u)*.6) calc(var(--u)*1.4) calc(var(--u)*.8);text-align:center;font-size:calc(var(--u)*2)}
   .pw .bar i{background:var(--c,#ffd23c)}
   .ice .bar{height:calc(var(--u)*1)} .ice .bar i{background:#ffd23c}
   .spd{left:calc(var(--u)*1.6);bottom:calc(var(--u)*1.6);width:calc(var(--u)*20);padding:calc(var(--u)*.9) calc(var(--u)*1.4)}
@@ -35,7 +35,6 @@
   .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7fe0ac,#ffd23c 60%,#ff5f6d)}
   .help{right:calc(var(--u)*1.6);bottom:calc(var(--u)*1.6);font-size:calc(var(--u)*1.5);white-space:nowrap;padding:calc(var(--u)*.7) calc(var(--u)*1.4);transition:opacity .6s}
   .help.fade{opacity:0}
-  kbd{font-family:inherit;font-weight:800;background:#fff;color:#a2466e;border-radius:calc(var(--u)*.5);padding:0 .4em;border-bottom:3px solid #ffc4d8}
   .pop{position:absolute;left:0;top:0;font-size:calc(var(--u)*3);white-space:nowrap;-webkit-text-stroke:calc(var(--u)*.4) #5a2446;paint-order:stroke fill;font-weight:900}
   .pop.big{font-size:calc(var(--u)*4.6);-webkit-text-stroke-width:calc(var(--u)*.55)}
   #big{position:fixed;left:50%;top:27%;transform:translate(-50%,-50%);font-size:calc(var(--u)*9);white-space:nowrap;text-align:center;line-height:1.15;color:#fff;font-weight:900;z-index:6;pointer-events:none;-webkit-text-stroke:calc(var(--u)*.8) #5a2446;paint-order:stroke fill}
@@ -54,6 +53,7 @@
   .card p{margin:calc(var(--u)*.5) 0;font-size:calc(var(--u)*1.9);font-weight:500;line-height:1.5}
   .tag{display:inline-block;font-size:calc(var(--u)*1.5);font-weight:700;color:#fff;background:#ff8a3c;border-radius:99px;padding:calc(var(--u)*.3) calc(var(--u)*1.2);margin-bottom:calc(var(--u)*.6)}
   .how{display:grid;grid-template-columns:auto auto;gap:calc(var(--u)*.55) calc(var(--u)*1.6);justify-content:center;text-align:left;font-size:calc(var(--u)*1.8);margin:calc(var(--u)*1.2) 0}
+  .how{align-items:center} .how key-cap{font-size:calc(var(--u)*1.4)}
   .how b{font-weight:900;color:#c23d70}
   .row{display:flex;gap:calc(var(--u)*1.4);justify-content:center}
   .btn{margin-top:calc(var(--u)*1.4);border:0;border-radius:calc(var(--u)*1.6);padding:calc(var(--u)*1.2) calc(var(--u)*4);font-family:inherit;font-weight:900;font-size:calc(var(--u)*2.6);color:#fff;background:#ff6f9c;box-shadow:0 calc(var(--u)*.6) 0 #c23d70;cursor:pointer}
@@ -74,6 +74,7 @@
   #rotate{position:fixed;inset:0;background:#ffd6e4;color:#5a2446;display:none;place-items:center;text-align:center;font-size:22px;font-weight:800;padding:20px;z-index:20}
   @media (orientation:portrait) and (max-width:700px){#rotate{display:grid}}
 </style>
+<script src="keys.js"></script>
 </head>
 <body>
 <canvas id="gl"></canvas><div id="vig"></div><div id="flash"></div><div id="iris"></div><div id="bars"></div>
@@ -83,19 +84,19 @@
   <div class="box ice"><small id="iceT">아이스크림</small><div class="sc" id="sc"></div><small id="stT" style="margin-top:.5em"></small><div class="bar"><i id="stI"></i></div></div>
   <div class="box pw hide" id="pw"><span id="pwT"></span><div class="bar"><i id="pwI"></i></div></div>
   <div class="box spd"><small id="spdT">빠르기</small><div class="bar"><i id="spdI"></i></div></div>
-  <div class="box help" id="help"><kbd>←</kbd><kbd>→</kbd> 피하기 &nbsp; <kbd>↑</kbd> 빨리 &nbsp; <kbd>↓</kbd> 천천히 &nbsp; <kbd>스페이스</kbd> 점프, 공중에서 한 번 더 누르면 방구</div>
+  <div class="box help khelp" id="help"><div><span><key-cap k="left"></key-cap><key-cap k="right"></key-cap></span><span class="tx">피하기</span></div><div><key-cap k="up"></key-cap><span class="tx">빨리</span></div><div><key-cap k="down"></key-cap><span class="tx">천천히</span></div><div><key-cap k="space"></key-cap><span class="tx">점프<small>공중에서 한 번 더: 방구</small></span></div></div>
   <div id="pops"></div>
 </div>
 <div class="big hide" id="big"></div>
-<div class="touch hide" id="touch"><button class="l" data-k="ArrowLeft">◀</button><button class="r" data-k="ArrowRight">▶</button><button class="f" data-k="ArrowUp">빨리</button><button class="j" data-k="Space">점프</button></div>
+<div class="touch hide" id="touch"><button class="l" data-k="ArrowLeft" aria-label="왼쪽"><key-arrow d="left"></key-arrow></button><button class="r" data-k="ArrowRight" aria-label="오른쪽"><key-arrow d="right"></key-arrow></button><button class="f" data-k="ArrowUp">빨리</button><button class="j" data-k="Space">점프</button></div>
 <div class="panel" id="menu"><div class="card">
   <span class="tag">사막룡이의 새 일</span><h1>아이스크림 배달</h1>
   <p id="menuP"></p>
   <div class="stg" id="stg"></div><p id="stP"></p>
   <div class="how">
-    <b>← →</b><span>피하기. 급하게 꺾으면 탑이 휘청해요</span>
-    <b id="hS">↑ ↓</b><span>빨리 달리면 덜 녹지만 더 흔들려요</span>
-    <b id="hJ">스페이스</b><span>점프! 공중에서 한 번 더 누르면 방구로 더 멀리</span>
+    <b><key-cap k="left"></key-cap><key-cap k="right"></key-cap></b><span>피하기. 급하게 꺾으면 탑이 휘청해요</span>
+    <b id="hS"><key-cap k="up"></key-cap><key-cap k="down"></key-cap></b><span>빨리 달리면 덜 녹지만 더 흔들려요</span>
+    <b id="hJ"><key-cap k="space"></key-cap></b><span>점프! 공중에서 한 번 더 누르면 방구로 더 멀리</span>
     <b>아이템</b><span>둘 중 하나만! 별 30개를 모으면 한 덩이 추가</span>
   </div>
   <div class="row"><button class="btn ghost" onclick="location.href='index.html'">게임 고르기</button><button class="btn" id="go">배달 출발!</button></div>

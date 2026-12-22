@@ -97,10 +97,10 @@
   .card h1{margin:0 0 calc(var(--u)*.8);font-size:calc(var(--u)*4.4);color:#2f9c74;letter-spacing:-.02em}
   .card h2{margin:0 0 calc(var(--u)*1.2);font-size:calc(var(--u)*3.4);color:#d9453a}
   .card p{margin:0 0 calc(var(--u)*1.6);font-size:calc(var(--u)*1.75);line-height:1.55;color:#6b5443}
+  :root{--cap-ink:#4a3322;--cap-side:#d6bb98;--cap-on:#f08a3c} .keys key-cap{font-size:calc(var(--u)*1.55)} .keys>div{text-align:right}
+  .kline{display:flex;flex-wrap:wrap;gap:calc(var(--u)*.8) calc(var(--u)*1.6);align-items:center} .kline span{display:inline-flex;align-items:center;gap:.5em;white-space:nowrap} .kline key-cap{font-size:calc(var(--u)*1.45)}
   .keys{display:grid;grid-template-columns:auto auto;gap:calc(var(--u)*.7) calc(var(--u)*1.4);justify-content:center;align-items:center;
     margin:0 0 calc(var(--u)*2);font-size:calc(var(--u)*1.7);color:#5a4434;text-align:left}
-  kbd{font-family:inherit;font-weight:800;background:#fff;border:1px solid #e2cdb0;border-bottom-width:3px;border-radius:calc(var(--u)*.6);
-    padding:.15em .55em;font-size:.92em;color:#3d2b1f;white-space:nowrap}
   .stats{display:flex;justify-content:center;gap:calc(var(--u)*3);margin:0 0 calc(var(--u)*1.4)}
   .stats div{font-size:calc(var(--u)*1.6);color:#8a6f5a}
   .stats b{display:block;font-size:calc(var(--u)*3.4);color:#3d2b1f;line-height:1.15}
@@ -142,6 +142,7 @@
   @media (orientation:portrait) and (pointer:coarse){ #rotate{display:grid} }
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script src="keys.js"></script>
 </head>
 <body>
 <div id="stage">
@@ -952,15 +953,15 @@ function drawHudExtra() {
 const panel = document.getElementById('panel'), card = document.getElementById('card');
 const pad4 = n => String(Math.floor(n)).padStart(4, '0');
 const KEYS = `<div class="keys">
-  <kbd>스페이스 · ↑</kbd><span>점프 (길게 누르면 더 높이)</span>
-  <kbd>↓</kbd><span>엎드리기 · 공중에서 빨리 내려오기</span>
-  <kbd>Z · X</kbd><span>침 뱉기 (익룡·회전초를 맞히면 코인 3개)</span>
-  <kbd>P · Esc</kbd><span>일시정지</span>
-  <kbd>M</kbd><span>소리 켜고 끄기</span></div>`;
+  <div><key-cap k="space"></key-cap><key-cap k="up"></key-cap></div><span>점프 (길게 누르면 더 높이)</span>
+  <div><key-cap k="down"></key-cap></div><span>엎드리기 · 공중에서 빨리 내려오기</span>
+  <div><key-cap k="Z"></key-cap><key-cap k="X"></key-cap></div><span>침 뱉기 (익룡·회전초를 맞히면 코인 3개)</span>
+  <div><key-cap k="P"></key-cap><key-cap k="Esc"></key-cap></div><span>일시정지</span>
+  <div><key-cap k="M"></key-cap></div><span>소리 켜고 끄기</span></div>`;
 function showPanel(kind) {
   panel.classList.toggle('light', kind === 'ready' || kind === 'rest'); panel.classList.toggle('top', kind === 'rest');
   if (kind === 'ready') card.innerHTML = `<div class="readyRow"><div><h1>사막룡이의 여행</h1>
-    <p><kbd>스페이스 · ↑</kbd> 점프 &nbsp; <kbd>↓</kbd> 엎드리기 &nbsp; <kbd>Z</kbd> 침 뱉기 &nbsp; <kbd>P</kbd> 일시정지 &nbsp; <kbd>M</kbd> 소리</p></div>
+    <p class="kline"><span><key-cap k="space"></key-cap>점프</span><span><key-cap k="down"></key-cap>엎드리기</span><span><key-cap k="Z"></key-cap>침 뱉기</span><span><key-cap k="P"></key-cap>일시정지</span><span><key-cap k="M"></key-cap>소리</span></p></div>
     <div><a class="btn sm home" href="index.html">게임 고르기</a><button class="btn" data-act="start">시작하기</button></div></div>${mapHTML(0, 0)}`;
   else if (kind === 'rest') {
     const done = S.restTo - 1, k = done % STAGES.length, nk = S.restTo % STAGES.length, lap = Math.floor(S.restTo / STAGES.length);
@@ -977,7 +978,7 @@ function showPanel(kind) {
     <div class="rank"><div class="rankForm" id="rkForm"><input id="rkName" maxlength="10" placeholder="이름 (10자까지)" autocomplete="off" value="${esc(localStorage.getItem(BEST_KEY + '.name') || '')}">
       <button class="btn sm" data-act="rank">기록 올리기</button></div>
       <h3>전체 순위</h3><ol id="rkList" class="msg"><li class="dim">순위를 불러오는 중이에요</li></ol></div>
-    <a class="btn sm home" href="index.html">게임 고르기</a><button class="btn" data-act="restart">다시 하기</button><div class="hint">스페이스 또는 R 키로도 다시 시작</div>`;
+    <a class="btn sm home" href="index.html">게임 고르기</a><button class="btn" data-act="restart">다시 하기</button><div class="hint"><key-cap k="space"></key-cap> 또는 <key-cap k="R"></key-cap> 키로도 다시 시작</div>`;
   panel.classList.add('show');
   if (kind === 'over') { S.rankSent = false; drawRank(); }
 }
