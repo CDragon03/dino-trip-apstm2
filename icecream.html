@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>아이스크림 배달</title>
+<style>
+  @font-face{font-family:'SBAggro';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2108@1.1/SBAggroM.woff') format('woff');font-weight:500;font-display:swap}
+  @font-face{font-family:'SBAggro';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2108@1.1/SBAggroB.woff') format('woff');font-weight:700 900;font-display:swap}
+  html,body{margin:0;height:100%;background:#8fdcea;overflow:hidden;font-family:'SBAggro',"Pretendard Variable",Pretendard,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;--u:min(1vw,1.78vh);word-break:keep-all}
+  canvas#gl{display:block;position:fixed;inset:0;width:100%;height:100%}
+  .hide{display:none!important}
+  .hud{position:fixed;inset:0;pointer-events:none;color:#fff;font-weight:800;font-variant-numeric:tabular-nums;z-index:5;transition:opacity .25s}
+  .hud.cine{opacity:0}
+  .box{position:absolute;background:rgba(74,36,66,.72);border-radius:calc(var(--u)*1.4);box-shadow:0 calc(var(--u)*.35) 0 rgba(0,0,0,.16)}
+  .box small{display:block;font-size:calc(var(--u)*1.35);color:#ffd9e6;font-weight:500}
+  .tl{left:calc(var(--u)*1.6);top:calc(var(--u)*1.6);padding:calc(var(--u)*1) calc(var(--u)*1.6);min-width:calc(var(--u)*14)}
+  .tl b{display:block;font-size:calc(var(--u)*3.4);line-height:1.1;transform-origin:0 50%;transition:transform .12s}
+  .tl b.bump{transform:scale(1.14);color:#ffe27a}
+  .road{left:50%;top:calc(var(--u)*1.6);transform:translateX(-50%);width:calc(var(--u)*40);padding:calc(var(--u)*.9) calc(var(--u)*1.8) calc(var(--u)*1.1)}
+  .road .t{display:flex;justify-content:space-between;font-size:calc(var(--u)*1.35);font-weight:500;color:#ffd9e6}
+  .road .line{position:relative;height:calc(var(--u)*1.1);border-radius:99px;background:rgba(0,0,0,.35);margin-top:calc(var(--u)*.6)}
+  .road .line>i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,#ff8fb4,#ffd23c)}
+  .road .line>em{position:absolute;top:0;bottom:0;background:#7a2f24}
+  .road .line>b{position:absolute;top:50%;width:calc(var(--u)*2);height:calc(var(--u)*2);border-radius:50%;background:#7fe0ac;border:calc(var(--u)*.35) solid #fff;transform:translate(-50%,-50%);box-sizing:border-box}
+  .ice{right:calc(var(--u)*1.6);top:calc(var(--u)*1.6);padding:calc(var(--u)*1) calc(var(--u)*1.6)}
+  .ice .sc{display:flex;gap:calc(var(--u)*.5);margin-top:calc(var(--u)*.5)}
+  .ice .sc i{width:calc(var(--u)*2.7);height:calc(var(--u)*2.7);border-radius:50%;background:rgba(0,0,0,.3);display:grid;place-items:center}
+  .ice .sc i>span{display:block;width:100%;height:100%;border-radius:50%;box-shadow:inset 0 calc(var(--u)*-.35) 0 rgba(0,0,0,.14)}
+  .spd{left:calc(var(--u)*1.6);bottom:calc(var(--u)*1.6);width:calc(var(--u)*20);padding:calc(var(--u)*.9) calc(var(--u)*1.4)}
+  .bar{margin-top:calc(var(--u)*.5);height:calc(var(--u)*1.4);border-radius:99px;background:rgba(0,0,0,.35);overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7fe0ac,#ffd23c 60%,#ff5f6d)}
+  .help{right:calc(var(--u)*1.6);bottom:calc(var(--u)*1.6);font-size:calc(var(--u)*1.5);white-space:nowrap;padding:calc(var(--u)*.7) calc(var(--u)*1.4);transition:opacity .6s}
+  .help.fade{opacity:0}
+  kbd{font-family:inherit;font-weight:800;background:#fff;color:#a2466e;border-radius:calc(var(--u)*.5);padding:0 .4em;border-bottom:3px solid #ffc4d8}
+  .pop{position:absolute;left:0;top:0;font-size:calc(var(--u)*3);white-space:nowrap;-webkit-text-stroke:calc(var(--u)*.4) #5a2446;paint-order:stroke fill;font-weight:900}
+  .pop.big{font-size:calc(var(--u)*4.6);-webkit-text-stroke-width:calc(var(--u)*.55)}
+  #big{position:fixed;left:50%;top:27%;transform:translate(-50%,-50%);font-size:calc(var(--u)*9);white-space:nowrap;text-align:center;line-height:1.15;color:#fff;font-weight:900;z-index:6;pointer-events:none;-webkit-text-stroke:calc(var(--u)*.8) #5a2446;paint-order:stroke fill}
+  #big.low{top:80%}
+  #big small{display:block;font-size:.36em;-webkit-text-stroke-width:calc(var(--u)*.45)}
+  #vig{position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 60%,rgba(110,40,70,.26) 100%)}
+  #flash{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:0;transition:opacity .35s}
+  #iris{position:fixed;left:50%;top:55%;width:0;height:0;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 250vmax #24143a;z-index:4;pointer-events:none}
+  #bars{position:fixed;inset:0;pointer-events:none;z-index:4}
+  #bars::before,#bars::after{content:'';position:absolute;left:0;right:0;height:0;background:#24143a;transition:height .25s}
+  #bars::before{top:0} #bars::after{bottom:0} #bars.on::before,#bars.on::after{height:7vh}
+  .panel{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:rgba(255,214,228,.4)}
+  .card{background:linear-gradient(#fffaf6,#ffe9ef);border-radius:calc(var(--u)*3);padding:calc(var(--u)*2.2) calc(var(--u)*4.5) calc(var(--u)*2.6);box-shadow:0 calc(var(--u)*.8) 0 #e79ab4;color:#5a2446;text-align:center;max-width:92vw;max-height:98vh;box-sizing:border-box;overflow:auto}
+  .card h1{margin:0 0 calc(var(--u)*.4);font-size:calc(var(--u)*5.6);color:#ff6f9c;-webkit-text-stroke:calc(var(--u)*.7) #5a2446;paint-order:stroke fill}
+  .card p{margin:calc(var(--u)*.6) 0;font-size:calc(var(--u)*1.9);font-weight:500;line-height:1.5}
+  .tag{display:inline-block;font-size:calc(var(--u)*1.5);font-weight:700;color:#fff;background:#ff8a3c;border-radius:99px;padding:calc(var(--u)*.3) calc(var(--u)*1.2);margin-bottom:calc(var(--u)*.6)}
+  .how{display:grid;grid-template-columns:auto auto;gap:calc(var(--u)*.55) calc(var(--u)*1.6);justify-content:center;text-align:left;font-size:calc(var(--u)*1.8);margin:calc(var(--u)*1.2) 0}
+  .how b{font-weight:900;color:#c23d70}
+  .row{display:flex;gap:calc(var(--u)*1.4);justify-content:center}
+  .btn{margin-top:calc(var(--u)*1.4);border:0;border-radius:calc(var(--u)*1.6);padding:calc(var(--u)*1.2) calc(var(--u)*4);font-family:inherit;font-weight:900;font-size:calc(var(--u)*2.6);color:#fff;background:#ff6f9c;box-shadow:0 calc(var(--u)*.6) 0 #c23d70;cursor:pointer}
+  .btn.ghost{background:#fff;color:#a2466e;box-shadow:0 calc(var(--u)*.6) 0 #f1c3d3}
+  .rate{font-size:calc(var(--u)*5);line-height:1;letter-spacing:.1em;color:#f1c3d3} .rate b{color:#ffc928}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*1);margin:calc(var(--u)*1.2) 0}
+  .stats div{background:#fff;border-radius:calc(var(--u)*1.2);padding:calc(var(--u)*.9) calc(var(--u)*1.2);box-shadow:0 calc(var(--u)*.35) 0 #f1c3d3}
+  .stats b{display:block;font-size:calc(var(--u)*2.8);color:#ff6f9c;line-height:1.15;font-variant-numeric:tabular-nums} .stats small{font-size:calc(var(--u)*1.35);font-weight:500}
+  .touch button{pointer-events:auto;position:fixed;z-index:6;width:calc(var(--u)*12);height:calc(var(--u)*12);border-radius:calc(var(--u)*2.6);border:calc(var(--u)*.45) solid #fff;background:rgba(110,40,80,.35);color:#fff;font:900 calc(var(--u)*2.4) 'SBAggro',sans-serif}
+  .touch .l{left:calc(var(--u)*3);bottom:calc(var(--u)*5)} .touch .r{left:calc(var(--u)*17);bottom:calc(var(--u)*5)}
+  .touch .j{right:calc(var(--u)*4);bottom:calc(var(--u)*4);width:calc(var(--u)*15);height:calc(var(--u)*15);border-radius:50%;background:rgba(255,111,156,.75)}
+  .touch .f{right:calc(var(--u)*21);bottom:calc(var(--u)*4);width:calc(var(--u)*11);height:calc(var(--u)*11);border-radius:50%;background:rgba(255,170,60,.7);font-size:calc(var(--u)*2)}
+  body.touchon .help{display:none} body.touchon .spd{left:50%;transform:translateX(-50%)}
+  #rotate{position:fixed;inset:0;background:#ffd6e4;color:#5a2446;display:none;place-items:center;text-align:center;font-size:22px;font-weight:800;padding:20px;z-index:20}
+  @media (orientation:portrait) and (max-width:700px){#rotate{display:grid}}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas><div id="vig"></div><div id="flash"></div><div id="iris"></div><div id="bars"></div>
+<div class="hud cine" id="hud">
+  <div class="box tl"><small>점수</small><b id="score">0</b><small id="best"></small></div>
+  <div class="box road"><div class="t"><span>아이스크림 가게</span><span id="left"></span><span>오아시스 마을</span></div><div class="line" id="line"><i id="prog"></i><b id="mark"></b></div></div>
+  <div class="box ice"><small id="iceT">아이스크림</small><div class="sc" id="sc"></div></div>
+  <div class="box spd"><small id="spdT">빠르기</small><div class="bar"><i id="spdI"></i></div></div>
+  <div class="box help" id="help"><kbd>←</kbd><kbd>→</kbd> 피하기 &nbsp; <kbd>↑</kbd> 빨리 &nbsp; <kbd>↓</kbd> 천천히 &nbsp; <kbd>스페이스</kbd> 점프, 공중에서 한 번 더 누르면 방구</div>
+  <div id="pops"></div>
+</div>
+<div class="big hide" id="big"></div>
+<div class="touch hide" id="touch"><button class="l" data-k="ArrowLeft">◀</button><button class="r" data-k="ArrowRight">▶</button><button class="f" data-k="ArrowUp">빨리</button><button class="j" data-k="Space">점프</button></div>
+<div class="panel" id="menu"><div class="card">
+  <span class="tag">사막룡이의 새 일</span><h1>아이스크림 배달</h1>
+  <p id="menuP"></p>
+  <div class="how">
+    <b>← →</b><span>선인장과 바위를 피해요. 급하게 꺾으면 탑이 휘청해요</span>
+    <b id="hS">↑ ↓</b><span>빨리 달리면 덜 녹지만 더 흔들려요</span>
+    <b id="hJ">스페이스</b><span>점프! 공중에서 한 번 더 누르면 방구로 더 멀리 날아요</span>
+    <b>얼음 · 콩</b><span>얼음은 녹은 아이스크림을 얼리고, 콩은 잠깐 날게 해요</span>
+  </div>
+  <div class="row"><button class="btn ghost" onclick="location.href='index.html'">게임 고르기</button><button class="btn" id="go">배달 출발!</button></div>
+</div></div>
+<div class="panel hide" id="over"><div class="card">
+  <h1 id="overT"></h1><div class="rate" id="rate"></div><p id="overP"></p><div class="stats" id="stats"></div>
+  <div class="row"><button class="btn ghost" onclick="location.href='index.html'">게임 고르기</button><button class="btn" id="again">한 번 더!</button></div>
+</div></div>
+<div id="rotate">휴대폰을 가로로 돌려 주세요</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script src="music.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+const $ = id => document.getElementById(id), V = (x, y, z) => new THREE.Vector3(x, y, z);
+const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), rand = (a, b) => a + Math.random() * (b - a);
+const sm = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+function rng(seed) { let s = seed >>> 0 || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
+const R = rng(77), rr = (a, b) => a + R() * (b - a);      // 풍경은 늘 같은 모양
+
+// ---------- 기본 장면 ----------
+const renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, preserveDrawingBuffer: true });
+const PHONE = matchMedia('(pointer:coarse)').matches; renderer.setPixelRatio(Math.min(devicePixelRatio, PHONE ? 1.5 : 2)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08;
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(56, 1, .1, 600);
+function canvasTex(w, h, draw) { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; draw(cv.getContext('2d'), w, h); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; }
+const skyDay = canvasTex(4, 256, (g, w, h) => { const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, '#2fb4d8'); q.addColorStop(.32, '#86dbe6'); q.addColorStop(.5, '#ffe6cf'); q.addColorStop(1, '#ffd2ae'); g.fillStyle = q; g.fillRect(0, 0, w, h); });
+scene.background = skyDay; scene.fog = new THREE.Fog(0xffdcc0, 70, 230);
+const hemi = new THREE.HemisphereLight(0xd8f4ff, 0xe08a62, 1.35), sun = new THREE.DirectionalLight(0xffe6bd, 3.1), fill = new THREE.DirectionalLight(0xffb0c8, .5);
+sun.castShadow = true; sun.shadow.mapSize.setScalar(PHONE ? 1024 : 2048); Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 34, bottom: -22, near: 1, far: 130 }); sun.shadow.bias = -.0005; sun.shadow.normalBias = .04;
+scene.add(hemi, sun, sun.target, fill, fill.target);
+function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+if (PHONE) { $('hS').textContent = '빨리'; $('hJ').textContent = '점프'; $('touch').classList.remove('hide'); document.body.classList.add('touchon'); }
+
+// ---------- 소리 ----------
+const sounds = {}; for (const n of ['ouch', 'yaho', 'coin', 'hit', 'jump', 'land']) { sounds[n] = { i: 0, a: [0, 1, 2].map(() => { const a = new Audio('audio/' + n + '.mp3'); a.preload = 'auto'; return a; }) }; }
+const VOL = { ouch: .7, yaho: .9, coin: .4, hit: .5, jump: .45, land: .35 };
+function play(n) { const s = sounds[n], c = s.a[s.i++ % 3]; c.currentTime = 0; c.volume = VOL[n]; c.play().catch(() => {}); }
+let ac = null; function actx() { if (!ac) ac = new AudioContext(); if (ac.state === 'suspended') ac.resume(); return ac; }
+function squeak(t0, f0, f1, dur, type, vol) { try { const a = actx(), t = a.currentTime + .01 + t0, o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.001, t + dur); o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + .02); } catch (e) {} }
+function hiss(t0, dur, f, vol) { try { const a = actx(), t = a.currentTime + .01 + t0, n = a.createBuffer(1, Math.ceil(a.sampleRate * dur), a.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const s = a.createBufferSource(), q = a.createBiquadFilter(), g = a.createGain(); s.buffer = n; q.type = 'bandpass'; q.Q.value = 1.2; q.frequency.setValueAtTime(f, t); q.frequency.exponentialRampToValueAtTime(f * .5, t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); s.connect(q).connect(g).connect(a.destination); s.start(t); } catch (e) {} }
+const snd = {
+  puff: () => { hiss(0, .13, 1400, .35); squeak(.02, 700, 420, .07, 'sawtooth', .05); }, star: n => squeak(0, 900 + (n % 12) * 70, 1300 + (n % 12) * 70, .07, 'triangle', .1),
+  splat: () => { hiss(0, .16, 900, .7); squeak(0, 190, 55, .12, 'sine', .3); }, ice: () => [0, .06, .12].forEach((t, i) => squeak(t, 1300 + i * 330, 1500 + i * 330, .16, 'sine', .12)),
+  power: () => [523, 659, 784, 1047].forEach((f, i) => squeak(i * .07, f, f * 1.02, .14, 'square', .07)), warn: () => squeak(0, 620, 880, .09, 'square', .06), nyam: i => { squeak(0, 260 + i * 40, 520 + i * 60, .09, 'triangle', .2); hiss(.05, .08, 700, .25); },
+  cry: () => [0, .32, .64, .96].forEach((t, i) => squeak(t, 720 - i * 40, 430 - i * 30, .28, 'triangle', .16)), boing: () => squeak(0, 260, 880, .2, 'triangle', .22), go: () => squeak(0, 880, 900, .3, 'square', .08), cnt: () => squeak(0, 440, 445, .12, 'square', .07),
+};
+
+// ---------- 길: 거리 s, 좌우 x 로 모든 것을 놓는다 ----------
+const L = 905, S0 = -90, S1 = L + 130;
+const TH = s => .42 * Math.sin(s / 98) + .13 * Math.sin(s / 41 + 1) - .1, HT = s => 1.9 * Math.sin(s / 66) + 1.1 * Math.sin(s / 29 + 1);
+const PX = [], PZ = []; { let x = 0, z = 0; for (let s = S0; s <= S1 + 1; s++) { PX.push(x); PZ.push(z); x += Math.sin(TH(s + .5)); z += Math.cos(TH(s + .5)); } }
+function at(s, x = 0, y = 0, out = V(0, 0, 0)) { const q = clamp(s, S0, S1) - S0, i = Math.floor(q), f = q - i, t = TH(s); return out.set(lerp(PX[i], PX[i + 1], f) - Math.cos(t) * x, HT(s) + y, lerp(PZ[i], PZ[i + 1], f) + Math.sin(t) * x); }
+function put(o, s, x = 0, y = 0, rot = 0) { at(s, x, y, o.position); o.rotation.y = TH(s) + rot; return o; }
+const GAPS = [[172, 180], [484, 499], [566, 577], [586, 597], [606, 617], [800, 809]];           // 협곡: 가로로 완전히 갈라진 곳
+const gapAt = s => GAPS.find(g => s > g[0] && s < g[1]);
+const day = new THREE.Group(), cave = new THREE.Group(); scene.add(day, cave); cave.visible = false;
+
+// 땅: 가로 칸 × 세로 줄. 협곡 가장자리는 같은 자리에 줄을 여러 겹 내려 절벽을 만든다
+const RW = 5.4;
+{
+  const rows = [], bands = [['#e9a36a', 0], ['#d9774b', 1.6], ['#c2553a', 3.6], ['#de8a58', 5.6], ['#a8432f', 8.5], ['#7a2f2a', 13]];
+  for (let s = S0; s <= S1; s += 2) { const g = GAPS.find(g => s > g[0] - .5 && s < g[1] + .5); if (g) { if (!g.done) { g.done = true; for (const b of bands) rows.push([g[0], b[1], b[0]]); for (const b of [...bands].reverse()) rows.push([g[1], b[1], b[0]]); } } else rows.push([s, 0, null]); }
+  const xs = [-82, -66, -50, -37, -27, -19, -13, -9, -6.6, -RW, -2.6, 0, 2.6, RW, 6.6, 9, 13, 19, 27, 37, 50, 66, 82], pos = [], col = [], idx = [], c = new THREE.Color(), c2 = new THREE.Color(), p = V(0, 0, 0);
+  const cols = ['#f7cf95', '#f3c085', '#f9d9a6', '#efb27a'];
+  for (const [s, drop, band] of rows) for (const x of xs) {
+    const e = Math.max(0, Math.abs(x) - RW), n = Math.sin(s * .071 + x * .13) + .7 * Math.sin(s * .033 - x * .21 + 2) + .4 * Math.sin(s * .19 + x * .4);
+    let y = e ? Math.min(1, e / 7) * (n * (1 + e * .035) + .5) + (e > 1 ? .35 : .15) + sm(30, 70, e) * 7 : 0; if (drop > 0) y = Math.min(y, .5) * (1 - drop / 13) - drop;
+    at(s, x + (e > 2 ? Math.sin(s * 1.7 + x) * .6 : 0), y, p); pos.push(p.x, p.y, p.z);
+    if (band) c.set(band); else { c.set(cols[Math.abs(Math.floor(s * 7 + x * 3)) % 4]); c.lerp(c2.set('#f0a08a'), sm(14, 70, e) * .55); } col.push(c.r, c.g, c.b);
+  }
+  const W = xs.length; for (let i = 0; i < rows.length - 1; i++) for (let j = 0; j < W - 1; j++) { const a = i * W + j, b = a + 1, d = a + W, e = d + 1; idx.push(a, b, d, b, e, d); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: .95, side: THREE.DoubleSide })); m.receiveShadow = true; m.frustumCulled = false; day.add(m);
+  // 다져진 길
+  const tex = canvasTex(256, 512, (q, w, h) => {
+    q.fillStyle = '#ffe3b4'; q.fillRect(0, 0, w, h);
+    for (let i = 0; i < 1500; i++) { q.fillStyle = i % 2 ? 'rgba(255,250,230,.6)' : 'rgba(214,142,88,.28)'; const z = 1 + Math.random() * 3; q.fillRect(Math.random() * w, Math.random() * h, z, z); }
+    for (const x of [w * .3, w * .7]) for (let y = 0; y < h; y += 34) { q.fillStyle = 'rgba(224,150,98,.32)'; q.beginPath(); q.ellipse(x + (y % 68 ? 9 : -9), y + 10, 7, 12, 0, 0, 7); q.fill(); }
+    for (const [x, d] of [[0, 1], [w, -1]]) { const l = q.createLinearGradient(x, 0, x + d * 34, 0); l.addColorStop(0, 'rgba(226,138,92,.75)'); l.addColorStop(1, 'rgba(226,138,92,0)'); q.fillStyle = l; q.fillRect(d > 0 ? 0 : w - 34, 0, 34, h); }
+  });
+  const rp = [], ru = [], ri = []; let k = 0, prev = false;
+  for (const [s, drop] of rows) { if (drop > 0) { prev = false; continue; } for (const x of [-4.9, 4.9]) { at(s, x, .035, p); rp.push(p.x, p.y, p.z); ru.push(x < 0 ? 0 : 1, s / 14); } if (prev && !gapAt(s - .5)) ri.push(k - 2, k - 1, k, k - 1, k + 1, k); prev = true; k += 2; }
+  const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(rp, 3)); rg.setAttribute('uv', new THREE.Float32BufferAttribute(ru, 2)); rg.setIndex(ri); rg.computeVertexNormals();
+  const rm = new THREE.Mesh(rg, new THREE.MeshStandardMaterial({ map: tex, roughness: .95, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); rm.receiveShadow = true; rm.frustumCulled = false; day.add(rm);
+}
+const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: .85, flatShading: true, ...o });
+const M = { cactus: mat(0x3fa66b), cactusD: mat(0x2f8a5b), flower: mat(0xff7aa8), rock: mat(0xd07a56), rock2: mat(0xe39a70), pal: mat(0xb0764a), leaf: mat(0x46b07a, { side: THREE.DoubleSide }), white: mat(0xfff6ea), pink: mat(0xff8fb4), teal: mat(0x3fc1c0), yellow: mat(0xffc83d), wood: mat(0xb06a42), dark: mat(0x4a2442), hole: new THREE.MeshBasicMaterial({ color: 0x4a2030 }), sand: mat(0xf0b67c), ice: new THREE.MeshPhysicalMaterial({ color: 0x9fe8ff, roughness: .1, transparent: true, opacity: .85, emissive: 0x3fb8e8, emissiveIntensity: .45, flatShading: true }), bean: mat(0x7ed04a, { flatShading: false, roughness: .4 }), star: mat(0xffd23c, { emissive: 0xb06a00, emissiveIntensity: .5, roughness: .4 }), tongue: mat(0xff5f86, { flatShading: false }), tear: new THREE.MeshBasicMaterial({ color: 0x6fd2ff }) };
+const mesh = (g, m, x = 0, y = 0, z = 0, sh = true) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = sh; o.receiveShadow = true; return o; };
+function rough(g, k, seed) { const q = g.toNonIndexed ? g : g, p = q.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), h = n => { const v = Math.sin(x * 12.9 + y * 78.2 + z * 37.7 + seed + n) * 43758.5; return v - Math.floor(v) - .5; }; p.setXYZ(i, x + h(1) * k, y + h(2) * k * .6, z + h(3) * k); } q.computeVertexNormals(); return q; }
+const STAR_GEO = (() => { const sh = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + Math.PI / 2, r = i % 2 ? .17 : .38; sh[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } return new THREE.ExtrudeGeometry(sh, { depth: .12, bevelEnabled: false }).translate(0, 0, -.06); })();
+
+// 멀리 있는 것은 가까워질 때만 그린다
+const props = []; const prop = (o, s, x, y = 0, rot = 0, far = 170) => { put(o, s, x, y, rot); day.add(o); props.push({ o, s, far }); return o; };
+const cap = (r, h, m) => mesh(new THREE.CapsuleGeometry(r, h, 3, 9).translate(0, h / 2, 0), m);
+function cactus(h = 2.2) { const g = new THREE.Group(); g.add(cap(.4, h, M.cactus)); for (const k of [-1, 1]) { const y = h * (.42 + (k > 0 ? .16 : 0)); const a = mesh(new THREE.CapsuleGeometry(.19, .5, 3, 8).rotateZ(Math.PI / 2), M.cactusD, k * .52, y, 0), b = cap(.2, .75, M.cactus); b.position.set(k * .82, y, 0); g.add(a, b); } for (let i = 0; i < 3; i++) g.add(mesh(new THREE.IcosahedronGeometry(.14, 0), M.flower, Math.cos(i * 2.1) * .22, h + .36, Math.sin(i * 2.1) * .22)); return g; }
+function palm(h = 6) { const g = new THREE.Group(), n = 6; for (let i = 0; i < n; i++) { const t = i / n; g.add(mesh(new THREE.CylinderGeometry(.24 - t * .06, .32 - t * .06, h / n + .1, 7), M.pal, t * t * 1.2, h * (t + .5 / n), 0)); } const top = new THREE.Group(); top.position.set(1.15, h, 0); g.add(top);
+  for (let i = 0; i < 8; i++) { const q = new THREE.BufferGeometry(), a = [], w = [.1, .62, .7, .5, .05], py = [0, .45, .3, -.4, -1.5]; for (let k = 0; k < 4; k++) for (const [e, f, u] of [[k, -1, 0], [k, 0, .16], [k + 1, -1, 0], [k, 0, .16], [k + 1, 0, .16], [k + 1, -1, 0], [k, 0, .16], [k, 1, 0], [k + 1, 0, .16], [k, 1, 0], [k + 1, 1, 0], [k + 1, 0, .16]]) a.push(e * .72, py[e] + u, f * w[e]); q.setAttribute('position', new THREE.Float32BufferAttribute(a, 3)); q.computeVertexNormals(); const l = mesh(q, M.leaf); l.rotation.y = i / 8 * Math.PI * 2; top.add(l); } for (let i = 0; i < 3; i++) top.add(mesh(new THREE.IcosahedronGeometry(.2, 1), M.wood, Math.cos(i * 2) * .25, -.15, Math.sin(i * 2) * .25)); return g; }
+const strata = [['#e58c6c', '#f3b48c', '#cf6a55', '#f0a27e'], ['#d87a86', '#f0a9a0', '#c0607a', '#e8938f']].map(a => a.map(c => mat(new THREE.Color(c))));
+function mesa(w, h, seed) { const g = new THREE.Group(), ms = strata[seed % 2]; let y = 0; for (let i = 0; i < 5; i++) { const t = i / 5, hh = h * [.3, .12, .22, .1, .26][i], r = w * (1 - t * .45); g.add(mesh(rough(new THREE.CylinderGeometry(r * .92, r, hh, 9, 1), w * .1, seed + i), ms[i % 4], 0, y + hh / 2, 0, false)); y += hh * .97; } g.scale.z = .75; return g; }
+function boulder(r, seed) { return mesh(rough(new THREE.IcosahedronGeometry(r, 1), r * .28, seed), seed % 2 ? M.rock : M.rock2, 0, r * .55, 0); }
+for (let i = 0; i < 30; i++) prop(mesa(rr(9, 20), rr(14, 40), i), -60 + i * 38, (i % 2 ? 1 : -1) * rr(52, 78), rr(-1, 2), rr(0, 3), 330);
+for (let s = -40; s < L + 60; s += 7) for (const k of [-1, 1]) { if (GAPS.some(g => s > g[0] - 5 && s < g[1] + 5)) continue; const t = R(), x = k * rr(8.4, 25), near = Math.abs(x) < 11; if (t < .3) prop(cactus(rr(1.8, 3.6)), s, x, .3, rr(0, 6)); else if (t < .52) prop(boulder(rr(.6, near ? 1.2 : 2.6), Math.floor(rr(0, 99))), s, x, 0, rr(0, 6)); else if (t < .6 && !near) prop(palm(rr(5, 8)), s, x, .2, rr(0, 6)); }
+{ // 길가 돌과 마른 풀(한 번에 그림)
+  const n = 620, a = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(.24, 0), new THREE.MeshStandardMaterial({ flatShading: true, roughness: .9 }), n), tuft = (() => { const q = []; for (let i = 0; i < 6; i++) { const c = new THREE.ConeGeometry(.07, .8, 3).translate(0, .4, 0); c.rotateZ((i % 3 - 1) * .4); c.rotateY(i * 1.05); q.push(c); } return mergeGeometries(q); })(), b = new THREE.InstancedMesh(tuft, mat(0xe8a94f), 360), o = new THREE.Object3D(), c = new THREE.Color();
+  for (let i = 0; i < n; i++) { let s = rr(-30, L + 40); while (GAPS.some(g => s > g[0] - 1 && s < g[1] + 1)) s += 3; put(o, s, (i % 2 ? 1 : -1) * rr(4.95, 5.7), .1, rr(0, 6)); o.scale.setScalar(rr(.6, 1.7)); o.updateMatrix(); a.setMatrixAt(i, o.matrix); a.setColorAt(i, c.set(['#f2a184', '#d9775c', '#ffd0ae'][i % 3])); }
+  for (let i = 0; i < 360; i++) { let s = rr(-30, L + 40); while (GAPS.some(g => s > g[0] - 1 && s < g[1] + 1)) s += 3; put(o, s, (i % 2 ? 1 : -1) * rr(6, 14), .25, rr(0, 6)); o.scale.setScalar(rr(.8, 1.7)); o.updateMatrix(); b.setMatrixAt(i, o.matrix); }
+  a.castShadow = b.castShadow = true; a.frustumCulled = b.frustumCulled = false; day.add(a, b);
+}
+function arch(m) { const g = new THREE.Group(); for (let i = 0; i <= 12; i++) { const a = i / 12 * Math.PI; const r = mesh(rough(new THREE.IcosahedronGeometry(1.9 + Math.sin(i * 2.3) * .3, 1), .5, i), strata[m][i % 4], Math.cos(a) * 8.6, Math.sin(a) * 8.2, 0); r.scale.z = 1.25; g.add(r); } return g; }
+prop(arch(0), 236, 0); prop(arch(1), 650, 0);
+const clouds = []; for (let i = 0; i < 16; i++) { const g = new THREE.Group(); for (let k = 0; k < 4; k++) { const b = mesh(new THREE.IcosahedronGeometry(rr(3, 6), 1), mat(0xffffff, { emissive: 0xffe6ee, emissiveIntensity: .35, fog: false }), k * 4.6 - 7, rr(-.6, 1.2), rr(-1, 1), false); b.scale.y = .62; g.add(b); } prop(g, i * 65 - 20, (i % 2 ? 1 : -1) * rr(20, 74), rr(34, 52), 0, 330); clouds.push(g); }
+function sign(text, sub, w = 5.4) { return new THREE.Mesh(new THREE.PlaneGeometry(w, w * .3), new THREE.MeshBasicMaterial({ color: 0xf4ece6, map: canvasTex(768, 230, (g, W, H) => { g.fillStyle = '#ff7fa8'; g.fillRect(0, 0, W, H); g.fillStyle = '#fff6ea'; g.fillRect(16, 16, W - 32, H - 32); g.fillStyle = '#5a2446'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '900 ' + (sub ? 92 : 112) + 'px SBAggro, sans-serif'; g.fillText(text, W / 2, sub ? 90 : 122); if (sub) { g.font = '500 48px SBAggro, sans-serif'; g.fillStyle = '#c23d70'; g.fillText(sub, W / 2, 174); } }) })); }
+function post(text, sub) { const g = new THREE.Group(); g.add(cap(.13, 2.4, M.wood)); const b = sign(text, sub, 5); b.rotation.y = Math.PI; b.position.set(0, 2.9, -.18); g.add(b); return g; }
+function house(c, r, h) { const g = new THREE.Group(); g.add(mesh(new THREE.CylinderGeometry(r * .94, r, h, 14), c === 0 ? M.white : c === 1 ? M.pink : M.sand, 0, h / 2, 0)); g.add(mesh(new THREE.SphereGeometry(r * .98, 14, 7, 0, 7, 0, Math.PI / 2), [M.teal, M.white, M.pink][c], 0, h, 0)); g.add(mesh(new THREE.BoxGeometry(r * .6, h * .55, .3), M.wood, 0, h * .28, -r * .92)); for (const k of [-1, 1]) g.add(mesh(new THREE.BoxGeometry(r * .3, r * .3, .2), M.dark, k * r * .58, h * .62, -r * .76)); return g; }
+
+// 가게(출발)와 마을(도착)
+await Promise.race([Promise.all([document.fonts.load('900 40px SBAggro'), document.fonts.load('500 40px SBAggro')]), new Promise(r => setTimeout(r, 2500))]).catch(() => {});
+{
+  const g = new THREE.Group(); g.add(mesh(new THREE.BoxGeometry(4.6, 1.5, 1.7), M.white, 0, .95, 0), mesh(new THREE.BoxGeometry(4.9, .22, 2), M.pink, 0, 1.78, 0)); for (const k of [-1, 1]) g.add(mesh(new THREE.CylinderGeometry(.1, .1, 3, 8), M.white, k * 2.1, 2.6, .6), mesh(new THREE.TorusGeometry(.55, .13, 6, 14), M.wood, k * 1.6, .55, -.95));
+  for (let i = 0; i < 6; i++) g.add(mesh(new THREE.BoxGeometry(.85, .16, 2.6), i % 2 ? M.white : M.pink, (i - 2.5) * .85, 4.1, 0)); const s = sign('아이스크림', null, 4.2); s.rotation.y = Math.PI; s.position.set(0, .98, -.87); g.add(s);
+  const co = mesh(new THREE.ConeGeometry(.7, 1.7, 9).rotateX(Math.PI), M.yellow, 0, 5.1, 0); g.add(co); [[M.pink, 0, 6.2, .85], [M.teal, 0, 7.2, .7]].forEach(([m, x, y, r]) => g.add(mesh(new THREE.IcosahedronGeometry(r, 2), m, x, y, 0))); prop(g, 4, 7.4, 0, .5);
+  for (const [s, x, c] of [[-14, -11, 0], [-6, -15, 1], [10, -13, 2], [-18, 12, 1]]) prop(house(c, 3, 3.2), s, x, 0, x < 0 ? -1.2 : 1.2);
+  const gate = new THREE.Group(); for (const k of [-1, 1]) { gate.add(mesh(new THREE.CylinderGeometry(.7, .9, 6.4, 10), M.white, k * 6.3, 3.2, 0), mesh(new THREE.SphereGeometry(.85, 10, 6), M.teal, k * 6.3, 6.8, 0)); } const t = sign('오아시스 마을', null, 9.4); t.rotation.y = Math.PI; t.position.set(0, 6.6, -.2); gate.add(t, mesh(new THREE.BoxGeometry(9.8, 3, .3), M.pink, 0, 6.6, 0)); prop(gate, L - 15, 0);
+  [[L - 8, -12, 0, 3.4], [L - 6, 12, 1, 3.6], [L + 4, -13, 2, 4], [L + 6, 13, 0, 3.6], [L + 16, -9, 1, 3.4], [L + 19, 7, 2, 4], [L + 30, -3, 0, 5]].forEach(([s, x, c, r]) => prop(house(c, r, r * 1.05), s, x, -.1, x < 0 ? -.8 : .8));
+  [[L - 3, -8], [L + 9, 8.5], [L + 12, -7.6], [L - 11, 9]].forEach(([s, x], i) => prop(palm(5.5 + i * .5), s, x, 0, i * 2));
+  const pond = mesh(new THREE.CircleGeometry(4, 20).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x35c6d6, roughness: .15, emissive: 0x0f6a80, emissiveIntensity: .4 }), 0, 0, 0, false); prop(pond, L + 13, 1.5, .12);
+  for (let i = 0; i < 26; i++) { const f = mesh(new THREE.ConeGeometry(.3, .55, 3).rotateX(Math.PI), [M.pink, M.yellow, M.teal][i % 3], 0, 0, 0, false), k = i % 13; prop(f, L - (i < 13 ? 10 : 2), (k - 6) * .95, 6 - Math.sin(k / 12 * Math.PI) * 1.1); }
+  prop(post('마을까지', '600 m'), 300, -7.8); prop(post('협곡 주의', '점프 + 방구'), 452, 7.8); prop(post('마을까지', '200 m'), 705, 7.8); prop(post('갈라진 땅', '뛰어요!'), 146, -7.8); prop(post('반짝 구멍', '들어가 볼까?'), 330, 7.8);
+}
+
+// ---------- 모델 ----------
+const loader = new GLTFLoader(), tpl = {};
+const flat = m => m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.material.flatShading = true; o.material.needsUpdate = true; } });
+const loadM = (n, h, rot) => new Promise(res => loader.load('models/' + n + '.glb', gl => { const m = gl.scene; flat(m); const b = new THREE.Box3().setFromObject(m), k = h / b.getSize(V(0, 0, 0)).y; m.scale.setScalar(k); m.position.y = -b.min.y * k; m.rotation.y = rot; const g = new THREE.Group(); g.add(m); tpl[n] = g; res(); }, undefined, () => res()));
+const dino = { root: new THREE.Group(), rig: {}, ph: 0 }; scene.add(dino.root);
+const _q = new THREE.Quaternion(), turn = (n, a) => { const r = dino.rig[n]; if (r) { _q.setFromAxisAngle(r.axis, a); r.b.quaternion.copy(_q).multiply(r.rest); } };
+const ready = Promise.all([loadM('mole', 2.1, -Math.PI / 2), loadM('scorpion', 1.5, -Math.PI / 2), loadM('tumble', 1.7, 0), loadM('racer_bear', 2.6, 0),
+  new Promise(res => loader.load('models/dino4.glb', gl => {
+    const m = gl.scene; m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; o.material = new THREE.MeshStandardMaterial({ map: o.material.map, flatShading: true, roughness: .9 }); } });
+    m.updateMatrixWorld(true); const pq = new THREE.Quaternion(); m.traverse(o => { if (o.isBone) { o.parent.getWorldQuaternion(pq); dino.rig[o.name] = { b: o, rest: o.quaternion.clone(), axis: V(1, 0, 0).applyQuaternion(pq.clone().invert()).normalize() }; } });
+    const b = new THREE.Box3().setFromObject(m), k = 1.9 / b.getSize(V(0, 0, 0)).y; m.scale.setScalar(k); m.position.y = -b.min.y * k; dino.body = new THREE.Group(); dino.body.add(m); dino.root.add(dino.body); res();
+  }, undefined, () => res()))]);
+const blob = mesh(new THREE.CircleGeometry(.75, 18).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x5a2446, transparent: true, opacity: .28, depthWrite: false }), 0, 0, 0, false); scene.add(blob);
+
+// ---------- 아이스크림 탑 ----------
+const FL = [{ c: '#ff9dbd', n: '딸기' }, { c: '#8fe6c4', n: '민트' }, { c: '#8a5238', n: '초코' }, { c: '#fff0c4', n: '바닐라' }, { c: '#a48cf0', n: '블루베리' }];
+const SCOOP = (() => { const p = [new THREE.SphereGeometry(.44, 16, 11).toNonIndexed()]; for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; p.push(new THREE.SphereGeometry(.13 + (i % 3) * .025, 7, 5).translate(Math.cos(a) * .37, -.22 - (i % 2) * .05, Math.sin(a) * .37).toNonIndexed()); } return mergeGeometries(p); })();
+const flMat = FL.map(f => new THREE.MeshPhysicalMaterial({ color: f.c, roughness: .42, clearcoat: .5, clearcoatRoughness: .4 }));
+const tower = new THREE.Group(); scene.add(tower);
+const coneTex = canvasTex(128, 128, (g, w) => { g.fillStyle = '#e8a54e'; g.fillRect(0, 0, w, w); g.strokeStyle = '#b8712a'; g.lineWidth = 7; for (let i = -4; i < 9; i++) { g.beginPath(); g.moveTo(i * 32, 0); g.lineTo(i * 32 + 128, 128); g.moveTo(i * 32 + 128, 0); g.lineTo(i * 32, 128); g.stroke(); } });
+const cone = mesh(new THREE.ConeGeometry(.42, 1, 12, 1).rotateX(Math.PI), new THREE.MeshStandardMaterial({ map: coneTex, roughness: .8 }), 0, .5, 0); cone.add(mesh(new THREE.TorusGeometry(.41, .06, 6, 14).rotateX(Math.PI / 2), M.yellow, 0, .5, 0)); tower.add(cone);
+const cherry = new THREE.Group(); cherry.add(mesh(new THREE.SphereGeometry(.17, 10, 8), mat(0xf0304a, { flatShading: false, roughness: .25 })), mesh(new THREE.CylinderGeometry(.02, .02, .3, 5).translate(.05, .22, 0), M.cactusD)); tower.add(cherry);
+let scoops = [];                                             // { f 맛, m 남은 양 1~0, g 모양 }
+function setScoops(n) { for (const s of scoops) tower.remove(s.g); scoops = []; for (let i = 0; i < n; i++) addScoop(i); }
+function addScoop(f) { const g = mesh(SCOOP, flMat[f % 5]); tower.add(g); scoops.push({ f: f % 5, m: 1, g, pop: 0 }); }
+
+// ---------- 놀이 상태 ----------
+const REC = (() => { try { return Object.assign({ best: 0, scoops: 0, plays: 0 }, JSON.parse(localStorage.getItem('dinoIce') || '{}')); } catch (e) { return { best: 0, scoops: 0, plays: 0 }; } })();
+const saveRec = () => { try { localStorage.setItem('dinoIce', JSON.stringify(REC)); } catch (e) {} };
+const G = { mode: 'menu', t: 0 }, me = { s: 0, x: 0, y: 0, vx: 0, vy: 0, v: 0 }, key = {}, ST = {};
+const MELT = 14, VMIN = 9, VMID = 15.5, VMAX = 23, GRAV = 27, CAVE = [352, 470];
+let obs = [], items = [], stars = [], fx = [], pops = [], later = [], caveStars = [];
+const after = (t, fn) => later.push({ t, fn });
+const starMesh = new THREE.InstancedMesh(STAR_GEO, M.star, 260); starMesh.frustumCulled = false; starMesh.castShadow = true; scene.add(starMesh);
+
+// 구멍: 어두운 바닥 + 모래 둔덕
+function holeG(secret) { const g = new THREE.Group(); const d = mesh(new THREE.CircleGeometry(1.05, 20).rotateX(-Math.PI / 2), secret ? new THREE.MeshBasicMaterial({ color: 0x5b3fd0 }) : M.hole, 0, .06, 0, false); g.add(d); g.add(mesh(rough(new THREE.TorusGeometry(1.12, .22, 6, 16).rotateX(Math.PI / 2), .1, 3), secret ? mat(0x9fe8ff, { emissive: 0x4ab8ff, emissiveIntensity: .6 }) : M.sand, 0, .08, 0)); if (secret) { const b = mesh(new THREE.CylinderGeometry(1.1, 1, 5, 18, 1, true), new THREE.MeshBasicMaterial({ color: 0x8fe4ff, transparent: true, opacity: .24, side: THREE.DoubleSide, depthWrite: false, fog: false }), 0, 2.5, 0, false); b.receiveShadow = false; g.add(b); } return g; }
+const O = (kind, s, x, o = {}) => obs.push({ kind, s, x, x0: x, ...o });
+const line = (s, x, n, o = {}) => { for (let i = 0; i < n; i++) stars.push({ s: s + i * (o.d || 2.4), x: x + (o.dx || 0) * i + (o.w ? Math.sin(i * .7) * o.w : 0), y: .9 + (o.arc ? Math.sin(i / (n - 1) * Math.PI) * o.arc : 0) }); };
+function buildStage() {
+  for (const o of obs) if (o.g) day.remove(o.g); for (const i of items) if (i.g) i.g.removeFromParent(); for (const f of fx) scene.remove(f.m); obs = []; items = []; stars = []; fx = []; later = [];
+  const mole = (s, x, p = .6) => O('mole', s, x, { pop: Math.random() < p }), rowR = s => { for (let x = -4; x <= 4; x += 2) O('rock', s, x); };
+  const it = (kind, s, x, y = 1) => items.push({ kind, s, x, y }), flip = () => Math.random() < .5 ? 1 : -1; let f = flip();
+  line(30, 0, 8, { w: 1.2 }); O('rock', 62, f * 1.2); line(66, -f * 2.6, 6); O('cactus', 88, -3.4); O('cactus', 88, 3.4); O('cactus', 90, f * 1.6);
+  mole(112, 0, 1); line(106, -f * 3, 6); it('ice', 124, -f * 3); O('rock', 138, -1.6); O('rock', 138, .6); O('cactus', 141, 3.6); line(170, 0, 6, { d: 2.3, arc: 1.9 });
+  f = flip(); it('ice', 194, f * 3.2); O('cactus', 210, f * 3.4); O('cactus', 210, f * 1.2); line(204, -f * 2.8, 7); mole(232, -f * 2.4); mole(236, f * 2); O('tumble', 256, -4, { vx: 3.2 }); rowR(276); line(272, 0, 5, { arc: 1.8 });
+  f = flip(); mole(292, f * 1.4); O('tumble', 306, 4, { vx: -3.6 }); it('ice', 316, -f * 3); O('rock', 334, -3); O('rock', 336, -.8); O('secret', 352, 3); line(341, 3, 4);
+  f = flip(); O('cactus', 368, f * 3); O('cactus', 372, -f * .6); O('cactus', 386, -f * 3.2); O('cactus', 389, f * .9); O('scorp', 404, 0, { sw: 3.6, w: 1.5 }); it('ice', 414, f * 3.4); mole(424, -f * 1.5); mole(428, f * 1.9); O('scorp', 444, 0, { sw: 3.4, w: 1.9, ph: 2 }); rowR(462); line(481, 0, 9, { d: 2.4, arc: 3.6 });
+  f = flip(); it('scoop', 512, f * 2.6); O('cactus', 508, f * .4); O('tumble', 524, -f * 4, { vx: f * 4 }); it('bean', 546, 0); O('rock', 546, 3); O('rock', 546, -3); line(562, 0, 24, { d: 2.4, w: 2.4 }); for (const q of stars.slice(-24)) q.y = 3.4;
+  f = flip(); mole(634, f * 1.2); mole(638, -f * 2.8); it('ice', 646, f * 3.4); O('scorp', 660, 0, { sw: 3.6, w: 2 }); rowR(676); line(672, 0, 5, { arc: 1.8 }); mole(690, 0, 1); line(684, f * 3, 6); O('cactus', 712, 3.3); O('cactus', 714, 1.2); O('cactus', 728, -3.3); O('cactus', 730, -1.2); O('cactus', 744, 2.6); O('cactus', 746, .5); it('ice', 742, -3);
+  f = flip(); for (let i = 0; i < 5; i++) O('tumble', 760 + i * 6, (i % 2 ? 1 : -1) * 4.4, { vx: (i % 2 ? -1 : 1) * rand(3, 4.6) }); it('ice', 792, f * 2.5); line(798, 0, 6, { arc: 2 }); mole(826, f * 2); mole(830, -f * 1.6, 1); it('scoop', 836, f * 3.4); rowR(850); line(858, 0, 10, { w: 2.6 });
+  for (const o of obs) { const g = o.kind === 'cactus' ? cactus(2) : o.kind === 'rock' ? boulder(.95, Math.floor(o.s + o.x * 3 + 40)) : o.kind === 'mole' || o.kind === 'secret' ? holeG(o.kind === 'secret') : o.kind === 'tumble' ? tpl.tumble.clone(true) : tpl.scorpion.clone(true);
+    if (o.kind === 'mole') { o.m = tpl.mole.clone(true); o.m.visible = false; o.tg = mesh(new THREE.CapsuleGeometry(.15, 1, 3, 8).rotateX(Math.PI / 2).translate(0, 0, -.6), M.tongue, 0, 1.15, -.5); o.tg.scale.z = .01; o.m.add(o.tg); g.add(o.m); } if (o.kind === 'cactus') g.rotation.y = 0; o.g = put(g, o.s, o.x); day.add(g); }
+  for (const i of items) { const g = new THREE.Group(), q = new THREE.Group(); g.add(q); i.q = q;
+    if (i.kind === 'ice') q.add(mesh(new THREE.BoxGeometry(.85, .85, .85), M.ice), mesh(new THREE.BoxGeometry(.5, .5, .5), M.ice, .42, .5, .1)); if (i.kind === 'bean') for (let k = 0; k < 3; k++) q.add(mesh(new THREE.SphereGeometry(.42, 12, 9), M.bean, (k - 1) * .5, Math.abs(k - 1) * .16, 0)); if (i.kind === 'scoop') q.add(mesh(SCOOP, flMat[0]), mesh(new THREE.ConeGeometry(.4, .9, 10).rotateX(Math.PI), cone.material, 0, -.6, 0));
+    const halo = mesh(new THREE.TorusGeometry(.95, .06, 6, 22), new THREE.MeshBasicMaterial({ color: { ice: 0x8fe8ff, bean: 0xd8ff6a, scoop: 0xff9dbd }[i.kind] }), 0, 0, 0, false); g.add(halo); i.g = put(g, i.s, i.x, i.y + .4); day.add(g); }
+}
+// 비밀 동굴: 길을 따라가는 얼음 굴
+{
+  const seg = 9, n = 34, pos = [], col = [], idx = [], p = V(0, 0, 0), c = new THREE.Color(), cs = ['#8fa4ff', '#b3a6ff', '#7fc4f5', '#c09cff', '#9fe6f7'];
+  for (let i = 0; i <= n; i++) { const s = CAVE[0] - 14 + i * (CAVE[1] - CAVE[0] + 30) / n; for (let j = 0; j <= seg; j++) { const a = -.35 + j / seg * (Math.PI + .7), r = 7 + Math.sin(i * 2.1 + j * 4.3) * .9; at(s, Math.cos(a) * r, Math.sin(a) * r * .95 + .2, p); pos.push(p.x, p.y, p.z); c.set(cs[(i * 3 + j * 2) % 5]); col.push(c.r, c.g, c.b); } }
+  for (let i = 0; i < n; i++) for (let j = 0; j < seg; j++) { const a = i * (seg + 1) + j; idx.push(a, a + 1, a + seg + 1, a + 1, a + seg + 2, a + seg + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals(); cave.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide, roughness: .35, emissive: 0x3a4ab0, emissiveIntensity: .3 })));
+  const fp = [], fi = []; for (let i = 0; i <= 70; i++) { const s = CAVE[0] - 14 + i * 2.1; for (const x of [-7, 7]) { at(s, x, 0, p); fp.push(p.x, p.y, p.z); } if (i) { const k = i * 2; fi.push(k - 2, k - 1, k, k - 1, k + 1, k); } } const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.Float32BufferAttribute(fp, 3)); fg.setIndex(fi); fg.computeVertexNormals(); const fm = new THREE.Mesh(fg, new THREE.MeshStandardMaterial({ color: 0xb8f0ff, roughness: .12, metalness: .1, side: THREE.DoubleSide, emissive: 0x3a7ac8, emissiveIntensity: .35 })); fm.receiveShadow = true; cave.add(fm);
+  const cm = ['#8ff4ff', '#ff9de0', '#ffe27a'].map(q => new THREE.MeshStandardMaterial({ color: q, emissive: q, emissiveIntensity: .7, flatShading: true }));
+  for (let i = 0; i < 60; i++) { const k = i % 2 ? 1 : -1, q = new THREE.Group(); for (let j = 0; j < 3; j++) { const o = mesh(new THREE.ConeGeometry(.28, rr(1, 2.6), 5).translate(0, .8, 0), cm[i % 3], (j - 1) * .4, 0, 0, false); o.rotation.z = (j - 1) * -.35; q.add(o); } put(q, CAVE[0] - 8 + i * 2.15, k * rr(5.3, 6.4), 0); q.rotation.z = k * .25; cave.add(q); }
+  for (let i = 0; i < 40; i++) caveStars.push({ s: CAVE[0] + 12 + i * 2.5, x: Math.sin(i * .42) * 2.8, y: .9, cave: true });
+}
+
+// ---------- 효과 ----------
+function popText(p, text, color = '#fff', big = false) { const el = document.createElement('div'); el.className = 'pop' + (big ? ' big' : ''); el.textContent = text; el.style.color = color; $('pops').appendChild(el); pops.push({ el, p: p.clone(), t: 0 }); }
+const say = (text, color, big, y = 4.4, ds = 1) => { popText(_a, text, color, big); Object.assign(pops[pops.length - 1], { rel: [ds, Math.min(y, 3.4)] }); if (y > 3) for (const q of pops.slice(0, -1)) if (q.rel && q.rel[1] > 3) q.rel[1] += 1.1; };
+const PUFF = new THREE.IcosahedronGeometry(.3, 1), dustM = mat(0xffe0b4, { transparent: true, opacity: .85 }), fartM = mat(0xe4ee7a, { transparent: true, opacity: .85 }), iceM = mat(0xc8f4ff);
+function bit(g, m, p, v, o = {}) { const q = new THREE.Mesh(g, m); q.position.copy(p); q.scale.setScalar(o.s || 1); scene.add(q); fx.push({ m: q, v, t: 0, life: o.life || .6, g: o.g ?? 0, grow: o.grow || 0, spin: o.spin || 0, s: o.s || 1, land: o.land }); return q; }
+const dust = (n, m = dustM, sp = 2, y = .2) => { for (let i = 0; i < n; i++) bit(PUFF, m, at(me.s - .5 + rand(-.3, .3), me.x + rand(-.4, .4), me.y + y), V(rand(-sp, sp), rand(.5, 2), rand(-sp, sp)), { s: rand(.5, 1.1), grow: 1.4, life: rand(.4, .7) }); };
+const burst = (p, m, n, g = STAR_GEO, s = .9) => { for (let i = 0; i < n; i++) bit(g, m, p, V(rand(-7, 7), rand(5, 11), rand(-7, 7)), { g: 24, spin: rand(5, 12), life: 1, s }); };
+function flash(c) { const f = $('flash'); f.style.transition = 'none'; f.style.boxShadow = 'inset 0 0 calc(var(--u)*14) ' + c; f.style.opacity = 1; requestAnimationFrame(() => requestAnimationFrame(() => { f.style.transition = ''; f.style.opacity = 0; })); }
+function showBig(a, b = '') { $('big').classList.toggle('low', G.mode === 'deliver'); $('big').innerHTML = a + (b ? '<small>' + b + '</small>' : ''); $('big').classList.remove('hide'); }
+const hideBig = () => $('big').classList.add('hide');
+function addScore(n) { G.score += n; const e = $('score'); e.classList.add('bump'); G.bump = .12; }
+
+// ---------- 놀이 ----------
+const vol = () => scoops.reduce((a, s) => a + s.m, 0);
+function loseScoop(why) {
+  const s = scoops.pop(); if (!s) return; tower.remove(s.g); ST.lost++; ST.why[why] = (ST.why[why] || 0) + 1; const p = V(0, 0, 0); s.g.getWorldPosition(p);
+  const f = new THREE.Vector3(Math.sin(TH(me.s)), 0, Math.cos(TH(me.s))); bit(SCOOP, flMat[s.f], p, f.multiplyScalar(me.v * .5).add(V(rand(-4, 4), 7, rand(-4, 4))), { g: 22, spin: 5, life: 5, s: .8, land: s.f }); G.wob = 1;
+  if (!scoops.length) after(.5, () => { if (G.mode === 'play') say('빈 콘이 됐어요!', '#ffb3c8', true); });
+}
+function stumble(why, text) {
+  if (me.safe > 0) return; me.stum = .85; me.safe = 1.7; me.v = Math.min(me.v, 7); G.shake = .5; G.stop = .06; G.run = 0; play('hit'); setTimeout(() => play('ouch'), 120); flash('rgba(255,90,120,.8)'); loseScoop(why); say(text, '#ff9db4', true); ST.hits++; dust(8, dustM, 4);
+}
+function jump() {
+  if (G.mode === 'intro') { G.t = Math.max(G.t, 2.6); return; } if (G.mode !== 'play' || me.stum > .35 || me.fall || G.cav) return;
+  if (me.fly > 0) return;
+  if (me.y <= .02 || me.coy > 0) { me.vy = 10.5; me.y = Math.max(me.y, .03); me.coy = 0; me.air = 1; me.squash = -1; play('jump'); dust(4); }
+  else if (me.air === 1) { me.air = 2; me.vy = 9.4; me.boost = .5; me.squash = -1; snd.puff(); snd.boing(); say('뿌웅!', '#eaf58a', false, 1.2, -1); ST.farts++; dust(7, fartM, 1.6, .5); }
+  else me.buf = .14;
+}
+function enterCave() { ST.cave = 1; G.cav = 'in'; G.cavT = 0; me.vy = -3; snd.boing(); say('비밀 구멍이다!', '#9fe8ff', true); }
+function setCave(on) { G.inCave = on; cave.visible = on; day.visible = !on; scene.background = on ? new THREE.Color(0x6a78d8) : skyDay; scene.fog.color.set(on ? 0x6a78d8 : 0xffdcc0); scene.fog.near = on ? 20 : 70; scene.fog.far = on ? 90 : 230; hemi.intensity = on ? 1.9 : 1.35; hemi.color.set(on ? 0xb8d8ff : 0xd8f4ff); hemi.groundColor.set(on ? 0x6a5ae0 : 0xe08a62); sun.intensity = on ? 1.1 : 3.1; sun.color.set(on ? 0xbfe0ff : 0xffe6bd); }
+function reset() {
+  Object.assign(G, { mode: 'intro', t: 0, time: 0, score: 0, stop: 0, shake: 0, run: 0, cav: null, wob: 0, tl: 0, tv: 0, tcd: 0, warnT: 0, iris: 1, bump: 0, said: {}, eat: 0, end: null });
+  Object.assign(me, { s: 0, x: 0, y: 0, vx: 0, vy: 0, v: 0, stum: 0, safe: 0, air: 0, coy: 0, fly: 0, fall: 0, boost: 0, squash: 0, buf: 0, yaw: 0, land: 0 });
+  Object.assign(ST, { lost: 0, why: {}, hits: 0, stars: 0, farts: 0, cave: 0, near: 0, items: 0 }); setCave(false); for (const c of caveStars) c.got = false; for (const p of pops) p.el.remove(); pops = [];
+}
+let bear = null;
+async function newGame() {
+  await ready; reset(); buildStage(); setScoops(0); $('menu').classList.add('hide'); $('over').classList.add('hide'); $('bars').classList.remove('on'); $('hud').classList.add('cine'); $('help').classList.remove('fade'); hideBig();
+  if (!bear) { bear = tpl.racer_bear.clone(true); prop(bear, L + 2.9, 0, 0, Math.PI); } bear.scale.setScalar(1); put(bear, L + 2.9, 0, 0, Math.PI); Music.fresh('run_3'); actx(); REC.plays++; saveRec();
+}
+function takeItem(i) {
+  i.got = true; day.remove(i.g); ST.items++; const p = at(i.s, i.x, 1.4);
+  if (i.kind === 'ice') { let left = .4; for (let k = scoops.length - 1; k >= 0 && left > 0; k--) { const d = Math.min(left, 1 - scoops[k].m); scoops[k].m += d; left -= d; } snd.ice(); say('꽁꽁! 다시 얼었어요', '#bff2ff'); addScore(100); burst(p, iceM, 9, PUFF, .4); flash('rgba(150,230,255,.7)'); }
+  if (i.kind === 'scoop') { if (scoops.length < 5) { const f = [0, 1, 2, 3, 4].find(k => !scoops.some(s => s.f === k)); addScoop(f); scoops[scoops.length - 1].pop = 1; say(FL[f].n + ' 한 덩이 더!', '#ffd0e0', true); } else { addScore(400); say('탑이 꽉 찼어요 +500', '#ffd0e0', true); } addScore(100); snd.power(); burst(p, M.pink, 10); }
+  if (i.kind === 'bean') { me.fly = 4.4; me.vy = 0; snd.power(); say('방구 비행!', '#eaf58a', true); flash('rgba(225,245,120,.7)'); }
+}
+const RAD = { cactus: .8, rock: .95, mole: .95, tumble: .85, scorp: .95, secret: 1.15 }, TALL = { cactus: 2.7, rock: 1.05, mole: 1.6, tumble: 1.35, scorp: 1.2 };
+const HITTX = { cactus: '따가워!', rock: '쿵!', mole: '할짝! 빼앗겼어요', tumble: '데구루루!', scorp: '집게다!' };
+
+function step(dt) {
+  G.time += dt; for (const l of later) l.t -= dt; for (const l of later.filter(l => l.t <= 0)) l.fn(); later = later.filter(l => l.t > 0);
+  for (const k of ['stum', 'safe', 'coy', 'fly', 'boost', 'buf', 'tcd', 'warnT']) if (G[k] !== undefined && k in G) G[k] = Math.max(0, G[k] - dt); else me[k] = Math.max(0, me[k] - dt);
+  const play_ = G.mode === 'play', wasV = me.vx;
+  // 빠르기
+  let want = key.ArrowUp ? VMAX : key.ArrowDown ? VMIN : VMID; if (me.boost > 0) want += 5; if (me.fly > 0) want = Math.max(want, 18); if (G.inCave) want = 26; if (me.stum > 0) want = 5.5;
+  if (!play_) { const d = L - me.s; want = Math.min(me.v, Math.sqrt(Math.max(0, 2 * 13 * d))); me.v = d < .15 ? 0 : Math.max(want, 1.2); }
+  else me.v += clamp(want - me.v, -20 * dt, (me.v < VMID ? 15 : 8) * dt);
+  // 좌우
+  const dir = play_ && me.stum <= .3 ? (key.ArrowRight ? 1 : 0) - (key.ArrowLeft ? 1 : 0) : 0, tx = play_ ? dir * 9.6 : clamp(-me.x * 3, -5, 5); me.vx += clamp(tx - me.vx, -62 * dt, 62 * dt); me.x += me.vx * dt; if (Math.abs(me.x) > 4.3) { me.x = clamp(me.x, -4.3, 4.3); me.vx = 0; }
+  const ps = me.s;
+  if (G.cav === 'in') { G.cavT += dt; me.y -= 7 * dt; G.iris = Math.max(0, 1 - G.cavT / .4); if (G.cavT > .5) { setCave(true); G.cav = 'run'; me.y = 5; me.vy = 0; me.s += 3; me.v = 20; G.cavT = 0; } }
+  else if (!me.fall) me.s += me.v * dt;
+  if (G.cav === 'run') { G.cavT += dt; G.iris = Math.min(1, G.cavT / .4); if (scoops.length) { const s = scoops[scoops.length - 1]; s.m = Math.min(1, s.m + dt * .16); } if (!G.said.cave && G.cavT > .7) { G.said.cave = 1; say('시원해! 다시 얼고 있어요', '#bff2ff', true); }
+    if (me.s > CAVE[1] - 6) G.iris = clamp((CAVE[1] - me.s) / 6, 0, 1); if (me.s >= CAVE[1]) { setCave(false); me.s = GAPS[1][1] + 1.5; cam.p.copy(at(me.s - 9.2, me.x * .6, 6.9)); cam.l.copy(at(me.s + 9, me.x * .7, 1.2)); G.cav = 'out'; G.cavT = 0; me.vy = 10; me.y = .1; me.air = 1; me.safe = 1.6; me.v = 16; snd.boing(); } }
+  if (G.cav === 'out') { G.cavT += dt; G.iris = Math.min(1, G.cavT / .4); if (G.cavT > .4) { G.cav = null; say('지름길 성공! +1,000', '#9fe8ff', true); addScore(1000); } }
+  // 위아래
+  const gap = G.inCave || G.cav ? null : gapAt(me.s);
+  if (me.fly > 0) { me.vy = 0; me.y += (3.1 + Math.sin(G.time * 7) * .15 - me.y) * Math.min(1, dt * 7); me.air = 1; me.puffT = (me.puffT || 0) - dt; if (me.puffT <= 0) { me.puffT = .13; dust(1, fartM, .8, .3); if (Math.random() < .5) snd.puff(); } if (me.fly < 1 && !G.said.fly) { G.said.fly = 1; snd.warn(); say('곧 내려가요', '#eaf58a'); } }
+  else if (G.cav !== 'in') {
+    const up = me.y > .001 || gap;
+    if (up) { me.vy -= GRAV * dt; me.y += me.vy * dt; if (!gap && me.y <= 0 && !me.fall) { me.y = 0; if (me.vy < -6) { me.squash = 1; dust(4); play('land'); } me.vy = 0; me.air = 0; me.land = G.time; if (me.buf > 0) { me.buf = 0; jump(); } } }
+    if (!gap && me.y <= 0) me.coy = .09;
+  }
+  if (gap && me.y < -.4 && !me.fall) { me.fall = .01; me.fallG = gap; say('으아아!', '#ffb3c8', true, 2); }
+  if (me.fall) { me.fall += dt; if (me.fall > .75) { me.fall = 0; me.s = me.fallG[1] + 1.2; me.y = .1; me.vy = 9; me.air = 1; me.v = 8; me.safe = 0; stumble('canyon', '퐁! 겨우 올라왔어요'); me.stum = .3; } }
+  if (!play_) return;
+  // 탑 균형: 좌우로 급하게 꺾을수록, 빠를수록 크게 흔들린다
+  const sp = me.v / VMID, k = .15 * sp * sp * sp; G.tv += (me.vx - wasV) * -k * 1; G.tv += (-30 * G.tl - 3.1 * G.tv + Math.sin(G.time * 5.3) * .9 * sp * sp * sp) * dt; G.tl += G.tv * dt;
+  if (Math.abs(G.tl) > .62 && G.warnT <= 0 && scoops.length) { G.warnT = 1.4; snd.warn(); say('휘청!', '#ffe27a'); }
+  if (Math.abs(G.tl) > 1 && G.tcd <= 0 && scoops.length && !G.inCave) { G.tcd = 1.5; loseScoop('tilt'); snd.splat(); say('탑이 기울어 한 덩이 툭!', '#ffb3c8', true); G.tl *= .3; G.tv *= .3; }
+  // 녹기
+  if (scoops.length && !G.inCave) { const s = scoops[scoops.length - 1]; s.m -= dt / MELT; G.drip = (G.drip || 0) - dt; if (G.drip <= 0) { G.drip = .5; bit(PUFF, flMat[s.f], tower.localToWorld(V(rand(-.3, .3), s.g.position.y - .2, .3)), V(0, -1, 0), { s: .28, g: 14, life: .55 }); } if (s.m <= .12) { scoops.pop(); tower.remove(s.g); ST.why.melt = (ST.why.melt || 0) + 1; say(FL[s.f].n + '가 다 녹았어요', '#ffd0b0'); snd.splat(); } }
+  // 별 조각과 도움 물건
+  for (const c of G.inCave ? caveStars : stars) if (!c.got && Math.abs(c.s - me.s) < .9 && Math.abs(c.x - me.x) < 1.15 && Math.abs(c.y - me.y - .8) < 1.5) { c.got = true; ST.stars++; G.run++; G.runT = 1.2; addScore(20 + Math.min(G.run, 20) * 2); snd.star(G.run); bit(STAR_GEO, M.star, at(c.s, c.x, c.y), V(0, 8, 0), { life: .35, spin: 14, s: 1.2 }); if (G.run % 10 === 0) say('별 ' + G.run + '개 연속!', '#ffe27a', true); }
+  G.runT = Math.max(0, (G.runT || 0) - dt); if (!G.runT) G.run = 0;
+  for (const i of items) if (!i.got && !G.inCave && Math.abs(i.s - me.s) < 1.1 && Math.abs(i.x - me.x) < 1.35 && me.y < 2.6) takeItem(i);
+  // 장애물
+  if (!G.inCave && !G.cav) for (const o of obs) {
+    const ds = o.s - me.s; if (ds > 60 || ds < -6) continue;
+    if (o.kind === 'tumble' && ds < 42) { o.x += o.vx * dt; if (Math.abs(o.x) > 4.4) o.vx = -Math.sign(o.x) * Math.abs(o.vx); } if (o.kind === 'scorp') o.x = Math.sin(G.time * o.w + (o.ph || 0)) * o.sw;
+    if (o.kind === 'mole' && o.pop && ds < 8 + me.v * .75 && !o.up) { o.up = .01; snd.warn(); at(o.s, o.x, 3, _v); popText(_v, '!', '#ff6f6f', true); } if (o.up) o.up += dt;
+    const lat = Math.abs(o.x - me.x), hole = o.kind === 'mole' && !(o.up > .12), rad = RAD[o.kind];
+    if (o.s > ps - .75 && o.s <= me.s + .75 && !o.hit && lat < rad && me.y < (hole || o.kind === 'secret' ? .16 : TALL[o.kind])) {
+      if (o.kind === 'secret') { o.hit = true; enterCave(); break; }
+      if (me.safe <= 0) { o.hit = true; if (o.kind === 'mole' && !hole) o.lick = .5; stumble(hole ? 'hole' : o.kind, hole ? '구멍에 쏙!' : HITTX[o.kind]); }
+    }
+    if (ps <= o.s && me.s > o.s && !o.hit && o.kind !== 'secret' && lat < rad + .8 && me.y < 2.4 && me.v > 14 && !hole) { ST.near++; addScore(100); popText(at(o.s, me.x, 3.2), '아슬아슬 +100', '#fff'); }
+  }
+  addScore0(dt);
+  if (me.s >= L - 16) { G.mode = 'arrive'; me.safe = 9; G.arT = 0; $('help').classList.add('fade'); }
+}
+const _v = V(0, 0, 0); function addScore0(dt) { G.score += me.v * dt * 2; }
+
+function deliver(dt) {          // 멈춘 다음에야 카메라가 앞모습으로 돌아간다
+  G.t += dt; const E = G.end;
+  if (!E) { G.end = { n: scoops.length, vol: vol(), k: 0, next: 2.7, done: 0 }; return; }
+  if (G.t > .75 && !E.cut) { E.cut = 1; $('bars').classList.add('on'); $('hud').classList.add('cine'); play('jump'); showBig('배달 왔어요!'); }
+  if (G.t > 2.3 && E.cut === 1) { E.cut = 2; hideBig(); }
+  if (G.t > E.next && scoops.length) { E.next += .5; const s = scoops.pop(), p = V(0, 0, 0); s.g.getWorldPosition(p); tower.remove(s.g); const q = mesh(SCOOP, flMat[s.f]); q.scale.setScalar(.78 * (.45 + .55 * s.m)); scene.add(q); E.fly = E.fly || []; E.fly.push({ q, a: p, t: 0, k: E.k++ }); snd.boing(); }
+  for (const f of E.fly || []) if (f.q) { f.t += dt / .45; const b = at(L + 2.3, 0, 1.9 * bear.scale.x, _v); f.q.position.lerpVectors(f.a, b, Math.min(1, f.t)); f.q.position.y += Math.sin(Math.min(1, f.t) * Math.PI) * 1.4; if (f.t >= 1) { scene.remove(f.q); f.q = null; E.puffT = .25; snd.nyam(f.k); bear.scale.multiplyScalar(1.055); popText(b.clone().setY(b.y + 1.2), ['냠!', '냠냠!', '꿀꺽!', '맛있어!', '최고야!'][f.k], '#ffe27a', true); burst(b, M.pink, 5, PUFF, .35); } }
+  if (!scoops.length && G.t > E.next + .45 && !E.done) { E.done = G.t; if (E.n === 0) { snd.cry(); after2(1.1, snd.cry); showBig('빈 콘이잖아!', '손님이 울어요'); } else { play('yaho'); showBig(E.n >= 4 ? '완벽 배달!' : E.n >= 2 ? '맛있게 먹었어요' : '한 입뿐이지만 고마워요'); burst(at(L + 2.9, 0, 3), M.star, 10 + E.n * 8); } }
+  if (E.done) { const u = G.t - E.done; if (E.n === 0) { bear.position.y = at(L + 2.9).y; bear.rotation.z = Math.sin(u * 22) * .05; bear.scale.setScalar(Math.max(.82, 1 - u * .15)); G.tear = (G.tear || 0) - dt; if (G.tear <= 0) { G.tear = .045; for (const k of [-1, 1]) { const t = TH(L); bit(PUFF, M.tear, at(L + 2.3, k * .3, 1.95 * bear.scale.x), V(-Math.cos(t) * k * 3 - Math.sin(t) * 2, 4, Math.sin(t) * k * 3 - Math.cos(t) * 2), { s: .42, g: 17, life: .8 }); } } }
+    else { bear.position.y = at(L + 2.9).y + Math.abs(Math.sin(u * 7)) * (.3 + E.n * .18); bear.rotation.y = TH(L + 2.9) + Math.PI + (E.n >= 4 ? Math.sin(u * 7) * .5 : 0); me.y = Math.abs(Math.sin(u * 7 + 1)) * .4; }
+    if (u > 2.6 && G.mode === 'deliver') finish(); }
+  for (const l of later) l.t -= dt; for (const l of later.filter(l => l.t <= 0)) l.fn(); later = later.filter(l => l.t > 0);
+}
+const after2 = after;
+function finish() {
+  G.mode = 'over'; hideBig(); $('bars').classList.remove('on'); const E = G.end, r = E.vol >= 3.2 ? 3 : E.vol >= 2 ? 2 : E.n > 0 ? 1 : 0, tb = Math.max(0, Math.round((80 - G.time) * 40)), pts = Math.round(G.score + E.vol * 1500 + tb), nb = pts > REC.best; REC.best = Math.max(REC.best, pts); REC.scoops = Math.max(REC.scoops, E.n); saveRec(); G.final = pts;
+  $('overT').textContent = ['빈 콘 배달', '배달 성공!', '훌륭한 배달!', '완벽한 배달!'][r]; $('rate').innerHTML = '<b>' + '★'.repeat(r) + '</b>' + '★'.repeat(3 - r);
+  const tip = r === 3 ? '다음엔 더 빨리 달려 점수를 올려 봐요' : ST.why.canyon ? '넓은 협곡은 점프한 뒤 공중에서 한 번 더 눌러요' : (ST.why.tilt || 0) > 1 ? '빨리 달릴 때는 살살 꺾어요' : (ST.why.mole || 0) + (ST.why.hole || 0) ? '구멍 앞에서는 옆으로 비키거나 일찍 뛰어요' : !ST.cave ? '반짝이는 구멍에 들어가면 지름길이 나와요' : '얼음을 먹으면 녹은 아이스크림이 다시 얼어요';
+  $('overP').innerHTML = '<b style="font-size:1.6em;font-variant-numeric:tabular-nums">' + pts.toLocaleString() + '점</b>' + (nb ? ' 새 기록!' : '') + '<br>' + tip;
+  $('stats').innerHTML = [[E.n + '덩이', '배달'], [G.time.toFixed(1) + '초', '걸린 시간'], [ST.stars + '개', '별 조각'], [ST.hits + '번', '부딪힘']].map(([a, b]) => '<div><b>' + a + '</b><small>' + b + '</small></div>').join(''); $('over').classList.remove('hide');
+}
+
+// ---------- 그리기 ----------
+const cam = { p: V(0, 10, -10), l: V(0, 0, 0), set: false }, _o = new THREE.Object3D(), _a = V(0, 0, 0), _b = V(0, 0, 0);
+function pose(dt) {
+  const st = me.stum > 0, air = me.y > .15 || me.fall, moving = me.v > .5 && G.mode !== 'intro'; dino.ph += dt * (6 + me.v * .62); const p = dino.ph, s = Math.sin(p), t = performance.now() / 1000;
+  let lA = 0, rA = 0, kl = 0, kr = 0, lean = 0; if (air) { lA = -.9; rA = .5; kl = 1; kr = .8; if (me.fly > 0 || me.fall) { lA = Math.sin(p * 1.6) * .8; rA = -lA; } } else if (moving) { lA = s * .95; rA = -s * .95; kl = Math.max(0, Math.sin(p + 1.9)) * 1.3; kr = Math.max(0, Math.sin(p + 1.9 + Math.PI)) * 1.3; lean = .1 + me.v * .006; }
+  turn('LeftUpLeg', -lA); turn('RightUpLeg', -rA); turn('LeftLeg', kl); turn('RightLeg', kr); const arm = -2.65 + (st ? Math.sin(t * 30) * .3 : Math.sin(p * 2) * .04); turn('LeftArm', arm); turn('RightArm', arm); turn('Spine', lean + (st ? Math.sin(t * 24) * .25 : 0)); turn('Head', st ? Math.sin(t * 20) * .35 : -lean);
+  me.squash *= Math.exp(-dt * 9); const q = me.squash * .2; dino.body.scale.set(1 + q, 1 - q, 1 + q);
+  me.yaw += (clamp(-me.vx * .045, -.5, .5) - me.yaw) * Math.min(1, dt * 14); at(me.s, me.x, me.y + (!air && moving ? Math.abs(s) * .1 : 0), dino.root.position); dino.root.rotation.set(0, TH(me.s) + me.yaw, clamp(me.vx * .018, -.2, .2)); dino.root.visible = !(me.safe > 0 && me.safe < 1.4 && G.mode === 'play' && !G.cav && Math.floor(t * 14) % 2);
+  blob.visible = !me.fall && !gapAt(me.s) && G.cav !== 'in'; at(me.s, me.x, .07, blob.position); blob.scale.setScalar(Math.max(.4, 1 - me.y * .16));
+  // 탑: 위로 갈수록 크게 휜다
+  tower.visible = dino.root.visible; tower.position.copy(dino.root.position); tower.position.y += 1.78 * dino.body.scale.y; tower.rotation.set(0, dino.root.rotation.y, 0); tower.scale.setScalar(.8);
+  G.wob = Math.max(0, (G.wob || 0) - dt * 1.6); const tl = (G.tl || 0) + Math.sin(t * 26) * G.wob * .25, bend = i => tl * (.12 * i + .055 * i * i); cone.rotation.z = -tl * .12; let y = 1.12, i = 0;
+  for (const c of scoops) { c.pop = Math.max(0, c.pop - dt * 3); const k = (.42 + .58 * c.m) * (1 + Math.sin(c.pop * Math.PI) * .4); c.g.scale.set(k * (1 + (1 - c.m) * .14), k, k * (1 + (1 - c.m) * .14)); c.g.position.set(bend(i + 1), y + .1 * k, Math.sin(t * 7 + i) * .02 - (moving ? .015 * i * i : 0)); c.g.rotation.z = -tl * .14 * (i + 1); y += .62 * k; i++; }
+  cherry.position.set(bend(i + .6), y + .1, 0); cherry.rotation.z = -tl * .3; dripT = t;
+}
+let dripT = 0;
+function view(dt) {
+  let f = 56; const k = 1 - Math.exp(-dt * 7);
+  if (G.mode === 'menu') { const a = performance.now() / 9000; at(8, -1 + Math.sin(a) * .5, 2.7, _a); at(0, -4.4, 2.3, _b); cam.p.copy(_a); cam.l.copy(_b); }
+  else if (G.mode === 'intro') { const u = sm(1.7, 2.9, G.t); at(lerp(6.2, -9.2, u), lerp(-3.2, 0, u) - Math.sin(u * Math.PI) * 9, lerp(2.4, 6.9, u), cam.p); at(lerp(0, 9, u), 0, lerp(2.9, 1.2, u), cam.l); }
+  else if (G.end && G.end.cut) { if (G.end.cut === 1) { at(L + 6.6, 3.6, 2.6, cam.p); at(L, .2, 2.7, cam.l); } else { const e = G.end.done ? Math.min(1, (G.t - G.end.done) * .5) : 0; at(L - 3.4 + e * .8, -4.4, 3.2, cam.p); at(L + 1.9, 0, 1.9, cam.l); } f = 50; }
+  else { const c = G.inCave; at(me.s - (c ? 8.2 : 9.2), me.x * (c ? .5 : .62), (c ? 4.6 : 6.9) + Math.max(0, me.y) * .35, _a); at(me.s + 9, me.x * .72, 1.2 + Math.max(0, me.y) * .3, _b); if (dt) { cam.p.lerp(_a, 1 - Math.exp(-dt * 14)); cam.l.lerp(_b, 1 - Math.exp(-dt * 14)); } f = 56 + Math.max(0, me.v - VMID) * 1.15; }
+  camera.fov += (f - camera.fov) * k; camera.updateProjectionMatrix(); camera.position.copy(cam.p); if (G.shake > 0) { G.shake = Math.max(0, G.shake - dt * 1.5); camera.position.x += rand(-1, 1) * G.shake * .5; camera.position.y += rand(-1, 1) * G.shake * .5; } camera.lookAt(cam.l); camera.updateMatrixWorld();
+  const c = at(G.mode === 'menu' ? 2 : me.s + 7, 0, 0, _a); sun.target.position.copy(c); sun.position.copy(c).add(V(26, 44, -16)); fill.target.position.copy(c); fill.position.copy(c).add(V(-20, 14, 20));
+}
+function draw(dt) {
+  const t = performance.now() / 1000, ms = G.mode === 'menu' ? 0 : me.s; pose(dt); view(dt);
+  for (const p of props) p.o.visible = p.s > ms - 40 && p.s < ms + p.far; for (const c of clouds) c.position.x += dt * .5;
+  for (const o of obs) { const ds = o.s - me.s; o.g.visible = ds > -14 && ds < 165; if (!o.g.visible) continue; if (o.kind === 'tumble') { put(o.g, o.s, o.x, .8 + Math.abs(Math.sin(t * 5 + o.s)) * .6); o.g.children[0].rotation.z += dt * -Math.sign(o.vx) * 6; o.g.children[0].position.y = 0; } if (o.kind === 'scorp') put(o.g, o.s, o.x, Math.abs(Math.sin(t * 9)) * .12);
+    if (o.m) { const u = sm(0, .22, o.up || 0); o.m.visible = u > 0; o.m.position.y = -2.1 + u * 1.75 + (u >= 1 ? Math.sin(t * 8) * .07 : 0); o.lick = Math.max(0, (o.lick || 0) - dt); o.tg.scale.z = Math.max(.01, u * (o.lick > 0 ? 2 : .55 + Math.sin(t * 11) * .3)); } if (o.kind === 'secret') o.g.children[2].material.opacity = .2 + Math.sin(t * 5) * .1; }
+  for (const i of items) if (!i.got) { i.q.rotation.y = t * 1.8; i.g.position.y = at(i.s, i.x, i.y + .4 + Math.sin(t * 3 + i.s) * .15, _a).y; i.g.visible = Math.abs(i.s - me.s) < 165; }
+  let n = 0; for (const c of G.inCave ? caveStars : stars) { if (c.got || c.s < me.s - 9 || c.s > me.s + 95 || n >= 260) continue; at(c.s, c.x, c.y + Math.sin(t * 4 + c.s) * .08, _o.position); _o.rotation.set(0, t * 3 + c.s * .2, 0); _o.updateMatrix(); starMesh.setMatrixAt(n++, _o.matrix); } starMesh.count = G.mode === 'menu' ? 0 : n; starMesh.instanceMatrix.needsUpdate = true;
+  for (const q of fx) { q.t += dt; q.v.y -= q.g * dt; q.m.position.addScaledVector(q.v, dt); if (q.spin) { q.m.rotation.x += q.spin * dt; q.m.rotation.z += q.spin * dt; } const u = q.t / q.life; if (q.land !== undefined && !q.flat && q.t > .3) { const gy = HT(me.s) + .1; if (q.m.position.y < gy && !gapAt(me.s)) { q.flat = true; q.m.position.y = gy; q.v.set(0, 0, 0); q.g = 0; q.spin = 0; q.m.rotation.set(0, 0, 0); q.m.scale.set(1.5, .16, 1.5); snd.splat(); } } if (!q.flat) q.m.scale.setScalar(Math.max(.01, q.s * (q.grow ? 1 + u * q.grow : 1) * (u > .6 ? (1 - u) / .4 : 1))); if (u >= 1) { scene.remove(q.m); q.dead = true; } } fx = fx.filter(q => !q.dead);
+  for (const q of pops) { q.t += dt; if (q.rel) at(me.s + q.rel[0], me.x - 1, me.y * .5 + q.rel[1], _a); else _a.copy(q.p); _a.y += q.t * 1.6; _a.project(camera); let px = (_a.x + 1) / 2 * innerWidth; if (q.rel) { q.w = q.w || q.el.offsetWidth; px = Math.max(px - q.w / 2, q.w / 2 + 10); } q.el.style.transform = `translate(${px.toFixed(1)}px,${((1 - _a.y) / 2 * innerHeight).toFixed(1)}px) translate(-50%,-50%) scale(${(q.t < .12 ? .5 + q.t / .12 * .6 : 1).toFixed(2)})`; q.el.style.opacity = _a.z > 1 ? 0 : q.t > .9 ? Math.max(0, 1 - (q.t - .9) / .3) : 1; if (q.t > 1.2) { q.el.remove(); q.dead = true; } } pops = pops.filter(q => !q.dead);
+  const ir = $('iris'); if (G.iris < 1) { ir.style.display = ''; ir.style.width = ir.style.height = (G.iris * 160).toFixed(1) + 'vmax'; } else ir.style.display = 'none';
+  hud(dt);
+}
+$('line').insertAdjacentHTML('afterbegin', GAPS.map(g => `<em style="left:${g[0] / L * 100}%;width:${Math.max(.7, (g[1] - g[0]) / L * 100)}%"></em>`).join(''));
+$('sc').innerHTML = '<i></i>'.repeat(5);
+function hud(dt) {
+  if (G.mode === 'menu') return; $('score').textContent = Math.round(G.score).toLocaleString(); if (G.bump > 0) { G.bump -= dt; if (G.bump <= 0) $('score').classList.remove('bump'); } $('best').textContent = REC.best ? '최고 ' + REC.best.toLocaleString() : ''; const p = clamp(me.s / L, 0, 1) * 100; $('prog').style.width = $('mark').style.left = p.toFixed(1) + '%'; $('left').textContent = Math.max(0, Math.ceil(L - me.s)) + ' m';
+  const e = $('sc').children; for (let i = 0; i < 5; i++) { const s = scoops[i]; e[i].innerHTML = s ? `<span style="background:${FL[s.f].c};transform:scale(${(.3 + .7 * s.m).toFixed(2)})"></span>` : ''; } $('iceT').textContent = scoops.length ? '아이스크림 ' + scoops.length + '덩이' : '빈 콘'; $('spdI').style.width = clamp((me.v - 4) / (VMAX - 4), 0, 1) * 100 + '%'; $('spdT').textContent = me.v > 19 ? '빠르기 · 탑 조심' : '빠르기';
+}
+function tune() { Music.play(G.mode === 'play' || G.mode === 'arrive' || G.mode === 'count' ? (G.inCave ? 'rally_bonus' : 'run_3') : 'rest', .5); }
+function update(rdt) {
+  tune(); let dt = Math.min(rdt, .05);
+  if (G.mode === 'intro') { G.t += dt; const n = clamp(Math.floor((G.t - .35) / .26), 0, 5); while (scoops.length < n) { addScoop(scoops.length); scoops[scoops.length - 1].pop = 1; snd.nyam(scoops.length); G.wob = .4; } if (G.t > 3) { while (scoops.length < 5) addScoop(scoops.length); G.mode = 'count'; G.t = 0; $('hud').classList.remove('cine'); showBig('준비!', '마을까지 905 m'); snd.cnt(); } }
+  else if (G.mode === 'count') { G.t += dt; if (G.t > .9 && !G.went) { G.went = 1; showBig('배달 출발!'); snd.go(); } if (G.t > 1.1) { G.went = 0; G.mode = 'play'; after(.6, hideBig); after(9, () => $('help').classList.add('fade')); } }
+  else if (G.mode === 'play' || G.mode === 'arrive') { if (G.stop > 0) G.stop -= dt; else step(dt); if (G.mode === 'arrive' && me.v === 0) { G.mode = 'deliver'; G.t = 0; me.y = 0; me.vx = 0; G.tl = 0; } }
+  else if (G.mode === 'deliver' || G.mode === 'over') { if (G.mode === 'deliver' || G.end) deliver(dt); }
+  draw(dt);
+}
+// ---------- 조작 ----------
+const KEYS = { KeyA: 'ArrowLeft', KeyD: 'ArrowRight', KeyW: 'ArrowUp', KeyS: 'ArrowDown' };
+function press(k, on, rep) { if (k === 'Space') { if (on && !rep) { if (!$('menu').classList.contains('hide') || (!$('over').classList.contains('hide'))) newGame(); else jump(); } } else key[k] = on; }
+addEventListener('keydown', e => { const k = KEYS[e.code] || e.code; if (/^Arrow|Space/.test(k)) { e.preventDefault(); press(k, true, e.repeat); } if (e.code === 'Enter' && !e.repeat && (!$('menu').classList.contains('hide') || !$('over').classList.contains('hide'))) { e.preventDefault(); newGame(); } });
+addEventListener('keyup', e => press(KEYS[e.code] || e.code, false)); addEventListener('blur', () => { for (const k in key) key[k] = false; });
+for (const b of document.querySelectorAll('.touch button')) { b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); press(b.dataset.k, true); }); for (const n of ['pointerup', 'pointercancel']) b.addEventListener(n, () => press(b.dataset.k, false)); }
+$('gl').addEventListener('pointerdown', () => { if (G.mode === 'intro') jump(); });
+$('go').onclick = $('again').onclick = newGame; document.addEventListener('visibilitychange', () => Music.hold(document.hidden));
+Music.volume(.3); Music.preload('rest', 'run_3', 'rally_bonus');
+$('menuP').textContent = REC.best ? '최고 기록 ' + REC.best.toLocaleString() + '점 · 최고 ' + REC.scoops + '덩이 배달' : '다 녹기 전에 오아시스 마을까지 달려요!';
+ready.then(() => { reset(); G.mode = 'menu'; setScoops(5); });
+G.iris = 1; G.score = 0; window.__ic = { G, me, ST, key, get obs() { return obs; }, get items() { return items; }, get stars() { return stars; }, get scoops() { return scoops; }, GAPS, L, step, update, draw, jump, newGame, renderer, scene, camera, ready, vol, setScoops, enterCave, at, props, RAD };
+let last = performance.now(); renderer.setAnimationLoop(n => { const d = (n - last) / 1000; last = n; if (window.__hold) return; if (dino.body) update(d); renderer.render(scene, camera); });
+</script>
+</body>
+</html>

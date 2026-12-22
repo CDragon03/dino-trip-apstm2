@@ -7,12 +7,12 @@
 <style>
   @font-face{font-family:'SBAggro';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2108@1.1/SBAggroM.woff') format('woff');font-weight:500;font-display:swap}
   @font-face{font-family:'SBAggro';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2108@1.1/SBAggroB.woff') format('woff');font-weight:700 900;font-display:swap}
-  html,body{margin:0;min-height:100%;font-family:'SBAggro',"Pretendard Variable",Pretendard,system-ui,sans-serif;color:#4a2b55;
+  html,body{margin:0;min-height:100%;word-break:keep-all;font-family:'SBAggro',"Pretendard Variable",Pretendard,system-ui,sans-serif;color:#4a2b55;
     background:linear-gradient(#ffe9d2 0%,#ffd6e7 55%,#d9c9ff 100%);background-attachment:fixed}
   main{max-width:1080px;margin:0 auto;padding:clamp(24px,5vh,56px) 24px 48px;text-align:center}
   h1{margin:0;font-size:clamp(34px,6vw,64px);color:#ff7a2e;-webkit-text-stroke:3px #4a2b55;paint-order:stroke fill;letter-spacing:.01em}
   .lead{margin:10px 0 clamp(22px,4vh,40px);font-size:clamp(15px,1.8vw,20px);font-weight:500}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px}
   a.game{display:block;text-decoration:none;color:inherit;background:#fff;border-radius:26px;overflow:hidden;box-shadow:0 8px 0 rgba(74,43,85,.18);
     transition:transform .15s,box-shadow .15s;text-align:left}
   a.game:hover,a.game:focus-visible{transform:translateY(-6px);box-shadow:0 14px 0 rgba(74,43,85,.18);outline:none}
@@ -23,8 +23,6 @@
   .body h2{margin:0 0 6px;font-size:clamp(22px,2.4vw,28px)}
   .body p{margin:0;font-size:15px;font-weight:500;line-height:1.5;color:#7a5a82}
   .play{display:inline-block;margin-top:14px;background:#ff7a2e;color:#fff;font-weight:900;font-size:17px;padding:9px 22px;border-radius:14px;box-shadow:0 4px 0 #c95a1a}
-  .soon{opacity:.6}
-  .soon .play{background:#c9b8d2;box-shadow:0 4px 0 #a593ae}
   footer{margin-top:34px;font-size:14px;font-weight:500;color:#7a5a82}
 </style>
 </head>
@@ -42,7 +40,7 @@
       <div class="body"><h2>사막룡이의 여행</h2><p>사막을 달리며 선인장을 뛰어넘고 침을 뱉어 방해꾼을 물리쳐요. 다섯 단계, 전체 순위표.</p><span class="play">달리러 가기</span></div>
     </a>
     <a class="game" href="maze.html">
-      <div class="thumb"><span class="new">새 게임</span><svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice"><rect width="320" height="180" fill="#efc98f"/>
+      <div class="thumb"><svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice"><rect width="320" height="180" fill="#efc98f"/>
         <g fill="#d98a55"><rect x="0" y="0" width="320" height="22"/><rect x="0" y="158" width="320" height="22"/><rect x="52" y="52" width="70" height="26" rx="6"/><rect x="150" y="52" width="26" height="76" rx="6"/><rect x="204" y="52" width="80" height="26" rx="6"/><rect x="52" y="104" width="70" height="26" rx="6"/><rect x="204" y="104" width="80" height="26" rx="6"/></g>
         <g fill="#f6dcb2"><rect x="0" y="0" width="320" height="16"/><rect x="0" y="158" width="320" height="16"/><rect x="52" y="52" width="70" height="19" rx="6"/><rect x="150" y="52" width="26" height="69" rx="6"/><rect x="204" y="52" width="80" height="19" rx="6"/><rect x="52" y="104" width="70" height="19" rx="6"/><rect x="204" y="104" width="80" height="19" rx="6"/></g>
         <g fill="#f4ef6a" opacity=".9"><circle cx="58" cy="91" r="11"/><circle cx="40" cy="91" r="9"/><circle cx="24" cy="91" r="7"/></g>
@@ -52,10 +50,16 @@
         <path d="M134 30 c-5 9-9 13-9 18a9 9 0 0 0 18 0c0-5-4-9-9-18z" fill="#ffc928" stroke="#fff" stroke-width="2"/></svg></div>
       <div class="body"><h2>DINO RALLY</h2><p>사막 미로에서 물방울 10개를 모아요. 쫓아오는 전갈 카트는 방구 구름으로 따돌려요.</p><span class="play">달리러 가기</span></div>
     </a>
-    <div class="game soon" style="background:#fff;border-radius:26px;overflow:hidden;box-shadow:0 8px 0 rgba(74,43,85,.12);text-align:left">
-      <div class="thumb" style="background:#efe6f3"><svg viewBox="0 0 320 180"><text x="160" y="112" text-anchor="middle" font-size="72" font-weight="900" fill="#d4c3dc" font-family="SBAggro, sans-serif">?</text></svg></div>
-      <div class="body"><h2>다음 게임</h2><p>준비 중이에요.</p><span class="play">곧 나와요</span></div>
-    </div>
+    <a class="game" href="icecream.html">
+      <div class="thumb"><span class="new">새 게임</span><svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice"><rect width="320" height="180" fill="#86dbe6"/>
+        <path d="M22 118 V62 H34 V48 H66 V62 H78 V118z" fill="#d87a86"/><path d="M22 82 H78 V94 H22z" fill="#f0a9a0"/>
+        <path d="M0 116 Q80 98 160 110 T320 104 V180 H0z" fill="#f7cf95"/><path d="M138 108 H182 L262 180 H58z" fill="#ffe9c4"/>
+        <path d="M228 128 a26 26 0 0 1 52 0z" fill="#3fc1c0"/><rect x="230" y="128" width="48" height="24" fill="#fff6ea"/><rect x="248" y="134" width="12" height="18" fill="#b06a42"/>
+        <circle cx="160" cy="88" r="17" fill="#ff9dbd"/><circle cx="147.25" cy="98" r="5" fill="#ff9dbd"/><circle cx="155.75" cy="98" r="5" fill="#ff9dbd"/><circle cx="164.25" cy="98" r="5" fill="#ff9dbd"/><circle cx="172.75" cy="98" r="5" fill="#ff9dbd"/><circle cx="160" cy="66" r="16" fill="#8fe6c4"/><circle cx="148.0" cy="76" r="5" fill="#8fe6c4"/><circle cx="156.0" cy="76" r="5" fill="#8fe6c4"/><circle cx="164.0" cy="76" r="5" fill="#8fe6c4"/><circle cx="172.0" cy="76" r="5" fill="#8fe6c4"/><circle cx="160" cy="45" r="15" fill="#8a5238"/><circle cx="148.75" cy="54" r="5" fill="#8a5238"/><circle cx="156.25" cy="54" r="5" fill="#8a5238"/><circle cx="163.75" cy="54" r="5" fill="#8a5238"/><circle cx="171.25" cy="54" r="5" fill="#8a5238"/><circle cx="160" cy="26" r="14" fill="#fff0c4"/><circle cx="149.5" cy="34" r="4" fill="#fff0c4"/><circle cx="156.5" cy="34" r="4" fill="#fff0c4"/><circle cx="163.5" cy="34" r="4" fill="#fff0c4"/><circle cx="170.5" cy="34" r="4" fill="#fff0c4"/>
+        <circle cx="160" cy="9" r="5" fill="#f0304a"/><path d="M144 100 H176 L160 134z" fill="#e8a54e"/><path d="M150 101 L166 121 M170 101 L154 121" stroke="#b8712a" stroke-width="2"/>
+        <ellipse cx="160" cy="146" rx="22" ry="19" fill="#8be0a8"/><path d="M160 124 l6 9 h-12z M160 136 l6 9 h-12z M160 148 l6 9 h-12z" fill="#ffc83d"/><rect x="138" y="138" width="7" height="13" rx="3" fill="#5b3b2a"/><rect x="175" y="138" width="7" height="13" rx="3" fill="#5b3b2a"/><rect x="146" y="162" width="9" height="12" rx="3" fill="#6cc98c"/><rect x="165" y="162" width="9" height="12" rx="3" fill="#6cc98c"/></svg></div>
+      <div class="body"><h2>아이스크림 배달</h2><p>다 녹기 전에 오아시스 마을까지 달려요. 빨리 달리면 덜 녹지만 탑이 휘청해요.</p><span class="play">배달하러 가기</span></div>
+    </a>
   </div>
   <footer>방향키와 스페이스로 해요. 휴대폰은 가로로 돌려서 해 주세요.</footer>
 </main>
