@@ -57,5 +57,6 @@ Node.js 가 있으면 `실행.cmd` 를 더블클릭합니다(주소 http://127.0
 ## 사용한 것
 
 - Three.js 0.170 (CDN)
+- 배경음 12곡(audio/music): 힉스필드에서 ElevenLabs Music v2.5 로 2026-12-23 에 만든 연주곡. music.js 가 단계마다 바꿔 튼다
 - 글꼴: 어그로체(샌드박스네트워크), Pretendard
 - 캐릭터 모델·BGM·효과음: Higgsfield 로 생성

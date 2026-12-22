@@ -167,6 +167,7 @@
 <div id="rotate">휴대폰을 가로로 돌려 주세요</div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script src="music.js"></script>
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -226,7 +227,16 @@ const sounds = {};
 for (const n of ['ouch', 'yaho', 'coin', 'hit', 'jump', 'land']) { const a = new Audio('audio/' + n + '.mp3'); a.preload = 'auto'; sounds[n] = a; }
 const VOL = { ouch: .8, yaho: .9, coin: .5, hit: .6, jump: .5, land: .5 };
 function play(n) { const a = sounds[n]; if (!a) return; const c = a.cloneNode(); c.volume = VOL[n] ?? .6; c.play().catch(() => {}); }
-const bgm = new Audio('audio/bgm.mp3'); bgm.loop = true; bgm.volume = .22;
+// 배경음: 분위기마다 다른 곡. 고추를 먹으면 폭주 곡, 쉴 때는 쉼터 곡
+const TUNES = ['rally_day', 'rally_sunset', 'rally_night', 'rally_storm'];
+Music.volume(.3); Music.preload('rest', 'rally_day', 'rally_turbo');
+function tune() {
+  if (G.mode === 'menu') return Music.play('rest');
+  if (G.mode === 'over') return Music.play(performance.now() - G.overAt < 1500 ? null : 'rest', .4);
+  if (G.turbo > 0) return Music.play('rally_turbo', .15);
+  Music.play(isBonus(G.stage) ? 'rally_bonus' : TUNES[THEMES.indexOf(TH)], .5);
+}
+document.addEventListener('visibilitychange', () => Music.hold(document.hidden));
 let ac = null;
 function actx() { if (!ac) ac = new AudioContext(); if (ac.state === 'suspended') ac.resume(); return ac; }
 function squeak(a, t, f0, f1, dur, type, vol) {
@@ -567,7 +577,7 @@ function startDir(x, z) { for (const d of [[0, -1], [1, 0], [-1, 0], [0, 1]]) if
 
 function buildStage() {
   const P = STAGES(G.stage), bonus = isBonus(G.stage); MN = P.size; setTheme(bonus ? 1 : G.stage - 1 - Math.floor(G.stage / 3));
-  later = []; items = []; stars = []; Object.assign(G, { dash: 0, turbo: 0, magnet: 0, ram: 0, stop: 0, rush: false, itemT: 4, bonusRun: bonus ? 20 : 0, cutQ: null, stunCut: false, starRun: 0 }); bgm.playbackRate = bonus ? 1.2 : 1;
+  later = []; items = []; stars = []; Object.assign(G, { dash: 0, turbo: 0, magnet: 0, ram: 0, stop: 0, rush: false, itemT: 4, bonusRun: bonus ? 20 : 0, cutQ: null, stunCut: false, starRun: 0 }); Music.rate(1);
   buildWorld(1000 + G.stage * 77 + Math.floor(Math.random() * 1e6));
   startTile = nearestOpen(Math.floor(MN / 2), MN - 2);
   const sd = bfs(startTile[0], startTile[1], open);
@@ -773,7 +783,7 @@ function collect(d) {
 
   hud();
   if (G.got >= drops.length) stageClear();
-  else if (!G.rush && drops.length - G.got === 3) { G.rush = true; bgm.playbackRate = 1.2; popText(wx(me.x), 6, wz(me.z), '마지막 3개! 전갈이 빨라져요', '#ff9a7a', true); }
+  else if (!G.rush && drops.length - G.got === 3) { G.rush = true; Music.rate(1.12); popText(wx(me.x), 6, wz(me.z), '마지막 3개! 전갈이 빨라져요', '#ff9a7a', true); }
 }
 const fxBits = [], rings = [], confetti = [];
 const BIT_GEO = new THREE.SphereGeometry(.14, 8, 6), RING_GEO = new THREE.RingGeometry(.8, 1, 40);
@@ -787,7 +797,7 @@ function burstConfetti(n = 90) {
 }
 function stageClear() {
   G.mode = 'clear'; G.clearT = 0; G.bonus = Math.round(G.fuel) * 10; play('yaho'); burstConfetti();
-  bgm.playbackRate = 1; G.turbo = G.dash = G.magnet = 0; const bn = isBonus(G.stage); if (bn) { G.clean = false; G.bonus = 0; G.heal = G.lives < 3; if (G.heal) G.lives++; }
+  Music.rate(1); G.turbo = G.dash = G.magnet = 0; const bn = isBonus(G.stage); if (bn) { G.clean = false; G.bonus = 0; G.heal = G.lives < 3; if (G.heal) G.lives++; }
   if (G.clean) { G.bonus += 1000; ST.clean++; }
   if (G.cine) cut('clear');
   if (bn) { const n = stars.filter(q => q.got).length; showBig('보너스 끝!', '별 조각 ' + n + '개 · +' + (n * 50).toLocaleString() + (G.heal ? ' · 목숨 +1' : '')); hud(); }
@@ -893,11 +903,11 @@ async function newGame() {
   document.getElementById('score').textContent = '0';
   document.getElementById('menu').classList.add('hide'); document.getElementById('over').classList.add('hide');
   buildStage(); G.mode = 'intro'; cut('intro'); if (!G.cine) { shot = null; document.getElementById('bars').classList.remove('on'); startCountdown(); }
-  bgm.currentTime = 0; bgm.play().catch(() => {}); actx();
+  Music.fresh(); Music.preload('rally_sunset', 'rally_bonus'); actx();
 }
-function nextStage() { G.playT = 0; G.stage++; buildStage(); G.mode = 'intro'; if (G.cine) { cut('intro'); shot.dur = 2.2; } else startCountdown(); }
+function nextStage() { G.playT = 0; G.stage++; buildStage(); Music.preload('rally_night', 'rally_storm'); G.mode = 'intro'; if (G.cine) { cut('intro'); shot.dur = 2.2; } else startCountdown(); }
 function gameOver() {
-  G.mode = 'over'; G.overAt = performance.now(); bgm.pause(); shot = null; document.getElementById('bars').classList.remove('on'); document.getElementById('danger').style.opacity = 0;
+  G.mode = 'over'; G.overAt = performance.now(); Music.rate(1); shot = null; document.getElementById('bars').classList.remove('on'); document.getElementById('danger').style.opacity = 0;
   const prev = REC.best, isNew = G.score > prev && prev > 0;
   REC.plays++; REC.best = Math.max(REC.best, G.score); REC.bestStage = Math.max(REC.bestStage, G.stage); saveRec();
   G.overT = 0;
@@ -914,6 +924,7 @@ function gameOver() {
 }
 
 function update(rdt) {
+  tune();
   rdt = Math.min(rdt, 1 / 20);
   let slow = shot && shot.slow ? shot.slow : 1; if (G.stop > 0) { G.stop -= rdt; slow = .02; } else if (G.nearSlow > 0) { G.nearSlow -= rdt; slow = Math.min(slow, .45); }
   const dt = rdt * slow; G.t += dt;
