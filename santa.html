@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>방구 썰매 산타</title>
+<title>달려라 루돌프</title>
 <style>
   @font-face{font-family:'SBAggro';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2108@1.1/SBAggroM.woff') format('woff');font-weight:500;font-display:swap}
   @font-face{font-family:'SBAggro';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2108@1.1/SBAggroB.woff') format('woff');font-weight:700 900;font-display:swap}
@@ -38,10 +38,11 @@
   .pop{position:absolute;left:0;top:0;font-size:calc(var(--u)*3);white-space:nowrap;-webkit-text-stroke:calc(var(--u)*.4) #1c2560;paint-order:stroke fill;font-weight:900}
   .pop.big{font-size:calc(var(--u)*4.6);-webkit-text-stroke-width:calc(var(--u)*.55)}
   #big{position:fixed;left:50%;top:27%;transform:translate(-50%,-50%);font-size:calc(var(--u)*9);white-space:nowrap;text-align:center;line-height:1.15;color:#fff;font-weight:900;z-index:6;pointer-events:none;-webkit-text-stroke:calc(var(--u)*.8) #1c2560;paint-order:stroke fill}
-  #big.bn{font-size:calc(var(--u)*6);top:21%}
+  #big.bn{font-size:calc(var(--u)*4.8);top:49%}
   #big.low{top:80%}
   #big small{display:block;font-size:.36em;-webkit-text-stroke-width:calc(var(--u)*.45)}
   #vig{position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 60%,rgba(6,10,40,.5) 100%)}
+  #storm{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:0}
   #flash{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:0;transition:opacity .35s}
   #iris{position:fixed;left:50%;top:55%;width:0;height:0;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 250vmax #0c1236;z-index:4;pointer-events:none}
   #bars{position:fixed;inset:0;pointer-events:none;z-index:4}
@@ -69,7 +70,7 @@
   .touch button{pointer-events:auto;position:fixed;z-index:6;width:calc(var(--u)*12);height:calc(var(--u)*12);border-radius:calc(var(--u)*2.6);border:calc(var(--u)*.45) solid #fff;background:rgba(20,28,80,.45);color:#fff;font:900 calc(var(--u)*2.4) 'SBAggro',sans-serif}
   .touch .l{left:calc(var(--u)*3);bottom:calc(var(--u)*5)} .touch .r{left:calc(var(--u)*17);bottom:calc(var(--u)*5)}
   .touch .j{right:calc(var(--u)*4);bottom:calc(var(--u)*4);width:calc(var(--u)*15);height:calc(var(--u)*15);border-radius:50%;background:rgba(232,56,74,.8)}
-  .touch .f{right:calc(var(--u)*21);bottom:calc(var(--u)*4);width:calc(var(--u)*11);height:calc(var(--u)*11);border-radius:50%;background:rgba(170,190,40,.8);font-size:calc(var(--u)*2)}
+  .touch .f{right:calc(var(--u)*21);bottom:calc(var(--u)*4);width:calc(var(--u)*11);height:calc(var(--u)*11);border-radius:50%;background:rgba(214,40,40,.88);font-size:calc(var(--u)*2)}
   body.touchon .help{display:none} body.touchon .pw{bottom:calc(var(--u)*8.4)} body.touchon .spd{left:50%;transform:translateX(-50%)}
   #rotate{position:fixed;inset:0;background:#dfe8ff;color:#1c2560;display:none;place-items:center;text-align:center;font-size:22px;font-weight:800;padding:20px;z-index:20}
   @media (orientation:portrait) and (max-width:700px){#rotate{display:grid}}
@@ -80,38 +81,42 @@
   .lf .h{display:flex;gap:calc(var(--u)*.6);margin-top:calc(var(--u)*.5);justify-content:center} .lf svg{width:calc(var(--u)*3);height:calc(var(--u)*3);transition:opacity .2s,transform .2s} .lf svg.x{opacity:.22;transform:scale(.8)}
   .gf{left:calc(var(--u)*1.6);bottom:calc(var(--u)*1.6);display:flex;align-items:center;gap:calc(var(--u)*1.2);padding:calc(var(--u)*.8) calc(var(--u)*1.4)}
   .gf i{display:block;width:calc(var(--u)*4.6);height:calc(var(--u)*4.6);border-radius:calc(var(--u)*.7);position:relative;box-shadow:inset 0 calc(var(--u)*-.5) 0 rgba(0,0,0,.18)} .gf i::before,.gf i::after{content:'';position:absolute;background:#fff} .gf i::before{left:42%;width:16%;top:0;bottom:0} .gf i::after{top:42%;height:16%;left:0;right:0}
-  .gf i.n{width:calc(var(--u)*2.8);height:calc(var(--u)*2.8);opacity:.85} .gf .gas{width:calc(var(--u)*13)} .gf .gas .bar i{width:0;height:100%;box-shadow:none;border-radius:99px;background:linear-gradient(90deg,#8fbf3a,#e4ee6a)} .gf .gas .bar i::before,.gf .gas .bar i::after{display:none}
-  .cb{left:50%;bottom:calc(var(--u)*8.6);transform:translateX(-50%);text-align:center;padding:calc(var(--u)*.6) calc(var(--u)*1.6) calc(var(--u)*.8);width:calc(var(--u)*24);font-size:calc(var(--u)*2)} .cb .bar i{background:#e4ee6a}
-  .touch .u{left:calc(var(--u)*3);bottom:calc(var(--u)*17)} .touch .d{left:calc(var(--u)*3);bottom:calc(var(--u)*3.4)} .touch .f{background:rgba(150,175,40,.85)!important}
+  .gf i.n{width:calc(var(--u)*2.8);height:calc(var(--u)*2.8);opacity:.85} .gf .gas{width:calc(var(--u)*15);white-space:nowrap} .gf .gas .bar i{width:0;height:100%;box-shadow:none;border-radius:99px;background:linear-gradient(90deg,#c81f30,#ff7a5c)} .gf .gas .bar i::before,.gf .gas .bar i::after{display:none}
+  .cb{left:50%;bottom:calc(var(--u)*8.6);transform:translateX(-50%);text-align:center;padding:calc(var(--u)*.6) calc(var(--u)*1.6) calc(var(--u)*.8);width:calc(var(--u)*24);font-size:calc(var(--u)*2)} .cb .bar i{background:#ffd23c}
+  .touch .u{left:calc(var(--u)*3);bottom:calc(var(--u)*17)} .touch .d{left:calc(var(--u)*3);bottom:calc(var(--u)*3.4)} .touch .f{background:rgba(214,40,40,.88)!important}
   body.touchon .gf{left:50%;transform:translateX(-50%)} body.touchon .cb{bottom:calc(var(--u)*10)}
   #big.mid{top:47%} #hud.cine~.touch{opacity:0;pointer-events:none}
-  #menu{place-items:center end;justify-content:end;padding-right:calc(var(--u)*3);background:linear-gradient(90deg,rgba(12,18,54,0) 25%,rgba(12,18,54,.5))} #big.end{top:66%} .how em{font-style:normal;color:#e8384a;font-weight:900} .stats{grid-template-columns:repeat(4,1fr)} .rate b{color:#ffb800}
+  #menu{display:block;background:linear-gradient(rgba(12,18,54,0) 45%,rgba(12,18,54,.55))}
+  #menu .card{position:absolute;left:50%;bottom:calc(var(--u)*2.4);transform:translateX(-50%);width:calc(var(--u)*92);max-width:96vw;display:grid;grid-template-columns:auto 1fr;gap:0 calc(var(--u)*3);align-items:center;padding:calc(var(--u)*1.6) calc(var(--u)*3) calc(var(--u)*2.2);text-align:left}
+  #menu .hd{text-align:center} #menu .card h1{font-size:calc(var(--u)*5.4);white-space:nowrap;margin-bottom:0} #menu .card p{margin:calc(var(--u)*.4) 0 0;font-size:calc(var(--u)*1.55)} #menu .btn{margin-top:calc(var(--u)*1);padding:calc(var(--u)*1.1) calc(var(--u)*2.6);font-size:calc(var(--u)*2.3)} #menu .btn.ghost{padding-inline:calc(var(--u)*1.6);font-size:calc(var(--u)*1.7)}
+  #menu .how{margin:0;font-size:calc(var(--u)*1.7);gap:calc(var(--u)*.7) calc(var(--u)*1.4);justify-content:start} #menu .how>b{text-align:center}
+  #big.end{top:66%} .how em{font-style:normal;color:#e8384a;font-weight:900} .stats{grid-template-columns:repeat(4,1fr)} .rate b{color:#ffb800}
 </style>
 <script src="keys.js"></script>
 </head>
 <body>
-<canvas id="gl"></canvas><div id="vig"></div><div id="flash"></div><div id="iris"></div><div id="bars"></div>
+<canvas id="gl"></canvas><div id="vig"></div><div id="storm"></div><div id="flash"></div><div id="iris"></div><div id="bars"></div>
 <div class="hud cine" id="hud">
   <div class="box tl"><small>점수</small><b id="score">0</b><small id="best"></small></div>
   <div class="box road"><div class="t"><span>한밤중</span><span id="left"></span><span>해 뜸</span></div><div class="line"><i id="prog"></i><b id="mark"></b></div></div>
   <div class="box lf"><small>남은 기회</small><div class="h" id="lives"></div></div>
-  <div class="box cb hide" id="cb"><span>소리 없는 방구!</span><div class="bar"><i id="cbI"></i></div></div>
-  <div class="box gf"><div><small>지금</small><i id="g0"></i></div><div><small>다음</small><i class="n" id="g1"></i></div><div class="gas"><small id="gasT">방구 가스</small><div class="bar"><i id="gasI"></i></div></div></div>
-  <div class="box help khelp" id="help"><div><span><key-cap k="up"></key-cap><key-cap k="down"></key-cap></span><span class="tx">높이</span></div><div><key-cap k="right"></key-cap><span class="tx">방구<small>빨라지지만 시끄러워요</small></span></div><div><key-cap k="space"></key-cap><span class="tx">선물 떨어뜨리기</span></div></div>
+  <div class="box cb hide" id="cb"><span>크리스마스의 기적!</span><div class="bar"><i id="cbI"></i></div></div>
+  <div class="box gf"><div><small>지금</small><i id="g0"></i></div><div><small>다음</small><i class="n" id="g1"></i></div><div class="gas"><small id="gasT">루돌프 코</small><div class="bar"><i id="gasI"></i></div></div></div>
+  <div class="box help khelp" id="help"><div><span><key-cap k="up"></key-cap><key-cap k="down"></key-cap></span><span class="tx">높이</span></div><div><key-cap k="right"></key-cap><span class="tx">루돌프 번쩍!<small>빠르고 환해져요</small></span></div><div><key-cap k="space"></key-cap><span class="tx">선물 떨어뜨리기</span></div></div>
   <div id="pops"></div>
 </div>
 <div class="big hide" id="big"></div>
-<div class="touch hide" id="touch"><button class="u" data-k="ArrowUp" aria-label="위로"><key-arrow d="up"></key-arrow></button><button class="d" data-k="ArrowDown" aria-label="아래로"><key-arrow d="down"></key-arrow></button><button class="f" data-k="ArrowRight">방구</button><button class="j" data-k="Space">선물</button></div>
+<div class="touch hide" id="touch"><button class="u" data-k="ArrowUp" aria-label="위로"><key-arrow d="up"></key-arrow></button><button class="d" data-k="ArrowDown" aria-label="아래로"><key-arrow d="down"></key-arrow></button><button class="f" data-k="ArrowRight">번쩍</button><button class="j" data-k="Space">선물</button></div>
 <div class="panel" id="menu"><div class="card">
-  <span class="tag">사막룡이의 겨울 특별 근무</span><h1>방구 썰매 산타</h1>
+  <div class="hd"><span class="tag">산타와 사막룡이의 크리스마스 이브</span><h1>달려라 루돌프</h1>
   <p id="menuP"></p>
+  <div class="row"><button class="btn ghost" onclick="location.href='index.html'">게임 고르기</button><button class="btn" id="go">썰매 출발!</button></div></div>
   <div class="how">
-    <b><key-cap k="up"></key-cap><key-cap k="down"></key-cap></b><span>썰매 높이를 맞춰요. 별사탕을 먹으면 방구 가스가 차요</span>
-    <b id="hS"><key-cap k="space"></key-cap></b><span>선물을 <em>같은 색 굴뚝</em>에 쏙! 연속으로 넣으면 점수가 커져요</span>
-    <b id="hJ"><key-cap k="right"></key-cap></b><span>방구로 쌩! 낮게 날며 뀌면 자던 아이가 깨요</span>
+    <b><key-cap k="up"></key-cap><key-cap k="down"></key-cap></b><span>높이 맞추기. 사탕 지팡이를 먹으면 코에 빛이 차요</span>
+    <b id="hS"><key-cap k="space"></key-cap></b><span>선물을 <em>같은 색 굴뚝</em>에 쏙! 연속이면 점수가 커져요</span>
+    <b id="hJ"><key-cap k="right"></key-cap></b><span><em>루돌프 번쩍!</em> 눈보라가 걷혀요. 낮게 날면 아이가 깨요</span>
     <b>조심</b><span>불 켜진 집과 다른 색 굴뚝. 세 번 틀리면 끝나요</span>
   </div>
-  <div class="row"><button class="btn ghost" onclick="location.href='index.html'">게임 고르기</button><button class="btn" id="go">썰매 출발!</button></div>
 </div></div>
 <div class="panel hide" id="over"><div class="card">
   <h1 id="overT"></h1><div class="rate" id="rate"></div><p id="overP"></p><div class="stats" id="stats"></div>
