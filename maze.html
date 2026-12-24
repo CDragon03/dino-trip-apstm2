@@ -139,7 +139,7 @@
 </div>
 <div class="panel" id="menu">
   <div class="card">
-    <span class="tag">사막룡이의 방구 랠리</span>
+    <span class="tag">DRAGON C의 방구 랠리</span>
     <h1>DINO RALLY</h1>
     <div class="rec" id="recTx"></div>
     <div class="how">
@@ -760,7 +760,7 @@ function crash(why) {
   if (me.crash || me.safe > 0) return;
   me.crash = 1.9; G.lives--; G.clean = false; G.combo = 0; G.comboT = 0; play('hit'); setTimeout(() => play('ouch'), 150);
   popText(wx(me.x), 3, wz(me.z), '펑!', '#ff7a5a');
-  // 사막룡이가 카트에서 튕겨 날아감
+  // DRAGON C가 카트에서 튕겨 날아감
   if (me.rider) { const wp = new THREE.Vector3(); me.rider.getWorldPosition(wp); const wq = new THREE.Quaternion(); me.rider.getWorldQuaternion(wq);
     scene.attach(me.rider); me.fly = { v: new THREE.Vector3(rand(-3, 3), 11, rand(-3, 3)), spin: rand(8, 12) }; }
   G.shake = .45; if (G.cine) G.crashCutIn = .4; hud();
@@ -1008,7 +1008,7 @@ function update(rdt) {
     if (G.clearT > .8 && G.bonus > 0) { const k = Math.min(G.bonus, Math.ceil(rdt * 2000 / 10) * 10); G.bonus -= k; G.score += k; G.fuel = G.bonus / 10; hud(); }
     if (G.clearT > 2.8) { hideBig(); nextStage(); }
   }
-  // 날아가는 사막룡이
+  // 날아가는 DRAGON C
   if (me && me.fly && me.rider) { me.fly.v.y -= 22 * dt; me.rider.position.addScaledVector(me.fly.v, dt); me.rider.rotation.x += me.fly.spin * dt; if (me.rider.position.y < 0) { me.rider.position.y = 0; me.fly.v.set(0, 0, 0); me.fly.spin = 0; } }
   // 구름
   clouds = clouds.filter(c => {

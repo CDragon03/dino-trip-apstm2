@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="robots" content="noindex, nofollow">
-<title>사막룡이의 여행</title>
+<title>DRAGON C의 여행</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
@@ -149,7 +149,7 @@
   <div id="haze"></div>
   <div class="hud">
     <div class="cols">
-      <div class="col"><small>사막룡이</small><b><span id="dist">0000</span><em>m</em></b></div>
+      <div class="col"><small>DRAGON C</small><b><span id="dist">0000</span><em>m</em></b></div>
       <div class="col"><small>코인</small><b><span class="coinIcon"><svg viewBox="0 0 24 24"><path fill="#f29a0e" d="M12 1.8l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.9l-6.4 3.5 1.4-7.1-5.3-5 7.2-.9z"/></svg></span><em>×</em><span id="coins">0</span></b></div>
       <div class="col stageBar"><small>단계</small><b id="stageName">1 모래 언덕</b><div class="pips" id="pips"></div></div>
       <div class="col"><small>다음 쉼터</small><b><span id="toRest">400</span><em>m</em></b></div>
@@ -167,7 +167,7 @@
     <button id="tJump">점프</button>
   </div>
   <div id="banner"><small id="bnSmall"></small><b id="bnBig"></b><span id="bnSub"></span></div>
-  <div id="intro"><b>사막룡이의 여행</b><span>5단계 사막을 건너요. 선인장·바위·회전초는 뛰어넘고, 머리 높이 익룡은 엎드려 피하세요</span><small>아무 키나 누르면 건너뜁니다</small></div>
+  <div id="intro"><b>DRAGON C의 여행</b><span>5단계 사막을 건너요. 선인장·바위·회전초는 뛰어넘고, 머리 높이 익룡은 엎드려 피하세요</span><small>아무 키나 누르면 건너뜁니다</small></div>
   <div class="panel" id="panel"><div class="card" id="card"></div></div>
 </div>
 <div id="rotate">화면을 가로로 돌려 주세요</div>
@@ -688,7 +688,7 @@ function leaveRest() {
 function mapHTML(cur, doneUpTo) {
   return '<div class="map">' + STAGES.map((st, j) => {
     const cls = j < doneUpTo ? 'done' : j === cur ? 'now' : '';
-    return `<div class="node ${cls}">${j === cur ? '<span class="me">사막룡이</span>' : ''}<div class="dot" style="background:${st.pal.mesaN}">${j + 1}</div>
+    return `<div class="node ${cls}">${j === cur ? '<span class="me">DRAGON C</span>' : ''}<div class="dot" style="background:${st.pal.mesaN}">${j + 1}</div>
       <span class="nm">${st.name}</span><span class="ds">${st.sub}</span></div>`;
   }).join('') + '</div>';
 }
@@ -960,7 +960,7 @@ const KEYS = `<div class="keys">
   <div><key-cap k="M"></key-cap></div><span>소리 켜고 끄기</span></div>`;
 function showPanel(kind) {
   panel.classList.toggle('light', kind === 'ready' || kind === 'rest'); panel.classList.toggle('top', kind === 'rest');
-  if (kind === 'ready') card.innerHTML = `<div class="readyRow"><div><h1>사막룡이의 여행</h1>
+  if (kind === 'ready') card.innerHTML = `<div class="readyRow"><div><h1>DRAGON C의 여행</h1>
     <p class="kline"><span><key-cap k="space"></key-cap>점프</span><span><key-cap k="down"></key-cap>엎드리기</span><span><key-cap k="Z"></key-cap>침 뱉기</span><span><key-cap k="P"></key-cap>일시정지</span><span><key-cap k="M"></key-cap>소리</span></p></div>
     <div><a class="btn sm home" href="index.html">게임 고르기</a><button class="btn" data-act="start">시작하기</button></div></div>${mapHTML(0, 0)}`;
   else if (kind === 'rest') {

@@ -90,7 +90,7 @@
 <div class="big hide" id="big"></div>
 <div class="touch hide" id="touch"><button class="l" data-k="ArrowLeft" aria-label="왼쪽"><key-arrow d="left"></key-arrow></button><button class="r" data-k="ArrowRight" aria-label="오른쪽"><key-arrow d="right"></key-arrow></button><button class="f" data-k="ArrowUp">빨리</button><button class="j" data-k="Space">점프</button></div>
 <div class="panel" id="menu"><div class="card">
-  <span class="tag">사막룡이의 새 일</span><h1>아이스크림 배달</h1>
+  <span class="tag">DRAGON C의 새 일</span><h1>아이스크림 배달</h1>
   <p id="menuP"></p>
   <div class="stg" id="stg"></div><p id="stP"></p>
   <div class="how">
@@ -454,7 +454,7 @@ function takeItem(i) {
   if (i.kind === 'ice') { let left = .4; for (let k = scoops.length - 1; k >= 0 && left > 0; k--) { const d = Math.min(left, 1 - scoops[k].m); scoops[k].m += d; left -= d; } snd.ice(); G.tl = G.tv = 0; banner('꽁꽁 얼음 탑!', '지금 마음껏 달려요'); }
   if (i.kind === 'scoop') gainScoop();
   if (i.kind === 'bean') { me.vy = 0; banner('방구 비행!', '구멍도 협곡도 슝'); }
-  if (i.kind === 'milk') { play('yaho'); banner('거대 사막룡이!', '다 밟아 버려요'); }
+  if (i.kind === 'milk') { play('yaho'); banner('거대 DRAGON C!', '다 밟아 버려요'); }
   if (i.kind === 'pepper') { play('yaho'); banner('불꽃 질주!', '부딪히면 다 날아가요'); }
 }
 function smash(o) {                 // 거대·질주 중에는 장애물이 통째로 날아간다
@@ -598,7 +598,7 @@ $('sc').innerHTML = '<i></i>'.repeat(5);
 function hud(dt) {
   if (G.mode === 'menu') return; $('score').textContent = Math.round(G.score).toLocaleString(); if (G.bump > 0) { G.bump -= dt; if (G.bump <= 0) $('score').classList.remove('bump'); } $('best').textContent = REC.st[G.stage].b ? '최고 ' + REC.st[G.stage].b.toLocaleString() : ''; const p = clamp(me.s / L, 0, 1) * 100; $('prog').style.width = $('mark').style.left = p.toFixed(1) + '%'; $('left').textContent = Math.max(0, Math.ceil(L - me.s)) + ' m';
   const e = $('sc').children; for (let i = 0; i < 5; i++) { const s = scoops[i]; e[i].innerHTML = s ? `<span style="background:${FL[s.f].c};transform:scale(${(.3 + .7 * s.m).toFixed(2)})"></span>` : ''; } $('iceT').textContent = scoops.length ? '아이스크림 ' + scoops.length + '덩이' : '빈 콘'; $('spdI').style.width = clamp((me.v - 4) / (VMAX - 4), 0, 1) * 100 + '%'; $('stT').textContent = '별 ' + (G.stG || 0) + ' / ' + STARS + ' · 한 덩이 추가'; $('stI').style.width = (G.stG || 0) / STARS * 100 + '%';
-  const pk = ['giant', 'turbo', 'fly', 'ice'].find(k => me[k] > 0); $('pw').classList.toggle('hide', !pk); if (pk) { const [kn, I] = Object.entries(ITEMS).find(([a]) => POWER[a] === pk); $('pwT').textContent = { giant: '거대 사막룡이', turbo: '불꽃 질주', fly: '방구 비행', ice: '얼음 탑' }[pk]; $('pwI').style.width = me[pk] / I.dur * 100 + '%'; $('pw').style.setProperty('--c', '#' + new THREE.Color(I.c).getHexString()); }
+  const pk = ['giant', 'turbo', 'fly', 'ice'].find(k => me[k] > 0); $('pw').classList.toggle('hide', !pk); if (pk) { const [kn, I] = Object.entries(ITEMS).find(([a]) => POWER[a] === pk); $('pwT').textContent = { giant: '거대 DRAGON C', turbo: '불꽃 질주', fly: '방구 비행', ice: '얼음 탑' }[pk]; $('pwI').style.width = me[pk] / I.dur * 100 + '%'; $('pw').style.setProperty('--c', '#' + new THREE.Color(I.c).getHexString()); }
   $('spdT').textContent = me.v > 19 ? '빠르기 · 탑 조심' : '빠르기';
 }
 function tune() { Music.play(G.mode === 'play' || G.mode === 'arrive' || G.mode === 'count' ? (G.inCave || me.giant > 0 ? 'rally_bonus' : me.turbo > 0 ? 'rally_turbo' : W.bgm) : 'rest', .5); }
