@@ -10,7 +10,7 @@
   html,body{margin:0;min-height:100%;word-break:keep-all;font-family:'SBAggro',"Pretendard Variable",Pretendard,system-ui,sans-serif;color:#4a2b55;
     background:linear-gradient(#ffe9d2 0%,#ffd6e7 55%,#d9c9ff 100%);background-attachment:fixed}
   main{max-width:1080px;margin:0 auto;padding:clamp(24px,5vh,56px) 24px 48px;text-align:center}
-  h1{margin:0;font-size:clamp(34px,6vw,64px);color:#ff7a2e;-webkit-text-stroke:3px #4a2b55;paint-order:stroke fill;letter-spacing:.01em}
+  h1{margin:0;font-size:clamp(34px,6vw,64px);color:#ff7a2e;-webkit-text-stroke-width:0;filter:drop-shadow(0 .05em 0 #ffffff);letter-spacing:.05em}
   .lead{margin:10px 0 clamp(22px,4vh,40px);font-size:clamp(15px,1.8vw,20px);font-weight:500}
   .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;max-width:860px;margin:0 auto} @media (max-width:640px){.grid{grid-template-columns:1fr}}
   a.game{display:block;text-decoration:none;color:inherit;background:#fff;border-radius:26px;overflow:hidden;box-shadow:0 8px 0 rgba(74,43,85,.18);
@@ -29,6 +29,9 @@
   .season .thumb{height:100%} .season .new{background:#e8384a} .season .play{background:#e8384a;box-shadow:0 4px 0 #a51f30}
   @media (max-width:640px){.season a.game{grid-template-columns:1fr}}
   footer{margin-top:26px;font-size:14px;font-weight:500;color:#7a5a82}
+  /* 대제목 글꼴: 평창평화체 (평창군, 무료) */
+  @font-face{font-family:'PyeongChangPeace';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2206-02@1.0/PyeongChangPeace-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
+  h1{font-family:'PyeongChangPeace','SBAggro',sans-serif;font-weight:700}
 </style>
 <script src="keys.js"></script>
 </head>
