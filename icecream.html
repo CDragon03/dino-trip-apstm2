@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>아이스크림 배달</title>
+<link rel="preload" as="image" href="boot/icecream_w.jpg">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js">
+<link rel="preload" as="fetch" href="models/dino4.glb" crossorigin>
 <style>
   @font-face{font-family:'SBAggro';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2108@1.1/SBAggroM.woff') format('woff');font-weight:500;font-display:swap}
   @font-face{font-family:'SBAggro';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2108@1.1/SBAggroB.woff') format('woff');font-weight:700 900;font-display:swap}
@@ -80,6 +83,7 @@
 <script src="keys.js"></script>
 </head>
 <body>
+<div id="boot" style="position:fixed;inset:0;z-index:5;pointer-events:none;transition:opacity .4s"><img src="boot/icecream_w.jpg" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></div><script src="boot.js?v=1"></script>
 <canvas id="gl"></canvas><div id="vig"></div><div id="flash"></div><div id="iris"></div><div id="bars"></div>
 <div class="hud cine" id="hud">
   <div class="box tl"><small>점수</small><b id="score">0</b><small id="best"></small></div>
@@ -631,7 +635,7 @@ function menu(n = G.stage) {
 $('stg').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) menu(+b.dataset.i); };
 G.iris = 1; G.score = 0; { let n = 0; while (n < 4 && REC.st[n].r) n++; G.stage = n; loadStage(n); } ready.then(() => menu(G.stage));
 window.__ic = { G, me, ST, key, get obs() { return obs; }, get items() { return items; }, get stars() { return stars; }, get scoops() { return scoops; }, get GAPS() { return GAPS; }, get L() { return L; }, get W() { return W; }, STG, REC, menu, loadStage, step, update, draw, jump, newGame, renderer, scene, camera, ready, vol, setScoops, enterCave, at, props, RAD };
-let last = performance.now(); renderer.setAnimationLoop(n => { const d = (n - last) / 1000; last = n; if (window.__hold) return; if (dino.body) update(d); renderer.render(scene, camera); });
+let last = performance.now(), nf = 0; renderer.setAnimationLoop(n => { const d = (n - last) / 1000; last = n; if (window.__hold) return; if (dino.body) update(d); renderer.render(scene, camera); if (dino.body && nf < 2 && ++nf === 2) window.Boot?.ready(); });
 </script>
 </body>
 </html>

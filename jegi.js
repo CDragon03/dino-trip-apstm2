@@ -1,6 +1,6 @@
 // 제기차기: 고리가 겹치는 순간 톡. 신바람이 차면 제기를 따라 하늘로 올라가 별과 고리를 모은다.
 import * as THREE from 'three';
-import { $, lerp, clamp, rand, pick, sm, V, ease, SHOT, PHONE, stage, sounds, sfx, up, actx, effects, record, screen, fmt, sticker, dragon, loop, STAR } from './kit.js';
+import { $, lerp, clamp, rand, pick, sm, V, ease, SHOT, PHONE, stage, sounds, sfx, up, actx, effects, record, screen, fmt, sticker, art, picker, dragon, loop, STAR } from './kit.js?v=2';
 import { mat, mesh, ball, cyl, cone, cap, box, tor, tube, grp, at, actor } from './cast.js';
 const FOOT = V(.62, .5, .62), WIN = .15, FULL = 6;
 const K = stage({ fov: 28, span: 9 }), { scene, camera, sun, hemi } = K, E = effects(K), m = (c, o) => mat(c, { clearcoat: 0, roughness: .75, ...o });
@@ -54,42 +54,55 @@ function fillSky(y0) { for (const q of items) scene.remove(q.o); items = []; con
 function add(k, x, y) { const o = k === 'bird' ? makeBird() : new THREE.Mesh(k === 'star' ? STG : RIG, k === 'star' ? starG : ringG); o.position.set(x, y, 0); scene.add(o); items.push({ k, o, x, y, p: rand(0, 6) }); }
 
 // ---------- 상태 ----------
-const REC = record('dcJegi', { b: 0, n: 0, h: 0 }), G = { mode: 'menu', t: 0, T: 0, tod: 0 }, J = { t: 0, D: 1.3, h: 3.6, hold: 0, x: 0 }, S = { x: 0, tx: 0, y: 0, v: 0 }, cam = { p: V(0, 3, 14), l: V(0, 2, 0) };
+const LV = [                                                // b: 박자(초), k: 차야 하는 횟수
+  { n: '첫 제기', t: '고리가 겹치면 톡!', k: 10, b: 1.24 }, { n: '높게 낮게', t: '높이가 자꾸 바뀌어요', k: 12, b: 1.14, mix: 1 }, { n: '까치 등장', t: '까치가 물면 놓을 때까지 기다려요', k: 12, b: 1.08, mix: 1, bird: 1 },
+  { n: '바람 부는 마당', t: '제기가 옆으로 휘어요. 고리를 믿어요', k: 14, b: 1.04, mix: 1, wind: 1 }, { n: '따닥 차기', t: '낮게 뜨면 빠르게 두 번!', k: 14, b: 1.02, duo: 1 }, { n: '묵직한 제기', t: '위에서 버티다 뚝 떨어져요', k: 14, b: 1.0, mix: 1, heavy: 1 },
+  { n: '까치 형제', t: '두 마리가 잇달아 와요', k: 16, b: .96, mix: 1, bird: 2 }, { n: '숨은 고리', t: '고리가 늦게 나타나요', k: 16, b: .94, mix: 1, late: .4 }, { n: '달밤 회오리', t: '바람과 따닥이 한꺼번에', k: 18, b: .9, wind: 1.3, duo: 1, bird: 1 },
+  { n: '대장 까치', t: '커다란 까치에게서 제기를 지켜요', k: 22, b: .88, mix: 1, bird: 3, boss: 1 }], LAST = LV.length;
+const lvOf = n => n <= LAST ? LV[n - 1] : { n: '끝없는 마당', t: '갈수록 빨라져요', k: 20, b: Math.max(.7, .86 - (n - LAST) * .025), mix: 1, duo: n % 2, wind: n % 3 === 0 ? 1.3 : 0, heavy: n % 3 === 1, late: n % 4 === 2 ? .45 : 0, bird: 1 + n % 2 };
+const leafM = ['#e2762f', '#f0b03a', '#9fc070'].map(c => m(c, { side: 2 })), leafG = new THREE.CircleGeometry(.11, 6);
+const REC = record('dcJegi', { b: 0, n: 0, h: 0, lv: 1 }), G = { mode: 'menu', t: 0, T: 0, tod: 0 }, J = { t: 0, D: 1.3, h: 3.6, hold: 0, x: 0 }, S = { x: 0, tx: 0, y: 0, v: 0 }, cam = { p: V(0, 3, 14), l: V(0, 2, 0) };
 const D = await dragon(); D.m.scale.setScalar(1); const hero = grp(D.m); scene.add(hero); const pose = { k: 0, kt: 9, sq: 0, side: 1 };
 const lifePic = () => $('life').innerHTML = [0, 1, 2].map(i => `<img src="${G.pic}" class="${i < G.life ? '' : 'x'}" alt="">`).join('');
-function newGame() { E.clear(); for (const q of items) scene.remove(q.o); items = []; Object.assign(G, { mode: 'ready', t: 0, score: 0, shown: 0, n: 0, run: 0, best: 0, life: 3, gauge: 0, high: 0, bump: 0, mag: 16, sky: 0 }); lifePic(); screen('play'); toss(1.9); E.big('준비!', '고리가 겹치면 톡!'); Music.fresh('jegi'); Music.play('jegi', .15); actx(); }
-function toss(d) { Object.assign(J, { t: 0, D: d, h: d * d * 1.9, x: 0, hold: 0, grab: 0, lock: 0, from: 1.5 }); G.mode = 'air'; bird.visible = false; }
-const level = () => Math.floor(G.n / 12);
+function newGame(lv) { E.clear(); for (const q of items) scene.remove(q.o); items = []; Object.assign(G, { mode: 'ready', t: 0, score: 0, shown: 0, n: 0, run: 0, best: 0, life: 3, gauge: 0, high: 0, bump: 0, sky: 0 }); setLv(lv > 0 ? lv : G.pk.v); lifePic(); screen('play'); toss(2.6); E.big(`레벨 ${G.lv}`, G.L.t, '#ffe45c'); Music.fresh('jegi'); Music.play('jegi', .15); actx(); }
+function setLv(n) { G.lv = n; G.L = lvOf(n); G.ln = 0; G.mag = G.L.boss ? 2 : 4; G.pair = 0; G.duo = 0; bird.scale.setScalar(G.L.boss ? 1.9 : 1); }
+function toss(d) { Object.assign(J, { t: 0, D: d, h: Math.min(6.9, d * d * 1.9), heavy: 0, wx: 0, x: 0, hold: 0, grab: 0, lock: 0, from: 1.5 }); G.mode = 'air'; bird.visible = false; }
 function next() {                                           // 다음 높이와 박자를 정한다
-  const b = Math.max(.74, 1.24 - level() * .085), mul = G.n < 6 ? 1 : pick([1, 1, 1.32, .8]), d = Math.max(.62, b * mul); Object.assign(J, { t: 0, D: d, h: Math.max(1.1, d * d * 2.5), hold: 0, grab: 0, lock: 0, from: FOOT.y });
-  if (G.n >= G.mag) { J.D = Math.max(1.15, d); J.h = J.D ** 2 * 2.5; J.grab = 1; J.hold = rand(.5, 1.05); G.mag = G.n + 9 + (Math.random() * 6 | 0); bird.visible = true; bird.userData.s = pick([-1, 1]); }
+  const L = G.L, mul = L.mix ? pick([1, 1, 1.32, .8]) : 1; let d = Math.max(.62, L.b * mul); if (L.duo) { if (G.duo > 0) { G.duo--; d = .54; } else if (G.ln % 3 === 2) G.duo = 1; }
+  const wd = L.wind ? pick([-1, 1]) : 0; Object.assign(J, { t: 0, D: d, h: Math.max(d < .6 ? .8 : 1.1, d * d * 2.5), hold: 0, grab: 0, lock: 0, from: FOOT.y, heavy: L.heavy && d > .85, wx: wd * L.wind * (wd > 0 ? .5 : 1.25) * Math.min(1, d) || 0 });
+  if (L.bird && G.ln >= G.mag) { J.D = Math.max(1.15, d); J.h = J.D ** 2 * 2.5; J.wx = 0; J.heavy = 0; G.duo = 0; J.grab = 1; J.hold = L.boss ? rand(.35, 1.35) : rand(.5, 1.05); if (L.bird === 2 && !G.pair) { G.pair = 1; G.mag = G.ln + 1; } else { G.pair = 0; G.mag = G.ln + (L.boss ? 3 : 5) + (Math.random() * 3 | 0); } bird.visible = true; bird.userData.s = pick([-1, 1]); }
 }
 function kick() {
   if (G.mode !== 'air' || J.lock > 0) return; const e = J.t - J.D; if (e < -.62) return; pose.kt = 0;
-  if (e < -WIN || J.holding) { sfx('miss', .5, rand(.95, 1.1)); J.lock = .26; E.pop(V(FOOT.x, 1.5, .7), J.holding ? '속았다!' : '빨라요', '#bfe6ff', .85); return; }
-  const pf = Math.abs(e) < Math.max(.048, .068 - level() * .003); G.n++; pose.sq = 1;
+  const wn = G.lv === 1 ? .2 : WIN; if (e < -wn || J.holding) { sfx('miss', .5, rand(.95, 1.1)); J.lock = .26; E.pop(V(FOOT.x, 1.5, .7), J.holding ? '속았다!' : '빨라요', '#bfe6ff', .85); return; }
+  const pf = Math.abs(e) < Math.max(.048, .068 - G.lv * .0018); G.n++; G.ln++; pose.sq = 1;
   if (pf) { G.run++; G.best = Math.max(G.best, G.run); G.gauge += 1; const v = 20 + Math.min(G.run, 10) * 5; G.score += v; sfx('kick', .8); sfx('perfect', .45, up(G.run - 1)); E.stars(FOOT, 8); E.pop(V(FOOT.x, 1.45, .7), G.run > 1 ? `딱! ${G.run}연속` : '딱!', '#ffe45c', 1 + Math.min(G.run, 8) * .04); cheer(.5); if (G.run % 5 === 0) sfx('cheer', .4); }
   else { G.run = 0; G.gauge += .4; G.score += 10; sfx('kick', .75, rand(.92, 1.06)); E.pop(V(FOOT.x, 1.45, .7), e < 0 ? '조금 빨라요' : '조금 늦어요', '#fff', .75); cheer(.15); }
-  G.bump = .15; E.dust(V(-.2, .05, .3), 6, dustM); if (G.gauge >= FULL - .01) return launch();
-  if (G.n === 25 || G.n === 50 || G.n % 100 === 0) { E.big(G.n + '번!', G.n === 25 ? '해가 넘어가요' : G.n === 50 ? '등불을 켜요' : '대단해요', '#ffe45c'); sfx('cheer', .6); cheer(1); E.confetti(V(0, 2.6, .5), 26); } next();
+  G.bump = .15; E.dust(V(-.2, .05, .3), 6, dustM); if (G.ln >= G.L.k) return levelUp(); if (G.gauge >= FULL - .01) return launch(); next();
+}
+function levelUp() {                                        // 레벨을 넘기면 제기를 높이 띄워 숨 돌릴 틈을 준다
+  const was = G.lv, v = was * 100; G.score += v; setLv(was + 1); if (G.lv > REC.r.lv) { REC.r.lv = Math.min(G.lv, LAST); REC.save(); } const up1 = was % 2 === 0 && G.life < 3; if (up1) { G.life++; lifePic(); }
+  Object.assign(J, { t: 0, D: 2.3, h: 6.2, hold: 0, grab: 0, lock: 0, from: FOOT.y, heavy: 0, wx: 0 }); G.shake = .2;
+  E.big(was === LAST ? '대장 까치를 이겼다!' : `레벨 ${G.lv}`, was === LAST ? '이제부터 끝없는 마당이에요' : `${G.L.n} · ${G.L.t}`, was === LAST ? '#ffd0f0' : '#ffe45c'); E.pop(V(FOOT.x, 1.6, .7), up1 ? `+${v} · 제기 하나 더!` : `+${v}`, '#bff3ff', 1.05); sfx('cheer', .65); sfx('result', .45, 1.25); cheer(1); E.confetti(V(0, 2.6, .5), was === LAST ? 70 : 30);
 }
 const dustM = m('#e9cf9f', { transparent: true, opacity: .8 });
 function launch() { G.mode = 'sky'; G.t = 0; G.gauge = 0; G.sky++; Object.assign(S, { x: FOOT.x, tx: 0, y: FOOT.y, v: 19, top: 0, got: 0 }); fillSky(9); E.big('신바람!', '좌우로 밀어 별을 모아요', '#ffe45c'); sfx('launch', .8); sfx('cheer', .5); cheer(1); Music.fresh('jegi_sky'); Music.play('jegi_sky', .15); E.confetti(V(0, 1.6, .6), 30); G.shake = .35; }
 function skyEnd() { G.mode = 'fall'; G.t = 0; const h = Math.round(S.top * 1.2), v = h * 2; G.high = Math.max(G.high, h); G.score += v; S.y0 = S.y; E.big(`${h}m까지!`, `+${v}`, '#bff3ff'); Music.play('jegi', .4); }
 function dropIt() { G.mode = 'drop'; G.t = 0; G.run = 0; G.life--; lifePic(); sfx('drop', .8); E.dust(V(FOOT.x, .05, .7), 9, dustM); if (G.life > 0) { E.pop(V(FOOT.x, 1.2, .7), '놓쳤다!', '#ffb8a8', 1.05); E.after(1.1, () => { toss(1.7); }); } else { E.big('끝!', '', '#ffe45c'); sfx('result', .7, 1, .25); E.after(1.6, over); } }
-function over() { const r = REC.r, nw = G.score > r.b; r.b = Math.max(r.b, G.score); r.n = Math.max(r.n, G.n); r.h = Math.max(r.h, G.high); REC.save(); G.mode = 'over'; screen('over'); $('oS').textContent = fmt(G.score); $('oN').classList.toggle('hide', !nw || !G.score); $('oA').textContent = G.n; $('oB').textContent = G.best; $('oC').textContent = G.high + 'm'; if (nw && G.score) { sfx('cheer', .7); E.confetti(V(0, 2.4, 1), 40); cheer(1); } }
+function over() { const r = REC.r, nw = G.score > r.b; r.b = Math.max(r.b, G.score); r.n = Math.max(r.n, G.n); r.h = Math.max(r.h, G.high); r.lv = Math.max(r.lv, Math.min(G.lv, LAST)); REC.save(); G.mode = 'over'; screen('over'); $('oS').textContent = fmt(G.score); $('oN').classList.toggle('hide', !nw || !G.score); $('oT').textContent = `레벨 ${G.lv}에서 끝났어요!`; $('again').textContent = `레벨 ${G.lv} 다시 하기!`; $('oA').textContent = G.n; $('oB').textContent = G.best; $('oC').textContent = G.high + 'm'; if (nw && G.score) { sfx('cheer', .7); E.confetti(V(0, 2.4, 1), 40); cheer(1); } }
 
 // ---------- 매 순간 ----------
 const LC = [['#fff0d8', '#ffb070', '#8fa4ff'].map(c => new THREE.Color(c)), ['#e6f3ff', '#ffd2b0', '#7f8ce0'].map(c => new THREE.Color(c))], mix3 = (o, l, d) => d < 1 ? o.copy(l[0]).lerp(l[1], d) : o.copy(l[1]).lerp(l[2], d - 1);
 function update(dt) {
   G.T += dt; G.t += dt; const T = G.T; E.tick(dt); let foot = 0, jv = 0;
-  if (J.lock > 0) J.lock -= dt; G.tod += ((G.mode === 'menu' ? 0 : G.n >= 50 ? 2 : G.n >= 25 ? 1 : 0) - G.tod) * ease(dt, .7);
+  if (J.lock > 0) J.lock -= dt; G.tod += ((G.mode === 'menu' ? 0 : G.lv >= 7 ? 2 : G.lv >= 4 ? 1 : 0) - G.tod) * ease(dt, .7);
   // 제기
   if (G.mode === 'air' || G.mode === 'menu') {
     if (G.mode === 'menu') { if (J.t >= J.D - .01) { pose.kt = 0; J.t = 0; J.D = 1.25; J.h = 2.0; J.from = FOOT.y; pose.sq = 1; } }
     J.holding = J.grab && J.t >= J.D * .5 && J.hold > 0; if (J.holding) { if (J.grab === 1) { J.grab = 2; sfx('magpie', .6); E.pop(V(0, J.h + .9, .6), '까치다!', '#fff', .95); } J.hold -= dt; J.hx = Math.sin((1 - J.hold) * 5) * .7; } else J.t += dt;
-    const u = J.t / J.D, y = u <= 1 ? lerp(J.from, FOOT.y, u) + 4 * J.h * u * (1 - u) : FOOT.y - (u - 1) * J.D * (4 * J.h / J.D) - 9 * ((u - 1) * J.D) ** 2; jv = 1 - 2 * u; J.hx = J.holding ? J.hx : (J.hx || 0) * Math.exp(-dt * 7);
-    jegi.position.set(FOOT.x + J.hx + Math.sin(u * 3.14) * .1, Math.max(.06, y), FOOT.z); jegi.rotation.set(Math.sin(T * 4) * .14, T * 5, clamp(jv, -1, 1) * .12 + Math.sin(T * 5) * .12);
+    const u = J.t / J.D, z = u * 2 - 1, w = J.heavy && u <= 1 ? (Math.sign(z) * Math.abs(z) ** 2.3 + 1) / 2 : u, y = u <= 1 ? lerp(J.from, FOOT.y, u) + 4 * J.h * w * (1 - w) : FOOT.y - (u - 1) * J.D * (4 * J.h / J.D) - 9 * ((u - 1) * J.D) ** 2; jv = 1 - 2 * u; J.hx = J.holding ? J.hx : (J.hx || 0) * Math.exp(-dt * 7);
+    if (J.wx && G.mode === 'air' && Math.random() < dt * 26) E.bit(leafG, pick(leafM), V(-Math.sign(J.wx) * 3.4, rand(.6, 5), rand(-1.5, 1)), V(Math.sign(J.wx) * rand(5, 8), rand(-.6, .8), 0), { g: .8, life: 1.1, s: rand(.8, 1.5) });
+    jegi.position.set(FOOT.x + J.hx + Math.sin(Math.min(1, u) * 3.14) * (.1 + (J.wx || 0)), Math.max(.06, y), FOOT.z); jegi.rotation.set(Math.sin(T * 4) * .14, T * 5, clamp(jv, -1, 1) * .12 + Math.sin(T * 5) * .12);
     if (bird.visible) { const s = bird.userData.s; let p; if (J.holding) p = V(jegi.position.x, jegi.position.y + .75, FOOT.z); else if (J.grab === 1) { const k = clamp(1 - (J.D * .5 - J.t) / (J.D * .5), 0, 1); p = V(lerp(-s * 6, FOOT.x, k), lerp(J.h + 2.5, J.h + FOOT.y + .75, k), FOOT.z); } else p = V(bird.position.x + s * dt * 6, bird.position.y + dt * 3.4, FOOT.z); bird.position.copy(p); bird.rotation.y = s > 0 ? 0 : Math.PI; flap(bird, T); if (Math.abs(p.x) > 9) bird.visible = false; }
     if (G.mode === 'air' && J.t > J.D + WIN + .02 && jegi.position.y <= .07) dropIt();
   } else if (G.mode === 'sky') {
@@ -98,9 +111,9 @@ function update(dt) {
     for (const q of items) { if (q.k === 'star') q.o.rotation.y = T * 3 + q.p; else if (q.k === 'ring') q.o.rotation.y = Math.sin(T * 2 + q.p) * .1; else { q.o.position.x = q.x + Math.sin(T * 1.6 + q.p) * .8; flap(q.o, T); q.o.rotation.y = Math.cos(T * 1.6 + q.p) > 0 ? 0 : Math.PI; }
       const dy = q.y - S.y, dx = q.o.position.x - S.x; if (q.gone || Math.abs(dy) > .75) continue; if (q.k === 'star' && Math.hypot(dx, dy) < .75) { q.gone = 1; q.o.visible = false; S.got++; G.score += 20; G.bump = .1; sfx('star', .4, up(S.got % 9)); E.stars(q.o.position, 4, .6); } else if (q.k === 'ring' && Math.abs(dx) < .95 && Math.abs(dy) < .4) { q.gone = 1; q.o.visible = false; S.v = Math.min(21, Math.max(S.v, 6) + 7); G.score += 50; G.bump = .15; sfx('ring', .7); E.stars(q.o.position, 10, 1.3); E.pop(V(q.x, S.y + .6, 0), '쑥!', '#bff3ff', 1.1); } else if (q.k === 'bird' && Math.hypot(dx, dy) < .62) { q.gone = 1; S.v = Math.max(1.5, S.v - 8); sfx('magpie', .6); G.shake = .3; E.pop(V(S.x, S.y + .5, 0), '콩!', '#ffb8a8', 1.1); } }
     if (S.v <= 0) skyEnd();
-  } else if (G.mode === 'fall') { const k = sm(0, 1.5, G.t); S.y = lerp(S.y0, 4.4, k); S.x += (FOOT.x - S.x) * ease(dt, 4); jegi.position.set(S.x, S.y, lerp(0, FOOT.z, k)); jegi.rotation.y = T * 7; if (k >= 1) { for (const q of items) scene.remove(q.o); items = []; Object.assign(J, { t: .52 * 1.7, D: 1.7, h: 3.95, from: FOOT.y, grab: 0, hold: 0, lock: 0, hx: 0 }); G.mode = 'air'; } }
+  } else if (G.mode === 'fall') { const k = sm(0, 1.5, G.t); S.y = lerp(S.y0, 4.4, k); S.x += (FOOT.x - S.x) * ease(dt, 4); jegi.position.set(S.x, S.y, lerp(0, FOOT.z, k)); jegi.rotation.y = T * 7; if (k >= 1) { for (const q of items) scene.remove(q.o); items = []; Object.assign(J, { t: .52 * 1.7, D: 1.7, h: 3.95, from: FOOT.y, heavy: 0, wx: 0, grab: 0, hold: 0, lock: 0, hx: 0 }); G.mode = 'air'; } }
   // 고리: 남은 시간만큼 크게 보인다
-  const left = J.D - J.t, on = G.mode === 'air' && !SHOT; tgt.visible = ring.visible = disc.visible = on; if (on) { const pf = Math.abs(left) < .068; ring.visible = left < .85 && left > -.1 && !J.holding; ring.scale.setScalar(Math.max(.94, 1 + left * 3.4)); ringM.opacity = clamp((.85 - left) * 3, 0, 1); ringM.color.set(pf ? '#ffe04a' : '#ffffff'); disc.material.opacity = pf ? .6 : 0; tgt.scale.setScalar(pf ? 1.1 : 1); for (const o of [ring, tgt, disc]) o.quaternion.copy(camera.quaternion); }
+  const left = J.D - J.t, on = G.mode === 'air' && !SHOT; tgt.visible = ring.visible = disc.visible = on; if (on) { const pf = Math.abs(left) < .068; const lt = G.L.late || .85; ring.visible = left < lt && left > -.1 && !J.holding; ring.scale.setScalar(Math.max(.94, 1 + left * 3.4)); ringM.opacity = clamp((lt - left) * (G.L.late ? 9 : 3), 0, 1); ringM.color.set(pf ? '#ffe04a' : '#ffffff'); disc.material.opacity = pf ? .6 : 0; tgt.scale.setScalar(pf ? 1.1 : 1); for (const o of [ring, tgt, disc]) o.quaternion.copy(camera.quaternion); }
   // 용
   pose.kt += dt; pose.sq *= Math.exp(-dt * 9); foot = pose.kt < .09 ? pose.kt / .09 : Math.exp(-(pose.kt - .09) * 9); const br = Math.sin(T * 3.2), win = G.mode === 'sky' || G.mode === 'fall', jump = win ? Math.abs(Math.sin(T * 7)) * .35 : 0, sad = G.mode === 'drop' || G.mode === 'over';
   D.turn('LeftUpLeg', -foot * .95, foot * 1.05); D.turn('LeftLeg', foot * .75); D.turn('LeftFoot', -foot * .4, foot * .5); D.turn('RightUpLeg', 0); D.turn('RightLeg', 0); const wv = win ? 2.2 + Math.sin(T * 14) * .3 : foot * .9 + .18 + br * .05; D.turn('LeftArm', 0, wv); D.turn('RightArm', 0, -wv); D.turn('Head', sad ? .35 : win ? -.5 : clamp((jegi.position.y - 1.4) * -.09, -.42, .12), Math.sin(T * 1.6) * .04); D.turn('Spine', sad ? .15 : foot * -.12);
@@ -119,19 +132,19 @@ function view(dt) {
   const k = G.snap ? 1 : ease(dt, G.mode === 'sky' ? 9 : 6); G.snap = 0; cam.p.lerp(p, k); cam.l.lerp(l, k); let sx = 0, sy = 0; if (G.shake > 0) { G.shake -= dt; sx = rand(-.2, .2) * G.shake; sy = rand(-.2, .2) * G.shake; } camera.position.set(cam.p.x + sx, cam.p.y + sy, cam.p.z); camera.lookAt(cam.l.x + sx, cam.l.y + sy, cam.l.z); camera.updateMatrixWorld();
   sun.position.set(-7, cam.l.y + 11, 10); sun.target.position.set(0, cam.l.y - 1, -1); skyU.h.value = Math.max(0, cam.l.y - 3); skyU.d.value = G.tod; skyU.a.value = camera.aspect; skyU.t.value = T; yard.visible = hero.visible = cam.l.y < 26; for (const c of clouds) { c.visible = Math.abs(c.position.y - cam.l.y) < 22; c.position.x = c.userData.x + Math.sin(T * .2 + c.userData.p) * .9; } for (let i = 0; i < 3; i++) { kites[i].rotation.set(.1, Math.sin(T + i) * .25, Math.sin(T * 1.3 + i) * .14); }
 }
-function hud(dt) { if (G.mode === 'menu' || G.mode === 'over') return; G.shown += (G.score - G.shown) * Math.min(1, dt * 12); if (Math.abs(G.score - G.shown) < 1) G.shown = G.score; $('score').textContent = fmt(G.shown); G.bump -= dt; $('score').classList.toggle('b', G.bump > 0); const sky = G.mode === 'sky' || G.mode === 'fall'; $('gauge').style.width = (sky ? clamp(S.v / 21, 0, 1) : G.gauge / FULL) * 100 + '%'; $('gt').textContent = sky ? '솟는 힘' : '신바람'; $('gw').classList.toggle('full', sky || G.gauge >= FULL - 1.01); const s = sky ? `${Math.round(S.y * 1.2)}<small>m</small>` : `${G.n}<small>번</small>`; if (G.ct !== s) $('cnt').innerHTML = G.ct = s; }
+function hud(dt) { if (G.mode === 'menu' || G.mode === 'over') return; G.shown += (G.score - G.shown) * Math.min(1, dt * 12); if (Math.abs(G.score - G.shown) < 1) G.shown = G.score; $('score').textContent = fmt(G.shown); G.bump -= dt; $('score').classList.toggle('b', G.bump > 0); const sky = G.mode === 'sky' || G.mode === 'fall'; $('gauge').style.width = (sky ? clamp(S.v / 21, 0, 1) : G.gauge / FULL) * 100 + '%'; $('gt').textContent = sky ? '솟는 힘' : '신바람'; $('gw').classList.toggle('full', sky || G.gauge >= FULL - 1.01); const s = sky ? `${Math.round(S.y * 1.2)}<small>m</small>` : `<small>레벨 ${G.lv}</small> ${G.ln}<small>/${G.L.k}</small>`; if (G.ct !== s) $('cnt').innerHTML = G.ct = s; }
 
 // ---------- 조작 ----------
 const key = {}; let drag = null; const units = () => Math.tan(camera.fov * Math.PI / 360) * 2 * SKY.d * camera.aspect / innerWidth;
 addEventListener('pointerdown', e => { if (e.target.closest('button,a')) return; actx(); drag = { id: e.pointerId, x: e.clientX }; kick(); });
 addEventListener('pointermove', e => { if (G.mode !== 'sky') { if (drag) drag.x = e.clientX; return; } const W = halfW(); if (e.pointerType === 'mouse') { S.tx = clamp((e.clientX - innerWidth / 2) * units(), -W, W); return; } if (!drag || drag.id !== e.pointerId) return; S.tx = clamp(S.tx + (e.clientX - drag.x) * units() * 1.35, -W, W); drag.x = e.clientX; });
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { drag = null; });
-addEventListener('keydown', e => { if (e.code === 'ArrowLeft') key.l = 1; if (e.code === 'ArrowRight') key.r = 1; if (['Space', 'ArrowUp', 'Enter', 'ArrowDown'].includes(e.code)) { if (e.target.closest?.('a')) return; e.preventDefault(); if (e.repeat) return; if (G.mode === 'menu' || G.mode === 'over') newGame(); else kick(); } });
+addEventListener('keydown', e => { if (e.code === 'ArrowLeft') key.l = 1; if (e.code === 'ArrowRight') key.r = 1; if (['Space', 'ArrowUp', 'Enter', 'ArrowDown'].includes(e.code)) { if (e.target.closest?.('a')) return; e.preventDefault(); if (e.repeat) return; if (G.mode === 'menu' || G.mode === 'over') $(G.mode === 'menu' ? 'go' : 'again').click(); else kick(); } });
 addEventListener('keyup', e => { if (e.code === 'ArrowLeft') key.l = 0; if (e.code === 'ArrowRight') key.r = 0; }); addEventListener('blur', () => { key.l = key.r = 0; });
 
 // ---------- 시작 ----------
-K.resize(); { const j = () => at(makeJegi(), 0, 0, 0); G.pic = sticker(K, j, { rx: .35 }); $('h1').src = sticker(K, () => { const g = grp(j(), tor(new THREE.MeshBasicMaterial({ color: '#ff5a3c' }), .62, .05, 0, .2, 0), tor(new THREE.MeshBasicMaterial({ color: '#ffd23c' }), .82, .035, 0, .2, 0)); return g; }, { ry: 0, rx: .1 }); $('h2').src = sticker(K, () => { const q = j(), s = mesh(STG, starG, -.55, .55, 0), s2 = mesh(STG, starG, .6, .05, 0); s2.scale.setScalar(.7); return grp(q, s, s2, cone(m('#ff8a3c'), .09, .5, 0, -.35, 0, [Math.PI, 0, 0])); }, { rx: .2 }); $('h3').src = sticker(K, () => { const b = makeBird(); flap(b, .1, 9); const q = j(); q.position.set(.1, -.95, 0); q.scale.setScalar(.8); return grp(b, q); }, { ry: -.35 }); }
-if (REC.r.b) { $('rec').textContent = `최고 ${fmt(REC.r.b)}점 · ${REC.r.n}번 · ${REC.r.h}m`; $('rec').classList.remove('hide'); }
-$('go').onclick = $('again').onclick = newGame; Object.assign(J, { t: .3, D: 1.25, h: 2.0, from: FOOT.y }); G.snap = 1; if (SHOT) { J.D = 1.5; J.h = 2.6; }
+K.resize(); { const j = () => at(makeJegi(), 0, 0, 0); G.pic = art('jegi_life', () => sticker(K, j, { rx: .35 })); $('h1').src = art('jegi_h1', () => sticker(K, () => { const g = grp(j(), tor(new THREE.MeshBasicMaterial({ color: '#ff5a3c' }), .62, .05, 0, .2, 0), tor(new THREE.MeshBasicMaterial({ color: '#ffd23c' }), .82, .035, 0, .2, 0)); return g; }, { ry: 0, rx: .1 })); $('h2').src = art('jegi_h2', () => sticker(K, () => { const q = j(), s = mesh(STG, starG, -.55, .55, 0), s2 = mesh(STG, starG, .6, .05, 0); s2.scale.setScalar(.7); return grp(q, s, s2, cone(m('#ff8a3c'), .09, .5, 0, -.35, 0, [Math.PI, 0, 0])); }, { rx: .2 })); $('h3').src = art('jegi_h3', () => sticker(K, () => { const b = makeBird(); flap(b, .1, 9); const q = j(); q.position.set(.1, -.95, 0); q.scale.setScalar(.8); return grp(b, q); }, { ry: -.35 })); }
+if (REC.r.b) { $('rec').textContent = `최고 ${fmt(REC.r.b)}점 · 레벨 ${REC.r.lv}`; $('rec').classList.remove('hide'); }
+G.L = LV[0]; G.lv = 1; G.pk = picker(LV.map(q => q.n), REC.r.lv); $('go').onclick = () => newGame(); $('again').onclick = () => newGame(G.lv); Object.assign(J, { t: .3, D: 1.25, h: 2.0, from: FOOT.y }); G.snap = 1; if (SHOT) { J.D = 1.5; J.h = 2.6; }
 Music.volume(.34); Music.preload('jegi', 'jegi_sky'); Music.play('jegi'); void PHONE; update(.016); document.fonts?.ready.then(() => { G.snap = 1; }); loop(K, update);
-window.__jg = { G, J, S, K, D, pose, kick, newGame, update, launch, get items() { return items; }, FOOT };
+window.__jg = { LV, setLv, levelUp, REC, G, J, S, K, D, pose, kick, newGame, update, launch, get items() { return items; }, FOOT };

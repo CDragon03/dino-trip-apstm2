@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { actor, loadCast } from './cast.js';
 export const $ = i => document.getElementById(i), lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), rand = (a, b) => a + Math.random() * (b - a), pick = l => l[Math.random() * l.length | 0], sm = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), ease = (dt, k) => 1 - Math.exp(-dt * k);
-export const PHONE = matchMedia('(pointer:coarse)').matches, SHOT = location.search === '?shot'; if (SHOT) document.body.classList.add('shot');
+export const PHONE = matchMedia('(pointer:coarse)').matches, SHOT = location.search === '?shot', BAKE = location.search === '?bake'; if (SHOT) document.body.classList.add('shot');
 
 export function stage({ fov = 28, span = 9, sun: sc = 0xfff0d8, sunI = 2.3, sky = 0xe6f3ff, ground = 0xe6c09a, hemiI = .9, env = .42, shadow = true, expo = .98, onResize } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, preserveDrawingBuffer: SHOT }); renderer.setPixelRatio(Math.min(devicePixelRatio, PHONE ? 1.75 : 2)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = expo;
@@ -54,6 +54,17 @@ export const record = (k, d) => { let r = { ...d }; try { r = Object.assign(r, J
 export const screen = m => { $('menu').classList.toggle('hide', m !== 'menu'); $('title').classList.toggle('hide', m !== 'menu'); $('over').classList.toggle('hide', m !== 'over'); $('hud').classList.toggle('off', m !== 'play'); };
 export const fmt = n => Math.round(n).toLocaleString();
 
+// 안내 그림은 미리 만들어 둔 파일(boot/이름.webp)을 쓴다. 주소에 ?bake 를 붙이면 새로 찍어 window.__bake 에 담는다
+export const art = (n, make) => { if (!BAKE) return `boot/${n}.webp`; return (window.__bake ||= {})[n] = make(); };
+
+// 레벨 고르기: 가 본 곳까지만 고를 수 있다. free 는 처음부터 열려 있는 칸(끝없이 하기)
+export function picker(names, reach, { unit = '레벨', free = '' } = {}) {
+  const N = names.length, max = N + (free ? 1 : 0), top = clamp(reach, 1, N); let cur = top; const el = $('lv'), ar = q => `<svg viewBox="0 0 24 24"><path d="M${q ? '8 4l9 8-9 8' : '16 4l-9 8 9 8'}" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  el.innerHTML = `<button class="ar" aria-label="앞 ${unit}">${ar(0)}</button><div class="nm"><b></b><span></span><div class="dt">${names.map(() => '<i></i>').join('')}${free ? '<i class="fr"></i>' : ''}</div></div><button class="ar" aria-label="다음 ${unit}">${ar(1)}</button>`;
+  const [L, R] = el.querySelectorAll('.ar'), draw = () => { const f = cur > N, lock = !f && cur > top; el.querySelector('b').textContent = f ? free : unit === '층' ? `${cur}층` : `${unit} ${cur}`; el.querySelector('span').textContent = f ? '목표 없이' : lock ? '아직 잠겨 있어요' : names[cur - 1]; el.classList.toggle('lock', lock); L.disabled = cur <= 1; R.disabled = cur >= max; el.querySelectorAll('i').forEach((o, i) => { o.className = (i < top ? 'on' : '') + (i === cur - 1 ? ' now' : '') + (i >= N ? ' fr' : ''); }); };
+  L.onclick = () => { cur = Math.max(1, cur - 1); draw(); }; R.onclick = () => { cur = Math.min(max, cur + 1); draw(); }; draw(); return { get v() { return cur > N ? cur : Math.min(cur, top); } };
+}
+
 // 안내 그림: 물건을 찍어 흰 테두리 스티커로 만든다
 export function sticker(K, make, { ry = -.4, rx = .12, dark = '#6b2f17', size = 224, marks } = {}) {
   const R = K.renderer, W = 448, sc = new THREE.Scene(), g = make(), pr = R.getPixelRatio(), bg = K.scene.background; sc.environment = K.scene.environment; sc.environmentIntensity = .6; const l = new THREE.DirectionalLight(0xfff0d8, 2.2); l.position.set(-4, 7, 7); sc.add(new THREE.HemisphereLight(0xffffff, 0xf0d0b0, 1), l, g); g.rotation.set(rx, ry, 0); g.updateMatrixWorld(true);
@@ -72,4 +83,4 @@ export async function dragon() {
   m.traverse(o => { if (o.isBone) { o.parent.getWorldQuaternion(pq); const inv = pq.clone().invert(); rig[o.name] = { b: o, rest: o.quaternion.clone(), x: V(1, 0, 0).applyQuaternion(inv).normalize(), z: V(0, 0, 1).applyQuaternion(inv).normalize() }; } });
   const q2 = new THREE.Quaternion(); return { m, rig, turn(n, a = 0, b = 0) { const r = rig[n]; if (!r) return; q.setFromAxisAngle(r.x, a); if (b) q.premultiply(q2.setFromAxisAngle(r.z, b)); r.b.quaternion.copy(q).multiply(r.rest); } };
 }
-export function loop(K, update) { let last = performance.now(); K.renderer.setAnimationLoop(n => { const d = Math.min((n - last) / 1000, .05); last = n; if (window.__hold) return; update(d); K.render(); }); document.addEventListener('visibilitychange', () => Music.hold(document.hidden)); }
+export function loop(K, update) { let last = performance.now(), nf = 0; K.renderer.setAnimationLoop(n => { const d = Math.max(0, Math.min((n - last) / 1000, .05)); last = n; if (window.__hold) return; update(d); K.render(); if (nf < 2 && ++nf === 2) window.Boot?.ready(); }); document.addEventListener('visibilitychange', () => Music.hold(document.hidden)); }

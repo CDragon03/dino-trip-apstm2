@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>DINO RALLY</title>
+<link rel="preload" as="image" href="boot/maze_w.jpg">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js">
+<link rel="preload" as="fetch" href="models/dino4.glb" crossorigin>
 <style>
   @font-face{font-family:'SBAggro';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2108@1.1/SBAggroM.woff') format('woff');font-weight:500;font-display:swap}
   @font-face{font-family:'SBAggro';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2108@1.1/SBAggroB.woff') format('woff');font-weight:700 900;font-display:swap}
@@ -117,6 +120,7 @@
 <script src="keys.js"></script>
 </head>
 <body>
+<div id="boot" style="position:fixed;inset:0;z-index:5;pointer-events:none;transition:opacity .4s"><img src="boot/maze_w.jpg" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></div><script src="boot.js?v=1"></script>
 <canvas id="gl"></canvas>
 <div id="vig"></div>
 <div id="danger"></div>
@@ -1069,7 +1073,7 @@ renderer.setAnimationLoop(() => {
   else if (G.mode !== 'over') update(rdt);
   const hudEl = document.getElementById('hud'); hudEl.style.visibility = G.mode === 'menu' ? 'hidden' : ''; hudEl.classList.toggle('cine', !!shot);
   document.getElementById('help').classList.toggle('fade', G.mode === 'play' && G.playT > 7); if (G.mode === 'play') G.playT = (G.playT || 0) + rdt;
-  renderer.render(scene, camera);
+  renderer.render(scene, camera); window.Boot?.ready();
 });
 window.__dr = { G, get me() { return me; }, get foes() { return foes; }, get drops() { return drops; }, get clouds() { return clouds; }, get items() { return items; }, get stars() { return stars; }, get rocks() { return rocks; }, get ST() { return ST; }, get MN() { return MN; }, takeItem, ramFoe, nextStage, buildStage, update, fart, newGame, cut, renderer, scene, camera, keys, setWant: d => want = d, bfs, get grid() { return grid; }, free, open, collect };
 </script>

@@ -298,5 +298,5 @@ for (const b of document.querySelectorAll('.touch button')) { b.addEventListener
 $('go').onclick = $('again').onclick = () => newGame(); $('home').onclick = () => menu(); document.addEventListener('visibilitychange', () => Music.hold(document.hidden));
 Music.volume(.32); Music.preload('santa_menu', 'santa_play', 'santa_sneak', 'santa_end');
 function menu() { reset(); G.mode = 'menu'; me.yaw = 0; $('over').classList.add('hide'); $('menu').classList.remove('hide'); $('hud').classList.add('cine'); $('bars').classList.remove('on'); hideBig(); $('menuP').innerHTML = REC.n ? `최고 기록 <b>${REC.b.toLocaleString()}점</b> · 선물 ${REC.d}개` : '크리스마스 아침이 오기 전에 선물을 배달해요!'; }
-ready.then(() => { menu(); let last = performance.now(); renderer.setAnimationLoop(n => { const d = (n - last) / 1000; last = n; if (window.__hold) return; update(d); render(); }); });
+ready.then(() => { menu(); let last = performance.now(), nf = 0; renderer.setAnimationLoop(n => { const d = (n - last) / 1000; last = n; if (window.__hold) return; update(d); render(); if (nf < 2 && ++nf === 2) window.Boot?.ready(); }); });
 window.__sg = { G, me, key, get houses() { return houses; }, get gifts() { return gifts; }, get bats() { return bats; }, get stars() { return stars; }, get fx() { return fx; }, newGame, update, render, drop, dash, dropV, ready, scene, camera, renderer, menu, GRAV, press };

@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="robots" content="noindex, nofollow">
 <title>DRAGON C의 여행</title>
+<link rel="preload" as="image" href="boot/runner_w.jpg">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js">
+<link rel="preload" as="fetch" href="models/dino4.glb" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
@@ -148,6 +151,7 @@
 <script src="keys.js"></script>
 </head>
 <body>
+<div id="boot" style="position:fixed;inset:0;z-index:1;pointer-events:none;transition:opacity .4s"><img src="boot/runner_w.jpg" alt="" style="width:100%;height:100%;object-fit:contain;display:block"></div><script src="boot.js?v=1"></script>
 <div id="stage">
   <div id="haze"></div>
   <div class="hud">
@@ -1641,7 +1645,7 @@ let T = 0;
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 1 / 30); T += dt;
   update(dt, T);
-  draw();
+  draw(); if (dino.glb) window.Boot?.ready();
 });
 startIntro();
 drawHudExtra();
