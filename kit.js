@@ -58,11 +58,11 @@ export const fmt = n => Math.round(n).toLocaleString();
 export const art = (n, make) => { if (!BAKE) return `boot/${n}.webp`; return (window.__bake ||= {})[n] = make(); };
 
 // 레벨 고르기: 가 본 곳까지만 고를 수 있다. free 는 처음부터 열려 있는 칸(끝없이 하기)
-export function picker(names, reach, { unit = '레벨', free = '' } = {}) {
+export function picker(names, reach, { unit = '레벨', free = '', peek = 0 } = {}) {
   const N = names.length, max = N + (free ? 1 : 0), top = clamp(reach, 1, N); let cur = top; const el = $('lv'), ar = q => `<svg viewBox="0 0 24 24"><path d="M${q ? '8 4l9 8-9 8' : '16 4l-9 8 9 8'}" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   el.innerHTML = `<button class="ar" aria-label="앞 ${unit}">${ar(0)}</button><div class="nm"><b></b><span></span><div class="dt">${names.map(() => '<i></i>').join('')}${free ? '<i class="fr"></i>' : ''}</div></div><button class="ar" aria-label="다음 ${unit}">${ar(1)}</button>`;
-  const [L, R] = el.querySelectorAll('.ar'), draw = () => { const f = cur > N, lock = !f && cur > top; el.querySelector('b').textContent = f ? free : unit === '층' ? `${cur}층` : `${unit} ${cur}`; el.querySelector('span').textContent = f ? '목표 없이' : lock ? '아직 잠겨 있어요' : names[cur - 1]; el.classList.toggle('lock', lock); L.disabled = cur <= 1; R.disabled = cur >= max; el.querySelectorAll('i').forEach((o, i) => { o.className = (i < top ? 'on' : '') + (i === cur - 1 ? ' now' : '') + (i >= N ? ' fr' : ''); }); };
-  L.onclick = () => { cur = Math.max(1, cur - 1); draw(); }; R.onclick = () => { cur = Math.min(max, cur + 1); draw(); }; draw(); return { get v() { return cur > N ? cur : Math.min(cur, top); } };
+  const [L, R] = el.querySelectorAll('.ar'), draw = () => { const f = cur > N, lock = !f && cur > top; el.querySelector('b').textContent = f ? free : unit === '층' ? `${cur}층` : `${unit} ${cur}`; el.querySelector('span').innerHTML = f ? '목표 없이' : lock ? peek ? `${names[cur - 1]} <svg viewBox="0 0 20 22" role="img" aria-label="잠김" style="width:.8em;height:.88em;vertical-align:-.06em"><path d="M5.5 10V7a4.5 4.5 0 0 1 9 0v3" fill="none" stroke="currentColor" stroke-width="3"/><rect x="2" y="9.5" width="16" height="11.5" rx="3" fill="currentColor"/></svg>` : '아직 잠겨 있어요' : names[cur - 1]; el.classList.toggle('lock', lock); L.disabled = cur <= 1; R.disabled = cur >= max; el.querySelectorAll('i').forEach((o, i) => { o.className = (i < top ? 'on' : '') + (i === cur - 1 ? ' now' : '') + (i >= N ? ' fr' : ''); }); };
+  L.onclick = () => { cur = Math.max(1, cur - 1); draw(); }; R.onclick = () => { cur = Math.min(max, cur + 1); draw(); }; draw(); return { get at() { return cur; }, get v() { return cur > N ? cur : Math.min(cur, top); } };
 }
 
 // 안내 그림: 물건을 찍어 흰 테두리 스티커로 만든다
