@@ -15,7 +15,7 @@ window.Music = (() => {
     return buf;
   }
   function drop(c, fade) {                                 // 듣던 자리를 기억하고 서서히 끔
-    const t = A.currentTime; c.at += (t - c.t0) * c.rate; pos[c.n] = c.at % LEN[c.n];
+    const t = A.currentTime; c.at += (t - c.t0) * c.rate; pos[c.n] = c.at % (LEN[c.n] || c.s.buffer.duration);
     c.g.gain.cancelScheduledValues(t); c.g.gain.setTargetAtTime(0, t, fade / 3); c.s.stop(t + fade * 2);
   }
   async function sync(fade) {
@@ -24,8 +24,8 @@ window.Music = (() => {
     if (!n || cur) return;
     let buf; try { buf = await decode(n); } catch (e) { console.warn('음악을 불러오지 못함, 다시 시도:', n, e); setTimeout(() => { if (want === n && !cur) sync(fade); }, 2000); return; }
     if (cur || held || want !== n) return;                 // 불러오는 사이 다른 곡으로 바뀜
-    const s = A.createBufferSource(), g = A.createGain(), t = A.currentTime, extra = Math.max(0, buf.duration - LEN[n]);
-    s.buffer = buf; s.loop = true; s.loopStart = extra > .02 ? Math.min(extra, .0251) : 0; s.loopEnd = Math.min(buf.duration, s.loopStart + LEN[n]);
+    const s = A.createBufferSource(), g = A.createGain(), t = A.currentTime, len = LEN[n] || buf.duration, extra = Math.max(0, buf.duration - len);
+    s.buffer = buf; s.loop = true; s.loopStart = extra > .02 ? Math.min(extra, .0251) : 0; s.loopEnd = Math.min(buf.duration, s.loopStart + len);
     s.playbackRate.value = rate; g.gain.setValueAtTime(0, t); g.gain.setTargetAtTime(1, t, fade / 3);
     const at = pos[n] || 0; s.connect(g).connect(out); s.start(t, s.loopStart + at); cur = { n, s, g, t0: t, at, rate };
   }
