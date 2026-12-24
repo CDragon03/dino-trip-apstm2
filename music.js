@@ -1,8 +1,8 @@
 // 배경음 재생기: 단계마다 다른 곡을 겹쳐 넘기고, 끊김 없이 반복한다. (모든 게임 공용)
 // 곡: audio/music/*.mp3 — 힉스필드(ElevenLabs Music v2.5)로 만든 연주곡, 마디 단위로 잘라 반복 처리. santa_* 는 최하용 님이 Suno 로 직접 만든 곡
 window.Music = (() => {
-  const LEN = { rally_day: 54.847, rally_sunset: 53.331, rally_night: 27.692, rally_storm: 30.014, rally_bonus: 22.326, rally_turbo: 16.182, run_1: 32.531, run_2: 36.362, run_3: 26.173, run_4: 38.719, run_5: 25.606, rest: 22.853, santa_play: 147, santa_menu: 92, santa_sneak: 34, santa_end: 34.8, lunch: 45, picnic: 20.004, jegi: 40, jegi_sky: 19.21, haunt: 50.76, haunt_chase: 34.78, jelly: 25.71 };
-  const BPM = { rally_day: 140, rally_sunset: 126, rally_night: 104, rally_storm: 160, rally_bonus: 172, rally_turbo: 178, run_1: 118, run_2: 132, run_3: 110, run_4: 124, run_5: 150, rest: 84, santa_play: 120, santa_menu: 90, santa_sneak: 110, santa_end: 120, lunch: 128, picnic: 96, jegi: 120, jegi_sky: 150, haunt: 104, haunt_chase: 138, jelly: 112 };
+  const LEN = { rally_day: 54.847, rally_sunset: 53.331, rally_night: 27.692, rally_storm: 30.014, rally_bonus: 22.326, rally_turbo: 16.182, run_1: 32.531, run_2: 36.362, run_3: 26.173, run_4: 38.719, run_5: 25.606, rest: 22.853, santa_play: 147, santa_menu: 92, santa_sneak: 34, santa_end: 34.8, lunch: 45, picnic: 20.004, jegi: 40, jegi_sky: 19.21, haunt: 50.76, haunt_chase: 34.78, jelly: 25.71, roof: 36.35, roof_run: 29.26, roof_menu: 31.31 };
+  const BPM = { rally_day: 140, rally_sunset: 126, rally_night: 104, rally_storm: 160, rally_bonus: 172, rally_turbo: 178, run_1: 118, run_2: 132, run_3: 110, run_4: 124, run_5: 150, rest: 84, santa_play: 120, santa_menu: 90, santa_sneak: 110, santa_end: 120, lunch: 128, picnic: 96, jegi: 120, jegi_sky: 150, haunt: 104, haunt_chase: 138, jelly: 112, roof: 132, roof_run: 164, roof_menu: 92 };
   const url = n => 'audio/music/' + n + '.mp3';
   const raw = {}, pos = {}; let bufs = [];                 // raw: 받은 파일, bufs: 풀어 둔 소리(최근 3곡만)
   let A = null, out = null, want = null, cur = null, vol = .3, rate = 1, held = false, unlocked = false;
