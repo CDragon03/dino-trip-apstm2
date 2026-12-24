@@ -1,0 +1,29 @@
+/* 제기차기, 유령의 집, 젤리 합치기가 같이 쓰는 화면 틀. 색은 각 html 의 :root 에서 바꾼다 */
+@font-face{font-family:'PyeongChangPeace';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2206-02@1.0/PyeongChangPeace-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
+:root{--ink:#4a2a1c;--sub:#80604e;--paper:#fffaf0;--edge:#e0b283;--a:#ff8248;--b:#ee4a28;--c:#a92f16;--t1:#ffd83a;--t2:#fff;--ts:#b8371f;--shade:rgba(74,36,20,.3)}
+html,body{margin:0;height:100%;overflow:hidden;font-family:'Jua',"Pretendard Variable",Pretendard,system-ui,sans-serif;color:var(--ink);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;word-break:keep-all;font-synthesis:none;--u:min(1vw,.54vh)}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hide{display:none!important}
+.ol{color:#fff;-webkit-text-stroke:calc(var(--u)*1.1) var(--ink);paint-order:stroke fill;stroke-linejoin:round}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:3;transition:opacity .25s;font-variant-numeric:tabular-nums} #hud.off{opacity:0}
+.top{position:absolute;left:calc(env(safe-area-inset-left) + var(--u)*4);right:calc(env(safe-area-inset-right) + var(--u)*4);top:calc(env(safe-area-inset-top) + var(--u)*4);display:flex;justify-content:space-between;align-items:flex-start;gap:calc(var(--u)*3)}
+#score{font-size:calc(var(--u)*11);line-height:1;-webkit-text-stroke-width:calc(var(--u)*1.7);transform-origin:0 50%;transition:transform .12s} #score.b{transform:scale(1.14)}
+.bar{width:calc(var(--u)*36);height:calc(var(--u)*3.8);border-radius:99px;background:rgba(40,20,30,.45);border:calc(var(--u)*.8) solid #fff;overflow:hidden;box-sizing:content-box} .bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(#ffe680,#ffb21f)}
+.lab{font-size:calc(var(--u)*4);margin-top:calc(var(--u)*1.2)}
+#big{position:absolute;left:0;right:0;top:25%;text-align:center;font-size:calc(var(--u)*14);line-height:1.12;-webkit-text-stroke-width:calc(var(--u)*2.2);opacity:0} #big small{display:block;font-size:calc(var(--u)*5.2);-webkit-text-stroke-width:calc(var(--u)*1.2);margin-top:calc(var(--u)*1)}
+#big.on{animation:big 1.3s both} @keyframes big{0%{opacity:0;transform:scale(.4)}14%{opacity:1;transform:scale(1.12)}22%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-12%)}}
+#warn{position:fixed;inset:0;pointer-events:none;z-index:2;opacity:0;box-shadow:inset 0 0 calc(var(--u)*22) #ff4a2a}
+.pop{position:fixed;left:0;top:0;font-size:calc(var(--u)*6.4);-webkit-text-stroke-width:calc(var(--u)*1.3);white-space:nowrap;pointer-events:none;z-index:4;will-change:transform}
+.card{position:fixed;left:50%;transform:translateX(-50%);width:calc(var(--u)*92);box-sizing:border-box;background:var(--paper);border-radius:calc(var(--u)*7);padding:calc(var(--u)*5.5);text-align:center;box-shadow:0 calc(var(--u)*1.6) 0 var(--edge),0 calc(var(--u)*5) calc(var(--u)*10) var(--shade);z-index:6}
+#menu{bottom:calc(env(safe-area-inset-bottom) + var(--u)*4)} #over{top:50%;transform:translate(-50%,-50%)}
+#title{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + var(--u)*8);text-align:center;z-index:6;pointer-events:none}
+#title h1{margin:0;font-family:'PyeongChangPeace','Jua',sans-serif;font-weight:700;letter-spacing:.05em;font-size:calc(var(--u)*17);line-height:1.08;color:var(--t1);-webkit-text-stroke:calc(var(--u)*3) var(--ts);paint-order:stroke fill;stroke-linejoin:round;filter:drop-shadow(0 calc(var(--u)*1.2) 0 var(--shade))} #title h1 span{display:block;color:var(--t2)}
+#rec{display:inline-block;margin-top:calc(var(--u)*2);padding:calc(var(--u)*1.4) calc(var(--u)*4);border-radius:99px;background:#fff;color:var(--ink);font-size:calc(var(--u)*4)}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*2);margin-bottom:calc(var(--u)*4.5);font-size:calc(var(--u)*3.9);line-height:1.38} .how img{display:block;width:calc(var(--u)*22);height:calc(var(--u)*21);object-fit:contain;margin:0 auto calc(var(--u)*1.4)} .how b{font-weight:400;color:var(--b)}
+.btn{display:block;width:100%;box-sizing:border-box;border:0;border-radius:calc(var(--u)*5);padding:calc(var(--u)*4.2) 0 calc(var(--u)*3.8);font:400 calc(var(--u)*7)/1 'Jua',Pretendard,sans-serif;color:#fff;background:linear-gradient(var(--a),var(--b));box-shadow:0 calc(var(--u)*1.4) 0 var(--c);cursor:pointer;text-decoration:none} .btn:active{transform:translateY(calc(var(--u)*.9));box-shadow:0 calc(var(--u)*.5) 0 var(--c)}
+.link{display:inline-block;margin-top:calc(var(--u)*4.6);font-size:calc(var(--u)*4.2);color:var(--sub);text-decoration:none}
+#oT{font-size:calc(var(--u)*7)} #oS{font-size:calc(var(--u)*19);line-height:1.15;color:var(--b);font-variant-numeric:tabular-nums} #oN{display:inline-block;background:#ffd23c;color:#4a2a1c;border-radius:99px;padding:calc(var(--u)*1) calc(var(--u)*4);font-size:calc(var(--u)*4.4)}
+.st{display:grid;grid-template-columns:repeat(3,1fr);margin:calc(var(--u)*4) 0 calc(var(--u)*5);font-size:calc(var(--u)*3.8);color:var(--sub)} .st b{display:block;font-weight:400;font-size:calc(var(--u)*7.4);color:var(--ink);font-variant-numeric:tabular-nums}
+body.wide{--u:min(.85vh,.5vw)} body.wide #title{left:env(safe-area-inset-left);right:50%;top:calc(var(--u)*7)} body.wide #title h1{font-size:calc(var(--u)*14.5)} body.wide #title.one h1{white-space:nowrap} body.wide #title.one h1 span{display:inline;margin-left:.2em}
+body.wide #menu{left:auto;right:calc(env(safe-area-inset-right) + var(--u)*5);bottom:auto;top:50%;transform:translateY(-50%)}
+body.shot #title,body.shot #menu{visibility:hidden}

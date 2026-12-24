@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>손전등과 유령의 집</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<link rel="stylesheet" href="kit.css?v=1">
+<style>
+  :root{--ink:#2c1f47;--sub:#6d5f8c;--paper:#fbf7ff;--edge:#a48bd0;--a:#a26bff;--b:#6f3bdc;--c:#45209a;--t1:#ffe04a;--t2:#fff;--ts:#4a2596;--shade:rgba(10,4,30,.45)}
+  html,body{background:#120b24}
+  body #title h1{font-size:calc(var(--u)*13.5)} body.wide #title h1{font-size:calc(var(--u)*12)}
+  #life{display:flex;gap:calc(var(--u)*1);justify-content:flex-end} #life img{width:calc(var(--u)*11);height:calc(var(--u)*11);transition:transform .25s,opacity .25s} #life img.x{opacity:.25;transform:scale(.8);filter:grayscale(1)}
+  #keys{display:flex;justify-content:flex-end;gap:calc(var(--u)*.6);margin-top:calc(var(--u)*1.6)} #keys img{width:calc(var(--u)*9);height:calc(var(--u)*9);opacity:.28;filter:grayscale(1)} #keys img.on{opacity:1;filter:none;animation:k .4s} @keyframes k{40%{transform:scale(1.5)}}
+  #gw{margin-top:calc(var(--u)*2.4)} #gw.low .bar i{background:linear-gradient(#ff9a7a,#f0402a)} #gw.low .bar{animation:lo .5s infinite alternate} @keyframes lo{to{border-color:#ff8a6a}}
+  #fl{position:absolute;left:50%;transform:translateX(-50%);font-size:calc(var(--u)*6);top:calc(var(--u)*1)}
+  #boom{position:fixed;right:calc(env(safe-area-inset-right) + var(--u)*5);bottom:calc(env(safe-area-inset-bottom) + var(--u)*8);width:calc(var(--u)*24);height:calc(var(--u)*24);border-radius:50%;border:calc(var(--u)*1.1) solid #fff;background:radial-gradient(circle at 40% 32%,#fff6b8,#ffc62e 60%,#f29a12);box-shadow:0 calc(var(--u)*1.3) 0 #9c5a08;color:var(--ink);font:400 calc(var(--u)*6)/1 'Jua',sans-serif;z-index:4;cursor:pointer;padding:0} #boom:active{transform:translateY(calc(var(--u)*.8));box-shadow:0 calc(var(--u)*.4) 0 #9c5a08} #boom.no{filter:grayscale(.9) brightness(.75)}
+  #stick{position:fixed;left:0;top:0;width:calc(var(--u)*30);height:calc(var(--u)*30);margin:calc(var(--u)*-15);border-radius:50%;background:rgba(255,255,255,.1);border:calc(var(--u)*.7) solid rgba(255,255,255,.4);z-index:3;pointer-events:none;box-sizing:border-box} #stick i{position:absolute;left:50%;top:50%;width:46%;height:46%;margin:-23%;border-radius:50%;background:rgba(255,255,255,.75)}
+  #fade{position:fixed;inset:0;background:#0b0618;opacity:0;pointer-events:none;z-index:2;transition:opacity .45s} #fade.on{opacity:1} #white{position:fixed;inset:0;background:#fffbe0;opacity:0;pointer-events:none;z-index:2}
+  .tip{margin:calc(var(--u)*-1.5) 0 calc(var(--u)*3.6);font-size:calc(var(--u)*3.8);color:var(--sub)}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas><div id="fade"></div><div id="white"></div><div id="warn"></div>
+<div id="hud" class="off">
+  <div class="top"><div><div id="score" class="ol">0</div><div id="gw"><div class="bar"><i id="gauge"></i></div><div class="lab ol">건전지</div></div></div><div id="fl" class="ol"></div><div><div id="life"></div><div id="keys"></div></div></div>
+  <div id="big" class="ol"></div>
+</div>
+<button id="boom" class="hide">번쩍!</button><div id="stick" class="hide"><i></i></div>
+<div id="title"><h1>손전등과<span>유령의 집</span></h1><div id="rec" class="hide"></div></div>
+<div id="menu" class="card">
+  <div class="how">
+    <div><img id="h1" alt=""><b>빛을 비추면</b><br>유령이 굳어요</div>
+    <div><img id="h2" alt=""><b>열쇠 세 개</b>로<br>문을 열어요</div>
+    <div><img id="h3" alt=""><b>건전지</b>가<br>자꾸 닳아요</div>
+  </div>
+  <div class="tip" id="tip"></div>
+  <button class="btn" id="go">들어가 보기!</button><a class="link" href="index.html">다른 게임 고르기</a>
+</div>
+<div id="over" class="card hide">
+  <div id="oT">유령에게 잡혔어요!</div><div id="oS">0</div><div id="oN" class="hide">새 기록!</div>
+  <div class="st"><div><b id="oA">0</b>올라간 층</div><div><b id="oB">0</b>쫓은 유령</div><div><b id="oC">0</b>모은 사탕</div></div>
+  <button class="btn" id="again">다시 들어가기!</button><a class="link" href="index.html">다른 게임 고르기</a>
+</div>
+<script>if (location.protocol === 'file:') { document.getElementById('hud').remove(); document.getElementById('menu').innerHTML = '<p style="font-size:calc(var(--u)*5);line-height:1.6;margin:0 0 calc(var(--u)*5)">파일로 바로 열면 게임이 나오지 않아요.<br>아래 버튼으로 열어 주세요.</p><a class="btn" href="http://localhost:8819/haunt.html">게임 열기</a>'; }</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script src="music.js?v=1225"></script>
+<script type="module" src="haunt.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>젤리 합치기</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<link rel="stylesheet" href="kit.css?v=1">
+<style>
+  :root{--ink:#5b2346;--sub:#94648a;--paper:#fff7fb;--edge:#f2a9cc;--a:#ff7fb4;--b:#f2478d;--c:#b01f62;--t1:#ffe45c;--t2:#fff;--ts:#d8347c;--shade:rgba(120,30,80,.28)}
+  html,body{background:#bfeaf4}
+  #next{display:flex;align-items:center;flex-direction:row-reverse;gap:calc(var(--u)*1.6)} #next .lab{margin:0} #next .bx{width:calc(var(--u)*13);height:calc(var(--u)*13);border-radius:calc(var(--u)*3.6);background:rgba(255,255,255,.92);box-shadow:0 calc(var(--u)*1) 0 rgba(91,35,70,.22);display:grid;place-items:center} #next img{width:calc(var(--u)*11);height:calc(var(--u)*11)}
+  #ink{position:fixed;right:calc(env(safe-area-inset-right) + var(--u)*4);bottom:calc(env(safe-area-inset-bottom) + var(--u)*4);width:calc(var(--u)*23);height:calc(var(--u)*23);border-radius:50%;border:0;padding:0;z-index:4;cursor:pointer;background:conic-gradient(#ff5d9e var(--p,0%),rgba(91,35,70,.28) 0);box-shadow:0 calc(var(--u)*1.1) 0 rgba(91,35,70,.35)} #ink span{position:absolute;inset:calc(var(--u)*1.7);border-radius:50%;background:#fff;color:var(--sub);display:grid;place-items:center;font:400 calc(var(--u)*5)/1.12 'Jua',sans-serif} #ink.ok span{background:linear-gradient(#ff8fc0,#f2478d);color:#fff} #ink.ok{animation:ok .5s infinite alternate} @keyframes ok{to{transform:scale(1.09)}} #ink:active{filter:brightness(.92)}
+  #row{position:fixed;left:calc(env(safe-area-inset-left) + var(--u)*3);right:calc(env(safe-area-inset-right) + var(--u)*30);bottom:calc(env(safe-area-inset-bottom) + var(--u)*5);display:flex;align-items:center;justify-content:space-between;padding:calc(var(--u)*1.6) calc(var(--u)*2);border-radius:99px;background:rgba(255,255,255,.75);z-index:3;pointer-events:none} #row img{width:10%;opacity:.3;filter:grayscale(1);transition:transform .3s} #row img.on{opacity:1;filter:none} #row img.now{transform:scale(1.5)}
+  body.wide #row{right:auto;left:calc(env(safe-area-inset-left) + var(--u)*5);bottom:auto;top:58%;transform:translateY(-50%);width:calc(var(--u)*10);flex-direction:column;gap:calc(var(--u)*.7);padding:calc(var(--u)*2) calc(var(--u)*1.4)} body.wide #row img{width:calc(var(--u)*6.8)}
+  #row.off,#ink.off{display:none} #big{top:40%}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas><div id="warn"></div>
+<div id="hud" class="off">
+  <div class="top"><div><div id="score" class="ol">0</div><div class="lab ol" id="bst"></div></div><div id="next"><div class="bx"><img id="nx" alt=""></div><div class="lab ol">다음</div></div></div>
+  <div id="big" class="ol"></div>
+</div>
+<div id="row" class="off"></div><button id="ink" class="off"><span>먹물<br>출렁</span></button>
+<div id="title" class="one"><h1>젤리<span>합치기</span></h1><div id="rec" class="hide"></div></div>
+<div id="menu" class="card">
+  <div class="how">
+    <div><img id="h1" alt=""><b>좌우로 옮기고</b><br>손을 떼면 퐁!</div>
+    <div><img id="h2" alt=""><b>같은 젤리</b>끼리<br>닿으면 커져요</div>
+    <div><img id="h3" alt=""><b>먹물 출렁</b>으로<br>상자를 흔들어요</div>
+  </div>
+  <button class="btn" id="go">젤리 담기!</button><a class="link" href="index.html">다른 게임 고르기</a>
+</div>
+<div id="over" class="card hide">
+  <div id="oT">상자가 넘쳤어요!</div><div id="oS">0</div><div id="oN" class="hide">새 기록!</div>
+  <div class="st"><div><b><img id="oA" alt="" style="height:1.5em;vertical-align:middle"></b>가장 큰 젤리</div><div><b id="oB">0</b>최고 연쇄</div><div><b id="oC">0</b>합친 횟수</div></div>
+  <button class="btn" id="again">한 상자 더!</button><a class="link" href="index.html">다른 게임 고르기</a>
+</div>
+<script>if (location.protocol === 'file:') { document.getElementById('hud').remove(); document.getElementById('menu').innerHTML = '<p style="font-size:calc(var(--u)*5);line-height:1.6;margin:0 0 calc(var(--u)*5)">파일로 바로 열면 게임이 나오지 않아요.<br>아래 버튼으로 열어 주세요.</p><a class="btn" href="http://localhost:8819/jelly.html">게임 열기</a>'; }</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script src="music.js?v=1225"></script>
+<script type="module" src="jelly.js?v=1"></script>
+</body>
+</html>

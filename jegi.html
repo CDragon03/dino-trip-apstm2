@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>제기차기</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<link rel="stylesheet" href="kit.css?v=1">
+<style>
+  html,body{background:#a8dcf0}
+  #life{display:flex;gap:calc(var(--u)*1);justify-content:flex-end} #life img{width:calc(var(--u)*11);height:calc(var(--u)*11);transition:transform .25s,opacity .25s} #life img.x{opacity:.28;transform:scale(.8);filter:grayscale(1)}
+  #cnt{margin-top:calc(var(--u)*1.5);text-align:right;font-size:calc(var(--u)*8);line-height:1;-webkit-text-stroke-width:calc(var(--u)*1.5)} #cnt small{font-size:.6em}
+  #gw{margin-top:calc(var(--u)*2.4)} #gw.full .bar i{animation:g .3s infinite alternate} @keyframes g{to{filter:brightness(1.35) hue-rotate(-14deg)}}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas><div id="warn"></div>
+<div id="hud" class="off">
+  <div class="top"><div><div id="score" class="ol">0</div><div id="gw"><div class="bar"><i id="gauge"></i></div><div class="lab ol" id="gt">신바람</div></div></div><div><div id="life"></div><div id="cnt" class="ol"></div></div></div>
+  <div id="big" class="ol"></div>
+</div>
+<div id="title" class="one"><h1>제기<span>차기</span></h1><div id="rec" class="hide"></div></div>
+<div id="menu" class="card">
+  <div class="how">
+    <div><img id="h1" alt=""><b>고리가 겹칠 때</b> 화면을 톡!</div>
+    <div><img id="h2" alt="">신바람이 차면 <b>하늘까지 슝</b></div>
+    <div><img id="h3" alt=""><b>까치</b>가 제기를<br>가로채요</div>
+  </div>
+  <button class="btn" id="go">차러 가기!</button><a class="link" href="index.html">다른 게임 고르기</a>
+</div>
+<div id="over" class="card hide">
+  <div id="oT">제기가 다 떨어졌어요!</div><div id="oS">0</div><div id="oN" class="hide">새 기록!</div>
+  <div class="st"><div><b id="oA">0</b>찬 횟수</div><div><b id="oB">0</b>연속 딱!</div><div><b id="oC">0</b>가장 높이</div></div>
+  <button class="btn" id="again">한 판 더!</button><a class="link" href="index.html">다른 게임 고르기</a>
+</div>
+<script>if (location.protocol === 'file:') { document.getElementById('hud').remove(); document.getElementById('menu').innerHTML = '<p style="font-size:calc(var(--u)*5);line-height:1.6;margin:0 0 calc(var(--u)*5)">파일로 바로 열면 게임이 나오지 않아요.<br>아래 버튼으로 열어 주세요.</p><a class="btn" href="http://localhost:8819/jegi.html">게임 열기</a>'; }</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script src="music.js?v=1225"></script>
+<script type="module" src="jegi.js?v=1"></script>
+</body>
+</html>

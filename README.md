@@ -103,6 +103,7 @@ Node.js 가 있으면 `실행.cmd` 를 더블클릭합니다(주소 http://127.0
 - Three.js 0.170 (CDN)
 - 대제목 글꼴: 평창평화체 Bold(평창군, 개인·기업 무료, 수정·판매 금지, https://noonnu.cc/font_page/950). 모든 화면의 h1 에 씀
 - 샌드위치 쌓기(sandwich.html, sandwich.js): 배경음 lunch·picnic 은 힉스필드 ElevenLabs Music v2.5, 효과음 audio/sandwich 는 힉스필드 Mirelo SFX 2.0 으로 2026-12-24 에 만듦. 그림은 모두 코드로 그림. 글꼴은 주아(Google Fonts, SIL 오픈 폰트 라이선스)
+- 제기차기(jegi), 손전등과 유령의 집(haunt), 젤리 합치기(jelly): 배경음 jegi·jegi_sky·haunt·haunt_chase·jelly 는 힉스필드 ElevenLabs Music v2.5, 효과음 audio/jegi·audio/haunt·audio/jelly 는 힉스필드 Mirelo SFX 2.0 으로 2026-12-24 에 만듦. 그림과 인물은 코드로 그림(cast.js, DRAGON C 만 models/dino4.glb). 화면 틀은 kit.js·kit.css. 글꼴은 주아, 평창평화체
 - 배경음 12곡(audio/music): 힉스필드에서 ElevenLabs Music v2.5 로 2026-12-23 에 만든 연주곡. music.js 가 단계마다 바꿔 튼다
 - 달려라 루돌프 배경음 4곡(audio/music/santa_*.mp3): 최하용 님이 Suno 로 만든 곡
 - 산타 웃음 2개(audio/hoho.mp3, hoho2.mp3): 위의 Suno 산타 노래에서 잘라 낸 것
