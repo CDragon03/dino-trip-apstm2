@@ -37,7 +37,7 @@ async function ten0() {
 }
 /** 멎은 공장에서 혼자 의자를 만드는 밤 */
 async function ten1() {
-  scene_('e97', 'night', { factory: 7 }); as(P.dad); const d = P.dad, m = P.mom; d.show(4.6, -.9, 90); d.smile = 0; put('pl', 'plank', 6.2, .62, .52, 0); camJump(); const op = await title('뒷면', '두 개', '1997년 12월 24일 밤, 멎은 공장'); amb({ wind: .4 }); mus('back', .55); await op(); await lines('기계는 다 멎었다. 전등 하나만 켰다.\n손이 할 일을 찾는다.');
+  scene_('e97', 'night', { factory: 7 }); as(P.dad); const d = P.dad, m = P.mom; d.show(4.6, -.9, 90); d.smile = 0; put('pl', 'plank', 6.2, .62, .38, 0); camJump(); const op = await title('뒷면', '두 개', '1997년 12월 24일 밤, 멎은 공장'); amb({ wind: .4 }); mus('back', .55); await op(); await lines('기계는 다 멎었다. 전등 하나만 켰다.\n손이 할 일을 찾는다.');
   await rites('의자 두 개', [
     ['나무 고르기', [3.5, 1.3, .8], [3.9, .7], async () => { hero.do('reach', { h: 1.0, both: 1 }); await wait(900); await lines('팔고 남은 참나무. 짧아서 아무도 안 가져간 것이다.\n의자 다리는 짧아도 된다.'); hero.do('idle'); }],
     ['대패질', [6.35, .75, .7], [6.35, .16], async () => { hero.yawTo = 180; hero.do('plane'); await turn({ from: 0, side: 'r', ask: '결을 따라 민다', tick: v => { if (Math.random() < .3) sfx('breath', .1); return v > .94; } }); sfx('wood', .5); await lines('대팻밥이 얇게 말린다. 불빛이 비친다.\n시계 자리가 허전한 왼쪽 손목이 가볍게 움직인다.'); hero.do('idle'); }],

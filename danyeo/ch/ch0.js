@@ -8,7 +8,7 @@ chapter({
     turn: { text: '"돌아야 자."', from: '앉은 채로 발을 옮기던 아버지' },
   },
   things: { note: { n: '어머니의 약 수첩', m: 'note', text: '아버지의 약과 하루를 적은 수첩. 마지막 장에 나에게 남긴 말이 있다.' }, ledger: { n: '어머니의 가계부', m: 'ledger', text: '어머니가 평생 적은 가계부. 날짜 옆에 돈이 있고, 돈 옆에 가끔 사람이 있다.' } },
-  parts: [{ t: '다녀왔습니다', f: open0, words: ['block'] }, { t: '언제부터였을까', f: open2, quiet: 1, load: [...'house yard front front2 autumn spring e06 byeong'.split(' ').map(n => 'w_' + n), ...'oldmom dr'.split(' ').map(n => 'p_' + n), ...'note paint pencil chair_new plank pills clock'.split(' ').map(n => 'i_' + n)], pocket: ['ledger'] },
+  parts: [{ t: '다녀왔습니다', f: open0, words: ['block'] }, { t: '언제부터였을까', f: open2, quiet: 1, load: [...'house yard front front2 autumn spring e06 jinryo'.split(' ').map(n => 'w_' + n), ...'oldmom dr'.split(' ').map(n => 'p_' + n), ...'note sinner pencil chair_new plank pills clock'.split(' ').map(n => 'i_' + n)], pocket: ['ledger'] },
     { t: '돌아야 자', f: open1, words: ['turn'], pocket: ['ledger', 'note'] }],
 });
 async function open0() {
@@ -61,7 +61,7 @@ async function open2() {
   await lines('구 년 전이면, 나는 아무것도 모르던 때다.'); await read0('2016년 4월. 신너 통이 열려 있는데 냄새가 안 난다고 함. 코감기인가.'); await dark(1);
 
   // 하나. 냄새와 글씨
-  scene_('e06', 'spring', { factory: 3 }); const d = P.olddad, m = P.oldmom; as(d); d.smile = .1; d.show(4.7, -1.2, 90); put('can', 'paint', 6.85, .72, .52); put('pl', 'plank', 6.2, .62, .52); put('pc', 'pencil', 5.85, .6, .56, 30); put('ch', 'chair_new', 4.6, -.2, -.25, 20); camJump(); const op = await title('아버지', '냄새', '2016년 봄, 문 닫은 공장'); amb({ birds: .4 }); mus('now', .45); await op();
+  scene_('e06', 'spring', { factory: 3 }); const d = P.olddad, m = P.oldmom; as(d); d.smile = .1; d.show(4.7, -1.2, 90); put('can', 'sinner', 6.85, .72, .35, -8); put('pl', 'plank', 6.2, .62, .38); put('pc', 'pencil', 5.85, .6, .35, 30); put('ch', 'chair_new', 4.6, -.2, -.25, 20); camJump(); const op = await title('아버지', '냄새', '2016년 봄, 문 닫은 공장'); amb({ birds: .4 }); mus('now', .45); await op();
   await lines('공장은 닫았어도 손은 아침마다 여기로 온다.\n의자 다리 하나만 칠하면 된다.'); let a = 0, b = 0;
   acts([
     { id: 'can', n: '신너 통', p: [6.85, .72, .7], to: [6.75, .16], r: 1.0, do: async () => { if (a) return lines('뚜껑을 꼭 닫았다. 두 번 확인했다.'); hero.do('lean', { a: 24 }); await wait(900); await lines('뚜껑이 열려 있다. 얼굴을 가까이 대 본다.', async () => wait(1200), '아무 냄새도 나지 않는다.', '삼십 년을 맡은 냄새다.\n물인가 싶어 손가락을 담갔다. 차갑고, 금방 마른다. 물이 아니다.'); hero.do('idle'); a = 1; } },
@@ -71,7 +71,7 @@ async function open2() {
 
   // 둘. 이름
   await read0('2017년 2월. 오른손 떪. 걸을 때 발을 끎. 큰 병원 감. 해인이한테는 말 안 함.');
-  scene_('byeong', 'hall', { p1: 2.2, p2: 2.2 }); as(d); hero.lock = 1; d.show(.15, -.75, 78); m.show(-.6, -.62, 70); P.dr.show(1.65, -.7, -78); shot([.5, -5.1, 1.55], [.5, -.75, .92], 27); cut(); amb({ tube: .3 }); mus('hall', .35); await dark(0);
+  scene_('jinryo', 'hall', { p1: 2.2, p2: 2.2 }); as(d); hero.lock = 1; const Z = { gz: 0, seat: .385 }; d.show(-.05, -.30, 62, 'sit', Z); m.show(-.78, -.12, 48, 'sit', Z); P.dr.show(1.45, -.20, -78, 'sit', Z); shot([.3, -4.9, 1.6], [.33, .1, .86], 27); cut(); amb({ tube: .3 }); mus('hall', .35); await dark(0);
   await lines('의사: 파킨슨병입니다.', '의사: 몸을 부드럽게 움직이게 하는 물질이 있는데, 그걸 만드는 뇌세포가 조금씩 줄어드는 병이에요.', '의사: 냄새를 못 맡고 글씨가 작아지는 것도, 돌아보면 먼저 온 신호였을 수 있습니다.', '어머니: 신너를 평생 맡아서 그래요? 내가 진작 그만두라고 했어야 했는데.', '의사: 그 때문이라고 말씀드릴 수는 없습니다. 왜 생겼는지는 대개 알지 못해요.', '의사: 누가 잘못해서 생기는 병이 아닙니다.', '어머니는 그 말을 못 들은 사람처럼, 가방 끈만 만졌다.');
   const Q = ['나을 수 있습니까', '망치는 언제까지 쥘 수 있소'], n = await choose(Q, { ask: '의사에게 묻기' }), A = [['아버지: 나을 수 있습니까.', '의사: 낫게 하는 약은 아직 없습니다. 덜 떨리고 덜 굳게 하는 약은 있어요. 시간을 꼭 맞춰 드셔야 합니다.', '어머니가 그 말을 수첩에 적었다. 시간. 꼭.'], ['아버지: 망치는 언제까지 쥘 수 있소.', '의사: 사람마다 달라요. 쓰실 수 있을 때까지 쓰세요. 그게 좋습니다.', '손이 무릎 위에서 떨렸다. 다른 손으로 눌러 덮었다.']];
   await lines(...A[n], ...A[1 - n], '의사: 오래 지나면 기억이 흐려지는 분도 계십니다. 그때는 곁에 계신 분이 더 힘드세요.', '어머니: 그건 내가 하면 되고요.'); await dark(1, 900);
@@ -87,7 +87,7 @@ async function open2() {
     look0('fac', '아는 벽', [4.6, -2.6, .8], [4.4, -3.2], '이 벽은 안다. 내가 칠했다. 손이 안다.', '그런데 이 벽이 왜 여기 와 있나.'),
     look0('maru', '모르는 집', [0, -1.6, .4], [0, -2.5], '불이 꺼진 집이다. 남의 집에 함부로 들어가면 안 된다.\n모자를 벗고 섰다가, 돌아섰다.'),
   ]); await todo('집에 가기', [[() => G.tree, '우리 집 찾기'], [() => G.jang, '우리 집 찾기'], [() => G.fac, '우리 집 찾기'], [() => G.maru, '우리 집 찾기']]); acts([]);
-  busy++; mood('night'); lamps({ maru: 5 }); await wait(1500); m.show(0, -2.0, 0); await m.go(hero.x + (hero.x > 0 ? -1.15 : 1.15), hero.y - .05); m.face_(hero.x, hero.y); hero.face_(m.x, m.y); shot([hero.x + (hero.x > 0 ? -.6 : .6), hero.y - 4.2, 1.5], [hero.x + (hero.x > 0 ? -.55 : .55), hero.y, .8], 27); busy--; await lines('어머니: 여보. 거기서 뭐 해요.', '아버지: 집에 가야 하는데.', async () => wait(1000), '아버지: ……실례지만, 우리 집이 어딘지 아십니까.');
+  busy++; mood('night'); lamps({ maru: 18, an: 7 }); await wait(1500); m.show(0, -2.0, 0); await m.go(hero.x + (hero.x > 0 ? -1.15 : 1.15), hero.y - .05); m.face_(hero.x, hero.y); hero.face_(m.x, m.y); shot([hero.x + (hero.x > 0 ? -.6 : .6), hero.y - 4.2, 1.5], [hero.x + (hero.x > 0 ? -.55 : .55), hero.y, .8], 27); busy--; await lines('어머니: 여보. 거기서 뭐 해요.', '아버지: 집에 가야 하는데.', async () => wait(1000), '아버지: ……실례지만, 우리 집이 어딘지 아십니까.');
   await wait(1700); await lines('어머니가 한참 서 있었다.', '어머니: 알지요.', '어머니: 나도 마침 그리 가는 길이에요. 같이 갑시다.'); await choose(['손 잡기'], { warm: 1 }); sfx('soft', .6); await dark(1, 900);
   d.show(-6.6, -6.1, 90); m.show(-6.1, -5.75, 90); hero.lock = 1; d.speed = m.speed = .62; shot([-4.4, -13.0, 2.0], [-4.4, -5.0, .8], 31); cut(); await dark(0, 900); busy++; m.go(-2.3, -5.75); await d.go(-2.8, -6.1); busy--; await lines('대문까지 갔다가, 감나무를 지나, 마당을 한 바퀴 돌았다.\n그리고 아까 그 집 앞에 섰다.', '어머니: 다 왔네.', '아버지: ……여기요?', '어머니: 불 켜 놨잖아요. 들어가요. 밥 식어.', '아버지: 좋은 집이네.', '어머니: 그럼요. 당신이 고친 집인데.'); await photo('집에 가는 길'); d.speed = m.speed = 1.5; await dark(1, 1500);
 

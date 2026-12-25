@@ -18,7 +18,7 @@ chapter({
   ],
 });
 async function one0() {
-  scene_('e25', 'snow', {}, 'snow'); as(P.me); P.me.show(-9.3, -5.25, 90); put('clock', 'clock', 1.95, 1.46, 1.7); put('radio', 'radio', -7.2, .92, .41); put('mob', 'mobile', 5.5, 1.5, 1.55); camJump(); ambFn = A25;
+  scene_('e25', 'snow', {}, 'snow'); as(P.me); P.me.show(-9.3, -5.25, 90); put('clock', 'clock', 1.95, 1.46, 1.7); put('radio', 'radio', -7.2, .92, .324); put('mob', 'mobile', 5.5, 1.5, 1.55); camJump(); ambFn = A25;
   const op = await title('1장', '빛과 손', '2025년 겨울, 옛집'); mus('alone', .55); await op();
   const smell = () => region(hero.x, hero.y) == 'maru';
   acts([

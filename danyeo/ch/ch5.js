@@ -2,7 +2,7 @@
 const Y06 = '2006년 봄';
 chapter({
   no: '5장', t: '나중에', sub: '2006년 봄',
-  load: ['w_jachwi', 'w_house', 'w_yard', 'w_front', 'w_front2', 'w_spring', 'w_e06', 'w_gyeot', 'p_me27', 'p_oldmom', 'p_mom', 'p_dad', 'p_me', 'p_olddad', ...'banchan box1 phone06 homephone clock calendar ledger ledger_open radio pencil dosi1'.split(' ').map(n => 'i_' + n)],
+  load: ['w_jachwi', 'w_house', 'w_yard', 'w_front', 'w_front2', 'w_spring', 'w_e06', 'w_gyeot', 'p_me27', 'p_oldmom', 'p_mom', 'p_dad', 'p_me', 'p_olddad', ...'banchan box1 tel06 phone06 homephone homephone_off handset clock calendar ledger ledger_open radio pencil dosi1'.split(' ').map(n => 'i_' + n)],
   words: { tong: { text: '"반찬통 좀 가져와."', from: '어머니가 전화마다 하던 말' } },
   clues: {
     box: { n: '돌려주지 않은 반찬통', m: 'banchan', year: Y06, where: '자취방 냉장고 위', text: '씻어서 쌓아 둔 빈 통. 갖다드린다고 한 지 반년이 지났다.', hot: [{ id: 'bx1', at: [0, 0, .20], n: [0, 0, 1], t: '뚜껑에 종이 자국. "해인. 콩자반. 빨리 먹을 것."' }] },
@@ -18,7 +18,7 @@ chapter({
   ],
 });
 async function five0() {
-  scene_('jachwi', 'night', { p1: 2.8, p2: 1.8 }); as(P.me27); P.me27.show(-.95, .55, 180); put('b1', 'box1', .24, 1.24, .82); put('b2', 'box1', .24, 1.24, .97, 20); put('b3', 'box1', .46, 1.22, .82, -10); put('ph', 'phone06', -.2, .3, .01, 25); camJump(); C.zoom = .92; tmp.push(() => C.zoom = 1);
+  scene_('jachwi', 'night', { p1: 1.5, p2: 2.2 }); as(P.me27); P.me27.show(-.95, .55, 180); put('b1', 'box1', .24, 1.24, .82); put('b2', 'box1', .24, 1.24, .90, 20); put('b3', 'box1', .46, 1.22, .82, -10); put('ph', 'phone06', -.2, .3, .01, 25); camJump(); C.zoom = .92; tmp.push(() => C.zoom = 1);
   M().took = 0; const op = await title('5장', '나중에', '2006년 봄, 스물일곱의 자취방'); amb({ city: .6 }); mus('busy', .7); await op(); await lines('마감이 내일이다. 어제도 내일이었다.'); let fix = 0;
   acts([
     { id: 'pc', n: '화면', p: [-.95, 1.2, .85], to: [-.95, .72], when: () => fix < 3, do: async () => { hero.do('reach', { h: .82, both: 1 }); for (let i = 0; i < 4; i++) { sfx('click', .35); await wait(320); } await lines(['고친 것을 다시 고친다. 이름이 "최종_진짜최종"인 파일이 여섯 개다.', '선 하나를 왼쪽으로 옮겼다가, 도로 오른쪽으로 옮겼다.', '눈을 감았다 떴는데 한 시간이 지났다.'][fix]); fix++; } },
@@ -39,7 +39,7 @@ async function five0() {
   await call(2, () => lines('어머니: 별일 없지?', '해인: 없어. 왜?', '어머니: 없으면 됐지. 끊어, 끊어.')); mood('dawn'); goal('전화기 보기', '바닥에 두었다'); await did(() => has('miss')); goal(''); await lines('왜 하필 아홉 시였을까. 왜 늘 통이었을까.'); await join('tong'); await dark(1);
 }
 async function five1() {
-  scene_('e06', 'night', { maru: 8, an: 2 }); const m = P.oldmom; as(m); m.show(-.1, .78, 180, 'cook'); put('clock', 'clock', 1.95, 1.46, 1.7); put('tel', 'homephone', -2.15, .92, .72, -60); put('t1', 'banchan', -.95, -.02, .302); put('t2', 'banchan', -.55, .06, .302, 20); put('pc', 'pencil', -.75, -.22, .305, 40); camJump();
+  scene_('e06', 'night', { maru: 8, an: 2 }); const m = P.oldmom; as(m); m.show(-.1, .78, 180, 'cook'); put('clock', 'clock', 1.95, 1.46, 1.7); put('tel', 'homephone', -2.15, .92, .54, -60); put('t1', 'banchan', -.95, -.02, .302); put('t2', 'banchan', -.55, .06, .302, 20); put('pc', 'pencil', -.75, -.22, .305, 40); camJump();
   const op = await title('뒷면', '저녁 아홉 시', '2006년 봄, 옛집 마루'); amb({ fridge: .5, clock: .5, far: .1 }); mus('back', .6); await op(); await lines('설거지를 끝내고 손을 닦는다. 여덟 시 반.\n아홉 시가 되려면 아직 할 일이 있다.'); const L_ = [], N = ['멸치', '무말랭이', '콩자반'];
   acts([
     { id: 'shelf', n: '선반', p: [-.14, 1.4, 1.4], to: [-.14, .8], do: async () => { hero.do('reach', { h: 1.25 }); await wait(700); await lines('빈 반찬통이 선반에도 있다. 바닥에도, 싱크대 밑에도 있다.\n세어 보면 스무 개도 넘는다.'); if (!has('twenty')) clue('twenty'); } },

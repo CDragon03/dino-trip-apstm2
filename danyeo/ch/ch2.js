@@ -1,7 +1,7 @@
 // 2장 '벽 너머'
 chapter({
   no: '2장', t: '벽 너머', sub: '1986년 가을',
-  load: ['w_house', 'w_front', 'w_front2', 'w_yard', 'w_autumn', 'w_e86', 'w_e25', 'w_gyeot', 'p_kid', 'p_bro', 'p_me', 'p_mom', 'p_dad', 'p_olddad', ...'radio clock battery ledger ledger_open lunch bundle cloth block pencil stool sawdust calendar spoons phone86 memo photo gam egg pan fried chair basin blanket cover fopen drawer sp0 sp1 sp2 dosi1 dosi2 table_food blade plank rubbing'.split(' ').map(n => 'i_' + n)],
+  load: ['w_house', 'w_front', 'w_front2', 'w_yard', 'w_autumn', 'w_e86', 'w_e25', 'w_gyeot', 'p_kid', 'p_bro', 'p_me', 'p_mom', 'p_dad', 'p_olddad', ...'radio clock battery ledger ledger_open lunch bundle cloth block pencil stool sawdust calendar spoons phone86 phone86_off handset86 memo photo gam egg pan fried chair basin blanket cover fopen drawer sp0 sp1 sp2 dosi1 dosi2 table_food blade plank rubbing'.split(' ').map(n => 'i_' + n)],
   words: { mot: { text: '"내가 못살아! 아주 그냥!"', from: '벽 너머에서 넘어온 어머니의 말' } },
   clues: {
   rubbing: { n: '키 눈금', m: 'rubbing', year: Y25, room: '마루', where: '마루 문기둥', text: '문기둥에 새긴 눈금은 떼어 올 수 없어서 종이를 대고 연필로 문질렀다.', hot: [{ id: 'r1', at: [0, .12, .005], n: [0, 0, 1], t: '맨 위 눈금. 내 키는 여기서 멈췄다. 그 뒤로는 아무도 나를 여기 세우지 않았다.' }, { id: 'r2', at: [0, -.12, .005], n: [0, 0, 1], t: '아래쪽 눈금. 일곱 살, 1986년. 지금 내 가슴께에 온다.' }] },
@@ -56,7 +56,7 @@ chapter({
 // ================================================================ 2025 겨울, 빈집
 async function two0() {
   scene_('e25', 'snow', {}, 'snow'); lamps({}); paper(0); U.all.value = 1;
-  as(P.me); P.me.show(-9.2, -5.25, 90); give('ledger', 1); put('clock', 'clock', 1.95, 1.46, 1.7); put('radio', 'radio', -7.2, .92, .41, 0); put('stool', 'stool', 4.6, .2, -.25, 15); put('photo', 'photo', -4.62, -.1, .002, 20);
+  as(P.me); P.me.show(-9.2, -5.25, 90); give('ledger', 1); put('clock', 'clock', 1.95, 1.46, 1.7); put('radio', 'radio', -7.2, .92, .324, 0); put('stool', 'stool', 4.6, .2, -.25, 15); put('photo', 'photo', -4.62, -.1, .002, 20);
   camJump(); ambFn = A25; mus('alone', .55);
   const open = await card('2장', '벽 너머', '2025년 겨울, 옛집'); await dark(0, 10);
   acts([
@@ -277,7 +277,7 @@ async function two4() {
 }
 // ================================================================ 2025, 가계부
 async function two5() {
-  cast('kid', 'bro', 'mom', 'dad', 'me'); clearStage(); setEra('e25'); mood('snow', 1); lamps({}); paper(0); U.all.value = 1; as(P.me); give('ledger', 1); P.me.show(-7.8, .55, 118); put('radio', 'radio', -7.2, .92, .41); put('clock', 'clock', 1.95, 1.46, 1.7); if (!has('stool')) put('stool', 'stool', 4.6, .2, -.25, 15); if (!has('photo')) put('photo', 'photo', -4.62, -.1, .002, 20);
+  cast('kid', 'bro', 'mom', 'dad', 'me'); clearStage(); setEra('e25'); mood('snow', 1); lamps({}); paper(0); U.all.value = 1; as(P.me); give('ledger', 1); P.me.show(-7.8, .55, 118); put('radio', 'radio', -7.2, .92, .324); put('clock', 'clock', 1.95, 1.46, 1.7); if (!has('stool')) put('stool', 'stool', 4.6, .2, -.25, 15); if (!has('photo')) put('photo', 'photo', -4.62, -.1, .002, 20);
   camJump(); ambFn = A25; mus('alone', .5); await dark(0); await lines('해인: ……누가 껐지.', '사십 년 만에 처음으로 궁금했다.'); F().w = 1; const seen = {};
   const PG = { '10월 3일': '10월 3일. 쌀. 연탄 스무 장. 해인이 이 빠짐. 지붕에 던짐. 한 번에 안 올라가서 애 아버지가 세 번 던짐.', '10월 14일': '10월 14일. 보일러 고침. 해인이 바지. 두 치 큰 걸로 삼. 금방 또 클 거라서.', '10월 15일': '10월 15일. 애 아버지 품삯 또 밀림. 말하면 싸움 되고 안 하면 속 터짐.\n도시락에 계란 두 개.', '10월 28일': '10월 28일. 품삯 들어옴. 반만. 외상 갚고 고기 반 근. 애들 잘 먹음. 애 아버지 말없이 국만 드심.' };
   acts([

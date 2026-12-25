@@ -6,7 +6,7 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 THREE.Object3D.DEFAULT_UP.set(0, 0, 1);
 
 // ---------- 재질 ----------
-const U = { all: { value: 1 }, blobs: { value: Array.from({ length: 24 }, () => new THREE.Vector4(0, 0, 0, 0)) }, glow: { value: new THREE.Color(1, 1, 1) }, paper: { value: new THREE.Color('#f6efe0') }, tint: { value: new THREE.Color(1, 1, 1) } };
+const U = { all: { value: 1 }, blobs: { value: Array.from({ length: 24 }, () => new THREE.Vector4(0, 0, 0, 0)) }, glow: { value: new THREE.Color(1, 1, 1) }, pane: { value: new THREE.Color(1, 1, 1) }, paper: { value: new THREE.Color('#f6efe0') }, tint: { value: new THREE.Color(1, 1, 1) } };
 const ramp = a => { const t = new THREE.DataTexture(new Uint8Array(a.flatMap(v => [v, v, v, 255])), a.length, 1); t.needsUpdate = true; return t; };
 const RAMP = ramp([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 40, 150, 150, 150, 150, 150, 150, 220, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255]);
 const SOFT = ramp(Array.from({ length: 64 }, (_, i) => { const t = clamp((i / 63 - .34) / .4, 0, 1); return 60 + 195 * t * t * (3 - 2 * t); }));
@@ -25,7 +25,7 @@ function mat(kind, own, cut, key = '') {
   const m = kind == 'ink' ? new THREE.MeshBasicMaterial({ color: '#4a3428' }) : kind == 'glow' ? new THREE.MeshBasicMaterial({ vertexColors: true })
     : new THREE.MeshToonMaterial({ vertexColors: kind != 'plaid', gradientMap: kind == 'face' ? SOFT : RAMP, map: kind == 'plaid' ? PLAID : null });
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { uAll: own ? { value: 1 } : U.all, uB: U.blobs, uGlow: own ? { value: new THREE.Color('#fff6e2') } : U.glow, uPaper: U.paper, uCut: cut || { value: 0 } });
+    Object.assign(s.uniforms, { uAll: own ? { value: 1 } : U.all, uB: U.blobs, uGlow: own ? { value: new THREE.Color('#fff6e2') } : key.startsWith('front') ? U.pane : U.glow, uPaper: U.paper, uCut: cut || { value: 0 } });
     s.vertexShader = 'varying vec3 vW;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;');
     s.fragmentShader = `varying vec3 vW;uniform float uAll,uCut;uniform vec4 uB[24];uniform vec3 uGlow,uPaper;
 float h3(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
@@ -57,7 +57,7 @@ function geos(name) {
     at('position', P, 3); at('normal', new Int8Array(R.b, p.n, n * 3), 3, true); at('color', C, 3, true);
     g.setIndex(new THREE.BufferAttribute(new Uint32Array(R.b, p.t, p.nt), 1));
     if (p.uv !== undefined) at('uv', new Float32Array(R.b, p.uv, n * 2), 2);
-    if (p.bi !== undefined) { at('skinIndex', new Uint8Array(R.b, p.bi, n * 4), 4); at('skinWeight', new Uint8Array(R.b, p.bw, n * 4), 4, true); }
+    if (p.bi !== undefined) { at('skinIndex', new Uint8Array(R.b, p.bi, n * 4), 4); const W = new Uint8Array(R.b, p.bw, n * 4); for (let i = 0; i < n * 4; i += 4) W[i] += 255 - W[i] - W[i + 1] - W[i + 2] - W[i + 3]; at('skinWeight', W, 4, true); }   // 반올림으로 합이 1을 벗어나면 선이 살을 뚫고 나옴
     if (p.shut || p.smile) {
       g.morphTargetsRelative = true;
       g.morphAttributes.position = ['shut', 'smile'].map(k => { const a = new Float32Array(n * 3); if (p[k]) { const [m, i, d] = p[k], I = new Uint32Array(R.b, i, m), D = new Float32Array(R.b, d, m * 3); for (let j = 0; j < m; j++) a.set(D.subarray(j * 3, j * 3 + 3), I[j] * 3); } return new THREE.BufferAttribute(a, 3); });
@@ -90,7 +90,7 @@ sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0
 Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 34 });
 scene.add(sun, sun.target, ambient);
 const LAMPS = { maru: [-.6, -1.0, 2.6], an: [-4.5, .1, 1.7], ai: [-7.75, .1, 1.7], factory: [5.9, -.5, 2.1], gyeot: [1.7, 41.1, 1.1] };
-const LPOS = structuredClone(LAMPS);
+const LPOS = structuredClone(LAMPS), PANE = new THREE.Color('#ffd89a');
 for (const k in LAMPS) { const l = new THREE.PointLight('#ffdcb6', 0, 9, 1.6); l.position.set(...LAMPS[k]); scene.add(l); LAMPS[k] = l; }
 const MOOD = {
   snow: { sun: '#eef2ff', si: 1.7, am: '#c9d0e4', ai: 2.1, sky: '#dfe5ec', glow: '#ffffff', dir: [3, -5, 5] },
@@ -176,8 +176,24 @@ class Who {
     const E = n.clone().multiplyScalar(a * ca).addScaledVector(pole, a * Math.sqrt(1 - ca * ca)), e2 = D.sub(E);
     this.W[u].setFromUnitVectors(d1.normalize(), E.normalize()); this.W[f].setFromUnitVectors(d2.normalize(), e2.normalize()); this.W[h].copy(this.W[f]); this.W['fing.' + s].copy(this.W[f]);
   }
+  /** 전화할 때와 문자를 볼 때 손에 들리는 것. 인물마다 그때의 전화기 */
+  tel_(act) {
+    if (this.telAct == act) return;
+    this.telAct = act; this.tel?.removeFromParent(); this.tel = null;
+    for (const o of Object.values(PROPS)) if (/^i_(phone06|smart)$/.test(o.name)) o.visible = !act;   // 바닥에 놓인 것을 집어 든 것이니
+    this.off?.removeFromParent(); this.off = null;
+    const n = 'i_' + ({ dad: 'handset86', oldmom: 'handset', me27: 'tel06' }[this.id] || 'smart');
+    for (const o of Object.values(PROPS)) if (/^i_(homephone|phone86)$/.test(o.name)) {   // 수화기를 들면 본체에는 받침만 남음
+      const up = act && /^i_handset/.test(n) && RAW[n] && RAW[o.name + '_off']; o.visible = !up; if (up) { const q = this.off = model(o.name + '_off'); q.position.copy(o.position); q.quaternion.copy(o.quaternion); scene.add(q); }
+    }
+    if (!act || !RAW[n]) return;
+    const o = this.tel = model(n, true);
+    if (act == 'phone') { o.quaternion.setFromEuler(E_.set(rad(-14), 0, 0, 'ZYX')).multiply(qB.setFromEuler(E_.set(rad(90), 0, rad(-90), 'ZYX'))); o.position.set(.202, -.040, .055); this.B.head.add(o); }
+    else { o.rotation.set(rad(42), 0, rad(180), 'ZYX'); o.position.set(-.01, -.40, .93); this.root.add(o); }
+  }
   tick(dt) {
     if (!this.on) return;
+    this.tel_(!this.moving && /^(phone|read)$/.test(this.act) ? this.act : '');
     this.t += dt;
     this.follow(dt);
     const A = ACTS[this.moving ? 'walk' : this.act] || ACTS.idle, o = A(this, this.t, this.moving ? {} : this.opt) || {};
@@ -233,7 +249,8 @@ const ACTS = {
   sleep(w, t, o) { const b = Math.sin(t * 1.1); return { z: groundZ(w.x, w.y) + .11, tilt: -90, shut: o.open ? undefined : 1, t: { 'uparm.L': [b, 9, 0], 'uparm.R': [b, -9, 0], head: [o.open ? 0 : 4, 0, o.turn || 0], spine: [b * .8, 0, 0] } }; },
   cook(w, t) { const s = Math.sin(t * 4.2); return { t: { spine: [7, 0, s * 1.5], neck: [6, 0, 0], head: [9, 0, Math.sin(t * .5) * 4] }, hands: { R: [-.11 + s * .05, -.34, .83 + Math.abs(s) * .02], L: [.13, -.33, .82] } }; },
   plane(w, t) { const s = Math.sin(t * 2.6); return { t: { spine: [17 + s * 6, 0, 0], chest: [5, 0, s * 4], neck: [4, 0, 0], head: [6, 0, 0], 'thigh.L': [-14 - s * 5, 0, 0], 'shin.L': [14, 0, 0], 'thigh.R': [10, 0, 0] }, hands: { R: [-.08, -.36 - s * .10, .72], L: [.09, -.40 - s * .10, .74] } }; },
-  phone(w, t) { return { t: { spine: [6, 0, 0], neck: [10, 0, 0], head: [10, 8, Math.sin(t * .8) * 3] }, hands: { L: [.17, -.17, 1.27], R: [-.12, -.22, .82] } }; },
+  phone(w, t) { return { t: { spine: [4, 0, 0], neck: [4, 0, 0], head: [6, -6, Math.sin(t * .8) * 3] }, hands: { L: [.275, -.10, 1.15], R: [-.24, -.10, .62] } }; },
+  read(w, t) { return { t: { spine: [6, 0, 0], neck: [12, 0, 0], head: [14, 0, Math.sin(t * .6) * 2] }, hands: { R: [-.06, -.30, .86], L: [.06, -.29, .85] } }; },
   listen(w, t) { return { t: { spine: [2, -6, 0], head: [0, -12, 0] }, hands: { R: [-.16, -.26, 1.18], L: [.12, -.24, 1.12] } }; },
   wash(w, t) { const s = Math.sin(t * 10); return { lift: -.16, t: { 'thigh.L': [-70, 0, 8], 'thigh.R': [-70, 0, -8], 'shin.L': [82, 0, 0], 'shin.R': [82, 0, 0], 'foot.L': [-10, 0, 0], 'foot.R': [-10, 0, 0], spine: [28, 0, 0], head: [4, 0, 0] }, hands: { R: [-.03, -.46, .52 + s * .02], L: [.03, -.46 + s * .02, .52] } }; },
   cover(w, t) { return { lift: -.2, t: { 'thigh.L': [-88, 0, 10], 'thigh.R': [-88, 0, -10], 'shin.L': [100, 0, 0], 'shin.R': [100, 0, 0], spine: [30, 0, 0], head: [6, 0, 0] }, hands: { R: [-.14, -.46, .46], L: [.14, -.46, .46] } }; },
@@ -276,9 +293,10 @@ const PLACE = {
   gyeot: { sets: ['gyeot'], y: 40 },
   final: { sets: ['final'], box: [-1.6, 1.75, -1.3, -.12], b: [], cam: [6.4, 21, -.3, .5, .2], p1: [1.2, -.6, 2.0] },
   gyomun: { sets: ['gyomun'], box: [-10.6, 10.6, -3.1, 1.2], b: [[6.3, 8.5, -3.2, -2.05]], cam: [8.4, 19, -8, 8, .3], out: 1, hard: 1 },
-  jachwi: { sets: ['jachwi'], box: [-2.3, 2.3, -1.4, 1.5], b: [[-1.55, -.35, .9, 1.5], [-1.85, -1.58, .95, 1.5], [.06, .64, .92, 1.5], [1.15, 2.2, -.6, 1.15], [-2.3, -1.8, .05, .55]], cam: [6.0, 23, -.8, .8, .3], p1: [-1.2, .5, 1.5], p2: [1, -.3, 2.2] },
+  jachwi: { sets: ['jachwi'], box: [-2.3, 2.3, -1.4, 1.5], b: [[-1.55, -.35, .9, 1.5], [-1.85, -1.58, .95, 1.5], [.06, .64, .92, 1.5], [1.15, 2.2, -.6, 1.15], [-2.3, -1.8, .05, .55]], cam: [6.0, 23, -.8, .8, .3], p1: [-1.5, .8, 1.3], p2: [1, -.3, 2.2] },
   san: { sets: ['san'], box: [-10, 10, -1.3, .8], b: [], cam: [7.6, 18, -8.5, 8.5, .5], out: 1 },
   byeong: { sets: ['byeong'], box: [-5.4, 5.4, -1.7, 1.5], b: [[-1.54, -1.36, -.14, 1.7], [-4.14, -3.06, -.6, 1.45], [-2.87, -2.33, .8, 1.3], [-4.75, -4.3, .95, 1.35], [-2.6, -2.1, -.15, .35], [.18, 2.95, .68, 1.4], [4.42, 5.1, -.05, 1.25], [-5.1, -4.15, -.85, -.65]], cam: [6.2, 22, -3.6, 3.8, .2], p1: [-3.6, .2, 2.0], p2: [1.6, .2, 2.1], hard: 1 },
+  jinryo: { sets: ['jinryo'], box: [-2.5, 2.5, -1.5, 1.4], b: [], cam: [6.0, 23, -.8, .8, .2], p1: [-.6, -.4, 2.0], p2: [1.2, -.4, 2.0], hard: 1 },
   sangdam: { sets: ['sangdam'], box: [-2.7, 2.7, -1.5, 1.5], b: [[-.99, .99, .02, .82], [-.68, -.22, -.55, -.05], [.22, .68, -.55, -.05], [-2.75, -1.18, 1.1, 1.6], [2.1, 2.7, .82, 1.4]], cam: [6.0, 23, -.9, .9, .2], p1: [0, 0, 2.0], hard: 1 },
   minwon: { sets: ['minwon'], box: [-3.4, 3.4, -1.6, 1.5], b: [[-1.28, 3.1, .30, 1.0], [-.35, .15, -.27, .25], [1.7, 2.2, -.27, .25], [-3.25, -1.85, .62, 1.3], [-1.65, -1.25, 1.15, 1.5], [-3.2, -1.7, -1.2, -.7], [3.08, 3.5, 1.0, 1.5]], cam: [6.2, 22, -1.6, 1.4, .2], p1: [-1.6, 0, 2.1], p2: [1.6, 0, 2.1], hard: 1 },
   binso: { sets: ['binso'], box: [-4.1, 4.5, -1.65, 1.5], b: [[-3.7, -.52, .64, 1.7], [-.82, .1, .68, 1.2], [-4.2, -3.45, 1.0, 1.5], [.1, .3, .5, 1.7], [.8, 2.1, .4, 1.1], [2.7, 4.0, .4, 1.1], [1.75, 3.05, -.9, -.2], [4.12, 4.6, -.2, 1.3]], cam: [6.4, 23, -2.4, 2.8, .2], p1: [-2.1, -.2, 2.1], p2: [2.4, -.2, 2.1] },
@@ -358,7 +376,7 @@ function tickWeather(dt) {
     if (q.z < -.25) { q.z += 6; q.x = rnd(-9, 9); q.y = rnd(-7, 9); }
     const x = cx + ((q.x - cx + 900) % 18) - 9, y = cy + ((q.y - cy + 1608) % 16) - 7, out = home && k != 'dust' && y > -2.75 && y < 2 && x > -9.6 && x < 9.4;
     if (k == 'rain') wO.rotation.set(0, .04, 0); else if (k == 'dust' || k == 'snow' || k == 'sleet') wO.quaternion.copy(cam.quaternion); else wO.rotation.set(q.a, q.a * .7, q.a * .3);
-    wO.position.set(x, y, k == 'dust' ? q.z % 2.2 : q.z); wO.scale.setScalar(out ? 0 : 1); wO.updateMatrix(); WX.m.setMatrixAt(i, wO.matrix);
+    wO.position.set(x, y, k == 'dust' ? q.z % 2.2 : q.z); wO.scale.setScalar(out || k == 'rain' && Math.hypot(x - cam.position.x, y - cam.position.y) < 2.2 ? 0 : 1); wO.updateMatrix(); WX.m.setMatrixAt(i, wO.matrix);
   });
   WX.m.instanceMatrix.needsUpdate = true;
 }
@@ -398,7 +416,7 @@ function step(dt) {
   for (const k of ['sun', 'am', 'sky', 'glow']) a[k].lerp(b[k], e);
   a.si = lerp(a.si, b.si, e); a.ai = lerp(a.ai, b.ai, e); a.dir.lerp(b.dir, e);
   const pz = 1 - U.all.value;
-  sun.color.copy(a.sun); sun.intensity = a.si; ambient.color.copy(a.am); ambient.intensity = a.ai; U.glow.value.copy(a.glow);
+  sun.color.copy(a.sun); sun.intensity = a.si; ambient.color.copy(a.am); ambient.intensity = a.ai; U.glow.value.copy(a.glow); U.pane.value.copy(a.glow).lerp(PANE, (1 - a.glow.r) * Math.min(1, LAMPS.maru.intensity / 14));   // 밤에 마루 불을 켜면 창살문이 따뜻하게 비침
   scene.background.copy(a.sky).lerp(U.paper.value, pz * .85); scene.fog.color.copy(scene.background);
   for (const k in LAMPS) { const l = LAMPS[k]; l.intensity = lerp(l.intensity, lampTo[k] || 0, 1 - Math.exp(-dt * 4)); }
   tickWeather(dt);
