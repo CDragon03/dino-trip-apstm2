@@ -22,7 +22,7 @@ const LETTER = [
 const OPEN_ALL = true;      // 살펴보기용: 모든 장면을 바로 고름. 팔 때는 false
 async function start(i, fresh) { if (fresh) { S = NEW(); playTime = 0; } await play(i); }
 function titleScreen() {
-  const old = read(KEY); if (old && !old.v) for (const k of ['part', 'top']) if (old[k] > 38) old[k]++;   // 7장에 장면이 하나 늘기 전의 저장
+  const old = read(KEY); if (old && (old.v || 1) < 3) { for (const k of ['part', 'top']) { let n = old[k]; if (!old.v && n > 38) n++; old[k] = n + (n > 0) + (n > 41) + (n > 45) + 3 * (n > 50); } old.v = 3; }   // 장면이 늘기 전의 저장(7장 하나, 그다음 여는 장, 8장, 9장)
   if (old?.clues) { S = { ...NEW(), ...old }; playTime = S.time || 0; } const L_ = FLOW(), m = $('#title .m'); m.replaceChildren();
   const mk = (t, f, c = '') => { const b = el('button', 'btn ' + c, t); b.onclick = f; m.append(b); return b }, on = old && !old.done && old.part !== undefined;
   if (on) mk(`이어서 하기: ${L_[S.part].c.no} ${L_[S.part].t}`, () => start(S.part), 'main');

@@ -18,10 +18,12 @@ chapter({
   parts: [
     { t: '마흔아홉째 날', f: eight0 },
     { t: '냉장고와 통장', f: eight1, words: ['js'], gain: ['bank', 'names', 'blank'], lit: ['js'] },
+    { t: '얼려 둔 국', f: eight6, quiet: 1, load: ['i_soup', 'i_bowl'] },
     { t: '남길 것, 보낼 것', f: eight2 },
     { t: '눈 쌓인 의자', f: eight3, gain: ['chairx'], pocket: ['tongjs'] },
     { t: '다녀오겠습니다', f: eight4, quiet: 1 },
     { t: '아버지 곁', f: eight5, quiet: 1 },
+    { t: '뒷면, 별일 없는 날', f: eight7, quiet: 1, load: ['w_e06', 'w_autumn', 'p_oldmom', ...'gam basin homephone pencil block'.split(' ').map(n => 'i_' + n)] },
   ],
 });
 /** 모신 곳을 나중에 찾아뵐 때. set: 그곳에 놓을 것, see: 둘러볼 것, end: 인사 */
@@ -102,4 +104,37 @@ async function eight4() {
 }
 async function eight5() {
   await beside('now'); put('c1', 'chair_new', .75, 40.95, 0, -10); put('c2', 'chairx', 1.32, 40.7, 0, -26, .98); await lines('옛집에서 가져온 의자를 거실 한쪽에 놓았다.\n아버지는 의자를 한참 보셨다.'); P.olddad.look = { x: 1.0, y: 40.6, h: .6 }; await wait(1600); await lines('아버지: ……문은.', '해인: 잠갔어요.', '아버지: 불은.', '해인: 껐어요. 다 껐어요.', '아버지: ……그래. 욕봤다.'); lookAtMe(); await handOn(); await lines('밤마다 공장을 한 바퀴 돌던 사람에게\n마지막 한 바퀴를 보고한 셈이었다.'); await photo('마지막 한 바퀴'); await dark(1, 1800);
+}
+
+/** 냉동실에서 나온 마지막 국 */
+async function eight6() {
+  empty8(); const h = P.hj; P.me.show(.75, .3, 180); h.show(-.2, -.85, 40); camJump(); amb({ fridge: .5, wind: .2 }); mus('alone', .4); await dark(0);
+  await lines('해준: 형. 냉동실은 봤어?', '거기는 아직 열어 보지 않았다.'); let f = 0; acts([{ id: 'fz', n: '냉동실', p: [1.08, 1.0, 1.3], to: [1.08, .72], do: async () => { sfx('open'); hero.do('reach', { h: 1.2 }); await wait(900); f = 1; } }]); goal('점심때', '냉동실 열어 보기'); await did(() => f); goal(''); acts([]);
+  await lines('성에 낀 통이 하나. 뚜껑에 종이가 붙어 있다.'); sfx('soft'); await inspect({ n: '얼린 통', m: 'banchan', text: '어머니 글씨.\n"해인. 미역국. 생일에."' }, { close: '두 손으로 들기' }); hero.do('idle');
+  await lines('해준: 형 생일 삼월이잖아.', '해인: ……응.', '가을에 끓여서, 봄에 먹으라고 얼려 두신 것이었다.\n그때 바쁠까 봐. 못 올까 봐.'); const T = ['도로 넣어 두기', '데우기'];
+  for (; ;) { const i = await choose(T, { warm: 1 }); if (T[i] == '데우기') break; T.shift(); sfx('open', .5); await lines('도로 넣고 문을 닫았다. 문에 손을 대고 서 있었다.', '냉장고는 오늘 저녁에 끈다.\n먹으면 없어지고, 먹지 않아도 없어진다.'); }
+  await dark(1, 700); const TOP = .275; put('bx', 'suitcase', -.4, -.55, 0).scale.set(1.6, 1.2, .8); put('s1', 'soup', -.62, -.6, TOP, 0, 1.1); put('s2', 'soup', -.18, -.6, TOP, 0, 1.1); P.me.show(-.86, .02, 14, 'floor', {}); h.show(.08, .02, -14, 'floor', {}); hero.lock = 1; shot([-.4, -4.3, 1.45], [-.4, -.1, .45], 26); cut(); amb({ fridge: .35 }); mus(null, 0, 2); await dark(0, 1200);
+  await lines('상도 나갔다. 상자를 엎어 놓고 둘이 앉았다.\n김이 올라왔다.', '이 집에서 어머니가 해 준 밥을 먹는 것은, 이것이 마지막이다.'); const B = [
+    ['해준: ……뜨겁다.', '해인: 불어서 먹어.', '어머니가 하던 말이 내 입에서 나왔다.'],
+    ['맛이 이상했다. 한 숟갈 더 먹고서야 알았다.', '싱겁다.', '해인: 엄마 국이 원래 이렇게 싱거웠나?', '해준: 아니. 형이 맨날 짜다고 했잖아.'],
+    ['짜다고 한 것은 나였다. 올 때마다 그랬다.\n어머니는 그때마다 "그럼 덜 먹어" 하셨다.', '그래 놓고, 소금을 줄이고 계셨다.'],
+    ['해준이 고개를 숙이고 국만 떴다.\n어깨가 조금씩 흔들렸다.', '해준: 맛있네.', '해인: 응.', '해준: 맛있다, 형.']];
+  for (const t of B) { await choose(['한 숟갈'], { warm: 1 }); hero.do('floor', { eat: 1 }); h.do('floor', { eat: 1 }); await wait(2300); hero.do('floor', {}); h.do('floor', {}); await lines(...t); }
+  await lines('바닥이 보인다. 한 숟갈이 남았다.'); const U = ['남겨 두기', '마지막 한 숟갈']; for (; ;) { const i = await choose(U, { warm: 1 }); if (U[i] == '마지막 한 숟갈') break; U.shift(); await wait(2600); await lines('숟가락을 내려놓고 기다렸다. 무엇을 기다리는지는 몰랐다.\n국이 식어 갔다.', '식은 국은 못 먹게 하시던 분이다.'); }
+  hero.do('floor', { eat: 1 }); await wait(2600); put('s1', 'bowl', -.62, -.6, TOP, 0, 1.1); put('s2', 'bowl', -.18, -.6, TOP, 0, 1.1); hero.do('floor', { down: 16 }); h.do('floor', { down: 16 }); await wait(2400); await lines('해인: 잘 먹었습니다.', async () => wait(2600), '냉장고 소리만 났다.', '빈 그릇을 한참 들고 있었다.\n아직 따뜻했다.'); await photo('마지막 국'); await lines('통은 씻었다. 종이가 젖지 않게, 뚜껑은 두고.'); await dark(1, 1800);
+}
+/** 어머니의 평범한 하루. 무엇을 하든 내일로 미룸 */
+async function eight7() {
+  scene_('e23', 'dusk', { maru: 5 }, 'leaf'); const m = P.oldmom, d = P.olddad; as(m); m.smile = .3; m.show(-1.2, -4.9, 0); put('c1', 'chair_new', YARD.mom[0], YARD.mom[1], -.25, 6); put('c2', 'chairx', YARD.dad[0], YARD.dad[1], -.25, -6); extra.set('ch', [-.75, .65, -5.85, -5.25]); rebuild(); d.show(...YARD.dad, 'sit', SEAT); d.hold(model('i_block', true), 'both', [0, -.30, -.06]); put('clock', 'clock', 1.95, 1.46, 1.7); put('tel', 'homephone', -2.15, .92, .72, -60); put('t1', 'banchan', -.95, -.02, .302); put('led', 'ledger', -.5, -.1, .302, 14); camJump(); ambFn = (x, y, r) => r == 'yard' ? { birds: .3, night: .15 } : { fridge: .45, clock: .4 };
+  const op = await title('뒷면', '별일 없는 날', '2025년 10월의 어느 저녁, 옛집'); mus('back', .5); await op(); await lines('별일 없는 날이다.\n저녁 해가 길게 들어온다.'); const f = F(), N = []; const later = t => { N.push(t); sfx('write', .4); };
+  acts([
+    { id: 'tree', n: '감나무', p: [-4.7, -5.3, .7], to: [-4.55, -5.85], do: async () => { if (f.tree) return lines('꼭대기 두 개는 까치 것.'); hero.do('up'); await wait(1000); hero.do('idle'); await lines('제일 잘 익은 것은 해인이 것. 그다음은 해준이 것.\n꼭대기 두 개는 까치 것.', '하나는 아직 덜 익었다.', '어머니: 너는 다음 주에 따자.'); later('감 하나 마저 따기'); f.tree = 1; } },
+    { id: 'tb', n: '상 위의 반찬통', p: [-.95, -.02, .4], to: [-.95, .6], r: .9, do: async () => { if (f.tb) return lines('"해인. 콩자반."'); hero.do('floor', { write: 1, down: 14, lean: 12 }); sfx('write'); await wait(1200); await lines('"해인. 콩자반." 이름표를 붙인다.', '무말랭이도 해야 하는데 무가 없다.', '어머니: 내일 장에 가지, 뭐.'); hero.do('idle'); later('무 사 오기'); f.tb = 1; } },
+    { id: 'led', n: '가계부', p: [-.5, -.1, .4], to: [-.35, .6], r: .9, do: async () => { if (f.led) return lines('빈 줄이다. 급할 것은 없다.'); hero.do('floor', { write: 1, down: 14, lean: 12 }); await wait(900); await lines('10월 3일 다음이 비어 있다. 며칠째 눈이 침침하다.', '오늘은 뭐라고 적나. 별일이 없었는데.\n별일 없는 날이 제일 좋은 날인데, 그런 날은 적을 말이 없다.', '어머니: 내일 쓰지, 뭐.'); hero.do('idle'); later('가계부 밀린 것 쓰기'); f.led = 1; } },
+    { id: 'tel', n: '전화기', p: [-2.15, .92, .8], to: [-1.85, .85], do: async () => { if (f.tel) return lines('전화기는 조용하다.'); hero.do('phone'); await wait(600); for (let i = 0; i < 4; i++) { sfx('click', .35); await wait(230); } await lines('번호를 누르다가 시계를 본다. 아직 회사에 있을 시간이다.', '어머니: ……밥 먹는데 방해되지.', '수화기를 도로 놓는다.'); hero.do('idle'); later('해인이한테 전화하기'); f.tel = 1; } },
+    { id: 'dad', n: '옆자리', p: [-.40, -5.55, .5], to: [-.70, -6.25], r: 1.1, when: () => N.length > 3, do: async () => { f.sit = 1; } },
+  ]); await todo('저녁 하기 전에', [[() => f.tree, '감 따기'], [() => f.tb, '반찬통에 이름 붙이기'], [() => f.led, '가계부 쓰기'], [() => f.tel, '해인이한테 전화하기']]); goal('다 했다', '땡감 옆에 잠깐 앉기'); await did(() => f.sit); goal(''); acts([]);
+  await dark(1, 600); m.show(...YARD.mom, 'sit', SEAT); hero.lock = 1; yardCam(.8); cut(); mood('dusk', 1); await dark(0, 900); await lines('어머니: 아이고, 다리야.', '의자 하나는 등받이가 허전하다. 저 사람은 아까부터 뭘 쥐고 놓지를 않는다.'); sfx('gam', .6); await wait(900); m.look = { x: .3, y: -6, h: .9 }; d.look = { x: -.4, y: -6, h: .9 };
+  await lines('어머니: 땡감~', '아버지: ……왜.', '어머니: 내일은 뭐 해 먹을까.', '아버지: ……밥.', '어머니: 밥이지, 그럼. 누가 돌 먹재요?'); d.smile = m.smile = .9; await wait(900); await lines('어머니: 내일은 의자도 좀 들여놓읍시다. 비 온대.', '아버지: 응.', '어머니: 해인이도 한번 오라고 하고.', '아버지: ……바쁘지.', '어머니: 바쁘지. 바쁜 게 좋은 거지.'); later('의자 들여놓기'); await photo('별일 없는 날'); await wait(1600); await lines('해가 담을 넘어간다. 이제 들어가서 밥을 해야 한다.', '어머니: ……조금만 더 있다 들어갈까.'); await choose(['조금만 더'], { warm: 1 }); mood('night'); await wait(5200); await dark(1, 1500);
+  scene_('e23', 'night', { maru: 4 }); as(m); m.show(-1.6, .2, -90); hero.lock = 1; put('clock', 'clock', 1.95, 1.46, 1.7); shot([-.2, -4.6, 1.8], [-.9, .3, .8], 30); cut(); amb({ fridge: .45, clock: .4 }); mus(null, 0, 1); goal('내일', N.join('\n')); await dark(0, 1200); await wait(2200); await lines('설거지도 했고, 문도 잠갔다.\n남은 것은 내일 하면 된다.'); await choose(['불 끄기'], { warm: 1 }); hero.do('reach', { h: 1.2 }); await wait(500); sfx('click'); lamps({}); await wait(1600); await lines('어머니: 내일 하자, 내일.'); await wait(5600); goal(''); await dark(1, 2600); await wait(1200);
 }
