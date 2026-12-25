@@ -38,7 +38,7 @@ async function again(k) { const V = AGAIN[k], E = VISIT[k]; scene_(k == 'tteul' 
 
 async function eight0() {
   const k = placeOf(), V = await again(k); const op = await title('8장', '마흔아홉 날', '2025년 12월 5일, 마흔아홉째 날'); mus('alone', .5); await op();
-  await lines('마흔아홉째 날이다. 이레마다 한 번씩, 일곱 번 재를 올리는 집도 있다고 한다. [관습]\n우리는 아침에 먼저 어머니에게 들르기로 했다.', V.hi); let a = 0, b = 0;
+  await lines([1, 5].includes(J().rite) ? '마흔아홉째 날이다. 이레마다 한 번씩 재를 올렸고, 오늘이 일곱 번째, 마지막이다. [관습]\n우리는 아침에 먼저 어머니에게 들르기로 했다.' : '마흔아홉째 날이다. 이레마다 한 번씩, 일곱 번 재를 올리는 집도 있다고 한다. [관습]\n우리는 아침에 먼저 어머니에게 들르기로 했다.', V.hi); let a = 0, b = 0;
   acts([{ id: 'see', n: V.see[0], p: V.see[1], to: V.see[2], r: 1.4, do: async () => { await lines(V.see[3]); a = 1; } }, { id: 'mom', n: '어머니', p: V.spot[0], to: V.spot[1], r: 1.4, pri: .3, acts: () => b ? { '한 번 더 인사하기': () => lines('해인: 또 올게요.') } : { '말 걸기': async () => { await lines('해인: 엄마, 왔어요. 밥은 먹었어요.', '물어보시기 전에 먼저 말했다.', V.bye); b = 1; }, '가만히 서 있기': async () => { hero.do('bow', { a: 16 }); await wait(2200); hero.do('idle'); await lines(V.bye); b = 1; } } }]);
   HINTS = [[() => b, '형, 엄마한테 먼저 인사해.'], [() => 0, '여기도 한 바퀴 둘러보고 가자.']]; await todo('마흔아홉째 날', [[() => b, '어머니에게 인사하기'], [() => a, V.see[0] + ' 보기']]); acts([]);
   await dark(1, 500); stand2(...V.two, ...V.cam, V.yaw ?? 180, 29); await dark(0, 700); await both(20); await photo('마흔아홉째 날'); await lines('해준: 형. 오늘 집 비우는 날이잖아.', '해인: 응. 가자.', '해준: 엄마한테 말했어?', '해인: ……방금 말하려고 했어.', '집 비울게요, 하고 마음으로 말했다.\n어머니라면 가스부터 잠갔느냐고 하셨을 것이다.'); await dark(1, 1600);

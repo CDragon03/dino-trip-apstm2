@@ -6,7 +6,7 @@ const sleep = ms => new Promise(r => setTimeout(r, FAST.on ? ms / 25 : ms));
 const until = async f => { while (!f()) await new Promise(r => setTimeout(r, 40)); };
 const KEY = 'danyeo3d', OPT = 'danyeo3d.opt', read = k => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } }, write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true } catch { return false } };
 const opt = { mus: .7, snd: .85, fs: 1, sp: 1, calm: 0, ...read(OPT) };
-const NEW = () => ({ part: 0, clues: [], hot: [], pocket: [], words: [], lit: [], photos: [], F: {}, M: {}, top: 0, time: 0 });
+const NEW = () => ({ part: 0, clues: [], hot: [], pocket: [], words: [], lit: [], photos: [], F: {}, M: {}, top: 0, time: 0, v: 2 });
 let S = NEW();
 
 // ---------- 소리 (snd/출처.md 참고) ----------
@@ -310,12 +310,12 @@ new MutationObserver(ms => { const s = new Set; for (const m of ms) { const r = 
 function weigh(title, list, o = {}) {
   box.hidden = true; busy++; sfx('page', .6);
   return new Promise(fin => {
-    const p = $('#panel'), d = el('div', 'weigh'); p.replaceChildren(d); p.hidden = false; p.close = () => { }; let sel = o.sel ?? -1;
+    const p = $('#panel'), d = el('div', 'weigh' + (o.cls ? ' ' + o.cls : '')); p.replaceChildren(d); p.hidden = false; p.close = () => { }; let sel = o.sel ?? -1;
     const hd = el('div', 'whead'); hd.append(el('h3', '', title), el('p', '', o.sub || '하나씩 눌러 보고 정합니다. 정답은 없습니다.')); const L_ = el('div', 'wlist'), I = el('div', 'winfo'), r = el('div', 'row'); d.append(hd, L_, I, r);
     const done = v => { p.hidden = true; p.replaceChildren(); p.close = null; busy--; sfx('ui', .5); fin(v) };
-    const ok = el('button', 'btn main', '이것으로'); ok.onclick = () => done(sel); const see = el('button', 'btn', '미리 가 보기'); see.onclick = () => done({ see: sel });
-    const paint = () => { [...L_.children].forEach((b, i) => { b.classList.toggle('sel', i == sel); b.setAttribute('aria-pressed', i == sel) }); I.replaceChildren(); ok.disabled = sel < 0; see.hidden = sel < 0 || !list[sel].see; if (sel < 0) return I.append(el('p', 'empty2', '왼쪽에서 하나를 누르면 자세한 내용이 보입니다.')); const c = list[sel]; I.append(el('h4', '', c.n), el('p', 'wt', c.t)); for (const [k, t] of c.info || []) { const q = el('p', 'wi'); q.append(el('b', 'k' + k, k), t); I.append(q) } };
-    list.forEach((c, i) => { const b = el('button'); if (c.m) { const im = el('img'); im.src = thumb(c.m); im.alt = ''; b.append(im) } b.append(el('span', '', c.n)); b.onclick = () => { sel = i; sfx('ui', .4); paint() }; L_.append(b) });
+    const ok = el('button', 'btn main', o.ok || '이것으로'); ok.onclick = () => done(sel); const see = el('button', 'btn', '미리 가 보기'); see.onclick = () => done({ see: sel });
+    const paint = () => { [...L_.querySelectorAll('button')].forEach((b, i) => { b.classList.toggle('sel', i == sel); b.setAttribute('aria-pressed', i == sel) }); I.replaceChildren(); ok.disabled = sel < 0 && !o.ok; see.hidden = sel < 0 || !list[sel].see; if (sel < 0) return I.append(el('p', 'empty2', o.empty || '왼쪽에서 하나를 누르면 자세한 내용이 보입니다.')); const c = list[sel]; I.append(el('h4', '', c.n), el('p', 'wt', c.t)); for (const [k, t] of c.info || []) { const q = el('p', 'wi'); q.append(el('b', 'k' + k, k), t); I.append(q) } };
+    if (o.top) L_.append(o.top); list.forEach((c, i) => { const b = el('button'); if (c.m) { const im = el('img'); im.src = thumb(c.m); im.alt = ''; b.append(im) } b.append(el('span', '', c.n)); if (c.v) b.append(el('em', '', c.v)); b.onclick = () => { sel = i; sfx('ui', .4); paint() }; L_.append(b) });
     if (o.talk) { const b = el('button', 'btn', '해준과 의논하기'); b.onclick = () => done('talk'); r.append(b) } r.append(see, ok); paint(); p.weigh = { list, done, set: i => { sel = i; paint() } }; if (PICK) setTimeout(() => done(PICK(list.map(c => c.n), { weigh: title })), 60);
   });
 }

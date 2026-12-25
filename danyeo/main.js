@@ -22,7 +22,8 @@ const LETTER = [
 const OPEN_ALL = true;      // 살펴보기용: 모든 장면을 바로 고름. 팔 때는 false
 async function start(i, fresh) { if (fresh) { S = NEW(); playTime = 0; } await play(i); }
 function titleScreen() {
-  const old = read(KEY); if (old?.clues) { S = { ...NEW(), ...old }; playTime = S.time || 0; } const L_ = FLOW(), m = $('#title .m'); m.replaceChildren();
+  const old = read(KEY); if (old && !old.v) for (const k of ['part', 'top']) if (old[k] > 38) old[k]++;   // 7장에 장면이 하나 늘기 전의 저장
+  if (old?.clues) { S = { ...NEW(), ...old }; playTime = S.time || 0; } const L_ = FLOW(), m = $('#title .m'); m.replaceChildren();
   const mk = (t, f, c = '') => { const b = el('button', 'btn ' + c, t); b.onclick = f; m.append(b); return b }, on = old && !old.done && old.part !== undefined;
   if (on) mk(`이어서 하기: ${L_[S.part].c.no} ${L_[S.part].t}`, () => start(S.part), 'main');
   mk('처음부터', () => { if (!on) return start(0, 1); sheet('처음부터 할까요', d => d.append(el('p', '', '지금까지 모은 기억과 사진, 고른 것이 모두 지워집니다.')), [['그만두기'], ['처음부터', c => { c(); start(0, 1) }, 1]]) }, on ? '' : 'main');
