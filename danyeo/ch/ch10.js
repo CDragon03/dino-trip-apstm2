@@ -80,7 +80,7 @@ async function ten4() {
 }
 /** 지나온 날의 사진과 만든이 */
 async function roll10() {
-  busy++; const o = el('div', 'roll'), n = S.photos.length, L_ = S.photos.filter((_, i) => n <= 22 || Math.floor(i * 22 / n) != Math.floor((i - 1) * 22 / n)); $('#stage').append(o); let skip = 0; o.onclick = () => skip = 1; addEventListener('keydown', function k(e) { if (!o.isConnected) return removeEventListener('keydown', k); if ([' ', 'Enter'].includes(e.key) || e.code == 'KeyE') skip = 1; });
+  document.fonts.load('1em Garam', '가'); busy++; const o = el('div', 'roll'), n = S.photos.length, L_ = S.photos.filter((_, i) => n <= 22 || Math.floor(i * 22 / n) != Math.floor((i - 1) * 22 / n)); $('#stage').append(o); let skip = 0; o.onclick = () => skip = 1; addEventListener('keydown', function k(e) { if (!o.isConnected) return removeEventListener('keydown', k); if ([' ', 'Enter'].includes(e.key) || e.code == 'KeyE') skip = 1; });
   for (const f of L_) { skip = 0; const g = el('figure'), i = el('img'); i.src = f.src; i.alt = ''; g.append(i, el('figcaption', '', f.t)); o.replaceChildren(g); for (let t = 0; t < 34 && !skip; t++) await wait(100); }
   for (const t of LETTER) { skip = 0; o.replaceChildren(el('p', 'letter', t), el('small', '', '누르면 넘어갑니다')); while (!skip && !FAST.on) await wait(100); }      // 저마다의 빠르기로 읽게 기다림
   for (const t of CREDIT.split('\n\n')) { skip = 0; o.replaceChildren(el('p', 'credit', t)); for (let k = 0; k < 75 && !skip; k++) await wait(100); } o.remove(); busy--;

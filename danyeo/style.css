@@ -1,6 +1,7 @@
 @font-face{font-display:swap;font-family:"MaruBuri";src:url(font/MaruBuri-Regular.woff2)}
 @font-face{font-display:swap;font-family:"MaruBuri";font-weight:700;src:url(font/MaruBuri-Bold.woff2)}
 @font-face{font-display:swap;font-family:"Grandma";src:url(font/Grandma_wring.woff)}
+@font-face{font-display:swap;font-family:"Garam";src:url(font/Garam.woff)}
 :root{--paper:#f6efe0;--ink:#3f2c22;--soft:#7d6555;--gam:#c4581c;--line:#cdb994;--night:#241c22}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -266,7 +267,7 @@ button:focus-visible,input:focus-visible{outline:.2cqw solid var(--gam);outline-
 .prt button{padding:.3em .85em;border:.1cqw solid var(--line);border-radius:.4cqw;background:#fffaf0}
 .prt button:hover,.prt button:focus-visible{border-color:var(--gam);color:var(--gam)}
 #title .foot b{color:var(--ink);font-size:1.15em}
-.roll .letter{color:#f1e8d4;white-space:pre-line;font-size:1.2em;line-height:2.1;width:62%;margin:0;animation:gin2 1.6s}
+.roll .letter{color:#f1e8d4;font-family:"Garam","MaruBuri",cursive;white-space:pre-line;font-size:1.9em;line-height:1.75;width:62%;margin:0;animation:gin2 1.6s}
 .roll small{position:absolute;bottom:7%;color:#eadfc8;opacity:.45;font-size:.8em}
 
 /* 글이 창 밖으로 잘리지 않게 */
