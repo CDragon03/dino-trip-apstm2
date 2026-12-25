@@ -18,7 +18,6 @@ async function open0() {
   sfx('ask', .7); await lines('해인: 다녀왔습니다.'); P.olddad.look = { x: 1.2, y: 39.4, h: 1.2 }; await wait(1100);
   await lines('아버지가 고개를 든다. 대답은 날마다 다르다.\n오늘은 한참 걸린다.', async () => wait(1400), '아버지: ……밥은.', '해인: 먹었어요. 아버지는요?', '아버지: …….'); P.olddad.look = null;
   await lines('장례를 치르고, 아버지를 우리 집으로 모셨다.\n옛집은 마흔아홉째 날에 비워 주기로 했다.');
-  $('#hint').textContent = '방향 키나 W A S D 로 걷고, E 로 살펴봅니다. 갈 곳이나 이름표를 눌러도 됩니다.'; $('#hint').hidden = false;
   acts([
     { id: 'dad', n: '아버지', p: [-.22, 40.8, 1.1], to: [.6, 39.42], r: 1.6, pri: .2, acts: () => S.words.some(w => w.id == 'block') ? { '한 번 더 보기': () => lines('두 엄지가 나무 모서리를 천천히 민다.\n대패질하는 손과 같은 손이다.') } : {
       '손에 쥔 것 보기': async () => { nowCam.hands(); await lines('무릎 위에서 두 손이 나뭇조각 하나를 쥐고 있다.\n손때가 묻어 모서리가 둥글다.'); follow(); F().saw = 1; },

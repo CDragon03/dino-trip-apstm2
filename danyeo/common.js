@@ -8,7 +8,7 @@ const CHS_NOW = () => FLOW()[S.part]?.ci ?? 0, reached = () => FLOW()[Math.max(S
 const wait = ms => sleep(ms), kid = () => P.kid;
 const did = f => until(() => f() && !busy);
 /** 필요한 모양을 불러옴 */
-async function need(names) { if (names.every(n => RAW[n])) return; const e = $('#wait'); e.hidden = false; await load(names, v => e.textContent = `불러오는 중 ${Math.round(v * 100)}%`); e.hidden = true; }
+async function need(names) { if (names.every(n => RAW[n])) return; const e = $('#wait'); e.hidden = false; await load(names, v => e.textContent = trf('불러오는 중 {0}%', Math.round(v * 100))); e.hidden = true; }
 /** 인물을 준비함 */
 function cast(...ks) { for (const k of ks) if (!P[k]) { P[k] = new Who(k, k); P[k].sc0 = P[k].sc; } }
 /** 같은 모습의 다른 사람(지나가는 아이, 문상객) */
@@ -82,6 +82,9 @@ const lookAtMe = () => { P.olddad.look = { x: -.82, y: 40.5, h: 1.15 }; };
 async function handOn() { hero.do('beside', { ...SOFA, side: 1 }); nowCam.near(); await wait(900); sfx('soft', .6); }
 
 // ---------- 장을 이어 감 ----------
+let goOn = [];
+/** 지금 장면을 건너뛰고 다음 장면부터. 화면을 새로 열어 깨끗이 이어 감 */
+function skipTo() { const n = goOn[0]; if (n === undefined) { save(); return location.reload(); } S = jump(n); save(); try { sessionStorage.setItem('dany_go', JSON.stringify(goOn)); } catch { } location.reload(); }
 /** i 번째 장면을 시작할 때 가지고 있어야 하는 것까지 챙김 */
 function jump(i) {
   const L_ = FLOW(), q = L_[i], s = { ...NEW(), ...S, part: i, top: Math.max(S.top || 0, i), F: {}, pocket: [...(q.pocket || [])], done: 0 };
@@ -90,13 +93,15 @@ function jump(i) {
   if (q.carry) for (const t of q.carry) if (S.pocket.includes(t)) s.pocket.push(t); return s;
 }
 const loads = q => [...(q.c.load || []), ...(q.load || [])];
-async function play(i) {
+async function play(i, seq) {
   initAudio(); await dark(1, 700); $('#title').hidden = true; $('#bar').hidden = false; busy = 0; const L_ = FLOW();
-  for (; i < L_.length; i++) {
-    S = jump(i); save(); const nm = loads(L_[i]); await need([...nm, ...S.pocket.map(t => 'i_' + THINGS[t].m)]); bag(); cast(...nm.filter(n => n.startsWith('p_')).map(n => n.slice(2))); const nx = L_[i + 1]; if (nx) setTimeout(() => load(loads(nx)).catch(() => { }), 4000);
+  const from = { part: S.part, done: S.done }; for (const list = seq || L_.map((_, k) => k).slice(i); list.length;) {
+    i = list.shift(); goOn = list; S = jump(i); save(); const nm = loads(L_[i]); await need([...nm, ...S.pocket.map(t => 'i_' + THINGS[t].m)]); bag(); cast(...nm.filter(n => n.startsWith('p_')).map(n => n.slice(2))); const nx = L_[i + 1]; if (nx) setTimeout(() => load(loads(nx)).catch(() => { }), 4000);
     $('#bHint').hidden = !!L_[i].quiet; await L_[i].f(); box.hidden = true; $('#choices').hidden = true;
+    if (L_[i + 1]?.ci != L_[i].ci) award('CH' + L_[i].ci); awardCount();
     if (window.STOP_AT === i) { window.ended = 1; return; }
   }
+  if (seq) { Object.assign(S, from); save(); await dark(1); return location.reload(); }
   S.done = 1; save();
 }
 /** 걷지 않는 장면에서 눈에 보이는 것을 고름. L: [{n, p, do, opt 안 봐도 됨}] 다 볼 때까지(또는 end가 참일 때까지) */

@@ -1,10 +1,10 @@
 // 다녀왔습니다: 조작, 말, 주머니, 돌려 보기, 기억 상자, 소리
 const $ = q => document.querySelector(q), stage = $('#stage');
-const el = (t, c = '', txt = '') => { const e = document.createElement(t); if (c) e.className = c; if (txt) e.textContent = txt; return e; };
+const el = (t, c = '', txt = '') => { const e = document.createElement(t); if (c) e.className = c; if (txt) e.textContent = tr(txt); return e; };
 const FAST = { on: false };          // 시험할 때 글과 기다림을 빨리 넘김
 const sleep = ms => new Promise(r => setTimeout(r, FAST.on ? ms / 25 : ms));
 const until = async f => { while (!f()) await new Promise(r => setTimeout(r, 40)); };
-const KEY = 'danyeo3d', OPT = 'danyeo3d.opt', read = k => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } }, write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true } catch { return false } };
+const KEY = 'danyeo3d', OPT = 'danyeo3d.opt', read = k => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } }, write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); window.steam?.save?.(k, JSON.stringify(v)); return true } catch { return false } };
 const opt = { mus: .7, snd: .85, fs: 1, sp: 1, calm: 0, ...read(OPT) };
 const NEW = () => ({ part: 0, clues: [], hot: [], pocket: [], words: [], lit: [], photos: [], F: {}, M: {}, top: 0, time: 0, v: 3 });
 let S = NEW();
@@ -20,7 +20,7 @@ function initAudio() {
   for (const n of ['soft', 'step', 'page', 'pick', 'link', 'no', 'ui', 'line', 'write', 'click', 'open']) sound('s_' + n);
 }
 // 소리마다의 크기. 음악과 말이 앞에 오고, 생활 소리는 뒤에 깔리게
-const MIX = { s_no: .3, s_line: .4, s_ask: .4, s_answer: .4, s_link: .45, s_pick: .4, s_gam: .55, s_ui: .35, s_step: .3, s_soft: .3, s_slow: .35, s_ring: .22, s_vibe: .25, s_breath: .25, s_sigh: .4, s_door: .25, s_open: .3, s_click: .3, s_knob: .3, s_dish: .3, s_wood: .3, s_chair: .3, s_cry: .4, s_fridgeoff: .3, s_tape: .25, s_peel: .3, s_page: .4, s_umbrella: .3,
+const MIX = { s_no: .3, s_line: .4, s_ask: .4, s_answer: .4, s_link: .45, s_pick: .4, s_ui: .35, s_step: .3, s_soft: .3, s_slow: .35, s_ring: .22, s_vibe: .25, s_breath: .25, s_sigh: .4, s_door: .25, s_open: .3, s_click: .3, s_knob: .3, s_dish: .3, s_wood: .3, s_chair: .3, s_cry: .4, s_fridgeoff: .3, s_tape: .25, s_peel: .3, s_page: .4, s_umbrella: .3,
   a_tube: 0, a_heart: .2, a_fridge: .28, a_boiler: .28, a_wind: .3, a_city: .3, a_far: .3, a_clock: .3, a_night: .35, a_argue: .4, a_crowd: .4, a_factory: .35, a_radio: .6, a_rain: .45, a_birds: .55 };
 function vol() { if (ac) { gM.gain.value = 1.6 * opt.mus ** 2; gS.gain.value = 1.7 * opt.snd ** 2; } }
 async function sfx(n, v = 1) { if (!ac) return; await sound('s_' + n); if (!bufs['s_' + n]) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = bufs['s_' + n].buf; g.gain.value = v * .8 * (MIX["s_" + n] ?? .4); s.connect(g); g.connect(gS); s.start(); }
@@ -45,13 +45,14 @@ const speaker = n => (NAMES[n] || []).map(k => P[k]).find(w => w?.on);
 let talkQ = Promise.resolve();      // 말은 언제나 한 마디씩 차례로
 function talk(...a) { const p = talkQ.then(() => say(...a)); talkQ = p.catch(() => { }); return p; }
 async function say(who, text, cls = '') {
-  $('#choices').hidden = true; box.hidden = false; box.className = cls; $('#who').textContent = who || '';
+  text = tr(text);
+  $('#choices').hidden = true; box.hidden = false; box.className = cls; $('#who').textContent = tr(who || '');
   const sp = speaker(who), e = $('#line'); e.textContent = '';
   const ch = [...text].map(c => { if (c == '\n') return el('br'); const s = el('span', '', c); return s }); e.append(...ch);
   if (sp?.on) sp.talk = Math.min(2.4, text.length * .05);
   if (sp && hero && sp != hero && sp.on && hero.on && !['sleep', 'floor', 'sit', 'listen'].includes(hero.act) && !hero.moving && !hero.keep && !hero.lock) hero.face_(sp.x, sp.y);
   let skip = FAST.on; advance = () => skip = true;
-  for (const c of ch) { if (!skip) await sleep(('.,?!'.includes(c.textContent) ? 95 : c.textContent == '…' ? 130 : 27) / opt.sp); if (c.style) c.style.opacity = 1; }
+  for (const c of ch) { if (!skip) await sleep(Math.min(22, 700 / ch.length) / opt.sp); if (c.style) c.style.opacity = 1; }
   box.classList.add('done');
   if (FAST.on) await sleep(20); else await new Promise(r => advance = r);
   advance = null;
@@ -66,9 +67,9 @@ function choose(list, o = {}) {
   return new Promise(r => { const fin = i => { if (c.hidden) return; sfx('ui', .5); c.hidden = true; busy--; r(i) };[...c.children].forEach((b, i) => { if (b.className != 'gone') b.onclick = e => { e.stopPropagation(); fin(i) } }); if (PICK) setTimeout(() => fin(PICK(list, o)), 30); });
 }
 /** 고른 말과 다른 말이 나오는 자리 */
-async function mute(list) { const gone = []; while (gone.length < list.length) { const i = await choose(list.map(l => l[0]), { gone }); gone.push(i); await list[i][1](); } }
+async function mute(list) { const i = await choose(list.map(l => l[0])); await list[i][1](); }
 function toast(t, img) { const e = $('#toast'); e.replaceChildren(); if (img) { const i = el('img'); i.src = img; e.append(i) } e.append(t); e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 3200); }
-function goal(t, sub = '') { const g = $('#goal'); if (g.dataset.t == t + sub) return; g.dataset.t = t + sub; g.hidden = !t; g.replaceChildren(el('b', '', t), ...sub.split('\n').map(x => el('small', x[0] == '*' ? 'ok' : '', x.replace('*', '')))); g.classList.remove('in'); void g.offsetWidth; g.classList.add('in'); }
+function goal(t, sub = '') { const g = $('#goal'); if (g.dataset.t == t + sub) return; g.dataset.t = t + sub; if (goalNow.t != t) { goalNow.at = playTime; goalNow.ask = 0; } goalNow.t = t; goalNow.sub = sub.split('\n'); FEET.t = 0; g.hidden = !t; g.replaceChildren(el('b', '', t), ...sub.split('\n').map(x => el('small', x[0] == '*' ? 'ok' : '', x.replace('*', '')))); if (t && ACT.length) { const b = el('button', '', '그리로 걸어가기'); b.id = 'go'; b.onclick = goAim; g.append(b); } g.classList.remove('in'); void g.offsetWidth; g.classList.add('in'); }
 async function dark(v, ms = 900) { busy++; try { await dim(v, ms); } finally { busy--; } }
 async function dim(v, ms) { $('#dark').style.transition = `opacity ${ms}ms`; $('#dark').style.opacity = v; await sleep(ms + 60); }
 async function card(no, title, sub) { const c = $('#card'); c.querySelector('small').textContent = no; c.querySelector('h2').textContent = title; c.querySelector('p').textContent = sub; c.classList.remove('off'); c.hidden = false; await sleep(2600); return async () => { c.classList.add('off'); await sleep(1200); c.hidden = true; }; }
@@ -77,9 +78,9 @@ async function card(no, title, sub) { const c = $('#card'); c.querySelector('sma
 const thumbs = {};
 const thumb = m => thumbs[m] ??= VIEW.still(m);
 /** 기억 상자에 넣음 */
-function clue(id, quiet) { if (S.clues.includes(id)) return; S.clues.push(id); save(); const c = CLUES[id]; if (!quiet) { sfx('pick'); toast(c.secret ? `숨은 기억: ${c.n}` : `기억 상자: ${c.n}`, thumb(c.m)); } $('#bBox').classList.add('new'); }
+function clue(id, quiet) { if (S.clues.includes(id)) return; S.clues.push(id); save(); const c = CLUES[id]; if (!quiet) { sfx('pick'); toast(c.secret ? trf('숨은 기억: {0}', c.n) : trf('기억 상자: {0}', c.n), thumb(c.m)); } $('#bBox').classList.add('new'); }
 const has = id => S.clues.includes(id), got = id => S.pocket.includes(id);
-function give(id, quiet) { if (!got(id)) S.pocket.push(id); if (!quiet) { sfx('pick', .8); toast(`주머니: ${THINGS[id].n}`, thumb(THINGS[id].m)); } bag(); }
+function give(id, quiet) { if (!got(id)) S.pocket.push(id); if (!quiet) { sfx('pick', .8); toast(trf('주머니: {0}', THINGS[id].n), thumb(THINGS[id].m)); } bag(); }
 function lose(id) { S.pocket = S.pocket.filter(x => x != id); bag(); }
 function bag() { const b = $('#bag'); b.hidden = !S.pocket.length; b.replaceChildren(...S.pocket.map(id => { const e = el('button'), i = el('img'); i.src = thumb(THINGS[id].m); i.alt = ''; e.append(i, el('span', '', THINGS[id].n)); e.onclick = () => { if (!busy) inspect(THINGS[id]) }; return e })); }
 function word(id, text, from) { if (S.words.some(w => w.id == id)) return; S.words.push({ id, text, from }); sfx('pick'); toast('기억 상자: 알 수 없는 말'); $('#bBox').classList.add('new'); }
@@ -135,7 +136,7 @@ every.push(() => {
   nearA = null; if (!hero) return; const show = !busy && !C.fix && hero.on; let best = 1e9;
   for (const a of ACT) {
     const ok = show && usable(a); let vis = false;
-    if (ok) { const p = pos(a), d = Math.hypot(p[0] - hero.x, p[1] - hero.y), same = region(...(a.to || p)) == region(hero.x, hero.y) || d < 1.6; const [x, y, f] = project(p[0], p[1], p[2]); a.d = d; vis = f && x > .02 && x < .98 && y > .04 && y < .95 && same && d < 4.6; if (vis) { a.b.style.left = x * 100 + '%'; a.b.style.top = y * 100 + '%'; const q = d - (a.pri || 0); if (d < a.r + .25 && q < best) { best = q; nearA = a; } } }
+    if (ok) { const p = pos(a), d = Math.hypot(p[0] - hero.x, p[1] - hero.y), same = region(...(a.to || p)) == region(hero.x, hero.y) || d < 1.6; const [x, y, f] = project(p[0], p[1], p[2]); a.d = d; vis = f && x > .02 && x < .98 && y > .04 && y < .95 && (same && d < 4.6 || a == AIM?.a && opt.way !== 0); if (vis) { a.b.style.left = x * 100 + '%'; a.b.style.top = y * 100 + '%'; const q = d - (a.pri || 0); if (d < a.r + .25 && q < best) { best = q; nearA = a; } } }
     a.b.hidden = !vis;
   }
   for (const a of ACT) { a.b.classList.toggle('near', a == nearA); a.b.classList.toggle('done', !!a.seen); if (!a.b.hidden && (a == nearA || a.b.classList.contains('show'))) { const e = a.b.lastChild, W = tags.clientWidth, x = parseFloat(a.b.style.left) / 100 * W, w = e.offsetWidth / 2 + W * .008; e.style.transform = `translateX(${Math.round(clamp(x, w, W - w) - x)}px)`; e.classList.toggle('low', parseFloat(a.b.style.top) < 11); } }
@@ -171,7 +172,7 @@ async function goAct(a) {
   doAct(a);
 }
 async function doAct(a) {
-  if (busy) return; busy++; hero.stop(); const p = pos(a); hero.face_(p[0], p[1]); $('#hint').hidden = true;
+  if (busy) return; busy++; hero.stop(); const p = pos(a); hero.face_(p[0], p[1]); $('#hint').hidden = true; coached();
   try {
     let f = a.do;
     if (a.acts) { const A = typeof a.acts == 'function' ? a.acts() : a.acts, k = Object.keys(A), i = k.length > 1 ? await choose([...k, '그만두기'], { ask: a.n }) : 0; f = A[k[i]]; if (!f) return; }
@@ -189,7 +190,7 @@ addEventListener('keydown', e => {
   if (e.target.tagName == 'INPUT') return;
   if (KEYS[e.code]) { if ($('#view').hidden && $('#panel').hidden) { down[KEYS[e.code]] = 1; e.preventDefault(); } }
   const go = e.key == ' ' || e.key == 'Enter' || e.code == 'KeyE';
-  if (go && !e.repeat && $('#view').hidden && $('#panel').hidden && $('#title').hidden) { if (document.activeElement?.closest?.('#choices')) return; e.preventDefault(); if (advance) advance(); else if (!busy && nearA) doActKey(nearA); }
+  if (go && !e.repeat && $('#view').hidden && $('#panel').hidden && $('#title').hidden) { if (document.activeElement?.closest?.('#choices')) return; e.preventDefault(); if (advance) advance(); else if (!busy && nearA) doActKey(nearA); else if (!busy && AIM && !C.fix) toast(trf('조금 더 가까이 가야 합니다. F를 누르면 {0} 쪽으로 걸어갑니다', AIM.n)); }
   else if (/^[1-7]$/.test(e.key) && !$('#choices').hidden) $('#choices').children[e.key - 1]?.click();
   else if ((e.code == 'KeyI' || e.key == 'Tab') && !busy && $('#title').hidden && $('#panel').hidden) { e.preventDefault(); memory(); }
   else if (e.key == 'Escape' && $('#title').hidden && $('#view').hidden) { if (!$('#panel').hidden) $('#panel').close?.(); else if (!busy) menu(); }
@@ -210,7 +211,8 @@ function control(dt) {
 const ray = new THREE.Raycaster();
 cv.addEventListener('pointerdown', e => {
   if (advance) return advance(); if (busy || C.fix || !hero?.on) return;
-  const r = cv.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), cam);
+  const r = cv.getBoundingClientRect(), W = r.width, hit = ACT.filter(usable).map(a => { const [x, y, f] = project(...pos(a)); return [f ? Math.hypot(x * W - e.clientX + r.left, y * r.height - e.clientY + r.top) : 1e9, a]; }).sort((a, b) => a[0] - b[0])[0]; if (hit && hit[0] < W * .03 && !hit[1].b.hidden) return goAct(hit[1]);      // 물건 언저리를 눌러도 그 물건으로 감
+  ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), cam);
   let z = 0; const o = ray.ray.origin, d = ray.ray.direction; for (let i = 0; i < 2; i++) { const t = (z - o.z) / d.z, x = o.x + d.x * t, y = o.y + d.y * t; if (t < 0) return; const g = groundZ(x, y); if (g == z || i) { hero.go(x, y, !hero.slow && (e.detail > 1 || Math.hypot(x - hero.x, y - hero.y) > 4)); mark(x, y, g); break; } z = g; }
 });
 let ring; function mark(x, y, z) { ring ??= (() => { const m = new THREE.Mesh(new THREE.RingGeometry(.09, .13, 24), new THREE.MeshBasicMaterial({ color: '#c4581c', transparent: true, depthWrite: false })); scene.add(m); every.push(dt => { m.material.opacity = Math.max(0, m.material.opacity - dt * 1.6); m.scale.setScalar(1 + (1 - m.material.opacity) * .8); m.visible = m.material.opacity > 0; }); return m; })(); ring.position.set(x, y, z + .012); ring.material.opacity = 1; }
@@ -242,11 +244,11 @@ async function memory(o = {}) {
     const TABS = { 물건: things, 말: words, 사진첩: album, '집의 시간': house };
     const open = t => { tab = t; [...nav.children].forEach(b => b.classList.toggle('sel', b.dataset.t == t)); body.className = 'body ' + { 물건: 'things', 말: 'words', 사진첩: 'album', '집의 시간': 'house' }[t]; body.replaceChildren(); TABS[t](); };
     nav.append(el('h3', '', '기억 상자')); for (const t in TABS) { const b = el('button', '', t); b.dataset.t = t; b.onclick = () => { sfx('page', .5); open(t) }; nav.append(b); }
-    const sum = el('p', 'sum', `모은 기억 ${S.clues.filter(i => !CLUES[i].secret).length}\n숨은 기억 ${S.clues.filter(i => CLUES[i].secret).length}\n이어진 말 ${S.lit.length} / ${S.words.length}`); nav.append(sum);
+    const sum = el('p', 'sum', trf('모은 기억 {0}\n숨은 기억 {1}\n이어진 말 {2} / {3}', S.clues.filter(i => !CLUES[i].secret).length, S.clues.filter(i => CLUES[i].secret).length, S.lit.length, S.words.length)); nav.append(sum);
     const x = el('button', 'btn', '닫기'); x.onclick = () => p.close(); if (!o.task) nav.append(x);
     function things() {
       const g = el('div', 'grid'); body.append(g);
-      const G_ = {}; for (const id in CLUES) { const c = CLUES[id]; if (c.ch > reached()) continue; (G_[CHS[c.ch].no + ', ' + c.year] ??= []).push(id); }
+      const G_ = {}; for (const id in CLUES) { const c = CLUES[id]; if (c.ch > reached()) continue; (G_[tr(CHS[c.ch].no) + ', ' + tr(c.year)] ??= []).push(id); }
       for (const y of Object.keys(G_).reverse()) {
         g.append(el('h4', '', y));
         for (const id of G_[y]) { const c = CLUES[id]; const b = el('button', 'cl' + (has(id) ? '' : ' no') + (c.secret ? ' sec' : '')); if (has(id)) { const i = el('img'); i.src = thumb(c.m); i.alt = ''; b.append(i, el('span', '', c.n)); const lf = (c.hot || []).some(h => !S.hot.includes(h.id)); if (lf) b.append(el('u', '', '더 볼 곳')); b.onclick = () => { paused = false; inspect({ ...c, text: note(c) }, { close: '다시 넣기' }).then(() => { paused = true; open('물건') }) }; } else { b.append(el('b', '', '?'), el('span', '', c.where)); b.disabled = true; } g.append(b); }
@@ -266,7 +268,7 @@ async function memory(o = {}) {
     function house() {
       const R = [['아이방', [12.3, 11.5, 14, 37.5]], ['안방', [26.5, 11.5, 13.4, 37.5]], ['마루', [40.1, 11.5, 21.3, 37.5]], ['공장', [62, 7.5, 30.3, 43]], ['마당', [3.3, 51.5, 93.5, 39]]].map(([n, r]) => [n, ...r]); const YS = [...new Set(Object.values(CLUES).filter(c => c.ch <= reached() && R.some(r => r[0] == c.room)).map(c => c.year))].sort((a, b) => parseInt(a) - parseInt(b)); let y = o.y || YS[YS.length - 1]; if (!y) return body.append(el('p', 'empty', '아직 옛집에 가지 않았다.'));
       const sw = el('div', 'row'), m = el('div', 'plan'), t = el('p', 'msg', '방을 누르면 그곳에 남은 기억이 보인다.'); body.append(sw, m, t);
-      const paint = () => { sw.replaceChildren(...YS.map(k => { const b = el('button', 'btn' + (k == y ? ' main' : ''), k); b.onclick = () => { y = k; sfx('page', .4); paint() }; return b })); m.className = 'plan ' + (y[0] == '1' || y.startsWith('200') ? 'old' : 'now'); m.replaceChildren(...R.map(([n, x, yy, w, h]) => { const b = el('button'); Object.assign(b.style, { left: x + '%', top: yy + '%', width: w + '%', height: h + '%' }); const C_ = Object.entries(CLUES).filter(([, c]) => c.room == n && c.year == y), k = C_.filter(([i]) => has(i)); b.append(el('b', '', n)); const pp = el('div'); C_.forEach(([i, c]) => { if (has(i)) { const im = el('img'); im.src = thumb(c.m); im.alt = c.n; pp.append(im) } else pp.append(el('s', '', c.secret ? '·' : '?')) }); b.append(pp); b.classList.toggle('full', k.length && k.length == C_.length); b.onclick = () => t.textContent = !C_.length ? `${n}. 여기에는 따로 남은 것이 없다.` : k.length ? `${n}. ` + k.map(([, c]) => c.n).join(', ') + (k.length < C_.length ? '. 아직 찾지 못한 것이 있다.' : '. 이 방의 기억은 다 모았다.') : `${n}. 아직 찾지 못한 것이 있다.`; return b })) }; paint();
+      const paint = () => { sw.replaceChildren(...YS.map(k => { const b = el('button', 'btn' + (k == y ? ' main' : ''), k); b.onclick = () => { y = k; sfx('page', .4); paint() }; return b })); m.className = 'plan ' + (y[0] == '1' || y.startsWith('200') ? 'old' : 'now'); m.replaceChildren(...R.map(([n, x, yy, w, h]) => { const b = el('button'); Object.assign(b.style, { left: x + '%', top: yy + '%', width: w + '%', height: h + '%' }); const C_ = Object.entries(CLUES).filter(([, c]) => c.room == n && c.year == y), k = C_.filter(([i]) => has(i)); b.append(el('b', '', n)); const pp = el('div'); C_.forEach(([i, c]) => { if (has(i)) { const im = el('img'); im.src = thumb(c.m); im.alt = c.n; pp.append(im) } else pp.append(el('s', '', c.secret ? '·' : '?')) }); b.append(pp); b.classList.toggle('full', k.length && k.length == C_.length); b.onclick = () => t.textContent = ['', k.map(([, c]) => tr(c.n)).join(', '), !C_.length ? '여기에는 따로 남은 것이 없다.' : k.length < C_.length ? '아직 찾지 못한 것이 있다.' : '이 방의 기억은 다 모았다.'].map((x, i) => i ? tr(x) : tr(n) + '.').filter(Boolean).join(' '); return b })) }; paint();
     }
     open(o.task ? '말' : tab); if (o.task) [...nav.querySelectorAll('button')].forEach(b => b.disabled = b.dataset.t != '말');
   });
@@ -281,12 +283,13 @@ function save() {
   while (q.photos.length) { q.photos.splice(0, 4); if (write(KEY, q)) return; }
 }
 const look = () => stage.style.setProperty('--fs', opt.fs);
-let HELP = `걷기: 방향 키나 W A S D, 또는 갈 곳을 누르기<br>달리기: Shift 누른 채 걷기<br>살펴보기: E, 스페이스, 또는 이름표 누르기<br>기억 상자: I &nbsp; 멈춤: Esc &nbsp; 가까이, 멀리: 마우스 휠<br>게임패드: 왼쪽 스틱 걷기, A 살펴보기, Y 기억 상자, Start 멈춤`;
+let HELP = `걷기: 방향 키나 W A S D, 또는 갈 곳을 누르기<br>다음에 갈 곳으로 저절로 걷기: F<br>달리기: Shift 누른 채 걷기<br>살펴보기: E, 스페이스, 또는 이름표 누르기<br>기억 상자: I &nbsp; 도움말: H &nbsp; 멈춤: Esc &nbsp; 가까이, 멀리: 마우스 휠<br>게임패드: 왼쪽 스틱 걷기, A 살펴보기, X 저절로 걷기, Y 기억 상자, RB 달리기, Start 멈춤`;
 /** 설정과 조작 안내. 처음 화면과 멈춤에서 함께 씀 */
 function options(d) {
-  const o = el('div'); o.innerHTML = `<label><span>음악</span><input type="range" min="0" max="1" step=".05" data-k="mus"></label><label><span>생활 소리</span><input type="range" min="0" max="1" step=".05" data-k="snd"></label><label><span>글자 크기</span><input type="range" min=".85" max="1.3" step=".05" data-k="fs"></label><label><span>글 빠르기</span><input type="range" min=".6" max="3" step=".2" data-k="sp"></label><label><span>화면 흔들림</span><button class="btn" data-calm></button><button class="btn" data-full>전체 화면</button></label><h3 class="k">조작</h3><p>${HELP}</p>`;
+  const o = el('div'); o.innerHTML = `<label><span>음악</span><input type="range" min="0" max="1" step=".05" data-k="mus"></label><label><span>생활 소리</span><input type="range" min="0" max="1" step=".05" data-k="snd"></label><label><span>글자 크기</span><input type="range" min=".85" max="1.3" step=".05" data-k="fs"></label><label><span>글 빠르기</span><input type="range" min=".6" max="3" step=".2" data-k="sp"></label><label><span>길 안내</span><button class="btn" data-way></button></label><label><span>화면 흔들림</span><button class="btn" data-calm></button><button class="btn" data-full>전체 화면</button></label><h3 class="k">조작</h3><p>${HELP}</p>`;
   for (const i of o.querySelectorAll('input')) { i.value = opt[i.dataset.k]; i.oninput = () => { opt[i.dataset.k] = +i.value; vol(); look(); write(OPT, opt) } }
   const c = o.querySelector('[data-calm]'), t = () => c.textContent = opt.calm ? '없앰' : '있음'; t(); c.onclick = () => { opt.calm = opt.calm ? 0 : 1; write(OPT, opt); t() };
+  const w = o.querySelector('[data-way]'), u = () => w.textContent = opt.way === 0 ? '없음' : '발자국과 화살표'; u(); w.onclick = () => { opt.way = opt.way === 0 ? 1 : 0; write(OPT, opt); u() };
   o.querySelector('[data-full]').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => { });
   d.append(o);
 }
@@ -295,7 +298,7 @@ function sheet(title, fill, btns) {
   const close = () => { p.hidden = true; p.replaceChildren(); p.close = null; paused = false; busy-- }; p.close = close;
   for (const [t, f, m] of btns) { const b = el('button', 'btn' + (m ? ' main' : ''), t); b.onclick = () => f ? f(close) : close(); r.append(b) } p.replaceChildren(d); p.hidden = false; r.lastChild.focus({ preventScroll: true });
 }
-function menu() { sfx('page'); sheet('잠시 멈춤', options, [['처음 화면으로', () => { save(); location.reload() }], ['이어서 하기', null, 1]]); }
+function menu() { sfx('page'); sheet('잠시 멈춤', options, [['다음 장면으로', () => skipTo()], ['처음 화면으로', () => { save(); location.reload() }], ['이어서 하기', null, 1]]); }
 
 // 창 안의 글이 다 보이도록 글자를 조금씩 줄여 맞춤. 길게 넘겨 보는 목록(기억 상자의 물건과 사진, 장면 고르기)은 그대로 둠
 function fit(d) {
@@ -303,7 +306,7 @@ function fit(d) {
   const over = () => { const b = d.getBoundingClientRect(), m = st.height * .02; return b.top < st.top + m || b.bottom > st.bottom - m || L.some(e => /auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 1) };
   for (let k = 1; k > .5 && over(); k -= .04) d.style.fontSize = r0 * k + 'em';
 }
-new MutationObserver(ms => { const s = new Set; for (const m of ms) { const r = m.target.closest('#panel,#view,.over,#choices') || [...m.addedNodes].find(n => n.matches?.('.over')); if (r && !r.hidden) for (const d of r.id == 'choices' ? [r] : r.querySelectorAll('.weigh,.mem,.sheet,.led2,.info')) s.add(d) } s.forEach(fit) }).observe($('#stage'), { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+new MutationObserver(ms => { const s = new Set; for (const m of ms) { const r = (m.target.closest ? m.target : m.target.parentElement)?.closest('#panel,#view,.over,#choices') || [...m.addedNodes].find(n => n.matches?.('.over')); if (r && !r.hidden) for (const d of r.id == 'choices' ? [r] : r.querySelectorAll('.weigh,.mem,.sheet,.led2,.info')) s.add(d) } s.forEach(fit) }).observe($('#stage'), { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden'] });
 
 // ---------- 나란히 놓고 정하기 ----------
 /** 여러 길을 나란히 보고 하나를 고름. list: [{n, m 그림, t 한 줄, info: [[꼬리표, 글]..], see 가 보기}] 고른 번호를 돌려줌 */
@@ -311,7 +314,7 @@ function weigh(title, list, o = {}) {
   box.hidden = true; busy++; sfx('page', .6);
   return new Promise(fin => {
     const p = $('#panel'), d = el('div', 'weigh' + (o.cls ? ' ' + o.cls : '')); p.replaceChildren(d); p.hidden = false; p.close = () => { }; let sel = o.sel ?? -1;
-    const hd = el('div', 'whead'); hd.append(el('h3', '', title), el('p', '', o.sub || '하나씩 눌러 보고 정합니다. 정답은 없습니다.')); const L_ = el('div', 'wlist'), I = el('div', 'winfo'), r = el('div', 'row'); d.append(hd, L_, I, r);
+    const hd = el('div', 'whead'); hd.append(el('h3', '', title), el('p', '', o.sub || '하나씩 눌러 보고 정합니다.')); const L_ = el('div', 'wlist'), I = el('div', 'winfo'), r = el('div', 'row'); d.append(hd, L_, I, r);
     const done = v => { p.hidden = true; p.replaceChildren(); p.close = null; busy--; sfx('ui', .5); fin(v) };
     const ok = el('button', 'btn main', o.ok || '이것으로'); ok.onclick = () => done(sel); const see = el('button', 'btn', '미리 가 보기'); see.onclick = () => done({ see: sel });
     const paint = () => { [...L_.querySelectorAll('button')].forEach((b, i) => { b.classList.toggle('sel', i == sel); b.setAttribute('aria-pressed', i == sel) }); I.replaceChildren(); ok.disabled = sel < 0 && !o.ok; see.hidden = sel < 0 || !list[sel].see; if (sel < 0) return I.append(el('p', 'empty2', o.empty || '왼쪽에서 하나를 누르면 자세한 내용이 보입니다.')); const c = list[sel]; I.append(el('h4', '', c.n), el('p', 'wt', c.t)); for (const [k, t] of c.info || []) { const q = el('p', 'wi'); q.append(el('b', 'k' + k, k), t); I.append(q) } };
@@ -323,11 +326,22 @@ function weigh(title, list, o = {}) {
 function stage_(list, now = 0) { const e = $('#steps'); e.hidden = !list; if (!list) return; e.replaceChildren(...list.map((t, i) => el('span', i < now ? 'past' : i == now ? 'now' : '', t))); }
 
 // ---------- 게임패드 ----------
+for (const n of ['pointerdown', 'keydown']) addEventListener(n, e => { if (e.isTrusted) document.documentElement.classList.remove('pad') }, true);
 const pad = {};
 every.push(() => {
-  const g = navigator.getGamepads?.()[0]; if (!g) return; const key = (n, on, code, k) => { if (on && !pad[n]) (document.activeElement && document.activeElement != document.body && (n == 'a') && document.activeElement.closest?.('#choices,#panel,#title,#view') ? document.activeElement.click() : dispatchEvent(new KeyboardEvent('keydown', { code, key: k }))); if (!on && pad[n]) dispatchEvent(new KeyboardEvent('keyup', { code, key: k })); pad[n] = on; };
+  const g = [...navigator.getGamepads?.() || []].find(Boolean); if (!g) return; const A = document.activeElement && document.activeElement != document.body ? document.activeElement : null, to = A || document.body;
+  const key = (n, on, code, k) => {
+    if (on && !pad[n]) {
+      document.documentElement.classList.add('pad'); const step = { l: -1, r: 1 }[n];
+      if (n == 'a' && A?.closest('#choices,#panel,#title,#view,#lang,.over' + (ACT.length ? '' : ',#tags'))) A.click();
+      else if (A?.type == 'range' && step) { step > 0 ? A.stepUp() : A.stepDown(); A.dispatchEvent(new Event('input')); }
+      else to.dispatchEvent(new KeyboardEvent('keydown', { code, key: k, bubbles: true, cancelable: true }));
+    }
+    if (!on && pad[n]) to.dispatchEvent(new KeyboardEvent('keyup', { code, key: k, bubbles: true })); pad[n] = on;
+  };
   const x = g.axes[0], y = g.axes[1], B = i => g.buttons[i]?.pressed;
-  key('l', x < -.4 || B(14), 'ArrowLeft', 'ArrowLeft'); key('r', x > .4 || B(15), 'ArrowRight', 'ArrowRight'); key('u', y < -.4 || B(12), 'ArrowUp', 'ArrowUp'); key('d', y > .4 || B(13), 'ArrowDown', 'ArrowDown'); key('run', B(5) || B(7), 'ShiftLeft', 'Shift'); key('a', B(0), 'KeyE', 'e'); key('y', B(3), 'KeyI', 'i'); key('st', B(9) || B(1), 'Escape', 'Escape');
+  key('l', x < -.4 || B(14), 'ArrowLeft', 'ArrowLeft'); key('r', x > .4 || B(15), 'ArrowRight', 'ArrowRight'); key('u', y < -.4 || B(12), 'ArrowUp', 'ArrowUp'); key('d', y > .4 || B(13), 'ArrowDown', 'ArrowDown'); key('run', B(5) || B(7), 'ShiftLeft', 'Shift'); key('a', B(0), 'KeyE', 'e'); key('y', B(3), 'KeyI', 'i'); key('st', B(9) || B(1), 'Escape', 'Escape'); key('x', B(2), 'KeyF', 'f'); key('h', B(8), 'KeyH', 'h');
+  const rb = B(5) && !$('#view').hidden; if (rb && !pad.rb) { const L = [...document.querySelectorAll('#view .dot,#view .btn')]; L[(L.indexOf(A) + 1) % L.length]?.focus(); } pad.rb = rb;
 });
 // 고르기와 메뉴를 방향 키로 오감
 addEventListener('keydown', e => {

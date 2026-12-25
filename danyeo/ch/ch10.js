@@ -51,9 +51,9 @@ async function ten1() {
 }
 /** 어머니가 적어 둔, 내가 실제로 한 일들 */
 function rows10() {
-  const m = M(), f = m.finger || '검지', r = [['1979. 3. 9.', `해인이 애 아버지 ${f}${/지$/.test(f) ? '' : '손가락'} 잡고 안 놓음. 팔 저리다면서 그냥 둠.`], ['1980. 4. 15.', '해인이 처음 걸음. 네 발짝. 이날은 하루 종일 자랑함.']]; if (m.sawdust) r.push(['1986. 10. 15.', '해인이 주머니에서 톱밥이 한 되. 동생한테 눈이라고 줌. 해준이 먹음.']); r.push(['1986. 10. 15.', m.radio ? '라디오 크게 틀어 놓고 잠. 우리가 시끄러웠나 봄.' : '해인이 동생 데리고 잠. 이불을 다 동생한테 덮어 줌.']);
-  const u = m.umb || '문 옆'; r.push(['1991. 7. 3.', `우산 ${u}에 있음. ` + (u == '문 옆' ? '말려서 넣어 둠.' : /냉장고|뒤/.test(u) ? '모르는 척 도로 넣어 둠.' : '펴 놔서 물난리. 그래도 말린다고 편 거.')]); r.push(['1997. 12. 19.', m.gyul == 'eat' ? '해인이 방 쓰레기통에 귤껍질. 먹었네. 애 아버지한테 말해 줌. 좋아함.' : '해인이 책상에 귤 그대로 있음. 안 버리고 올려 둠. 애 아버지한테 말해 줌.']); if (m.form) r.push(['1997. 12. 20.', '원서 구겨진 거 다시 펴 놓음. 다행.']);
-  r.push(['2006. 4. 18.', m.took ? `해인이 전화 받음. ${['', '한', '두', '세'][m.took]} 번. 목소리 괜찮음.` : '해인이 전화 안 받음. 바쁜 거 좋은 거지. 신호 가는 소리 들음.']); r.push(['2023. 10. 21.', m.sat ? '해인이 흙바닥에 앉았다 감. 셋이 해 지는 거 봄.' : '해인이 왔다 감. 골목 나가다 한 번 돌아봄.']); return r;
+  const m = M(), f = m.finger || '검지', r = [['1979. 3. 9.', trf('해인이 애 아버지 {0} 잡고 안 놓음. 팔 저리다면서 그냥 둠.', f)], ['1980. 4. 15.', '해인이 처음 걸음. 네 발짝. 이날은 하루 종일 자랑함.']]; if (m.sawdust) r.push(['1986. 10. 15.', '해인이 주머니에서 톱밥이 한 되. 동생한테 눈이라고 줌. 해준이 먹음.']); r.push(['1986. 10. 15.', m.radio ? '라디오 크게 틀어 놓고 잠. 우리가 시끄러웠나 봄.' : '해인이 동생 데리고 잠. 이불을 다 동생한테 덮어 줌.']);
+  const u = m.umb || '문 옆'; r.push(['1991. 7. 3.', trf('우산 {0}에 있음.', u) + ' ' + tr(u == '문 옆' ? '말려서 넣어 둠.' : /냉장고|뒤/.test(u) ? '모르는 척 도로 넣어 둠.' : '펴 놔서 물난리. 그래도 말린다고 편 거.')]); r.push(['1997. 12. 19.', m.gyul == 'eat' ? '해인이 방 쓰레기통에 귤껍질. 먹었네. 애 아버지한테 말해 줌. 좋아함.' : '해인이 책상에 귤 그대로 있음. 안 버리고 올려 둠. 애 아버지한테 말해 줌.']); if (m.form) r.push(['1997. 12. 20.', '원서 구겨진 거 다시 펴 놓음. 다행.']);
+  r.push(['2006. 4. 18.', m.took ? trf('해인이 전화 받음. {0}. 목소리 괜찮음.', ['', '한 번', '두 번', '세 번'][m.took]) : '해인이 전화 안 받음. 바쁜 거 좋은 거지. 신호 가는 소리 들음.']); r.push(['2023. 10. 21.', m.sat ? '해인이 흙바닥에 앉았다 감. 셋이 해 지는 거 봄.' : '해인이 왔다 감. 골목 나가다 한 번 돌아봄.']); return r;
 }
 /** 가계부 한 장. write: 맨 아래에 내가 한 줄 적음 */
 function sheet10(R, write) {
@@ -63,8 +63,8 @@ function sheet10(R, write) {
 async function ten2() {
   final10(1); P.me.show(.75, -.45, 210); hero.lock = 1; cam10(1.05); cut(); amb({ birds: .3 }); mus('sit', .6); await dark(0, 1600); await lines('의자 두 개가 다시 두 개가 되었다.', '어머니의 말투를 떠올린다. 손바닥으로 옆자리를 두드린다.'); sfx('soft'); await wait(350); sfx('soft'); P.olddad.look = { x: .5, y: -.4, h: 1.3 }; await choose(['여기 앉아'], { warm: 1 }); if (!S.lit.includes('here')) { S.lit.push('here'); save(); } sfx('link', .6); await dark(1, 600); P.me.show(...CH2, 'sit', S0); sfx('chair', .6); cam10(.95); cut(); P.olddad.look = null; await dark(0, 900);
   await lines('앉아 계신 아버지 옆에, 내가 앉았다.\n누가 누구에게 하는 말이어도 상관없는 말이었다.', '무릎 위에 가계부를 편다.\n이제 끝까지 읽을 수 있을 것 같다.'); take('led'); hero.hold(model('i_ledger_open', true), 'both', [0, -.30, -.06], [40, 0, 0]); cam10(.72); const R = rows10(); for (let i = 0; i < R.length; i += 4) await sheet10(R.slice(i, i + 4));
-  await lines('성적도, 효도도, 섭섭했던 일도 적혀 있지 않았다.\n그날그날 내가 거기 있었다는 이야기뿐이었다.', '나는 어떤 자식이었나.', async () => wait(1200), '그 집의 하루하루에 있던 사람이었다.');
-  M().mine = await sheet10([['2025. 9. 2.', '병원. 별말 없음. 해인이한테는 말 안 함. 바쁘니까.'], ['2025. 9. 20.', '감 좀 달림. 땡감 단추 또 어긋남.'], ['2025. 10. 3.', '볕 좋음. 의자 내놓음.']], 1); if (M().mine) sfx('write'); save(); await lines(M().mine ? `어머니의 글씨 아래에 내 글씨가 한 줄 생겼다.\n"${M().mine}"` : '비워 두었다. 빈 줄도 한 줄이다.'); await dark(1, 1200);
+  await lines('성적도, 효도도, 섭섭했던 일도 적혀 있지 않았다.', '나는 어떤 자식이었나.', async () => wait(1200), '그 집의 하루하루에 있던 사람이었다.');
+  M().mine = await sheet10([['2025. 9. 2.', '병원. 별말 없음. 해인이한테는 말 안 함. 바쁘니까.'], ['2025. 9. 20.', '감 좀 달림. 땡감 단추 또 어긋남.'], ['2025. 10. 3.', '볕 좋음. 의자 내놓음.']], 1); if (M().mine) sfx('write'); save(); await lines(M().mine ? tr('어머니의 글씨 아래에 내 글씨가 한 줄 생겼다.') + `\n"${M().mine}"` : '비워 두었다. 빈 줄도 한 줄이다.'); await dark(1, 1200);
 }
 async function ten3() {
   final10(1, 1); cam10(.78); cut(); amb({ birds: .25, clock: .2 }); mus('sit', .45); lookMe10(); P.me.look = { x: -.6, y: .2, h: 1.1 }; hero.do('beside', { ...S0, side: -1 }); await dark(0, 1200); await lines('이제 말할 차례다. 나는 숨을 들이쉰다.'); const T = ['미안해요, 아버지', '고맙습니다', '또 올게요. 내일도 올게요'], gone = [], A = [['해인: 미안해요, 아버지.', '아버지: …….', '아버지가 내 손을 내려다본다. 엄지가 내 손등을 한 번 문지른다.\n나무 모서리를 밀던 그 엄지다.'], ['해인: 고맙습니다.', '아버지: ……뭘.'], ['해인: 또 올게요. 내일도 올게요.', '아버지: 길 미끄럽다. 천천히 와라.']];
@@ -83,5 +83,5 @@ async function roll10() {
   document.fonts.load('1em Garam', '가'); busy++; const o = el('div', 'roll'), n = S.photos.length, L_ = S.photos.filter((_, i) => n <= 22 || Math.floor(i * 22 / n) != Math.floor((i - 1) * 22 / n)); $('#stage').append(o); let skip = 0; o.onclick = () => skip = 1; addEventListener('keydown', function k(e) { if (!o.isConnected) return removeEventListener('keydown', k); if ([' ', 'Enter'].includes(e.key) || e.code == 'KeyE') skip = 1; });
   for (const f of L_) { skip = 0; const g = el('figure'), i = el('img'); i.src = f.src; i.alt = ''; g.append(i, el('figcaption', '', f.t)); o.replaceChildren(g); for (let t = 0; t < 34 && !skip; t++) await wait(100); }
   for (const t of LETTER) { skip = 0; o.replaceChildren(el('p', 'letter', t), el('small', '', '누르면 넘어갑니다')); while (!skip && !FAST.on) await wait(100); }      // 저마다의 빠르기로 읽게 기다림
-  for (const t of CREDIT.split('\n\n')) { skip = 0; o.replaceChildren(el('p', 'credit', t)); for (let k = 0; k < 75 && !skip; k++) await wait(100); } o.remove(); busy--;
+  for (const t of tr(CREDIT).split('\n\n')) { skip = 0; o.replaceChildren(el('p', 'credit', t)); for (let k = 0; k < 75 && !skip; k++) await wait(100); } o.remove(); busy--;
 }

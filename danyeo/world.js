@@ -32,7 +32,12 @@ float h3(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 ` + s.fragmentShader.replace('void main() {', 'void main() {\nif(uCut>.01&&fract(sin(dot(floor(gl_FragCoord.xy*.5),vec2(12.99,78.23)))*43758.5)<uCut)discard;')
       .replace('#include <opaque_fragment>', `${kind == 'glow' ? 'outgoingLight*=uGlow;' : ''}
-${kind == 'ink' ? 'outgoingLight*=mix(vec3(1.),uGlow,.6);' : `float nz=n3(vW*9.);${kind == 'lit' ? 'outgoingLight*=1.-.05*step(.6,nz);' : ''}
+${kind == 'ink' ? 'outgoingLight*=mix(vec3(1.),uGlow,.6);' : `float nz=n3(vW*9.);${kind == 'lit' && !own ? `
+vec3 fn=normalize(cross(dFdx(vW),dFdy(vW)));float up=step(.6,abs(fn.z)),far_=smoothstep(15.,6.,distance(vW,cameraPosition));
+float wash=n3(vW*1.7)*.6+n3(vW*4.3)*.4;outgoingLight*=.945+.11*wash;
+float wd=smoothstep(2.6,4.6,vColor.r/max(vColor.b,.004))*step(vColor.g,vColor.r*.72);vec3 g=up>.5?vec3(vW.x*1.5,vW.y*34.,1.):vec3(vW.z*1.5,(vW.x+vW.y)*34.,3.);
+outgoingLight*=1.-wd*far_*(.17*smoothstep(.45,.8,n3(g))+.05*n3(g*vec3(2.,3.,1.)));
+outgoingLight*=1.-(1.-wd)*up*far_*.10*smoothstep(.62,.9,n3(vW*vec3(38.,38.,9.)));` : ''}${own && kind != 'glow' ? 'float rm=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),3.);outgoingLight+=outgoingLight*uGlow*rm*.55*smoothstep(-.1,.7,normal.y);' : ''}
 if(uAll<.999){float on=uAll,ed=n3(vW*4.)*.45+nz*.12;for(int i=0;i<24;i++){vec3 q=vW-uB[i].xyz;float w=max(uB[i].w-ed,0.);if(dot(q,q)<w*w){on=1.;break;}}outgoingLight=mix(uPaper*mix(vec3(1.),uGlow,.8),outgoingLight,on);}`}
 #include <opaque_fragment>`);
   };
@@ -82,11 +87,11 @@ function load(names, tick) {
 // ---------- 화면, 빛 ----------
 const cv = document.getElementById('cv');
 const gl = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
-gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFShadowMap;
+gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 16 / 9, .1, 90);
 scene.background = new THREE.Color('#f6efe0'); scene.fog = new THREE.Fog('#f6efe0', 16, 42);
-const sun = new THREE.DirectionalLight('#fff', 2.4), ambient = new THREE.AmbientLight('#fff', 1.6);
-sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .02;
+const sun = new THREE.DirectionalLight('#fff', 2.4), ambient = new THREE.HemisphereLight('#fff', '#fff', 1.6);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 1.6; sun.shadow.bias = -.0006; sun.shadow.normalBias = .02;
 Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 34 });
 scene.add(sun, sun.target, ambient);
 const LAMPS = { maru: [-.6, -1.0, 2.6], an: [-4.5, .1, 1.7], ai: [-7.75, .1, 1.7], factory: [5.9, -.5, 2.1], gyeot: [1.7, 41.1, 1.1] };
@@ -122,7 +127,7 @@ function paper(on) { U.all.to = on ? 0 : 1; if (on) { U.all.value = 0; spots.len
 // ---------- 인물 ----------
 const E_ = new THREE.Euler(), qA = Q4(), qB = Q4(), vA = V3(), vB = V3(), vC = V3(), vD = V3();
 const STAND = { 'uparm.L': [0, 15, 0], 'uparm.R': [0, -15, 0], 'forearm.L': [-10, 0, 0], 'forearm.R': [-10, 0, 0] };
-const PEOPLE = [];
+const PEOPLE = [], sM_ = new THREE.Matrix4();
 class Who {
   constructor(id, name) {
     const h = RAW['p_' + id].h, root = this.root = new THREE.Group();
@@ -143,7 +148,7 @@ class Who {
     scene.add(root); PEOPLE.push(this); this.hide();
   }
   show(x, y, yaw = 0, act = 'idle', opt = {}) { Object.assign(this, { x, y, yaw, act, opt, tilt: 0, yawTo: undefined, path: null, moving: 0, fresh: 1, on: true }); this.root.visible = true; this.z = this.zt = opt.z ?? groundZ(x, y); return this; }
-  hide() { this.on = false; this.root.visible = false; this.path = null; return this; }
+  hide() { this.on = false; this.act = 'idle'; this.meal_(); this.root.visible = false; this.path = null; return this; }
   do(act, opt = {}) { this.act = act; this.opt = opt; return this; }
   face_(x, y) { this.yawTo = Math.atan2(x - this.x, -(y - this.y)) * 180 / Math.PI; return this; }
   hold(o, side = 'R', p = [0, -.06, -.10], r = [0, 0, 0], k = 1) { this.drop(); if (o) { o.position.set(...p); o.rotation.set(...r.map(rad)); o.scale.setScalar(k / this.sc); (side == 'both' ? this.B.chest : this.B['hand.' + side]).add(o); this.held = o; this.heldBoth = side == 'both'; } return this; }
@@ -191,8 +196,26 @@ class Who {
     if (act == 'phone') { o.quaternion.setFromEuler(E_.set(rad(-14), 0, 0, 'ZYX')).multiply(qB.setFromEuler(E_.set(rad(90), 0, rad(-90), 'ZYX'))); o.position.set(.202, -.040, .055); this.B.head.add(o); }
     else { o.rotation.set(rad(42), 0, rad(180), 'ZYX'); o.position.set(-.01, -.40, .93); this.root.add(o); }
   }
+  /** 밥 먹을 때: 숟가락은 오른손에, 젓가락은 국 오른쪽에. 먹지 않는 동안은 숟가락도 상에 내려놓음. opt: {eat, meal 'end' 숟가락 없이, bowl [x,y] 국그릇 자리, top 상 높이, spoon 'spoon_y'} */
+  meal_() {
+    const o = this.act == 'floor' && !this.moving && (this.opt.eat || this.opt.meal) ? this.opt : null;
+    if (!o) { if (this.ml) { this.ml.sp.removeFromParent(); this.ml.ch.removeFromParent(); this.ml = null; } return; }
+    const a = rad(this.yaw), f = [Math.sin(a), -Math.cos(a)], r = [-Math.cos(a), -Math.sin(a)], k = .55 + .45 * this.sc, top = o.top ?? .305, [bx, by] = o.bowl || [this.x + f[0] * .47 + r[0] * .05, this.y + f[1] * .47 + r[1] * .05];
+    const m = this.ml ??= { sp: model('i_' + (o.spoon || 'spoon'), true), ch: model('i_chops', true) }; scene.add(m.sp, m.ch); m.b = [bx, by, top]; m.k = k; m.sp.visible = o.meal != 'end'; m.sp.scale.setScalar(k * 1.1); m.ch.scale.setScalar(k);
+    m.ch.position.set(bx + r[0] * .138 * k - f[0] * .02, by + r[1] * .138 * k - f[1] * .02, top); m.ch.rotation.set(0, 0, a + Math.PI);
+    if (!o.eat) { m.sp.position.set(bx + r[0] * .100 * k - f[0] * .04, by + r[1] * .100 * k - f[1] * .04, top + .004); m.sp.rotation.set(0, 0, a + Math.PI); }
+  }
+  /** 숟가락질 한 번: 뜨고, 입으로 가져가 머물고, 내려놓음. 손목 자리를 돌려줌(인물 안쪽 좌표) */
+  scoop_() {
+    const m = this.ml; if (!m) return [-.12, -.40, .86];
+    const c = (this.t / 3.9 + this.phase / 6.3) % 1, s = (a, b) => { const q = clamp((c - a) / (b - a), 0, 1); return q * q * (3 - 2 * q); }, e = s(.16, .42) - s(.62, .88), a = rad(this.yaw), dx = m.b[0] - this.x, dy = m.b[1] - this.y, L = .115 * m.k * 1.1 / this.sc;
+    const D = V3((dx * Math.cos(a) + dy * Math.sin(a)) / this.sc, (-dx * Math.sin(a) + dy * Math.cos(a)) / this.sc, (m.b[2] - this.z) / this.sc + .052 * m.k / this.sc + .02 * Math.sin(Math.PI * clamp(c / .16, 0, 1)));
+    const M = this.B.head.localToWorld(V3(0, -.232, .012)); this.root.worldToLocal(M); const d = m.d = V3(.42, -.30, -.80).lerp(V3(.74, .62, .04), e).normalize(); m.e = e;
+    const tip = D.lerp(M, e); tip.z += .05 * Math.sin(Math.PI * e); return tip.addScaledVector(d, -L).add(V3(-.018, .052, .012).lerp(V3(-.052, -.012, -.052), e)).toArray();
+  }
   tick(dt) {
     if (!this.on) return;
+    this.meal_();
     this.tel_(!this.moving && /^(phone|read)$/.test(this.act) ? this.act : '');
     this.t += dt;
     this.follow(dt);
@@ -211,6 +234,9 @@ class Who {
     if (this.yawTo !== undefined) { const d = ((this.yawTo - this.yaw + 540) % 360) - 180; this.yaw += d * (1 - Math.exp(-dt * 10)); if (Math.abs(d) < 1) this.yawTo = undefined; }
     this.root.position.set(this.x, this.y, this.z + (o.lift || 0) * this.sc);
     E_.set(rad(o.tilt || 0), 0, rad(this.yaw), 'ZYX'); this.root.quaternion.setFromEuler(E_);
+    if (this.ml?.d && this.opt.eat) {   // 손에 쥔 숟가락: 자리는 손을 따르고 방향은 그릇과 입을 향함
+      this.root.updateMatrixWorld(true); const m = this.ml.sp; this.B['hand.R'].localToWorld(m.position.set(-.012, -.016, -.062)); vB.copy(this.ml.d).applyQuaternion(this.root.quaternion); vC.set(0, 0, 1).addScaledVector(vB, -vB.z).normalize(); vA.crossVectors(vB, vC); m.quaternion.setFromRotationMatrix(sM_.makeBasis(vA, vB, vC));
+    }
     this.blink -= dt; if (this.blink < -.13) this.blink = rnd(1.8, 5);
     this.talk = Math.max(0, this.talk - dt);
     const sh = o.shut ?? (this.blink < 0 ? 1 : this.shut), sm = this.smile + (this.talk ? .45 * Math.sin(this.t * 17) : 0);
@@ -245,7 +271,7 @@ const ACTS = {
   up(w, t) { return { lift: .035, t: { spine: [-6, 0, 0], neck: [-16, 0, 0], 'foot.L': [26, 0, 0], 'foot.R': [26, 0, 0] }, hands: { R: [-.40, -.10, 1.40 + Math.sin(t * 9) * .02], L: [.40, -.12, 1.34] } }; },
   crouch(w, t, o) { return { lift: -.27, t: { 'thigh.L': [-104, 0, 12], 'thigh.R': [-104, 0, -12], 'shin.L': [118, 0, 0], 'shin.R': [118, 0, 0], 'foot.L': [-14, 0, 0], 'foot.R': [-14, 0, 0], spine: [22, 0, 0], chest: [6, 0, 0], head: [6, 0, Math.sin(t) * 3] }, hands: { R: [-.09 + (o.busy ? Math.sin(t * 7) * .04 : 0), -.45, .47], L: [.09 - (o.busy ? Math.sin(t * 7) * .04 : 0), -.45, .47] } }; },
   sit(w, t, o) { const b = Math.sin(t * 1.5), sw = o.swing ? Math.sin(t * 3.4) * 14 : 0; return { z: (o.gz ?? groundZ(w.x, w.y)) + (o.seat ?? .367) - .525 * w.sc, t: sit_({ spine: [4 + b, 0, 0], head: [o.down || 2, 0, b * 2], 'shin.L': [84 - 0 + sw - (o.swing ? 20 : 0), 0, 0], 'shin.R': [84 - sw - (o.swing ? 20 : 0), 0, 0] }), hands: o.work ? { R: [-.10 + Math.sin(t * 5) * .09, -.34, .80], L: [.14, -.32, .78] } : { L: o.hold ? [.44, -.25, .755] : [.13, -.25, .69], R: o.dial ? [-.13 + Math.sin(t * 2.2) * .018, -.27, .715 + Math.cos(t * 2.2) * .018] : [-.13, -.25, .69] } }; },
-  floor(w, t, o) { const b = Math.sin(t * 1.5), e = o.eat ? Math.max(0, Math.sin(t * 1.9 + w.phase)) : 0; return { z: groundZ(w.x, w.y) - .47 * w.sc, t: { 'thigh.L': [-86, 0, 42], 'thigh.R': [-86, 0, -42], 'shin.L': [10, 0, -118], 'shin.R': [10, 0, 118], spine: [(o.lean ?? 5) + b, 0, 0], neck: [o.down || 0, 0, 0], head: [(o.down || 0) + e * 6, 0, 0] }, hands: o.write ? { R: [-.10 + Math.sin(t * 6) * .025, -.42, .83], L: [.15, -.40, .82] } : o.eat ? { R: [-.10 * (1 - e * .7), -.42 + e * .14, .84 + e * .30], L: [.16, -.36, .84] } : { L: [.12, -.24, .67], R: [-.12, -.24, .67] } }; },
+  floor(w, t, o) { const b = Math.sin(t * 1.5), q = o.eat ? w.scoop_() : 0, e = o.eat ? w.ml?.e || 0 : 0; return { z: groundZ(w.x, w.y) - .47 * w.sc, t: { 'thigh.L': [-86, 0, 42], 'thigh.R': [-86, 0, -42], 'shin.L': [10, 0, -118], 'shin.R': [10, 0, 118], spine: [(o.lean ?? 5) + b, 0, 0], neck: [o.down || 0, 0, 0], head: [(o.down || 0) + (o.eat ? 7 - e * 5 : 0), 0, 0] }, hands: o.write ? { R: [-.10 + Math.sin(t * 6) * .025, -.42, .83], L: [.15, -.40, .82] } : o.eat ? { R: q, L: [.15, -.27, .70] } : { L: [.12, -.24, .67], R: [-.12, -.24, .67] } }; },
   sleep(w, t, o) { const b = Math.sin(t * 1.1); return { z: groundZ(w.x, w.y) + .11, tilt: -90, shut: o.open ? undefined : 1, t: { 'uparm.L': [b, 9, 0], 'uparm.R': [b, -9, 0], head: [o.open ? 0 : 4, 0, o.turn || 0], spine: [b * .8, 0, 0] } }; },
   cook(w, t) { const s = Math.sin(t * 4.2); return { t: { spine: [7, 0, s * 1.5], neck: [6, 0, 0], head: [9, 0, Math.sin(t * .5) * 4] }, hands: { R: [-.11 + s * .05, -.34, .83 + Math.abs(s) * .02], L: [.13, -.33, .82] } }; },
   plane(w, t) { const s = Math.sin(t * 2.6); return { t: { spine: [17 + s * 6, 0, 0], chest: [5, 0, s * 4], neck: [4, 0, 0], head: [6, 0, 0], 'thigh.L': [-14 - s * 5, 0, 0], 'shin.L': [14, 0, 0], 'thigh.R': [10, 0, 0] }, hands: { R: [-.08, -.36 - s * .10, .72], L: [.09, -.40 - s * .10, .74] } }; },
@@ -401,6 +427,7 @@ function camJump() { const g = camGoal(); C.p.copy(g.p); C.t.copy(g.t); C.fov = 
 
 // ---------- 한 장면마다 ----------
 let lastT = 0, snapWait = null, every = [], paused = false, timeK = 1;
+const BOUNCE = new THREE.Color(.86, .74, .66);      // 땅에서 되비치는 따뜻한 빛
 function step(dt) {
   if (hero) { control(dt); }
   for (const p of PEOPLE) { if (p.on && p.moving) { p.phase += dt * (p.run_ ? 13 : 8.6) * (.75 / Math.sqrt(p.sc) + .1) * (p.speed / 1.5); } p.tick(dt); }
@@ -416,7 +443,7 @@ function step(dt) {
   for (const k of ['sun', 'am', 'sky', 'glow']) a[k].lerp(b[k], e);
   a.si = lerp(a.si, b.si, e); a.ai = lerp(a.ai, b.ai, e); a.dir.lerp(b.dir, e);
   const pz = 1 - U.all.value;
-  sun.color.copy(a.sun); sun.intensity = a.si; ambient.color.copy(a.am); ambient.intensity = a.ai; U.glow.value.copy(a.glow); U.pane.value.copy(a.glow).lerp(PANE, (1 - a.glow.r) * Math.min(1, LAMPS.maru.intensity / 14));   // 밤에 마루 불을 켜면 창살문이 따뜻하게 비침
+  sun.color.copy(a.sun); sun.intensity = a.si; ambient.color.copy(a.am).multiplyScalar(1.13); ambient.groundColor.copy(a.am).multiply(BOUNCE); ambient.intensity = a.ai; U.glow.value.copy(a.glow); U.pane.value.copy(a.glow).lerp(PANE, (1 - a.glow.r) * Math.min(1, LAMPS.maru.intensity / 14));   // 밤에 마루 불을 켜면 창살문이 따뜻하게 비침
   scene.background.copy(a.sky).lerp(U.paper.value, pz * .85); scene.fog.color.copy(scene.background);
   for (const k in LAMPS) { const l = LAMPS[k]; l.intensity = lerp(l.intensity, lampTo[k] || 0, 1 - Math.exp(-dt * 4)); }
   tickWeather(dt);
@@ -431,7 +458,7 @@ function frame(t) {
   if (!L.cur || document.hidden && timeK == 1) return;
   if (!paused) for (let i = 0; i < timeK; i++) step(dt);
   for (const f of every) f(dt);
-  tune(dt); gl.render(scene, cam);
+  tune(dt); POST.draw();
   if (snapWait) { const c = document.createElement('canvas'); c.width = 560; c.height = 350; const s = Math.min(cv.width / 560, cv.height / 350); c.getContext('2d').drawImage(cv, (cv.width - 560 * s) / 2, (cv.height - 350 * s) / 2, 560 * s, 350 * s, 0, 0, 560, 350); const w = snapWait; snapWait = null; w(c.toDataURL('image/jpeg', .76)); }
 }
 // 느린 컴퓨터에서는 그림자를 한 장 걸러 그리고 해상도를 낮춤

@@ -293,6 +293,75 @@ button:focus-visible,input:focus-visible{outline:.2cqw solid var(--gam);outline-
 .ctop b{display:block;font-weight:400;font-size:1.3em}
 .ctop small{color:var(--soft)}
 
+/* 길 안내와 도움말 */
+.tag.aim{z-index:3}
+.tag.aim em{opacity:1;border-color:var(--gam);color:var(--gam);font-weight:700}
+.tag.aim i{width:1.2cqw;height:1.2cqw;background:var(--gam);animation:pul 1.3s infinite}
+#go{display:block;pointer-events:auto;margin:.45em 0 .1em;background:var(--gam);color:#fff;border-radius:.35cqw;padding:.22em .8em;font-size:.86em}
+#go:hover{background:#a9480f}
+html:not(.touch) #go::after{content:"F";font-size:.85em;border:.1cqw solid #fff9;border-radius:.25cqw;padding:0 .4em;margin-left:.6em}
+#way{position:absolute;transform:translate(-50%,-50%);z-index:3;display:flex;align-items:center;gap:.5em;background:var(--gam);color:#fff;border-radius:2cqw;padding:.3em 1em .3em .7em;font-size:.95em;box-shadow:0 .2cqw .8cqw #0005;animation:wayp 1.4s ease-in-out infinite}
+#way i{width:0;height:0;border:solid transparent;border-width:.42em 0 .42em .72em;border-left-color:#fff}
+@keyframes wayp{50%{box-shadow:0 0 0 .5cqw #c4581c44}}
+#hint{font-size:1.1em;padding:.6em 1.5em;width:max-content;max-width:86%}
+#hint b{color:#f2a13b;font-weight:400;margin-right:.6em;font-size:.85em}
+kbd{display:inline-block;min-width:1.7em;text-align:center;font:inherit;font-size:.82em;line-height:1.6;background:#fffaf0;color:var(--ink);border:.1cqw solid var(--ink);border-bottom-width:.25cqw;border-radius:.35cqw;padding:0 .4em;margin:0 .15em}
+.sheet.help{width:76%}
+.hg{display:grid;grid-template-columns:1fr 1fr;gap:.8em 1.2em}
+.hg>div{display:grid;grid-template-columns:8.6em 1fr;column-gap:1.1em;align-content:center;background:#fffaf0;border:.1cqw solid var(--line);border-radius:.5cqw;padding:.8em 1em}
+.hg h4{margin:0;font-size:1.12em;color:var(--gam);align-self:end}
+.hg p{margin:.15em 0 0;line-height:1.6;font-size:.94em}
+.hv{grid-row:1/3;height:6.6em;display:grid;place-content:center;justify-items:center;background:#efe4cd;border-radius:.4cqw}
+.hv svg{width:7.6em;fill:var(--gam);stroke:none}.hv svg circle{stroke:var(--gam)}
+.hv.keys kbd{font-size:.95em;margin:.12em}
+.lb{background:var(--paper);border:.1cqw solid var(--ink);border-radius:.4cqw;padding:.1em .7em}.lb u{text-decoration:none;color:#fff;background:var(--gam);border-radius:.25cqw;padding:0 .4em;margin-right:.45em;font-size:.85em}
+.dotb,.tap{width:1em;height:1em;border-radius:50%;background:var(--gam);border:.18em solid #fff;margin-top:.5em}
+.tap{width:1.7em;height:1.7em;box-shadow:0 0 0 .5em #c4581c33}
+.gl{background:#f8f2e4;border-left:.3cqw solid var(--gam);padding:.3em .7em;font-size:.72em;line-height:1.5}.gl b{display:block}
+.hs{text-align:center;color:var(--soft);margin:1em 0 .6em}
+#steps:not([hidden])~#bar #bHelp{font-size:0}
+#steps:not([hidden])~#bar #bHelp::before{content:"?";font-size:1.16rem;font-size:1.29cqw}
+@media (prefers-reduced-motion:reduce){#way,.tag.aim i{animation:none}}
+
+/* 알림이 할 일을 가리지 않게 오른쪽 아래로 */
+#toast{left:auto;right:1.6%;top:11%;transform:translateX(2cqw)}
+#steps:not([hidden])~#bar #bHelp{min-width:2.6cqw}
+/* 언어 고르기 */
+#lang{position:absolute;inset:0;z-index:60;display:grid;place-content:center;justify-items:center;gap:1.6em;background:#efe4cd;font-family:"MaruBuri","Hiragino Mincho ProN","Yu Mincho","Songti TC","PMingLiU",serif}
+#lang p{margin:0;font-size:1.25em;color:var(--soft)}
+#lang>div{display:flex;flex-wrap:wrap;justify-content:center;gap:1.1em;max-width:88cqw}
+#lang button{display:grid;justify-items:center;gap:.7em;padding:1em 1.1em .8em;width:9.6em;background:#fffaf0;border:.12cqw solid var(--line);border-radius:.6cqw;font-size:1.08em;white-space:nowrap}
+#lang button:hover,#lang button:focus-visible,#lang .me{border-color:var(--gam);color:var(--gam)}
+#lang button:focus-visible{outline:.25cqw solid var(--gam);outline-offset:.2cqw}
+#lang svg{width:6em;border:.08cqw solid #0003;border-radius:.25cqw;display:block}
+.btn.lng{position:absolute;right:1.6cqw;top:1.6cqw;width:auto;white-space:nowrap;background:var(--paper);display:inline-flex;align-items:center;gap:.55em}.lng svg{width:1.7em;border:.06cqw solid #0004;border-radius:.15cqw}
+/* 차례 */
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:.6em}
+.tabs button{padding:.6em;font-size:1.12em;border:.12cqw solid var(--line);border-radius:.5cqw;background:#fffaf0}
+.tabs button.sel{background:var(--gam);border-color:var(--gam);color:#fff}
+.tabs button:focus-visible{outline:.25cqw solid var(--gam);outline-offset:.2cqw}
+.tocs{margin:.6em 0 .5em;color:var(--soft)}
+.tocb{height:27cqw;overflow:auto}
+.prt p .all{margin-left:auto;background:var(--gam);color:#fff;border-color:var(--gam)}
+.prt p button{padding:.25em .9em;border:.1cqw solid var(--line);border-radius:.4cqw}
+.prt button:disabled{opacity:.4}
+/* 업적 */
+.toc .row{margin-top:1em}.toc .prt p span{font-size:1.06em}
+.sheet:has(.aws){width:84%}.aws{display:grid;grid-template-columns:repeat(3,1fr);gap:.5em}.aws div{border:.1cqw solid var(--line);border-radius:.4cqw;padding:.45em .9em;opacity:.5}.aws .got{opacity:1;border-color:var(--gam)}.aws b{display:block}.aws .got b{color:var(--gam)}.aws span{font-size:.88em;color:var(--soft)}
+/* 다른 나라 글자 */
+:lang(ja) body{font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif CJK JP","Noto Serif JP",serif;word-break:normal;line-break:strict}
+:lang(zh-TW) body{font-family:"Songti TC","PMingLiU","Noto Serif CJK TC","Noto Serif TC",serif;word-break:normal;line-break:strict}
+:lang(zh-HK) body{font-family:"Songti TC","MingLiU_HKSCS","PMingLiU","Noto Serif CJK HK","Noto Serif HK",serif;word-break:normal;line-break:strict}
+html:not(:lang(ko)) :is(#box.led,#box.led b,.album figure,#ask input,.led2,.led2 .row,.roll figcaption,.roll .letter){font-family:inherit}
+html:not(:lang(ko)) :is(#box.led,.roll .letter){font-size:1.15em}
+/* 게임패드로 할 때의 단추 그림 */
+.pad .tag.near em::before{content:"A"}
+html.pad:not(.touch) #go::after{content:"X"}
+html:not(:lang(ko)) #steps span:not(.now){font-size:0;width:.55rem;height:.55rem;width:.7cqw;height:.7cqw;padding:0;margin:0 .25cqw;border-radius:50%;background:#3a2a2040;align-self:center}
+html:not(:lang(ko)) #steps span.past{background:var(--gam)}
+html:not(:lang(ko)) #title .foot{max-width:44cqw}html:not(:lang(ko)) #title .in{top:9%}
+#title .lng:focus-visible{outline:.25cqw solid var(--gam)}
+
 /* 웹에서만 */
 #stage{width:min(100vw,177.78dvh)}
 html{-webkit-text-size-adjust:100%;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;overscroll-behavior:none}

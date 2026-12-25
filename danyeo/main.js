@@ -20,20 +20,40 @@ const LETTER = [
 
 2026년 12월 Dragon`];
 const OPEN_ALL = true;      // 살펴보기용: 모든 장면을 바로 고름. 팔 때는 false
-async function start(i, fresh) { if (fresh) { S = NEW(); playTime = 0; } await play(i); }
+// 차례: 큰 묶음 셋. 추억하기는 누구와의 추억인지로 다시 나눔. 숫자는 장면 번호
+const PARTS = [
+  { t: '돌아가시기 전', s: '태어나서 자라고, 부모님의 하루를 알아 갑니다', chs: [0, 1, 2, 3, 4, 5, 6] },
+  { t: '장례 절차', s: '새벽의 전화부터 사망신고까지, 미리 겪어 봅니다', chs: [7] },
+  { t: '추억하기', s: '돌아가신 뒤, 보고 싶은 사람을 골라 만납니다', mem: [
+    ['어머니와의 추억', [7, 41, 42, 43, 44, 55, 56]], ['아버지와의 추억', [4, 16, 45, 46, 47, 49, 50, 51, 53, 54, 57]], ['부부의 추억', [12, 26, 27, 48, 52, 58]], ['내 마음', [59, 60, 61]]] },
+];
+let part_ = 0;
+function contents(top) {
+  const L_ = FLOW(), ok = f => OPEN_ALL || f <= top;
+  sheet('차례', d => {
+    d.classList.add('wide', 'toc'); const nav = el('div', 'tabs'), sub = el('p', 'tocs'), body = el('div', 'tocb'); d.append(nav, sub, body);
+    const go = (i, seq) => { $('#panel').close(); start(i, 0, seq) }, scene = f => { const b = el('button', '', L_[f].t); b.disabled = !ok(f); b.onclick = () => go(f); return b };
+    const row = (no, t, s, fs, all) => { const r = el('div', 'prt'), h = el('p'), g = el('div'); if (no) h.append(el('b', '', no)); h.append(el('span', '', t)); if (s) h.append(el('small', '', s)); if (all && fs.some(ok)) { const b = el('button', 'all', '이어서 보기'); b.onclick = () => { const l = fs.filter(ok); go(l[0], l) }; h.append(b); } g.append(...fs.map(scene)); r.append(h, g); return r };
+    const show = k => { part_ = k; const q = PARTS[k]; [...nav.children].forEach((b, i) => { b.classList.toggle('sel', i == k); b.setAttribute('aria-pressed', i == k) }); sub.textContent = tr(q.s); body.replaceChildren(...(q.mem ? q.mem.map(([t, fs]) => row('', t, '', fs, 1)) : q.chs.map(c => row(CHS[c].no, CHS[c].t, CHS[c].sub, L_.flatMap((p, f) => p.ci == c ? [f] : []))))); body.scrollTop = 0; };
+    PARTS.forEach((q, k) => { const b = el('button', '', q.t); b.onclick = () => { sfx('page', .5); show(k) }; nav.append(b) }); show(part_);
+  }, [['닫기', null, 1]]);
+}
+async function start(i, fresh, seq) { initAudio(); if (!FAST.on && (fresh || !opt.help)) await help('시작하기'); if (fresh) { S = NEW(); playTime = 0; } await play(i, seq); }
 function titleScreen() {
   const old = read(KEY); if (old && (old.v || 1) < 3) { for (const k of ['part', 'top']) { let n = old[k]; if (!old.v && n > 38) n++; old[k] = n + (n > 0) + (n > 41) + (n > 45) + 3 * (n > 50); } old.v = 3; }   // 장면이 늘기 전의 저장(7장 하나, 그다음 여는 장, 8장, 9장)
   if (old?.clues) { S = { ...NEW(), ...old }; playTime = S.time || 0; } const L_ = FLOW(), m = $('#title .m'); m.replaceChildren();
   const mk = (t, f, c = '') => { const b = el('button', 'btn ' + c, t); b.onclick = f; m.append(b); return b }, on = old && !old.done && old.part !== undefined;
-  if (on) mk(`이어서 하기: ${L_[S.part].c.no} ${L_[S.part].t}`, () => start(S.part), 'main');
+  if (on) mk(trf('이어서 하기: {0} {1}', L_[S.part].c.no, L_[S.part].t), () => start(S.part), 'main');
   mk('처음부터', () => { if (!on) return start(0, 1); sheet('처음부터 할까요', d => d.append(el('p', '', '지금까지 모은 기억과 사진, 고른 것이 모두 지워집니다.')), [['그만두기'], ['처음부터', c => { c(); start(0, 1) }, 1]]) }, on ? '' : 'main');
-  if (OPEN_ALL) mk('장면 고르기', () => sheet('장면 고르기', d => { d.classList.add('wide'); d.append(el('p', '', '모든 장면이 열려 있습니다. 고르면 그 앞의 물건과 말은 모은 것으로 치고 시작하고, 이어서 하기도 그 장면으로 바뀝니다.')); CHS.forEach((c, i) => { const r = el('div', 'prt'), g = el('div'), h = el('p'); h.append(el('b', '', c.no), el('span', '', c.t), el('small', '', c.sub || '')); L_.forEach((q, f) => { if (q.ci != i) return; const b = el('button', '', q.t); b.onclick = () => { $('#panel').close(); start(f) }; g.append(b) }); r.append(h, g); d.append(r) }) }, [['닫기', null, 1]]));
-  else if (old?.top > 0) mk('장 고르기', () => sheet('장 고르기', d => { d.append(el('p', '', '만난 장까지 열립니다. 전에 고른 것은 그대로 남고, 다시 고르면 바뀝니다.')); const g = el('div', 'chl'); CHS.forEach((c, i) => { const f = L_.findIndex(q => q.ci == i), b = el('button'); b.append(el('b', '', c.no), el('span', '', c.t), el('small', '', c.sub || '')); b.disabled = f > S.top; b.onclick = () => { $('#panel').close(); start(f) }; g.append(b) }); d.append(g) }, [['닫기', null, 1]]));
+  if (OPEN_ALL || old?.top > 0) mk('차례', () => contents(old?.top || 0));
   if (S.clues.length) mk('기억 상자', () => { initAudio(); memory() });
-  mk('설정', () => { initAudio(); sheet('설정', options, [['닫기', null, 1]]) }); mk('만든이와 알림', () => sheet('만든이와 알림', d => d.append(el('p', 'credit', CREDIT)), [['닫기', null, 1]]));
+  mk('설정', () => { initAudio(); sheet('설정', options, [['닫기', null, 1]]) }); mk('업적', awards); mk('만든이와 알림', () => sheet('만든이와 알림', d => d.append(el('p', 'credit', CREDIT)), [['닫기', null, 1]]));
+  const lb = mk('', async () => { const k = await pickLang(); if (k != LANG) { try { localStorage.setItem('dany_lang', k) } catch { } location.reload(); } }, 'lng'); lb.innerHTML = flag(LANG) + `<span data-raw>${LANGS[LANG][0]}</span>`; lb.setAttribute('aria-label', 'Language'); $('#title').append(lb); if (window.steam?.quit) mk('게임 끝내기', () => steam.quit());
+  let go; try { go = JSON.parse(sessionStorage.getItem('dany_go')); sessionStorage.removeItem('dany_go') } catch { } if (go?.length && on) start(go[0], 0, go.at(-1) == L_.length - 1 && go.length == L_.length - go[0] ? null : go);
 }
 (async () => {
-  look(); resize(); await load([...new Set(CHS[0].load.concat(['w_house', 'w_front', 'w_front2', 'w_yard', 'w_autumn', 'w_e06', 'p_oldmom', 'i_chair_new']))], v => $('#ld').textContent = `불러오는 중 ${Math.round(v * 100)}%`);
+  if (!LANG && !window.NOLANG) LANG = await pickLang(); await setLang(LANG || 'ko');
+  look(); resize(); await load([...new Set(CHS[0].load.concat(['w_house', 'w_front', 'w_front2', 'w_yard', 'w_autumn', 'w_e06', 'p_oldmom', 'i_chair_new']))], v => $('#ld').textContent = trf('불러오는 중 {0}%', Math.round(v * 100)));
   cast('olddad', 'oldmom'); setEra('e23'); mood('dusk', 1); lamps({ maru: 5 }); weather('leaf'); put('c1', 'chair_new', -4.0, -6.05, -.25, 8); put('c2', 'chair_new', -3.3, -6.05, -.25, -8); P.oldmom.show(-4.0, -6.05, 8, 'sit', { gz: -.25 }); P.olddad.show(-3.3, -6.05, -8, 'sit', { gz: -.25 }); P.oldmom.smile = .9; as(P.oldmom); hero.lock = 1; shot([-6.4, -12.6, 1.7], [-5.0, -5.6, .75], 30, .5); cut();
   requestAnimationFrame(frame); titleScreen(); window.ready = 1;
   const go = () => { initAudio(); if (!$('#title').hidden) mus('title', .6); removeEventListener('pointerdown', go) }; addEventListener('pointerdown', go);
