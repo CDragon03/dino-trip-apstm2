@@ -1,0 +1,105 @@
+// 8장 '마흔아홉 날'
+const Y8 = '2025년 겨울';
+chapter({
+  no: '8장', t: '마흔아홉 날', sub: '2025년 겨울',
+  load: [...'house yard front front2 e25 gyeot bongan sup jandi bada myo'.split(' ').map(n => 'w_' + n), ...'me me_s hj js olddad'.split(' ').map(n => 'p_' + n), ...'urn pic0 pic1 pic2 nameplate filled petals buoy mound mum scarf banchan box1 radio shoes umbrella babycloth coat suitcase chair_new chairx table_food clock stool ledger ledger_blank'.split(' ').map(n => 'i_' + n)],
+  words: { js: { text: '"정순이네"', from: '반찬통 바닥에 적힌 이름' } },
+  things: { tongjs: { n: '정순이네 반찬통', m: 'banchan', text: '바닥에 "정순이네"라고 적힌 통. 씻어서 물기까지 닦아 두셨다.' } },
+  clues: {
+    bank: { n: '어머니의 통장', m: 'bankbook', year: Y8, room: '마루', where: '싱크대 서랍', text: '매달 삼만 원씩 들어온 줄이 끝까지 이어진다. 2006년 봄부터 한 달도 빠지지 않았다. 꺼내 쓴 줄은 없다.' },
+    names: { n: '바닥의 이름들', m: 'box1', year: Y8, room: '마루', where: '반찬통 더미', text: '통을 뒤집으면 바닥마다 이름이 적혀 있다. 해인, 해준, 옆집. 그리고 가장 많은 이름, 정순이네.' },
+    blank: { n: '빈 줄', m: 'ledger_blank', year: Y8, room: '마루', where: '마지막 가계부', text: '10월 3일에서 글씨가 멈췄다. 그다음은 줄만 있다.' },
+    chairx: { n: '한 쪽이 빈 의자', m: 'chairx', year: Y8, room: '마당', where: '감나무 아래', text: '아버지가 만든 의자. 등받이 가로대 하나가 빠져 있다. 끊어진 것이 아니라 뽑은 것이다. 네모난 홈만 남았다.' },
+    lastpill: { n: '맨 끝의 약봉지', m: 'pills', year: Y8, room: '마루', secret: 1, where: '숨은 기억', text: '냉장고 문의 약봉지는 모두 아버지 것인데 맨 끝 하나만 어머니 이름이다. 뜯지 않았다. 뒷면에 연필로 "나중에"라고 적혀 있다.' },
+  },
+  board: {
+    js: { word: 'js', q: '"정순이네"', hint: '어디선가 한 번 본 이름이다. 두 가지를 골라 이어 본다.', need: ['env', 'names'], sol: '장례식장에 왔던 낯선 이름, 박정순.\n어머니는 여기서 누군가의 끼니를 오래 챙기고 계셨다.\n우리에게는 한 번도 말하지 않고.', no: { bank: '돈이 아니라 이름에 관한 일이다.', guide7: '그 이름은 수첩이 아니라 봉투에 적혀 있었다.' } },
+  },
+  parts: [
+    { t: '마흔아홉째 날', f: eight0 },
+    { t: '냉장고와 통장', f: eight1, words: ['js'], gain: ['bank', 'names', 'blank'], lit: ['js'] },
+    { t: '남길 것, 보낼 것', f: eight2 },
+    { t: '눈 쌓인 의자', f: eight3, gain: ['chairx'], pocket: ['tongjs'] },
+    { t: '다녀오겠습니다', f: eight4, quiet: 1 },
+    { t: '아버지 곁', f: eight5, quiet: 1 },
+  ],
+});
+/** 모신 곳을 나중에 찾아뵐 때. set: 그곳에 놓을 것, see: 둘러볼 것, end: 인사 */
+const AGAIN = {
+  bongan: { hi: '봉안당은 겨울에도 온도가 같다.\n눈높이의 칸 앞에 섰다.', set: () => { put('u', 'urn', .40, 1.345, 1.095, 0, .72); put('pp', 'pic' + J().photo, .585, 1.34, 1.17, 0, .5); }, at: [-1.6, -.7, 120], spot: [[.47, 1.4, 1.26], [.47, .78]], see: ['이웃한 칸', [-1.4, 1.4, 1.26], [-1.4, .8], '옆 칸에 새 사진이 하나 늘었다. 웃는 할아버지다.\n어머니는 벌써 인사를 나누셨을 것이다.'], bye: '유리에 이마를 댔다. 유리가 차가워서, 손바닥으로 한참 덥혔다.', cam: [[.5, -3.5, 1.5], [.48, 1.2, 1.1]], two: [-.10, .45, 1.05, .45], sn: 0 },
+  sup: { hi: '숲에 눈이 왔다. 소나무는 겨울에도 푸르다.', set: () => { put('np', 'nameplate', .92, .60, .78); }, at: [-1.6, -1.4, 90], spot: [[.9, .7, 1.0], [.95, .05]], see: ['나무 둘레', [1.35, .2, .1], [1.6, -.45], '흙을 덮었던 자리에 솔잎이 내려앉아 있다.\n이불을 하나 더 덮은 것 같다.'], bye: '나무에 손을 댔다. 생각보다 따뜻했다.\n목도리를 풀어 나무에 둘렀다가, 가져가라고 하실 것 같아서 도로 둘렀다.', cam: [[1.2, -5.2, 1.6], [1.2, .5, 1.15]], two: [.35, -.35, 2.15, -.35], sn: 1 },
+  jandi: { hi: '잔디가 노랗게 쉬고 있다. 의자에서 세 칸.\n둘이 같은 자리에 섰다. 둘 다 세고 있었던 것이다.', set: () => { }, at: [-4.6, -1.5, 90], spot: [[-.6, .1, .1], [-.6, -.5]], see: ['이름돌', [-5.6, .8, .8], [-5.6, .3], '새로 새긴 이름은 아직 하얗다. 한정임.\n모르는 사람들 사이에서 이름이 반듯하다.'], bye: '쪼그려 앉아 손바닥으로 땅을 눌렀다. 이불 여미듯이.', cam: [[-.6, -5.2, 1.7], [-.6, .1, .65]], two: [-1.35, -.5, .15, -.5], sn: 1 },
+  tteul: { hi: '둥근 뜰에 눈이 얇게 덮였다.\n어디라고 가리킬 자리가 없어서, 그냥 다 보았다.', set: () => { }, at: [2.2, -1.5, 90], spot: [[4.6, .2, .2], [4.6, -.9]], see: ['긴 의자', [1.6, .1, .4], [1.6, -.55], '의자의 눈을 털고 앉아 보았다.\n여기 앉으면 뜰이 다 보인다. 그날과 같다.'], bye: '바람이 불어서 눈이 조금 날렸다.\n해준이 "엄마" 하고 불렀다. 아무 데나 보고.', cam: [[4.6, -5.8, 1.9], [4.6, .4, .65]], two: [3.75, -.95, 5.45, -.95], sn: 1 },
+  bada: { hi: '추모하러 나가는 배를 탔다. 겨울 바다는 색이 짙다.\n부표가 보일 때까지 아무도 말하지 않았다.', set: () => { }, at: [-.4, -.6, 90], spot: [[4.2, .1, .8], [3.3, .0]], see: ['부표', [7.0, 3.0, .3], [3.2, .9], '27번. 해준이 먼저 찾았다.\n물결 때문에 자꾸 고개를 끄덕인다.'], bye: '꽃 한 송이를 물에 놓았다. 줄기는 떼고 꽃만.\n부표 쪽으로 천천히 흘러갔다.', cam: [[.8, -5.4, 1.9], [4.2, 1.4, .6]], two: [2.9, .55, 2.2, -.1], yaw: 120, sn: 0, sea: 1 },
+  myo: { hi: '떼를 입힌 봉분에 눈이 얇게 앉았다.\n아직 떼 사이로 흙이 보인다.', set: () => { put('mo', 'mound', 0, .9, 0, 0, 1.12); }, at: [-2.4, -2.4, 90], spot: [[0, .3, .3], [-.8, -.6]], see: ['이웃한 봉분', [4.4, .3, .5], [3.0, -1.0], '누가 먼저 다녀갔다. 발자국이 두 사람이다. 하나는 작다.'], bye: '봉분의 눈을 손으로 쓸었다. 어깨를 쓸어 드리는 것 같았다.', cam: [[0, -5.8, 1.8], [0, .5, .6]], two: [-.95, -.75, .85, -.75], sn: 1 },
+};
+const placeOf = () => AGAIN[J().where] ? J().where : 'bongan';
+async function again(k) { const V = AGAIN[k], E = VISIT[k]; scene_(k == 'tteul' ? 'jandi' : k, V.sea ? 'sea' : V.sn ? 'snow' : E.mood || 'day', E.lamps || {}, V.sn ? 'snow' : 0); as(P.me_s); hero.show(...V.at); P.hj.show(V.at[0] - .6, V.at[1] - .15, V.at[2]); V.set(); camJump(); amb(V.sea ? { wind: .5, rain: .1 } : V.sn ? { wind: .3 } : { tube: .25 }); return V; }
+
+async function eight0() {
+  const k = placeOf(), V = await again(k); const op = await title('8장', '마흔아홉 날', '2025년 12월 5일, 마흔아홉째 날'); mus('alone', .5); await op();
+  await lines('마흔아홉째 날이다. 이레마다 한 번씩, 일곱 번 재를 올리는 집도 있다고 한다. [관습]\n우리는 아침에 먼저 어머니에게 들르기로 했다.', V.hi); let a = 0, b = 0;
+  acts([{ id: 'see', n: V.see[0], p: V.see[1], to: V.see[2], r: 1.4, do: async () => { await lines(V.see[3]); a = 1; } }, { id: 'mom', n: '어머니', p: V.spot[0], to: V.spot[1], r: 1.4, pri: .3, acts: () => b ? { '한 번 더 인사하기': () => lines('해인: 또 올게요.') } : { '말 걸기': async () => { await lines('해인: 엄마, 왔어요. 밥은 먹었어요.', '물어보시기 전에 먼저 말했다.', V.bye); b = 1; }, '가만히 서 있기': async () => { hero.do('bow', { a: 16 }); await wait(2200); hero.do('idle'); await lines(V.bye); b = 1; } } }]);
+  HINTS = [[() => b, '형, 엄마한테 먼저 인사해.'], [() => 0, '여기도 한 바퀴 둘러보고 가자.']]; await todo('마흔아홉째 날', [[() => b, '어머니에게 인사하기'], [() => a, V.see[0] + ' 보기']]); acts([]);
+  await dark(1, 500); stand2(...V.two, ...V.cam, V.yaw ?? 180, 29); await dark(0, 700); await both(20); await photo('마흔아홉째 날'); await lines('해준: 형. 오늘 집 비우는 날이잖아.', '해인: 응. 가자.', '해준: 엄마한테 말했어?', '해인: ……방금 말하려고 했어.', '집 비울게요, 하고 마음으로 말했다.\n어머니라면 가스부터 잠갔느냐고 하셨을 것이다.'); await dark(1, 1600);
+}
+/** 비우는 날의 옛집 */
+function empty8() { scene_('e25', 'snow', { maru: 2 }, 'snow'); as(P.me); put('clock', 'clock', 1.95, 1.46, 1.7); ambFn = A25; }
+async function eight1() {
+  empty8(); P.me.show(2.1, -.75, -60); P.hj.show(-1.5, -.2, 40); put('t1', 'banchan', -.45, .15, .0, 10); put('t2', 'box1', -.12, .22, .0, -8); put('t3', 'banchan', -.45, .15, .11, 24); put('t4', 'box1', -.75, .1, .0, 30); put('led', 'ledger', -1.25, .72, .52, 20); camJump(); amb({ fridge: .5, wind: .2 }); mus('alone', .5); await dark(0, 1600);
+  await lines('해인: 다녀왔습니다.'); sfx('ask', .5); await wait(2600); await lines('대답 대신 냉장고 소리가 났다.', '해준: 용달은 네 시에 온대. 천천히 해, 형. 나 방 쪽부터 볼게.'); life(P.hj, [[-1.7, .1, 180, 'crouch', { busy: 1 }, 6], [-1.6, -.5, 90, 'reach', { h: .8, both: 1 }, 5]]);
+  acts([
+    { id: 'fr', n: '냉장고', p: [1.08, 1.0, .8], to: [1.08, .72], acts: () => ({ '열기': async () => { if (F().fr) return lines('빈 칸에 불만 환하다.'); sfx('open'); hero.do('reach', { h: 1.0 }); await wait(700); await lines('거의 비어 있다. 가운데 칸에 통이 하나 남아 있다.\n뚜껑에 종이. "해인. 무말랭이."'); const i = await choose(['한 입 먹기', '그대로 덮기']); M().ate = i ? 0 : 1; sfx('dish', .5); await lines(...(i ? ['열면 없어질 것 같아서 도로 덮었다.\n차에 실을 때 무릎에 올려놓기로 했다.'] : ['짜다. 어머니는 늘 짜다고 하면 덜 먹으라고 하셨다.', '덜 먹지 못했다.'])); F().fr = 1; }, '문에 붙은 약봉지 보기': keep('lastpill', 1.1, '언제의 나중이었을까.') }) },
+    { id: 'bank', n: '싱크대 서랍', p: [-.1, 1.0, .75], to: [-.1, .72], do: async () => { if (has('bank')) return lines('고무줄, 병뚜껑, 모아 둔 약숟가락. 버리지 않은 것들이다.'); await keep('bank', .75)(); if (!has('bank')) return; await lines('적요란에 두 글자. "해인".', '해인: 반찬값 하시라고 보낸 거잖아.', '해준: 얼마야?', '해인: ……칠백 조금 넘어. 하나도 안 쓰셨어.', '해준: 내가 물어봤어, 저번에. 엄마, 그 돈으로 형 반찬 산 거 아니냐고.', '해인: 뭐라셔?', '해준: 그걸 어떻게 쓰냐고. 해인이가 보낸 건데.'); } },
+    { id: 'tongs', n: '반찬통 더미', p: [-.45, .15, .2], to: [-.45, -.4], do: async () => { if (has('names')) return lines('정순이네. 정순이네. 정순이네. 세어 보니 열한 개다.'); hero.do('crouch', { busy: 1 }); await wait(700); await lines('씻어서 엎어 둔 통이 스무 개가 넘는다. 하나를 뒤집어 보았다.'); await keep('names', .3)(); if (!has('names')) return; say1('js'); await lines('해준: 정순이가 누구야?', '해인: 몰라. ……아니. 어디서 봤는데.'); } },
+    { id: 'led', n: '마지막 가계부', p: [-1.25, .72, .6], to: [-1.25, .3], r: 1.0, do: async () => { if (has('blank')) return lines('빈 줄은 다시 세어도 빈 줄이다.'); hero.do('floor', { down: 14 }); await wait(500); await led('9월 2일. 병원. 별말 없음. 해인이한테는 말 안 함. 바쁘니까.'); await led('9월 20일. 감 좀 달림. 땡감 단추 또 어긋남.'); await led('10월 3일. 볕 좋음. 의자 내놓음.'); box.hidden = true; await inspectClue('blank', { take: '기억하기' }); clue('blank'); await lines('그다음 장부터는 줄만 있다.\n빈 줄이 끝까지 이어진다.'); hero.do('idle'); } },
+    { id: 'post', n: '문기둥의 눈금', p: [2.5, -.3, .9], to: [2.18, -.42], r: .8, do: () => lines('떼어 갈 수 없는 것도 있다.\n종이를 대고 문질러 간 자국이 아직 희미하다.') },
+    see('clock', '벽시계', [1.95, 1.45, 1.7], [1.95, 1.1], '멎은 시계. 다음 사람은 떼어 낼 것이다.'), see('cal', '달력 자리', [-.92, 1.45, 1.45], [-.95, .35], '달력을 뗀 자리가 하얗다. 네모난 만큼만 새 벽이다.'),
+    { id: 'hj', n: '해준', p: () => [P.hj.x, P.hj.y, 1.2], r: 1.1, acts: { '말 걸기': () => chat(P.hj, '해준: 형은 엄마 물건 중에 뭐 갖고 싶어?', '해인: 모르겠어. 너는?', '해준: 목소리. 전화기에 음성 남은 거, 그거 안 지울 거야.'), '같이 쉬기': () => chat(P.hj, '해준: 이 집에서 뛰지 말라는 말을 만 번은 들었는데.', '해준: ……지금은 뛰어도 되네.', '둘 다 뛰지 않았다.') } },
+  ].map(a => ({ r: 1.3, ...a })));
+  HINTS = [[() => F().fr, '냉장고에 하나 남았던데. 형 거야.'], [() => has('bank'), '싱크대 서랍에 통장 있더라. 형이 봐.'], [() => has('names'), '저 통들, 바닥에 이름 써 있는 거 알았어?'], [() => 0, '엄마 마지막 가계부는 봤어?']];
+  await todo('집 비우기', [[() => F().fr, '냉장고 안의 통'], [() => has('bank'), '싱크대 서랍'], [() => has('names'), '반찬통 더미'], [() => has('blank'), '마지막 가계부']]);
+  await join('js'); halt(P.hj); await lines('해준: 그 봉투에 있던 이름이네. 언제 다녀가셨는지 아무도 못 봤잖아.', '해인: 밥도 안 드시고 가셨겠지.', '어머니가 아셨으면 붙잡으셨을 것이다.'); await dark(1);
+}
+const SORT8 = [
+  { id: 'radio', n: '라디오', m: 'radio', at: [-1.15, -.45, 0], keep: '아버지 곁에 하나 더 두기로 했다. 하나가 꺼져도 하나는 켜져 있게.', send: '소리가 나니 누군가 쓸 것이다. 쪽지를 붙였다. "두드리면 나옵니다."' },
+  { id: 'shoes', n: '작업화', m: 'shoes', at: [-.55, -.65, 0], keep: '왼쪽이 더 닳은 채로 두기로 했다. 고치지 않고.', send: '밤마다 걷던 길을 다 걸은 신발이다. 가지런히 묶었다.' },
+  { id: 'umb', n: '부러진 우산', m: 'umbrella', at: [.05, -.45, 0], keep: '펴지지 않는 우산이다. 그래도 접어서 상자에 넣었다.', send: '우산은 보내고, 비 오던 날은 남았다.' },
+  { id: 'cloth', n: '배냇저고리', m: 'babycloth', at: [.6, -.65, .01], keep: '손바닥만 하다. 이 안에 내가 들어 있었다.', send: '어머니와 함께 보내 드리는 마음으로 접었다. 접는 법은 어머니가 하던 대로.' },
+  { id: 'coat', n: '아버지 외투', m: 'coat', at: [1.2, -.45, .01], keep: '안주머니가 아직 불룩하다. 비어 있는데도 모양이 남았다.', send: '누군가의 겨울이 되라고 단추를 다 채워 보냈다.' },
+];
+async function eight2() {
+  empty8(); P.me.show(.3, -1.05, 180); P.hj.show(1.9, -.2, -90); for (const q of SORT8) put(q.id, q.m, ...q.at, 0, q.id == 'umb' ? .9 : 1); put('kb', 'suitcase', -1.5, .55, 0, 8); put('sb', 'suitcase', 1.6, .55, 0, -8); follow(); camJump(); amb({ fridge: .5, wind: .2 }); mus('alone', .45); await dark(0);
+  await lines('버릴 것과 남길 것을 나눈다.\n버린다고 없던 일이 되지는 않고, 남긴다고 돌아오지도 않는다.', '해준: 왼쪽이 가져갈 상자, 오른쪽이 보낼 상자. 형이 골라. 나는 다 좋아.'); const K = [], O = [];
+  acts(SORT8.map(q => ({ id: q.id, n: q.n, p: [q.at[0], q.at[1], .2], to: [q.at[0], q.at[1] - .42], r: .9, when: () => !K.includes(q.id) && !O.includes(q.id), acts: Object.fromEntries([['남기기', 1], ['보내기', 0]].map(([t, k]) => [t, async () => { hero.do('crouch', { busy: 1 }); await wait(600); take(q.id); hold2(hero, q.m, [0, -.33, -.18], .7); hero.do('idle'); await hero.go(k ? -1.15 : 1.25, .1); hero.yawTo = k ? -140 : 140; hero.do('reach', { h: .5, both: 1 }); await wait(600); hero.drop(); sfx('soft', .8); (k ? K : O).push(q.id); await lines(k ? q.keep : q.send); hero.do('idle'); }])) })));
+  HINTS = [[() => 0, '하나씩. 틀린 답 없어.']]; await todo('남길 것, 보낼 것', SORT8.map(q => [() => K.includes(q.id) || O.includes(q.id), q.n])); acts([]); M().keep = K;
+  await lines(K.length == 5 ? '하나도 보내지 못했다. 상자를 다 차에 실었다. 괜찮다.' : K.length ? '남긴 것은 ' + SORT8.filter(q => K.includes(q.id)).map(q => q.n).join(', ') + '.\n상자 하나에 다 들어갔다.' : '모두 보냈다. 손은 가벼운데, 하나도 사라지지 않았다.', '해준: 형, 이 통은 어떡하지. 정순이네.', '열한 개를 포개어 보자기에 쌌다.\n돌려줄 사람이 있는 통이다.'); await dark(1);
+}
+async function eight3() {
+  empty8(); give('tongjs', 1); P.me.show(.6, -2.6, 0); P.hj.show(2.2, -4.7, 60); put('c1', 'chair_new', -3.55, -5.7, -.25, 12); put('c2', 'chairx', -2.85, -5.7, -.25, -14); extra.set('ch', [-3.9, -2.5, -6.0, -5.4]); rebuild(); camJump(); amb({ wind: .55 }); mus('alone', .45); await dark(0); await lines('마당에 눈이 쌓였다. 감나무 아래에 의자 두 개가 그대로 있다.\n10월 3일에 내놓은 뒤로 아무도 들이지 않았다.');
+  let js = 0;
+  acts([
+    { id: 'c1', n: '의자 하나', p: [-3.55, -5.7, .3], to: [-3.75, -6.35], do: async () => { hero.do('crouch', { busy: 1 }); sfx('soft'); await wait(700); await lines('눈을 털었다. 아직 튼튼하다.'); F().c1 = 1; } },
+    { id: 'c2', n: '의자 또 하나', p: [-2.85, -5.7, .3], to: [-2.75, -6.35], do: async () => { hero.do('crouch', { busy: 1 }); await wait(600); if (has('chairx')) return lines('네모난 홈에 눈이 들어가 있다. 손톱으로 파냈다.'); await inspectClue('chairx', { take: '기억하기' }); clue('chairx'); await lines('해인: 고쳐야 된다더니.', '빼 두기만 하고, 어디 두셨을까.'); } },
+    { id: 'wall', n: '공장 벽', p: [4.6, -2.6, .8], to: [4.4, -3.2], do: async () => { hero.do('listen'); await wait(1500); await lines('벽에 귀를 대 본다. 바람 소리뿐이다.', '그래도 한참 대고 있었다.'); hero.do('idle'); F().wall = 1; } },
+    see('tree', '감나무', [-4.7, -5.3, .7], [-5.4, -5.9], '까치밥 두 개가 아직 달려 있다.\n내년에는 다른 사람이 따겠지. 두 개는 남겨 두라고 쪽지를 적을까 하다 말았다.'), see('jang', '장독대', [1.75, -3.2, .3], [1.75, -4.0], '된장독 하나는 해준이 가져가기로 했다.\n담글 줄은 모르지만 비워 두지는 않겠다고 했다.'), see('tap', '수돗가', [-2.4, -3.75, .4], [-1.6, -4.62], '수도를 잠갔다. 얼면 터진다고, 겨울마다 헌 옷으로 감싸 두던 자리다.'),
+    { id: 'hj', n: '해준', p: [2.2, -4.7, .95], r: 1.1, do: () => chat(P.hj, '해준: 의자 두 개 다 가져가자. 아버지가 만드신 거잖아.', '해인: 하나는 부러졌는데.', '해준: 부러진 게 아니라 빠진 거야. 봐, 자리가 멀쩡하잖아.') },
+    { id: 'js', n: '대문 앞의 사람', p: [-8.9, -5.25, 1.2], to: [-8.15, -5.45], r: 1.2, when: () => js == 1, do: meet },
+  ]);
+  async function meet() {
+    const w = P.js; w.yawTo = 90; shot([-8.5, -9.3, 1.25], [-8.5, -5.3, .72], 28); hero.keep = 1; if (hero.x < -7.75) await hero.step(-7.75, hero.y); hero.yawTo = -90; await wait(700); await lines('처음 보는 얼굴이다. 손에 반찬통을 하나 들고 있다.', '박정순: 저기, 통을 돌려드려야 해서요.', '박정순: 가을에 받은 것인데, 제가 늦었어요.', '해인: ……정순이네.', '그 사람이 놀란 얼굴을 하다가, 웃다가, 울었다.');
+    await lines('박정순: 제가 이 골목 끝 방에 살 때요. 애 하나 데리고. 애가 네 살이었어요.', '박정순: 하루는 문 앞에 통이 있는 거예요. 뚜껑에 정순이네, 하고.', '박정순: 정순이는 전데. 애 이름인 줄 아셨나 봐요. 끝까지 애한테 정순아, 하셨어요.'); const n = await choose(['언제부터였어요?', '어머니가 뭐라고 하셨어요?'], { ask: '박정순 님께' }); const A = [['해인: 언제부터였어요?', '박정순: 삼십 년이요. 이사를 가도 가져오셨어요. 버스 타고.'], ['해인: 어머니가 뭐라고 하셨어요?', '박정순: 통이 모자라니까 다 먹으면 꼭 가져오라고요. 와서 받아 가라고.', '통은 한 번도 모자란 적이 없었다.']]; await lines(...A[n], ...A[1 - n]);
+    await choose(['통 열한 개 건네기'], { warm: 1 }); hero.do('give', { h: .92 }); w.do('give', { h: .92 }); lose('tongjs'); sfx('soft'); await wait(900); await lines('해인: 이거, 씻어 두셨어요. 다 정순이네 거예요.', '박정순: ……이렇게 많이 갖다드렸던가요.', '해인: 다음 것 담으려고 두신 거예요.'); w.smile = .8; await photo('통을 돌려주러 온 사람'); w.do('bow', { a: 24 }); hero.do('bow', { a: 24 }); await wait(2000); w.do('idle'); hero.do('idle'); await lines('박정순: 밥은 드셨어요?', '어머니가 하던 말이었다.\n모르는 사람의 입에서 그 말이 나왔다.', '해인: 네. 먹었어요.'); hero.keep = 0; follow(); js = 2; w.go(-9.8, -5.25).then(() => w.hide());
+  }
+  HINTS = [[() => has('chairx'), '의자 두 개, 감나무 밑에. 한번 봐 봐.'], [() => F().wall, '공장 벽에는 인사 안 해?'], [() => js == 2, '대문에 누가 오셨어.']];
+  await todo('마당 정리', [[() => F().c1 && has('chairx'), '감나무 아래의 두 의자'], [() => F().wall, '공장 벽']]); js = 1; P.js.show(-9.3, -5.25, 90); P.js.hold(model('i_banchan', true), 'both', [0, -.33, -.12]); sfx('knob', .6); await wait(500); await lines('대문 두드리는 소리가 났다.'); goal('누가 왔다', '대문 앞의 사람'); await did(() => js == 2); goal(''); acts([]);
+  await lines('의자 둘을 차에 실었다.\n하나는 가로대가 없는 채로.'); sfx('chair'); await dark(1);
+}
+async function eight4() {
+  scene_('e25', 'dusk', { maru: 3 }); as(P.me); P.me.show(.55, -.5, 140); camJump(); amb({ fridge: .9 }); mus(null, 0, 2); await dark(0, 1600); await lines('짐이 다 나갔다. 마지막으로 남은 것은 냉장고다.'); let off = 0, out = 0;
+  acts([{ id: 'fr', n: '냉장고 끄기', p: [1.08, 1.0, .8], to: [1.08, .72], when: () => !off, do: async () => { hero.do('reach', { h: .95 }); shot([2.5, -3.6, 1.6], [.8, .8, .75], 28); await wait(1100); amb({}, .25); sfx('fridgeoff'); await wait(7500); await lines('조용하다.', '이 집에 늘 있던 소리였다.\n멎고 나서야 그 소리가 늘 있었다는 것을 알았다.'); await wait(1600); hero.do('idle'); follow(); off = 1; } }, { id: 'out', n: '툇마루로 나가기', p: [.0, -1.6, .4], to: [.0, -1.15], when: () => off, do: async () => out = 1 }]);
+  HINTS = [[() => 0, '천천히 나와. 차에서 기다릴게.']]; await did(() => out); acts([]); hero.yawTo = 180; shot([.2, -5.0, 1.45], [.1, .4, .85], 30); await wait(1200); await choose(['다녀오겠습니다'], { warm: 1 }); sfx('ask', .6); await wait(5200); await lines('대답은 없었다.'); hero.do('bow', { a: 34 }); await wait(2600); hero.do('idle'); await photo('비운 집'); await dark(1, 1800); sfx('door', .25); await wait(900); await lines('문을 닫을 때, 쾅 소리가 나지 않게 닫았다.');
+}
+async function eight5() {
+  await beside('now'); put('c1', 'chair_new', .75, 40.95, 0, -10); put('c2', 'chairx', 1.32, 40.7, 0, -26, .98); await lines('옛집에서 가져온 의자를 거실 한쪽에 놓았다.\n아버지는 의자를 한참 보셨다.'); P.olddad.look = { x: 1.0, y: 40.6, h: .6 }; await wait(1600); await lines('아버지: ……문은.', '해인: 잠갔어요.', '아버지: 불은.', '해인: 껐어요. 다 껐어요.', '아버지: ……그래. 욕봤다.'); lookAtMe(); await handOn(); await lines('밤마다 공장을 한 바퀴 돌던 사람에게\n마지막 한 바퀴를 보고한 셈이었다.'); await photo('마지막 한 바퀴'); await dark(1, 1800);
+}

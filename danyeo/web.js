@@ -1,0 +1,41 @@
+// 웹에서만 쓰는 코드: 눌러 담은 파일 받기, 손가락 조작, 소리 멈춤과 이어짐
+const VER = 'e1de3cbf', LOOPS = {"a_argue":21.9,"a_birds":27.9,"a_boiler":21.9,"a_city":27.9,"a_clock":11.52,"a_crowd":27.9,"a_factory":27.9,"a_far":27.9,"a_fridge":21.9,"a_heart":8.85,"a_night":27.9,"a_radio":17.9,"a_rain":27.9,"a_tube":17.9,"a_wind":27.9,"m_alone":89.21,"m_baby":81.61,"m_back":99.35,"m_busy":76.97,"m_child":87.04,"m_door":87.29,"m_end":149.29,"m_gam":89.73,"m_hall":86.39,"m_now":91.21,"m_rain":91.13,"m_sit":100.29,"m_title":93.21,"m_walk":98.41,"s_answer":0,"s_ask":0,"s_bow":0,"s_breath":0,"s_chair":0,"s_click":0,"s_coo":0,"s_cry":0,"s_dish":0,"s_door":0,"s_fridgeoff":0,"s_gam":0,"s_humwrong":0,"s_knob":0,"s_line":0,"s_link":0,"s_no":0,"s_open":0,"s_page":0,"s_peel":0,"s_pick":0,"s_ring":0,"s_sigh":0,"s_slow":0,"s_soft":0,"s_step":0,"s_tape":0,"s_ui":0,"s_umbrella":0,"s_vibe":0,"s_wood":0,"s_write":0};
+/** 받을 때까지 다시 해 봄 */
+async function get(url) {
+  for (let i = 0; ; i++) {
+    try { const r = await fetch(`${url}?v=${VER}`); if (!r.ok) throw Error(r.status); const b = await r.arrayBuffer(); if (i > 1) $('#net').hidden = true; return b; }
+    catch (e) { if (i == 1) $('#net').hidden = false; await new Promise(r => setTimeout(r, Math.min(6000, 700 * 2 ** i))); }
+  }
+}
+stage.append(Object.assign(el('div', '', '인터넷이 잠시 끊긴 것 같습니다. 다시 받는 중입니다.'), { id: 'net', hidden: true }));
+function unpack(b, at, n, size, step) {
+  const T = [, Uint8Array, Uint16Array, , Uint32Array][size], q = b.slice(at, at + n * size), a = new T(b.buffer, at, n);
+  for (let i = 0; i < n; i++) { let d = q[i]; for (let k = 1; k < size; k++) d |= q[k * n + i] << (8 * k); a[i] = d + (i < step ? 0 : a[i - step]); }
+}
+const coming = {};
+load = (names, tick) => {
+  let n = 0; names = names.filter(f => !RAW[f]);
+  return Promise.all(names.map(f => (coming[f] ??= (async () => {
+    const z = await get(`data/${f}.bin`), all = await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), k = new DataView(all).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(all, 4, k))), b = new Uint8Array(all.slice(4 + k));
+    for (const p of h.parts) { unpack(b, p.p, p.nv * 3, 2, 3); unpack(b, p.n, p.nv * 3, 1, 3); unpack(b, p.c, p.nv * 3, 1, 3); unpack(b, p.t, p.nt, 4, 1); }
+    RAW[h.name] = { h, b: b.buffer };
+  })()).then(() => tick?.(++n / names.length))));
+};
+sound = n => (waits[n] ??= { p: get(`snd/${n}.m4a`).then(b => ac.decodeAudioData(b)).then(buf => bufs[n] = { buf, loop: LOOPS[n] }).catch(e => console.error('소리 없음', n, e)) }).p;
+
+// 효과음은 짧아서, 시작한 뒤 한가할 때 미리 받아 둠
+addEventListener('click', async () => { await new Promise(r => setTimeout(r, 6000)); if (ac) for (const n in LOOPS) if (n[0] == 's') await sound(n); }, { once: true });
+// 다른 앱이나 탭으로 가면 소리를 멈추고, 돌아와 누르면 다시
+if (navigator.audioSession) navigator.audioSession.type = 'playback';
+document.addEventListener('visibilitychange', () => { if (document.hidden) { ac?.suspend(); } else ac?.resume(); });
+addEventListener('pointerup', () => { if (ac && ac.state != 'running') ac.resume(); });
+
+if (matchMedia('(pointer:coarse)').matches) {
+  document.documentElement.classList.add('touch');
+  HELP = '걷기: 갈 곳을 누르거나, 누른 채로 끌기<br>달리기: 먼 곳을 누르기<br>살펴보기: 주황 점이나 이름표를 누르기<br>말 넘기기: 화면 아무 곳이나 누르기';
+  // 누르고 있으면 손가락을 따라 계속 걸음
+  let last = 0; cv.addEventListener('pointermove', e => { if (!e.isPrimary || !(e.buttons & 1) || advance || busy || performance.now() - last < 260) return; last = performance.now(); cv.dispatchEvent(new PointerEvent('pointerdown', { clientX: e.clientX, clientY: e.clientY })); });
+  // 안드로이드: 처음 누를 때 전체 화면과 가로 화면. 아이폰은 이 기능이 없어 그냥 넘어감
+  addEventListener('click', () => { document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).then(() => screen.orientation.lock?.('landscape')).catch(() => { }); }, { once: true });
+}
+addEventListener('contextmenu', e => e.preventDefault());

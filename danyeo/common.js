@@ -1,0 +1,112 @@
+// 다녀왔습니다: 모든 장이 함께 쓰는 도우미
+const P = {}, F = () => S.F, M = () => S.M;
+const CLUES = {}, THINGS = {}, BOARD = {}, WORDS = {}, CHS = [];
+/** 장 하나를 올림. {no, t, load, clues, things, words, board, parts: [{t, f, load, pocket, gain}]} */
+function chapter(c) { const i = CHS.push(c) - 1; c.load = [...new Set([...c.load, ...[...Object.values(c.clues || {}), ...Object.values(c.things || {})].map(q => 'i_' + q.m)])]; for (const k in c.clues) CLUES[k] = { ...c.clues[k], ch: i }; Object.assign(THINGS, c.things); Object.assign(WORDS, c.words); Object.assign(BOARD, c.board); }
+const FLOW = () => CHS.flatMap((c, ci) => c.parts.map((p, pi) => ({ ...p, ci, pi, c })));
+const CHS_NOW = () => FLOW()[S.part]?.ci ?? 0, reached = () => FLOW()[Math.max(S.top || 0, S.part)]?.ci ?? 0;
+const wait = ms => sleep(ms), kid = () => P.kid;
+const did = f => until(() => f() && !busy);
+/** 필요한 모양을 불러옴 */
+async function need(names) { if (names.every(n => RAW[n])) return; const e = $('#wait'); e.hidden = false; await load(names, v => e.textContent = `불러오는 중 ${Math.round(v * 100)}%`); e.hidden = true; }
+/** 인물을 준비함 */
+function cast(...ks) { for (const k of ks) if (!P[k]) { P[k] = new Who(k, k); P[k].sc0 = P[k].sc; } }
+/** 같은 모습의 다른 사람(지나가는 아이, 문상객) */
+function extra_(key, id) { P[key] ??= new Who(id, '-'); P[key].sc0 ??= P[key].sc; return P[key]; }
+/** 편 우산을 오른손에 듦. tilt: 오른쪽으로 기울인 각도 */
+function brolly(w, m, tilt = 0, side = -1) { const q = [side * .17, -.30, .92]; w.arm = { [side < 0 ? 'R' : 'L']: q }; w.drop(); const o = model('i_' + m, true); o.position.set(...q); o.scale.setScalar(1 / w.sc); o.rotation.y = rad(side * tilt); w.root.add(o); w.held = o; return o; }
+/** w 가 주인공 옆에서 같이 걸음 */
+function pair(w, dx, dy) { return during(() => { w.x = hero.x + (typeof dx == 'function' ? dx() : dx); w.y = hero.y + dy; w.yaw = hero.yaw; w.moving = hero.moving; w.phase = hero.phase + 1; w.run_ = 0; }); }
+/** 가계부에서 날짜를 골라 찾음 */
+async function pages(PG, key, ask, other) { const k = Object.keys(PG), seen = {}; for (; ;) { const i = await choose(k.map(q => q + (seen[q] ? ' (읽음)' : '')), { ask, days: k, key }); seen[k[i]] = 1; for (const t of [].concat(PG[k[i]])) await led(t); box.hidden = true; if (k[i] == key) return; await lines(other[k[i]] || '이날은 아니다.'); } }
+const say1 = id => word(id, WORDS[id].text, WORDS[id].from);
+/** 손을 뻗거나 쪼그려 앉아 집는 동작 */
+async function grab(h = .9) { hero.do(h < .45 ? 'crouch' : 'reach', { h: h < .9 ? h : Math.min(1.25, h) }); await wait(650); }
+function close(w, d = 2.7, dx = .5) { const h = w.z + 1.12 * w.sc; shot([w.x + dx, w.y - d, h + .45], [w.x, w.y, h], 27); }
+const cut = () => { C.p.copy(C.fix.p); C.t.copy(C.fix.t); C.fov = C.fix.fov; };
+const inspectClue = async (id, o) => inspect({ ...CLUES[id], text: note(CLUES[id]) }, o);
+/** 살펴보고 기억 상자에 넣음 */
+const keep = (id, h = .9, ...after) => async () => { await grab(h); const r = await inspectClue(id, { take: has(id) ? null : '기억하기', close: has(id) ? '내려놓기' : '그냥 두기' }); if (r) { clue(id); if (after.length) await lines(...after); } };
+/** 둘러보기만 하는 자리 */
+const see = (id, n, p, to, ...t) => ({ id, n, p, to, do: () => lines(...t) });
+/** 사람이 자기 일을 돌아가며 함. q: [x, y, 방향, 동작, 옵션, 머무는 초] */
+function life(w, list) {
+  const id = w.life = {}; let i = 0;
+  (async () => {
+    while (w.life === id && w.on) {
+      const q = list[i % list.length]; await until(() => !busy || w.life !== id); if (w.life !== id) return;
+      if (Math.hypot(w.x - q[0], w.y - q[1]) > .25) { w.do('idle'); await w.go(q[0], q[1]); if (w.life !== id) return; if (Math.hypot(w.x - q[0], w.y - q[1]) > .4) { await wait(600); continue; } }
+      w.yawTo = q[2]; w.do(q[3], q[4] || {}); let t = q[5]; const f = dt => { if (!busy) t -= dt * timeK; }; every.push(f); await until(() => t <= 0 || w.life !== id); every = every.filter(x => x != f); i++;
+    }
+  })();
+}
+const halt = w => { w.life = null; w.stop(); };
+/** 말을 걸면 하던 일을 멈추고 돌아봄 */
+async function chat(w, ...a) { w.stop(); const y = w.yaw, ac = w.act, o = w.opt; if (!['floor', 'sit', 'sleep', 'kneel', 'beside'].includes(ac)) { w.do('idle'); w.face_(hero.x, hero.y); } w.look = { x: hero.x, y: hero.y, h: hero.sc * 1.25 }; await wait(250); await lines(...a); w.look = null; if (w.on) { w.do(ac, o); w.yawTo = y; } }
+/** 다이얼을 돌리는 동안 시간도 흐르게 함 */
+async function turn(o) { const t = setInterval(() => $('#dial').set?.($('#dial').val()), 150); const v = await dial(o); clearInterval(t); return v; }
+function clearStage() { for (const p of PEOPLE) { p.life = null; p.keep = 0; p.look = null; p.lock = 0; p.arm = null; p.drop(); p.stop(); p.hide(); p.smile = .3; p.slow = 0; p.shut = 0; p.old = p.id == 'olddad'; p.speed = 1.5; if (p.sc0) p.size(p.sc0); } clearProps(); acts([]); follow(); goal(''); ambFn = null; stage_(null); weather(); cv.style.filter = ''; C.shake = 0; $('#hint').hidden = true; for (const f of tmp) f(); tmp = []; }
+let tmp = [];       // 장면이 끝날 때 치울 것
+/** 장면 동안만 도는 일 */
+function during(f) { every.push(f); const off = () => every = every.filter(x => x != f); tmp.push(off); return off; }
+function as(w) { hero = w; }
+/** 새 장면: 장소, 빛, 전등, 주인공 */
+function scene_(e, m, l = {}, w) { clearStage(); setEra(e); mood(m, 1); lamps(l); paper(0); U.all.value = 1; if (w) weather(w); }
+/** 선만 남은 장면: 살펴본 자리부터 색이 돌아옴 */
+const faded = () => { paper(1); };
+/** 할 일을 줄로 보여 주며 다 마칠 때까지 기다림. L: [[마쳤는지, 글]..] */
+async function todo(t, L_, ready) { const g = () => goal(t, L_.map(([d, x]) => (d() ? '*' : '') + x).join('\n')); g(); const off = during(g); await did(() => L_.every(([d]) => d())); off(); goal(''); }
+/** 말을 이어 봄 */
+const join = id => S.lit.includes(id) ? 0 : memory({ task: id });
+const title = async (no, t, sub) => { const f = await card(no, t, sub); await dark(0, 10); return f; };
+ACTS.onstool = (w, t) => ({ ...ACTS.up(w, t), z: 0 });
+ACTS.point = () => ({ lift: .03, t: { neck: [-14, 0, 0], 'foot.L': [22, 0, 0], 'foot.R': [22, 0, 0] }, hands: { R: [-.16, -.44, 1.18] } });
+let HINTS = [];
+const HINT = () => { const h = HINTS.find(q => !q[0]()); return '해준: ' + (h ? h[1] : '형이 더 잘 알잖아. 천천히 둘러봐.'); };
+const A25 = (x, y, r) => r == 'yard' ? { wind: .5, city: .2 } : r == 'factory' ? { wind: .3 } : r == 'porch' ? { wind: .35 } : { wind: .16, fridge: r == 'maru' ? .35 : .12 };
+const A86 = (x, y, r) => r == 'factory' ? { factory: .8 } : r == 'yard' ? { birds: .5, far: x > 0 ? .75 : .5 } : r == 'maru' ? { far: .6, fridge: .2, clock: .3 } : { far: .4, clock: .15 };
+const ADUSK = (x, y, r) => r == 'factory' ? { night: .3 } : r == 'yard' ? { night: .5, birds: .1 } : { night: .25, clock: r == 'maru' ? .4 : .2, fridge: .2 };
+const Y25 = '2025년 겨울', Y86 = '1986년 가을';
+
+// ---------- 지금의 집, 아버지 곁 ----------
+const SOFA = { gz: 0, seat: .31 };
+const nowCam = {
+  two: () => shot([.55, 37.0, 1.45], [-.5, 40.75, .72], 25), near: () => shot([.35, 37.6, 1.35], [-.5, 40.8, .8], 24), dad: () => shot([.55, 38.2, 1.32], [-.24, 40.9, .86], 24), hands: () => shot([-.75, 38.6, 1.45], [-.28, 40.65, .55], 24),
+};
+/** 아버지 곁에 나란히 앉음 */
+async function beside(m = 'sit') {
+  scene_('gyeot', 'home', { gyeot: 3 }); cast('me', 'olddad'); P.olddad.show(-.22, 40.95, 0, 'sit', SOFA); P.olddad.smile = .1; as(P.me); P.me.show(-.82, 40.92, 8, 'sit', SOFA); hero.lock = 1; P.me.look = { x: -.22, y: 40.6, h: 1.15 };
+  nowCam.two(); cut(); mus(m, .6); amb({ clock: .3, city: .15 }); await dark(0, 1600);
+}
+const lookAtMe = () => { P.olddad.look = { x: -.82, y: 40.5, h: 1.15 }; };
+async function handOn() { hero.do('beside', { ...SOFA, side: 1 }); nowCam.near(); await wait(900); sfx('soft', .6); }
+
+// ---------- 장을 이어 감 ----------
+/** i 번째 장면을 시작할 때 가지고 있어야 하는 것까지 챙김 */
+function jump(i) {
+  const L_ = FLOW(), q = L_[i], s = { ...NEW(), ...S, part: i, top: Math.max(S.top || 0, i), F: {}, pocket: [...(q.pocket || [])], done: 0 };
+  s.clues = [...new Set([...S.clues, ...L_.slice(0, i).flatMap(p => p.gain || [])])];
+  for (const p of L_.slice(0, i)) { for (const w of p.words || []) if (!s.words.some(x => x.id == w)) s.words = [...s.words, { id: w, ...WORDS[w], sol: undefined }]; for (const w of p.lit || []) if (!s.lit.includes(w)) s.lit = [...s.lit, w]; }
+  if (q.carry) for (const t of q.carry) if (S.pocket.includes(t)) s.pocket.push(t); return s;
+}
+const loads = q => [...(q.c.load || []), ...(q.load || [])];
+async function play(i) {
+  initAudio(); await dark(1, 700); $('#title').hidden = true; $('#bar').hidden = false; busy = 0; const L_ = FLOW();
+  for (; i < L_.length; i++) {
+    S = jump(i); save(); const nm = loads(L_[i]); await need([...nm, ...S.pocket.map(t => 'i_' + THINGS[t].m)]); bag(); cast(...nm.filter(n => n.startsWith('p_')).map(n => n.slice(2))); const nx = L_[i + 1]; if (nx) setTimeout(() => load(loads(nx)).catch(() => { }), 4000);
+    $('#bHint').hidden = !!L_[i].quiet; await L_[i].f(); box.hidden = true; $('#choices').hidden = true;
+    if (window.STOP_AT === i) { window.ended = 1; return; }
+  }
+  S.done = 1; save();
+}
+/** 걷지 않는 장면에서 눈에 보이는 것을 고름. L: [{n, p, do, opt 안 봐도 됨}] 다 볼 때까지(또는 end가 참일 때까지) */
+function touch(L_, end) {
+  return new Promise(fin => {
+    ACT = []; tags.replaceChildren(); let fini = 0; const over = () => end ? end() : L_.every(q => q.opt || q.seen);
+    const run = async q => { if (busy || fini) return; busy++; q.seen = 1; q.b.classList.add('done'); try { await q.do(); } finally { busy--; } if (over()) { fini = 1; off(); tags.replaceChildren(); fin(); } };
+    for (const q of L_) { q.seen = 0; const b = q.b = el('button', 'tag show'); b.append(el('i'), el('em', '', q.n)); b.onclick = e => { e.stopPropagation(); run(q) }; b.onkeydown = e => { const d = /Right|Down/.test(e.key) ? 1 : /Left|Up/.test(e.key) ? -1 : 0; if (d) { const i = L_.indexOf(q); L_[(i + d + L_.length) % L_.length].b.focus(); e.stopPropagation(); } }; tags.append(b); }
+    let was = 1; const off = during(() => { for (const q of L_) { const [x, y, f] = project(...q.p); q.b.style.left = clamp(x, .06, .94) * 100 + '%'; q.b.style.top = clamp(y, .08, .9) * 100 + '%'; q.b.hidden = busy > 0 || !f || q.when && !q.when(); } if (was && !busy) L_[0].b.focus({ preventScroll: true }); was = busy > 0; if (PICK && !busy) { const q = L_.find(q => !q.seen && !(q.when && !q.when())); q && run(q); } });
+  });
+}
+/** 카메라를 흐리게. 천천히 또렷해짐 */
+const blur = (px, s = 1.6) => { cv.style.transition = `filter ${s}s`; cv.style.filter = px ? `blur(${px / 14}cqw)` : ''; };
