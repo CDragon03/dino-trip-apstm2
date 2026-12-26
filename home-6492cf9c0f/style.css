@@ -337,7 +337,8 @@ kbd{display:inline-block;min-width:1.7em;text-align:center;font:inherit;font-siz
 #lang svg{width:6em;border:.08cqw solid #0003;border-radius:.25cqw;display:block}
 .btn.lng{position:absolute;right:1.6cqw;top:1.6cqw;width:auto;white-space:nowrap;background:var(--paper);display:inline-flex;align-items:center;gap:.55em}.lng svg{width:1.7em;border:.06cqw solid #0004;border-radius:.15cqw}
 /* 차례 */
-.tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:.6em}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:.6em}
+.making .tabs{grid-template-columns:repeat(2,1fr)}
 .tabs button{padding:.6em;font-size:1.12em;border:.12cqw solid var(--line);border-radius:.5cqw;background:#fffaf0}
 .tabs button.sel{background:var(--gam);border-color:var(--gam);color:#fff}
 .tabs button:focus-visible{outline:.25cqw solid var(--gam);outline-offset:.2cqw}
@@ -474,8 +475,12 @@ html:not(:lang(ko)):not(:lang(ja)):not(:lang(zh)) .ev .sm{writing-mode:initial;l
 .pp.num{width:19cqw;justify-items:center;text-align:center;padding:2.4em 1.5em 3em;clip-path:polygon(0 0,100% 0,100% 97%,95% 100%,90% 97%,85% 100%,80% 97%,75% 100%,70% 97%,65% 100%,60% 97%,55% 100%,50% 97%,45% 100%,40% 97%,35% 100%,30% 97%,25% 100%,20% 97%,15% 100%,10% 97%,5% 100%,0 97%)}
 .num .big{font-size:6.4em;line-height:1.1;font-weight:700}
 .num p{margin:0}
-.pp.pawn{background:#efe0bd;width:32cqw;transform:rotate(-1deg)}
-.pawn .tb th{background:#e2cf9f;width:34%}
+.pp.pawn{background:#efe0bd;width:33cqw;font-size:1.05cqw;gap:.5em;transform:rotate(-1deg)}
+.pawn .tb th{background:#e2cf9f;width:22%}
+.pawn .iz{display:grid;grid-template-columns:4.4em 1fr;border:.07cqw solid #9b8b62}
+.pawn .iz>b{display:grid;place-items:center;text-align:center;background:#e2cf9f;font-weight:500}
+.pawn .izl .r{display:grid;grid-template-columns:3em 3em 1fr 3em 1fr;padding:.32em .5em;border-bottom:.07cqw solid #c9b98a}
+.pawn .izl .r:last-child{border-bottom:0}
 .pawn .seal{justify-self:end}
 .pp.crease{background:linear-gradient(33deg,#0000 49.7%,#0002 50%,#0000 50.4%),linear-gradient(118deg,#0000 39.7%,#00000018 40%,#0000 40.5%),linear-gradient(80deg,#0000 69.7%,#0002 70%,#0000 70.4%),linear-gradient(160deg,#0000 24.7%,#00000016 25%,#0000 25.5%),#f7f1e0;min-height:42cqw}
 .ap{display:grid;grid-template-columns:9cqw 1fr;gap:1cqw}
@@ -617,7 +622,11 @@ html:not(:lang(ko)) .pb .big{font-size:2.6em}
 .n11{align-self:flex-end;font-size:1.6em;margin-top:-1.5em}
 .soft{display:flex;justify-content:space-between;margin-top:auto;font-size:.9em;opacity:.85}
 .obit .ob{margin:.1em 0 .3em;line-height:1.45;font-size:1.02em}
-.bill{width:31cqw!important}
+.pp.cert{gap:.38em;padding-block:1.7em}
+.pp.bill{width:46cqw;padding:1.5em 2em;font-size:1.1cqw}
+.bill .its th,.bill .its td,.bill .its tr td:nth-child(4){width:auto;padding:.26em .6em}
+.bill td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bill tr.odd td{background:#f6dfba}
 .pawn .ln{height:.7em;width:70%;background:#b9a67a;filter:blur(.15cqw);border-radius:.3em}
 
 :lang(th) #title h1{font-size:2.9em;line-height:1.35;white-space:nowrap}
@@ -636,7 +645,8 @@ html:not(:lang(ko)) .pb .big{font-size:2.6em}
 .palmsay{pointer-events:none;position:absolute;left:50%;bottom:6%;translate:-50%;display:grid;justify-items:center;gap:.5em;width:max-content;max-width:88%}
 .palmsay small{background:#2a2024b3;color:#f4ead8;padding:.2em 1em;border-radius:2em;font-size:.82em;text-align:center}
 /* 제작기 */
-.making .row{margin-top:1em}.making .tocs{margin:.7em 0 .6em}.making .tocb{height:26cqw}
+.making .row{margin-top:1em}.making .tocs{margin:.7em 0 .6em}.making .tocb{height:20.4cqw}
+.touch .making{padding-top:1em;padding-bottom:1em}.touch .making .tabs button{padding:.35em}.touch .making .tocb{height:17cqw}
 .making section{border-top:.1cqw solid var(--line);padding:.7em .4em .8em 0}
 .making h4{margin:0 0 .25em;color:var(--gam);font-size:1.12em}.making section p{margin:0;line-height:1.7}
 .making figure{margin:.7em 0 .1em}.making figure img{display:block;width:82%;border-radius:.4cqw}.making figcaption{color:var(--soft);font-size:.88em;margin-top:.3em}
