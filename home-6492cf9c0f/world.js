@@ -6,7 +6,7 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 THREE.Object3D.DEFAULT_UP.set(0, 0, 1);
 
 // ---------- 재질 ----------
-const U = { all: { value: 1 }, blobs: { value: Array.from({ length: 24 }, () => new THREE.Vector4(0, 0, 0, 0)) }, glow: { value: new THREE.Color(1, 1, 1) }, pane: { value: new THREE.Color(1, 1, 1) }, paper: { value: new THREE.Color('#f6efe0') }, tint: { value: new THREE.Color(1, 1, 1) } };
+const U = { all: { value: 1 }, blobs: { value: Array.from({ length: 24 }, () => new THREE.Vector4(0, 0, 0, 0)) }, glow: { value: new THREE.Color(1, 1, 1) }, pane: { value: new THREE.Color(1, 1, 1) }, paper: { value: new THREE.Color('#f6efe0') }, tint: { value: new THREE.Color(1, 1, 1) }, fine: { value: 1 }, tile: { value: 0 }, time: { value: 0 } };
 const ramp = a => { const t = new THREE.DataTexture(new Uint8Array(a.flatMap(v => [v, v, v, 255])), a.length, 1); t.needsUpdate = true; return t; };
 const RAMP = ramp([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 40, 150, 150, 150, 150, 150, 150, 220, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255]);
 const SOFT = ramp(Array.from({ length: 64 }, (_, i) => { const t = clamp((i / 63 - .34) / .4, 0, 1); return 60 + 195 * t * t * (3 - 2 * t); }));
@@ -17,33 +17,61 @@ const PLAID = (() => {
   x.fillStyle = '#3a3340'; x.fillRect(11, 0, 4, 64); x.fillRect(0, 11, 64, 4);
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t;
 })();
-const MAT = {};
+const NOGO = { p: { value: 0 }, q: { value: new THREE.Vector4(0, 0, 1, 0) } };      // 흩어지는 정도와 방향(dust.js)
+const MAT = {}, WIND = { grass: 'gu*.22*position.z', leaf: 'gu*.012' };
+/** 해 그림자: 물건에 가까우면 또렷하고 멀어질수록 번짐. 느린 기기(uFine 0)에서는 원래의 고른 그림자 */
+THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fragment.replace('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )', `#elif defined( SHADOWMAP_TYPE_PCF_SOFT )
+#ifdef FINE
+if(uFine>.5){float ga=6.2832*fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584)))),bs=0.,bn=0.;vec3 sx=dFdx(shadowCoord.xyz),sy=dFdy(shadowCoord.xyz);float dt_=sx.x*sy.y-sx.y*sy.x;vec2 gz=abs(dt_)<1e-14?vec2(0.):clamp(vec2(sy.y*sx.z-sx.y*sy.z,sx.x*sy.z-sy.x*sx.z)/dt_,-5.,5.);
+for(int i=0;i<18;i++){float k=pow((float(i)+.5)/18.,1.4),g=ga+float(i)*2.39996;vec2 of=vec2(cos(g),sin(g))*k*.021;float z=unpackRGBAToDepth(texture2D(shadowMap,shadowCoord.xy+of));if(z<shadowCoord.z+dot(gz,of)-.0006){bs+=z;bn+=1.;}}
+if(bn>.5){
+float pr=clamp((shadowCoord.z-bs/bn)*33./14.*.085,.00042,.019);shadow=0.;
+for(int i=0;i<22;i++){float k=sqrt((float(i)+.5)/22.),g=ga+float(i)*2.39996;vec2 of=vec2(cos(g),sin(g))*k*pr;shadow+=texture2DCompare(shadowMap,shadowCoord.xy+of,shadowCoord.z+dot(gz,of)-k*pr*.05);}
+return shadow/22.;}}
+#endif
+`);
 /** kind: lit glow face plaid ink. own: 사람과 든 물건은 선만 남은 방에서도 색을 지님. cut: 서서히 사라지는 앞벽의 값 */
-function mat(kind, own, cut, key = '') {
+function mat(kind, own, cut, key = '', gone) {
   const id = kind + (own ? 1 : 0) + key;
-  if (MAT[id]) return MAT[id];
+  if (!gone && MAT[id]) return MAT[id];
   const m = kind == 'ink' ? new THREE.MeshBasicMaterial({ color: '#4a3428' }) : kind == 'glow' ? new THREE.MeshBasicMaterial({ vertexColors: true })
     : new THREE.MeshToonMaterial({ vertexColors: kind != 'plaid', gradientMap: kind == 'face' ? SOFT : RAMP, map: kind == 'plaid' ? PLAID : null });
   if (kind == 'glow' && own) m.side = THREE.DoubleSide;   // 흰자와 눈동자는 면이 안쪽을 보고 있음
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { uAll: own ? { value: 1 } : U.all, uB: U.blobs, uGlow: own ? { value: new THREE.Color('#fff6e2') } : key.startsWith('front') ? U.pane : U.glow, uPaper: U.paper, uCut: cut || { value: 0 } });
+    Object.assign(s.uniforms, { uAll: own ? { value: 1 } : U.all, uB: U.blobs, uGlow: own ? { value: new THREE.Color('#fff6e2') } : key.startsWith('front') ? U.pane : U.glow, uPaper: U.paper, uFine: U.fine, uTile: U.tile, uTime: U.time, uCut: cut || { value: 0 }, uGo: gone?.p || NOGO.p, uGq: gone?.q || NOGO.q });
+    if (WIND[key]) s.vertexShader = 'uniform float uTime;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvec3 iw=instanceMatrix[3].xyz;float gu=sin(uTime*1.3+iw.x*.9+iw.y*.5)*.6+sin(uTime*3.1+iw.x*3.+iw.z*4.)*.4;transformed.x+=' + WIND[key] + ';');
     s.vertexShader = 'varying vec3 vW;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n#ifdef USE_INSTANCING\nvW=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;\n#else\nvW=(modelMatrix*vec4(transformed,1.)).xyz;\n#endif');
-    s.fragmentShader = `varying vec3 vW;uniform float uAll,uCut;uniform vec4 uB[24];uniform vec3 uGlow,uPaper;
+    if (WIND[key]) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0'));   // 얇은 잎은 어느 쪽에서 보아도 같은 밝기
+    s.fragmentShader = `#define FINE
+varying vec3 vW;uniform float uAll,uCut,uFine,uTile;uniform vec4 uB[24],uGq;uniform float uGo;uniform vec3 uGlow,uPaper;
+float gone_=1.;
 float h3(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
-` + s.fragmentShader.replace('void main() {', 'void main() {\nif(uCut>.01&&fract(sin(dot(floor(gl_FragCoord.xy*.5),vec2(12.99,78.23)))*43758.5)<uCut)discard;')
+` + s.fragmentShader.replace('void main() {', 'void main() {\nif(uGo>0.){gone_=clamp(dot(vW,uGq.xyz)-uGq.w,0.,1.)*.6+n3(vW*30.)*.2+n3(vW*8.)*.2-uGo;if(gone_<0.)discard;}\nif(uCut>.01&&fract(sin(dot(floor(gl_FragCoord.xy*.5),vec2(12.99,78.23)))*43758.5)<uCut)discard;')
       .replace('#include <opaque_fragment>', `${kind == 'glow' ? 'outgoingLight*=uGlow;' : ''}
-${kind == 'ink' ? 'outgoingLight*=mix(vec3(1.),uGlow,.6);' : `float nz=n3(vW*9.);${kind == 'lit' && !own ? `
+float gloss=0.;${kind == 'ink' ? 'outgoingLight*=mix(vec3(1.),uGlow,.6);' : `float nz=n3(vW*9.);${kind == 'lit' && !own && !WIND[key] ? `
 vec3 fn=normalize(cross(dFdx(vW),dFdy(vW)));float up=step(.6,abs(fn.z)),far_=smoothstep(15.,6.,distance(vW,cameraPosition));
-float wash=n3(vW*1.7)*.6+n3(vW*4.3)*.4;outgoingLight*=.945+.11*wash;
+float mx_=max(vColor.r,max(vColor.g,vColor.b)),mn_=min(vColor.r,min(vColor.g,vColor.b)),sat=1.-mn_/max(mx_,.004);
+vec3 V_=normalize(cameraPosition-vW);if(dot(fn,V_)<0.)fn=-fn;
+float wash=n3(vW*.55)*.65+n3(vW*1.3)*.35;outgoingLight*=.965+.07*smoothstep(0.,1.,wash);
 float wd=smoothstep(2.6,4.6,vColor.r/max(vColor.b,.004))*step(vColor.g,vColor.r*.72);vec3 g=up>.5?vec3(vW.x*1.5,vW.y*34.,1.):vec3(vW.z*1.5,(vW.x+vW.y)*34.,3.);
-outgoingLight*=1.-wd*far_*(.17*smoothstep(.45,.8,n3(g))+.05*n3(g*vec3(2.,3.,1.)));
-outgoingLight*=1.-(1.-wd)*up*far_*.10*smoothstep(.62,.9,n3(vW*vec3(38.,38.,9.)));` : ''}${own && kind != 'glow' ? 'float rm=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),3.);outgoingLight+=outgoingLight*uGlow*rm*.55*smoothstep(-.1,.7,normal.y);' : ''}
+float gr_=n3(g),ring=n3(g*vec3(.35,.22,1.));
+outgoingLight*=1.-wd*far_*(.13*smoothstep(.45,.8,gr_)+.10*smoothstep(.35,.75,ring)+.05*n3(g*vec3(2.,3.,1.)));
+outgoingLight*=1.-(1.-wd)*(1.-up)*far_*.030*(n3(vW*vec3(60.,60.,60.))-.2);
+outgoingLight*=1.-(1.-wd)*up*far_*.05*smoothstep(.55,.95,n3(vW*vec3(38.,38.,9.)));
+float smooth_=(1.-wd)*smoothstep(.16,.03,sat)*smoothstep(.35,.75,mx_)*(1.-up);
+#if NUM_DIR_LIGHTS>0
+vec3 Ld=normalize((vec4(directionalLights[0].direction,0.)*viewMatrix).xyz),H_=normalize(Ld+V_);float hl=pow(max(dot(fn,H_),0.),mix(42.,26.,wd));
+outgoingLight+=directionalLights[0].color*vec3(.9,.86,.78)*hl*(.10*wd*(.6+.8*gr_)+.06*smooth_)*uAll;
+#endif
+gloss=up*step(.5,fn.z)*(wd*.55*(.75+.4*gr_)+(1.-wd)*uTile);` : ''}${own && kind != 'glow' ? 'vec3 nv=normalize(vViewPosition);float fr=1.-clamp(dot(nv,normal),0.,1.),rm=pow(fr,3.);outgoingLight+=outgoingLight*uGlow*rm*.55*smoothstep(-.1,.7,normal.y);\n#if NUM_DIR_LIGHTS>0\nvec3 Lv=directionalLights[0].direction;outgoingLight+=directionalLights[0].color*(diffuseColor.rgb*.5+.035)*pow(fr,2.2)*smoothstep(-.25,.75,dot(normal,Lv))*.34;\n#endif\n' : ''}
 if(uAll<.999){float on=uAll,ed=n3(vW*4.)*.45+nz*.12;for(int i=0;i<24;i++){vec3 q=vW-uB[i].xyz;float w=max(uB[i].w-ed,0.);if(dot(q,q)<w*w){on=1.;break;}}outgoingLight=mix(uPaper*mix(vec3(1.),uGlow,.8),outgoingLight,on);}`}
-#include <opaque_fragment>`);
+if(gone_<.05)outgoingLight=mix(vec3(.62,.36,.13)*uGlow,outgoingLight,.25+gone_*15.);
+#include <opaque_fragment>
+gl_FragColor.a=1.-gloss*uAll;`);
   };
-  m.customProgramCacheKey = () => kind + (own ? 1 : 0);
-  return MAT[id] = m;
+  m.customProgramCacheKey = () => kind + (own ? 1 : 0) + (WIND[key] ? key : ''); m.userData = { again: g => mat(kind, own, cut, key, g) };
+  return gone ? m : MAT[id] = m;
 }
 
 // ---------- 모양 읽기 ----------
@@ -152,9 +180,10 @@ const SIGN = {
   i_myeong: () => [[0, -.012, 1.14, .30, 1.36, board('myeong', 180, 816, x => { x.fillStyle = '#a8352f'; x.fillRect(0, 0, 180, 816); [...'孺人淸州韓氏之柩'].forEach((c, i) => word_(x, c, 90, 60 + i * 99, 170, 82, '#fbf7ea', 'center', 600)); })]],
   i_stone: () => [[0, -.0665, .55, .32, .72, board('stone', 320, 720, x => { x.fillStyle = '#4a4d52'; x.fillRect(0, 0, 320, 720); vert_(x, '한정임의 묘', 160, 60, 660, 92, '#f1eee2', 600); vert_(x, '1953년 태어남', 262, 120, 600, 34, '#d3d0c6'); vert_(x, '2025. 10. 18.', 58, 120, 600, 34, '#d3d0c6'); })]],
 };
-const dressMat = {};
+const dressMat = {}, GOODS = {};     // 진열된 물건은 goods.js
 function dress(o, name) {
-  if (SIGN[name]) for (const [x, y, z, w, h, t, lit] of SIGN[name]()) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), dressMat[t.uuid] ??= lit ? new THREE.MeshBasicMaterial({ map: t, color: '#d8d8d8' }) : new THREE.MeshToonMaterial({ map: t, gradientMap: SOFT, polygonOffset: true, polygonOffsetFactor: -1 })); m.rotation.x = Math.PI / 2; m.position.set(x, y, z); m.receiveShadow = !lit; o.add(m); }
+  if (SIGN[name]) for (const [x, y, z, w, h, t, lit, yaw] of pieces(o, SIGN[name]())) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), dressMat[t.uuid] ??= lit ? new THREE.MeshBasicMaterial({ map: t, color: '#d8d8d8' }) : new THREE.MeshToonMaterial({ map: t, gradientMap: SOFT, polygonOffset: true, polygonOffsetFactor: -1 })); m.rotation.x = Math.PI / 2; if (yaw) m.rotation.set(Math.PI / 2, yaw, 0); m.position.set(x, y, z); m.receiveShadow = !lit; o.add(m); }
+  if (GOODS[name]) stock(o, name);
   return o;
 }
 function load(names, tick) {
@@ -206,7 +235,7 @@ function paper(on) { U.all.to = on ? 0 : 1; if (on) { U.all.value = 0; spots.len
 const E_ = new THREE.Euler(), qA = Q4(), qB = Q4(), vA = V3(), vB = V3(), vC = V3(), vD = V3();
 const STAND = { 'uparm.L': [0, 15, 0], 'uparm.R': [0, -15, 0], 'forearm.L': [-10, 0, 0], 'forearm.R': [-10, 0, 0] };
 /** 장면마다 기본 입 모양. 장례 동안과 그 겨울에는 웃지 않음 */
-const mien = () => S?.part >= 30 && S.part <= 40 ? -.45 : S?.part > 40 && S.part < 49 ? -.1 : .3;
+const mien = () => { const q = typeof FLOW == 'undefined' ? 0 : FLOW()[S?.part]; return q?.ci == 7 && q.pi ? -.45 : q?.ci == 8 ? -.1 : .3; };
 const PEOPLE = [], sM_ = new THREE.Matrix4();
 class Who {
   constructor(id, name) {
@@ -282,7 +311,7 @@ class Who {
     const o = this.act == 'floor' && !this.moving && (this.opt.eat || this.opt.meal) ? this.opt : null;
     if (!o) { if (this.ml) { this.ml.sp.removeFromParent(); this.ml.ch.removeFromParent(); this.ml = null; } return; }
     const a = rad(this.yaw), f = [Math.sin(a), -Math.cos(a)], r = [-Math.cos(a), -Math.sin(a)], k = .55 + .45 * this.sc, top = o.top ?? .305, [bx, by] = o.bowl || [this.x + f[0] * .47 + r[0] * .05, this.y + f[1] * .47 + r[1] * .05];
-    const m = this.ml ??= { sp: model('i_' + (o.spoon || 'spoon'), true), ch: model('i_chops', true) }; scene.add(m.sp, m.ch); m.b = [bx, by, top]; m.k = k; m.sp.visible = o.meal != 'end'; m.sp.scale.setScalar(k * 1.1); m.ch.scale.setScalar(k);
+    const m = this.ml ??= { sp: model('i_' + (o.spoon || 'spoon'), true), ch: model('i_chops', true) }; scene.add(m.sp, m.ch); m.b = [bx, by, top]; m.k = k; m.sp.visible = o.meal != 'end'; m.sp.scale.set(k * 1.6, k * 1.1, k * 1.8); m.ch.scale.set(k * 1.9, k * 1.15, k * 2.2);
     m.ch.position.set(bx + r[0] * .138 * k - f[0] * .02, by + r[1] * .138 * k - f[1] * .02, top); m.ch.rotation.set(0, 0, a + Math.PI);
     if (!o.eat) { m.sp.position.set(bx + r[0] * .100 * k - f[0] * .04, by + r[1] * .100 * k - f[1] * .04, top + .004); m.sp.rotation.set(0, 0, a + Math.PI); }
   }
@@ -369,7 +398,7 @@ const ACTS = {
   kneel(w, t, o) { const d = o.d ?? 0; return { k: 5, lift: -.36, t: { 'thigh.L': [-82, 0, 7], 'thigh.R': [-82, 0, -7], 'shin.L': [168, 0, 0], 'shin.R': [168, 0, 0], 'foot.L': [50, 0, 0], 'foot.R': [50, 0, 0], spine: [8 + d * 62, 0, 0], chest: [d * 20, 0, 0], neck: [6 + d * 8, 0, 0], head: [6, 0, 0] }, hands: d ? { R: [-.05, -.56, .47], L: [.05, -.56, .47] } : { R: [-.09, -.27, .62], L: [.09, -.27, .62] } }; },
   give(w, t, o) { return { t: { spine: [7, 0, 0], head: [6, 0, 0] }, hands: { R: [-.06, -.44, o.h ?? .92], L: [.06, -.44, o.h ?? .92] } }; },
   hug(w, t, o) { const b = Math.sin(t * 1.2) * 1.2, q = o.side || 1; return { k: 2.2, z: (o.gz ?? groundZ(w.x, w.y)) + (o.seat ?? .367) - .525 * w.sc, shut: 1, t: sit_({ hips: [0, 0, q * 5], spine: [5 + b, q * -4, q * 10], chest: [4, q * -4, q * 8], neck: [4, q * -5, 0], head: [5, q * -13, 0] }), hands: o.old ? { L: [.24 * q, -.30, .74], R: [-.05, -.30, .70] } : { L: [q * .42, -.20, .92], R: [q * .30, -.34, .80] } }; },
-  embrace(w, t, o) { const b = Math.sin(t * 1.1) * 1.1; return { k: 1.8, z: (o.gz ?? 0) + (o.seat ?? .367) - .525 * w.sc, shut: 1, t: sit_(o.old ? { spine: [10 + b, 0, 0], neck: [4, 0, 0], head: [8, -10, -20] } : { spine: [18 + b, 0, 0], neck: [4, 0, 0], head: [8, 10, 20] }), hands: o.old ? { L: [.10, -.44, .90], R: [-.20, -.44 , .86 + b * .004] } : { L: [.24, -.50, .98], R: [-.10, -.54, .98] } }; },
+  embrace(w, t, o) { const b = Math.sin(t * 1.1) * 1.1; return { k: 1.8, z: (o.gz ?? 0) + (o.seat ?? .367) - .525 * w.sc, shut: 1, t: sit_(o.old ? { spine: [10 + b, 0, 0], neck: [4, 0, 0], head: [8, -10, -20] } : { spine: [18 + b, 0, 0], neck: [4, 0, 0], head: [8, 10, 20] }), hands: o.old ? { L: [.10, -.44, .90], R: [-.30, -.42, .96 + b * .004] } : { L: [.36, -.46, .80], R: [-.16, -.54, 1.0] } }; },
   beside(w, t, o) { const q = o.side || 1, b = Math.sin(t * 1.4); return { z: (o.gz ?? groundZ(w.x, w.y)) + (o.seat ?? .367) - .525 * w.sc, t: sit_({ spine: [4 + b, 0, 0], head: [o.down || 3, 0, 0] }), hands: { [q > 0 ? 'L' : 'R']: [q * (o.x ?? .44), -.25, .755], [q > 0 ? 'R' : 'L']: [-q * .13, -.25, .69] } }; },
   measure(w, t) { return { t: { spine: [6, 0, 0], neck: [6, 0, 0], head: [14, 0, 0] }, hands: { R: [-.06, -.50, 1.17 + Math.sin(t * 8) * .008], L: [.14, -.44, 1.17] } }; },
 };
@@ -396,9 +425,10 @@ const HS_ = ['house', 'yard', 'front', 'front2'];
 const T_ = (l, r = .2) => l.map(([x, y]) => [x - r, x + r, y - r, y + r]);
 const PLACE = {
   e79: { sets: [...HS_, 'e79'] }, e80: { sets: [...HS_, 'spring', 'e79'], era: 'e79' }, e86: { sets: [...HS_, 'autumn', 'e86'] }, e91: { sets: [...HS_, 'summer', 'e86'], era: 'e86' },
-  e97: { sets: [...HS_, 'e97'] }, e06: { sets: [...HS_, 'spring', 'e06'] }, e23: { sets: [...HS_, 'autumn', 'e06'], era: 'e06' }, e25: { sets: [...HS_, 'e25'] },
+  e97: { sets: [...HS_, 'e97'] }, e24: { sets: [...HS_, 'summer', 'e06'], era: 'e06' }, e06: { sets: [...HS_, 'spring', 'e06'] }, e23: { sets: [...HS_, 'autumn', 'e06'], era: 'e06' }, e25: { sets: [...HS_, 'e25'] },
   gyeot: { sets: ['gyeot'], y: 40 },
   final: { sets: ['final'], box: [-1.6, 1.75, -1.3, -.12], b: [], cam: [6.4, 21, -.3, .5, .2], p1: [1.2, -.6, 2.0] },
+  gil97: { sets: ['gil97'], box: [-10.6, 10.6, -3.1, 1.2], b: [[6.3, 8.5, -3.2, -2.05]], cam: [8.4, 19, -8, 8, .3], out: 1, hard: 1 },
   gyomun: { sets: ['gyomun'], box: [-10.6, 10.6, -3.1, 1.2], b: [[6.3, 8.5, -3.2, -2.05]], cam: [8.4, 19, -8, 8, .3], out: 1, hard: 1 },
   jachwi: { sets: ['jachwi'], box: [-2.3, 2.3, -1.4, 1.5], b: [[-1.55, -.35, .9, 1.5], [-1.85, -1.58, .95, 1.5], [.06, .64, .92, 1.5], [1.15, 2.2, -.6, 1.15], [-2.3, -1.8, .05, .55]], cam: [6.0, 23, -.8, .8, .3], p1: [-1.5, .8, 1.3], p2: [1, -.3, 2.2] },
   san: { sets: ['san'], box: [-10, 10, -1.3, .8], b: [], cam: [7.6, 18, -8.5, 8.5, .5], out: 1 },
@@ -453,7 +483,21 @@ function skull_(w) {
   for (const { g, k } of geos('p_' + w.id)) if (k != 'ink') { const P = g.attributes.position.array, I = g.attributes.skinIndex.array, W = g.attributes.skinWeight.array; for (let v = 0; v < P.length / 3; v++) if (I[v * 4] == i && W[v * 4] > 200) for (let c = 0; c < 3; c++) { const q = P[v * 3 + c]; if (q < lo[c]) lo[c] = q; if (q > hi[c]) hi[c] = q; } }
   return { c: V3((lo[0] + hi[0]) / 2 - h[0], (lo[1] + hi[1]) / 2 - h[1], (lo[2] + hi[2]) / 2 - h[2]), r: Math.max(hi[0] - lo[0], hi[1] - lo[1]) / 2, z: (hi[2] - lo[2]) / 2 };
 }
-const hV = V3();
+const hV = V3(), FREE = /^(idle|cook|plane|reach|phone|read|listen|up|give|crouch|lean|tall|cheer|measure)$/;
+/** 두 사람의 몸이 겹치지 않게 비켜섬. 걷는 사람이 더 많이 비키고 일하는 사람은 거의 그대로 있음. 안거나 앉거나 팔짱을 낀 때는 빼고 */
+function apart_(w, tx, ty) {
+  const ok = p => p.on && !p.arm && !p.lock_ && (p.moving || FREE.test(p.act)); if (!ok(w)) return [tx, ty];
+  const h = p => p.moving ? 4 : p.act == 'idle' ? 1.5 : .3; let ax = 0, ay = 0;
+  for (const p of PEOPLE) if (p !== w && ok(p)) {
+    let dx = w.x - p.x, dy = w.y - p.y, d = Math.hypot(dx, dy); const need = .235 * (w.sc + p.sc) + (p.act == 'crouch' || w.act == 'crouch' ? .10 : 0); if (d >= need) continue;
+    if (d < .02) { dx = PEOPLE.indexOf(w) < PEOPLE.indexOf(p) ? 1 : -1; dy = 0; d = 1; }
+    const m = (need - Math.min(d, need)) * h(w) / (h(w) + h(p)); ax += dx / d * m; ay += dy / d * m;
+  }
+  if (!ax && !ay) return [tx, ty];
+  const L = Math.hypot(ax, ay), a = Math.atan2(ay, ax), B = band_(w.z + .25 * w.sc, w.z + 1.2 * w.sc);
+  for (const t of [0, .5, -.5, 1, -1, 1.5, -1.5]) for (const f of t ? [1.15] : [1]) { const x = tx + Math.cos(a + t) * L * f, y = ty + Math.sin(a + t) * L * f; if (!GR || disc_(w.x + x, w.y + y, .13 * w.sc, B) <= disc_(w.x + tx, w.y + ty, .13 * w.sc, B)) return [x, y]; }
+  return [tx, ty];
+}
 function bump_(w, dt) {
   w.ox ??= 0; w.oy ??= 0; let tx = 0, ty = 0;
   if (GR && w.act != 'sleep' && !w.fresh) {
@@ -469,6 +513,7 @@ function bump_(w, dt) {
       }
     }
   }
+  [tx, ty] = apart_(w, tx, ty);
   const k = w.fresh ? 1 : 1 - Math.exp(-dt * 16); w.ox += (tx - w.ox) * k; w.oy += (ty - w.oy) * k;
 }
 function rebuild() { const p = PLACE[era]; blocks = p.box ? [...p.b, ...extra.values()] : [...WALLS, ...(ERA[p.era || era] || []), ...extra.values()]; }
@@ -500,14 +545,14 @@ function route(x, y, tx, ty, me) {
 let era = 'e86'; const SETS = {}, CUT = { front: { value: 0, to: 0 }, front2: { value: 0, to: 0 } };
 const set_ = n => SETS[n] ??= (() => { const o = CUT[n] ? model('w_' + n, false, CUT[n], n) : model('w_' + n); scene.add(o); return o; })();
 /** 고른 것에 따라 글씨와 사진이 달라지는 곳을 다시 붙임 */
-function redress(n) { const o = SETS[n]; if (!o) return; for (const m of [...o.children]) if (m.material.map && m.material !== MAT.plaid0) { m.removeFromParent(); m.geometry.dispose(); } dress(o, 'w_' + n); }
+function redress(n) { const o = SETS[n]; if (!o) return; for (const m of [...o.children]) if (!m.material) { m.removeFromParent(); for (const c of m.children) c.geometry.dispose(); } else if (m.material.map && m.material !== MAT.plaid0) { m.removeFromParent(); m.geometry.dispose(); } dress(o, 'w_' + n); }
 function setEra(n) {
   if (typeof TEL != 'undefined') TEL.close();
-  era = n; const P_ = PLACE[n]; for (const k in SETS) SETS[k].visible = false;
+  era = n; const P_ = PLACE[n]; U.tile.value = P_.hard ? .5 : 0; for (const k in SETS) SETS[k].visible = false;
   for (const k of P_.sets) { const o = set_(k); o.visible = true; o.position.y = P_.y || 0; }
   const b = P_.box; if (b) { X0 = b[0] - .2; Y0 = b[2] - .2; NX = Math.ceil((b[1] - b[0] + .4) / CELL); NY = Math.ceil((b[3] - b[2] + .4) / CELL); } else { X0 = -10.2; Y0 = -8.4; NX = 170; NY = 88; }
   LAMPS.maru.position.set(...(P_.p1 || LPOS.maru)); LAMPS.an.position.set(...(P_.p2 || LPOS.an));
-  extra.clear(); rebuild(); grid_(); weather(); FAR.show(n); PHYS.reset();
+  extra.clear(); rebuild(); grid_(); weather(); FAR.show(n); LEAF.show(n); PHYS.reset();
 }
 const PROPS = {};
 /** 물건 놓기. o: 자리, yaw, k 크기, own 늘 색이 있음 */
@@ -527,13 +572,13 @@ function weather(k = '') {
 }
 const wM = new THREE.Matrix4(), wO = new THREE.Object3D();
 function tickWeather(dt) {
-  if (!WX.m) return; const k = WX.kind, v = WK[k][3], cx = C.t.x, cy = C.t.y, home = !PLACE[era].box && era != 'gyeot';
+  if (!WX.m) return; const k = WX.kind, v = WK[k][3], cx = C.t.x, cy = C.t.y, home = !PLACE[era].box && era != 'gyeot', house = (x, y) => y > -2.75 && y < 2 && x > -9.6 && x < 9.4, near = home && k != 'dust' && house(cx, cy) ? cam.position.distanceTo(C.t) + .5 : 0;      // 방 안을 비출 때는 걷어 낸 앞벽 쪽의 눈과 비를 숨김
   WX.p.forEach((q, i) => {
     q.a += dt * 1.6; q.z -= v * q.s * dt; if (k != 'rain') { q.x += Math.sin(q.a) * dt * .32 + dt * .12; q.y += Math.cos(q.a * .7) * dt * .16; }
     if (q.z < -.25) { if (k == 'leaf' || k == 'petal') PHYS.land(cx + ((q.x - cx + 900) % 18) - 9, cy + ((q.y - cy + 1608) % 16) - 7, k); q.z += 6; q.x = rnd(-9, 9); q.y = rnd(-7, 9); }
-    const x = cx + ((q.x - cx + 900) % 18) - 9, y = cy + ((q.y - cy + 1608) % 16) - 7, out = home && k != 'dust' && y > -2.75 && y < 2 && x > -9.6 && x < 9.4;
+    const x = cx + ((q.x - cx + 900) % 18) - 9, y = cy + ((q.y - cy + 1608) % 16) - 7, out = home && k != 'dust' && house(x, y);
     if (k == 'rain') wO.rotation.set(0, .04, 0); else if (k == 'dust' || k == 'snow' || k == 'sleet') wO.quaternion.copy(cam.quaternion); else wO.rotation.set(q.a, q.a * .7, q.a * .3);
-    wO.position.set(x, y, k == 'dust' ? q.z % 2.2 : q.z); wO.scale.setScalar(out || k == 'leaf' && cam.position.distanceTo(wO.position) < 3.6 || k == 'rain' && Math.hypot(x - cam.position.x, y - cam.position.y) < 2.2 ? 0 : 1); wO.updateMatrix(); WX.m.setMatrixAt(i, wO.matrix);
+    wO.position.set(x, y, k == 'dust' ? q.z % 2.2 : q.z); wO.scale.setScalar(out || near && cam.position.distanceTo(wO.position) < near || k == 'leaf' && cam.position.distanceTo(wO.position) < 3.6 || k == 'rain' && Math.hypot(x - cam.position.x, y - cam.position.y) < 2.2 ? 0 : 1); wO.updateMatrix(); WX.m.setMatrixAt(i, wO.matrix);
   });
   WX.m.instanceMatrix.needsUpdate = true;
 }
@@ -594,8 +639,13 @@ function frame(t) {
 }
 // 느린 컴퓨터에서는 그림자를 한 장 걸러 그리고 해상도를 낮춤
 let slow = 0, acc = 0, cnt = 0, fr = 0; gl.shadowMap.autoUpdate = false;
-function tune(dt) { gl.shadowMap.needsUpdate = slow < 1 || fr++ % 2 == 0; acc += dt; if (++cnt == 90) { if (acc / 90 > .021 && slow < 3 && !document.hidden) { if (!slow++) { sun.shadow.mapSize.set(2048, 2048); sun.shadow.map?.dispose(); sun.shadow.map = null; } resize(); } acc = cnt = 0; } }
+function tune(dt) { U.fine.value = slow < 1 ? 1 : 0; U.time.value += dt; LEAF.thin([1, .6, .35, .2][slow]); gl.shadowMap.needsUpdate = slow < 1 || fr++ % 2 == 0; acc += dt; if (++cnt == 90) { if (!AUTO.off && acc / 90 > .021 && slow < 3 && !document.hidden) level(slow + 1); acc = cnt = 0; } }
+const AUTO = { off: 0 };
+/** 화질 단계: 0 높음, 1 보통, 2 가벼움, 3 가장 가벼움 */
+function level(n) { const m = n ? 2048 : 4096; slow = n; if (sun.shadow.mapSize.x != m) { sun.shadow.mapSize.set(m, m); sun.shadow.map?.dispose(); sun.shadow.map = null; } resize(); }
+/** 설정에서 고른 화질. 자동이면 속도를 보며 내려감 */
+function gfx() { AUTO.off = opt.gq || 0; level(opt.gq ? opt.gq - 1 : 0); }
 const snapshot = () => new Promise(r => { const q = snapWait; snapWait = u => { q?.(u); r(u); }; });
-function resize() { const r = cv.parentElement.getBoundingClientRect(); gl.setPixelRatio(Math.min(devicePixelRatio, [1.75, 1.4, 1.2, 1][slow])); gl.setSize(r.width, r.height, false); cam.aspect = r.width / r.height; }
+function resize() { const r = cv.parentElement.getBoundingClientRect(); gl.setPixelRatio(Math.min(devicePixelRatio, [2, 1.5, 1.2, 1][slow])); gl.setSize(r.width, r.height, false); cam.aspect = r.width / r.height; }
 addEventListener('resize', resize);
 const project = (x, y, z) => { vC.set(x, y, z).project(cam); return [(vC.x + 1) / 2, (1 - vC.y) / 2, vC.z < 1]; };

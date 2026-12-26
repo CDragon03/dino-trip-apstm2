@@ -115,8 +115,8 @@ function day86(stage) {
   if (stage == 1) put('lunch', 'lunch', .3, 1.14, .71);
   if (stage == 3) { lamps({ maru: 4.5, factory: 0 }); ambFn = ADUSK; } else { lamps({}); ambFn = A86; }
 }
-const MOM = [[-.1, .78, 180, 'cook', {}, 16], [.95, .72, 180, 'reach', { h: 1.0 }, 2.5], [-.1, .78, 180, 'cook', {}, 12], [-.75, .62, 0, 'floor', { write: 1, down: 14, lean: 12 }, 13]];
-const DAD = [[6.35, 1.24, 0, 'plane', {}, 15], [4.4, -.02, 180, 'plane', {}, 9], [6.35, 1.24, 0, 'plane', {}, 11], [7.1, 1.25, 180, 'reach', { h: 1.3 }, 3]];
+const MOM = [[-.1, .78, 180, 'cook', {}, 16], [.95, .61, 180, 'reach', { h: 1.0 }, 2.5], [-.1, .78, 180, 'cook', {}, 12], [-.75, .62, 0, 'floor', { write: 1, down: 14, lean: 12 }, 13]];
+const DAD = [[6.35, 1.24, 0, 'plane', {}, 15], [4.4, -.10, 180, 'plane', {}, 9], [6.35, 1.24, 0, 'plane', {}, 11], [7.1, 1.25, 180, 'reach', { h: 1.3 }, 3]];
 /** 언제나 볼 수 있는 집 안팎의 것들 */
 const HOUSE86 = () => [
   { id: 'cal', n: '달력', p: [-.92, 1.45, 1.45], to: [-.95, .8], do: async () => { await grab(1.2); await inspectClue('calendar', { take: has('calendar') ? null : '기억하기' }).then(r => r && clue('calendar')); if (!F().cq) { F().cq = 1; await lines('숫자는 읽을 줄 안다. 그런데 왜 동그라미가 자꾸 이사를 가는지는 모르겠다.'); } } },
@@ -229,6 +229,7 @@ async function two2() {
   P.dad.do('idle').face_(hero.x, hero.y); await lines('해인: 누구야?', '아버지: ……의자 사는 사람.', '아버지: 들어가 봐라. 엄마한테는 전화 왔다고 하지 말고.'); hero.look = null; F().ring = 0; F().rang = 1; busy -= 2; follow(); life(P.dad, DAD);
   goal('집으로 돌아가기', '해준이가 깼을 것이다'); await did(() => !['factory', 'yard'].includes(region(hero.x, hero.y)) || region(hero.x, hero.y) == 'yard' && hero.x < 1); await dark(1);
 }
+const BAP4 = [[-.69, -.27, 180], [-.81, .17, 0], [-.39, .02, -90], [-1.11, -.11, 90]];
 async function two3() {
   day86(3); give('sawdust', 1); P.mom.show(-.1, .78, 180, 'cook'); P.bro.show(-7.7, -.5, 0, 'idle'); P.dad.show(6.35, 1.24, 0, 'plane'); life(P.mom, [[-.1, .78, 180, 'cook', {}, 14], [.95, .72, 180, 'reach', { h: 1 }, 3]]); life(P.bro, [[-7.7, -.5, 20, 'idle', {}, 5], [-8.5, .3, 180, 'crouch', { busy: 1 }, 7], [-7.5, .1, -60, 'cheer', {}, 2]]); lamps({ maru: 4, factory: 6 });
   P.kid.show(1.6, -.5, -90); P.bro.speed = 1.3; camJump(); mus('child', .5); await dark(0); let n = 0;
@@ -250,14 +251,14 @@ async function two3() {
     sfx('write'); await lines('정수리에 책이 닿고, 문기둥에 칼이 사각사각 지나간다.', '어머니: 아이고, 그새 또 컸네. 어제 산 바지도 금방 짧아지겠네.', '기뻐하는 것 같기도 하고, 걱정하는 것 같기도 하다.\n어머니 얼굴에는 늘 두 개가 같이 있다.'); await photo('또 컸네'); hero.keep = 0; busy--; follow(); F().tall = 1; life(P.mom, [[-.1, .78, 180, 'cook', {}, 14], [.95, .72, 180, 'reach', { h: 1 }, 3]]); }
   async function spoons() { await chat(P.mom, '어머니: 상 좀 봐 줘. 숟가락 놓고.'); give('spoons'); F().sp = 1; F().called = 1; }
   async function lay() {
-    shot([-.55, -2.7, 2.75], [-.85, -.02, .2], 27); hero.keep = 1; hero.x = -1.75; hero.y = -.42; hero.yaw = 110; hero.yawTo = undefined; hero.do('crouch'); take('ledger'); bloom(-.75, 0, .2, 1.9); const at = [['sp0', -.38, -.04, 90], ['sp1', -.75, .16, 180], ['sp2', -1.12, -.04, -90], ['sp2', -.75, -.25, 0]]; const seats = ['문 쪽, 바람 드는 자리', '부엌에서 제일 가까운 자리', '벽 쪽, 따뜻한 자리', '문에서 먼 앞자리'], q = [['노란 숟가락. 아버지 것이다.', 0, '아버지는 늘 문 쪽에 앉는다. 바람은 자기가 맞는다.'], ['긴 숟가락. 어머니 것이다.', 1, '어머니는 부엌에서 제일 가까운 자리. 밥을 먹다가도 네 번은 일어나니까.'], ['작은 숟가락. 해준이 것이다.', 2, '해준이는 벽 쪽 따뜻한 자리.']]; const gone = [], chop = i => { const a = rad(at[i][3]); put('c' + i, 'chops', at[i][1] + Math.cos(a) * .055, at[i][2] + Math.sin(a) * .055, .302, at[i][3]); };
+    shot([-.55, -2.7, 2.75], [-.85, -.02, .2], 27); hero.keep = 1; hero.x = -1.75; hero.y = -.42; hero.yaw = 110; hero.yawTo = undefined; hero.do('crouch'); take('ledger'); bloom(-.75, 0, .2, 1.9); const at = [['sp0', -.37, .10, 90], ['sp1', -.89, .17, 180], ['sp2', -1.13, -.19, -90], ['sp2', -.61, -.27, 0]]; const seats = ['문 쪽, 바람 드는 자리', '부엌에서 제일 가까운 자리', '벽 쪽, 따뜻한 자리', '문에서 먼 앞자리'], q = [['노란 숟가락. 아버지 것이다.', 0, '아버지는 늘 문 쪽에 앉는다. 바람은 자기가 맞는다.'], ['긴 숟가락. 어머니 것이다.', 1, '어머니는 부엌에서 제일 가까운 자리. 밥을 먹다가도 네 번은 일어나니까.'], ['작은 숟가락. 해준이 것이다.', 2, '해준이는 벽 쪽 따뜻한 자리.']]; const gone = [], chop = i => { const a = rad(at[i][3]); put('c' + i, 'chops', at[i][1] + Math.cos(a) * .055, at[i][2] + Math.sin(a) * .055, .302, at[i][3]); };
     for (const [t, a, r] of q) { await lines(t); for (; ;) { const i = await choose(seats, { gone, ask: '어디에 놓을까' }); if (i == a) { gone.push(i); sfx('dish', .5); put('s' + i, at[i][0], at[i][1], at[i][2], .302, at[i][3], 1.15); chop(i); hero.do('crouch', { busy: 1 }); await lines(r); break; } sfx('no', .4); await lines(['거기는 바람이 든다. 거기 앉는 사람은 정해져 있다.', '거기는 자꾸 일어나는 사람 자리다.', '거기는 제일 어린 사람 자리다.', '거기는 내 자리다.'][i]); } }
-    put('s3', 'sp2', at[3][1], at[3][2], .302, 0, 1.15); chop(3); sfx('dish', .5); await lines('남은 하나는 내 것이다. 네 개가 다 제자리에 있다.'); lose('spoons'); clue('spoons'); put('food', 'table_food', -.75, -.02, .30); hero.keep = 0; follow(); F().laid = 1; F().called = 2; }
+    put('s3', 'sp2', at[3][1], at[3][2], .302, 0, 1.15); chop(3); sfx('dish', .5); await lines('남은 하나는 내 것이다. 네 개가 다 제자리에 있다.'); lose('spoons'); clue('spoons'); await wait(500); bapsang(BAP4); sfx('dish', .5); await lines('어머니가 밥과 국을 푸고, 가운데에 반찬을 놓는다.\n김치, 무나물, 멸치, 콩자반. 고등어는 한 마리다.'); hero.keep = 0; follow(); F().laid = 1; F().called = 2; }
   HINTS = [[() => F().snow, '나 아이방에 있었어. 톱밥 눈, 기억나?'], [() => F().tall, '엄마가 형 부르셨잖아. 키 재자고.'], [() => F().sp, '엄마 상 차리는 거 도와 드려.'], [() => F().laid, '숟가락은 밥상에. 아버지가 어디 앉으셨더라.'], [() => 0, '아버지 저녁 드시라고 해. 공장에 계셔.']];
   goal('해준이한테 눈 보여 주기', '아이방'); await did(() => F().snow); goal('어머니께 가기', '마루'); await did(() => F().tall); goal('저녁상 돕기', '어머니께 말 걸기'); await did(() => F().sp); goal('숟가락 놓기', '마루의 밥상'); await did(() => F().laid); goal('아버지 부르기', '공장'); await did(() => F().dad);
   await dark(1); for (const w of [P.mom, P.dad, P.bro]) halt(w); acts([]); goal(''); mood('night', 1); lamps({ maru: 9 }); ambFn = null; amb({ clock: .5, night: .25 });
   for (let i = 0; i < 4; i++) { take('s' + i); take('c' + i); } const SEAT4 = [[hero, -.75, -.72, 180, [-.69, -.27]], [P.mom, -.75, .62, 0, [-.81, .17]], [P.dad, .02, -.02, -90, [-.39, .02], 'spoon_y'], [P.bro, -1.52, -.02, 90, [-1.11, -.11]]];
-  hero.lock = 1; put('food', 'table_food', -.75, -.05, .30, 0, .8); SEAT4.forEach(([w, x, y, a, b, sp], i) => { put('b' + i, 'bap', ...b, .302, a, .8); w.show(x, y, a, 'floor', { eat: 1, bowl: b, spoon: sp }); }); shot([.3, -4.2, 2.15], [-.75, 0, .55], 26); C.p.copy(C.fix.p); C.t.copy(C.fix.t); paper(0); U.all.value = 1; await dark(0);
+  hero.lock = 1; bapsang(BAP4); SEAT4.forEach(([w, x, y, a, b, sp]) => { w.show(x, y, a, 'floor', { eat: 1, bowl: b, spoon: sp }); }); shot([.3, -4.2, 2.15], [-.75, 0, .55], 26); C.p.copy(C.fix.p); C.t.copy(C.fix.t); paper(0); U.all.value = 1; await dark(0);
   await lines('밥그릇 부딪히는 소리만 난다.', '해준: 오늘 눈 왔어!', '어머니: 그래? 많이 왔어?', '해준: 방에만 왔어.', '아버지가 내 주머니를 본다. 나는 밥을 본다.'); P.dad.smile = 1; await photo('네 식구 저녁'); P.dad.smile = .2;
   await lines('어머니: ……오늘 연락 왔어요?', F().told ? '아버지가 나를 본다. 나는 국만 본다.' : '아버지: ……왔어.', '아버지: 다음 주에 준대.', '어머니: 지난주에도 다음 주라며.', '아버지: 애들 앞에서.', '숟가락 네 개가 한꺼번에 조용해졌다.', '어머니: 다 먹었으면 들어가 자. 양치하고.'); await dark(1);
 }

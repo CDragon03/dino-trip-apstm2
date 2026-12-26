@@ -16,6 +16,12 @@ function extra_(key, id) { P[key] ??= new Who(id, '-'); P[key].sc0 ??= P[key].sc
 /** 편 우산을 오른손에 듦. tilt: 오른쪽으로 기울인 각도 */
 function brolly(w, m, tilt = 0, side = -1) { const q = [side * .17, -.30, .92]; w.arm = { [side < 0 ? 'R' : 'L']: q }; w.drop(); const o = model('i_' + m, true); o.position.set(...q); o.scale.setScalar(1 / w.sc); o.rotation.y = rad(side * tilt); w.root.add(o); w.held = o; return o; }
 /** w 가 주인공 옆에서 같이 걸음 */
+/** 마루의 상차림: 가운데 반찬, 사람마다 밥과 국과 수저. Q: [국그릇 x, y, 앉은 쪽 yaw] (0 이 부엌 쪽에 앉아 앞을 보는 사람). 먹는 사람의 수저는 Who.meal_ 이 놓으므로 빈 자리만 spoon 을 1 로 */
+function bapsang(Q) {
+  const near = Q.some(q => q[1] < -.2); put('food', 'table_food', -.75, near ? -.04 : -.12, .302, 0, near ? 1.08 : 1.2);
+  Q.forEach(([x, y, a, spoon], i) => { put('bab' + i, 'bap', x, y, .302, a, .92); if (!spoon) return; const c = Math.cos(rad(a)), s = Math.sin(rad(a)); put('bsp' + i, 'spoon', x - c * .085, y - s * .085, .306, a + 180).scale.set(1.45, 1, 1.6); put('bch' + i, 'chops', x - c * .118, y - s * .118, .304, a + 180).scale.set(1.7, 1.05, 2); });
+}
+const clearSang = () => { take('food'); for (let i = 0; i < 4; i++) for (const k of ['bab', 'bsp', 'bch']) take(k + i); };
 function pair(w, dx, dy) { return during(() => { w.x = hero.x + (typeof dx == 'function' ? dx() : dx); w.y = hero.y + dy; w.yaw = hero.yaw; w.moving = hero.moving; w.phase = hero.phase + 1; w.run_ = 0; }); }
 /** 가계부에서 날짜를 골라 찾음 */
 async function pages(PG, key, ask, other) { const k = Object.keys(PG), seen = {}; for (; ;) { const i = await choose(k.map(q => q + (seen[q] ? ' (읽음)' : '')), { ask, days: k, key }); seen[k[i]] = 1; for (const t of [].concat(PG[k[i]])) await led(t); box.hidden = true; if (k[i] == key) return; await lines(other[k[i]] || '이날은 아니다.'); } }
@@ -69,7 +75,7 @@ const ADUSK = (x, y, r) => r == 'factory' ? { night: .3 } : r == 'yard' ? { nigh
 const Y25 = '2025년 겨울', Y86 = '1986년 가을';
 
 // ---------- 지금의 집, 아버지 곁 ----------
-const SOFA = { gz: 0, seat: .31 };
+const SOFA = { gz: 0, seat: .34 };
 const nowCam = {
   two: () => shot([.55, 37.0, 1.45], [-.5, 40.75, .72], 25), near: () => shot([.35, 37.6, 1.35], [-.5, 40.8, .8], 24), dad: () => shot([.55, 38.2, 1.32], [-.24, 40.9, .86], 24), hands: () => shot([-.75, 38.6, 1.45], [-.28, 40.65, .55], 24),
 };
@@ -129,7 +135,7 @@ function palm(kind, o) {
     k.onpointerup = k.onpointercancel = k.onblur = () => down = 0; k.onclick = e => e.stopPropagation();
     k.onkeydown = e => { const g = e.code == 'KeyE' || e.code == 'Space' || e.key == 'Enter', r = e.key.startsWith('Arrow'); if (!g && !r) return; e.preventDefault(); e.stopPropagation(); if (kind == 'rub') { if (r && e.key != key) { key = e.key; stroke(1); } else if (g && !e.repeat) stroke(1); } else if (g) { down = 1; if (kind == 'tap' && !e.repeat) beat(); } };
     k.onkeyup = e => { if (!e.key.startsWith('Arrow')) down = 0; };
-    const off = during(dt => { const [x, y] = project(...at()); k.style.left = clamp(x, .1, .9) * 100 + '%'; k.style.top = clamp(y, .14, .72) * 100 + '%'; k.classList.toggle('down', !!down); if (kind == 'hold' && down) set(v + dt * timeK / n); });
+    const off = during(dt => { const [x, y] = project(...at()); k.style.left = clamp(x, .1, .9) * 100 + '%'; const H = d.getBoundingClientRect(), top_ = (w.getBoundingClientRect().top - H.top - k.offsetHeight * .62) / H.height; k.style.top = clamp(y, .14, Math.min(.72, top_)) * 100 + '%';   /* 글상자에 가리지 않게 */  k.classList.toggle('down', !!down); if (kind == 'hold' && down) set(v + dt * timeK / n); });
     d.set = set; d.val = () => v; k.style.setProperty('--v', 0); k.focus({ preventScroll: true });
   });
 }

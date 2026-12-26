@@ -14,6 +14,7 @@ chapter({
     { t: '냄새가 나지 않는 집', f: one0, pocket: ['ledger'], gain: ['shoes', 'babycloth'], lit: ['turn'] },
     { t: '아기의 눈', f: one1, gain: ['finger'], quiet: 1 },
     { t: '뒷면, 밤 세 시', f: one2 },
+    { t: '사포', f: one4, load: ['i_blade', 'i_paint', 'i_plank'] },
     { t: '아버지 곁', f: one3, quiet: 1 },
   ],
 });
@@ -55,9 +56,11 @@ async function one1() {
   await lines('어머니: 아이고, 그래그래. 배고파? 졸려?', async () => { sfx('sigh', .5); await wait(900); }, '어머니: 엄마도 처음이라 몰라. 응?', '목소리는 크고, 따뜻하고, 조금 떨린다.');
   await dark(1, 700); P.mom.hide(); P.dad.on = true; P.dad.show(bx + .02, by + 1.42, 0, 'lean', { a: 30 }); P.dad.smile = 0; blur(3, 2); await dark(0, 900);
   await lines('다른 얼굴. 말이 없다.\n한참을 보기만 한다.', '이 얼굴에서는 나무 냄새와, 코가 싸한 냄새가 난다.'); await dark(1, 500); P.dad.hide(); blur(0, 1);
-  put('hand', 'hand_dad', bx + .03, by + .16, .52, 180, 1.0); shot([bx, by - .52, .92], [bx + .02, by + .16, .5], 34); cut(); await dark(0, 900);
+  const big = put('hand', 'hand_dad', bx + .01, by + .27, .60, 0, 1.0); big.rotation.x = .22; shot([bx, by - .52, .92], [bx + .02, by + .16, .5], 34); cut(); await dark(0, 900);
   await lines('커다란 손이 내려온다. 가까이 오다가 멈춘다.\n거칠어서 닿아도 되는지 망설이는 손이다.');
-  const N = ['엄지', '검지', '중지', '약지', '새끼손가락'], i = await choose(N, { ask: '손가락 하나를 잡는다' }); M().finger = N[i]; sfx('coo'); put('me', 'hand_baby', bx - .02, by + .02, .53, 0, 1); await wait(600);
+  const N = ['엄지', '검지', '중지', '약지', '새끼손가락'], i = await choose(N, { ask: '손가락 하나를 잡는다' }); M().finger = N[i]; sfx('coo'); {   // 고른 손가락 끝을 아기 손이 아래에서 올라와 쥔다
+    big.updateMatrixWorld(); const t = big.localToWorld(new THREE.Vector3(...[[.176, -.112, .062], [.112, -.232, .066], [.034, -.268, .066], [-.040, -.248, .066], [-.108, -.188, .066]][i])), h = put('me', 'hand_baby', t.x, t.y - .2, t.z - .1, 180 - Math.atan((t.x - bx) / .5) * 45, 1.05);
+    for (let k = 0; k <= 20; k++) { const q = 1 - (1 - k / 20) ** 2; h.position.set(t.x, t.y - .012 - .2 * (1 - q), t.z - .1 * (1 - q)); await wait(30); } }
   await lines(['엄지를 잡았다.', '검지를 잡았다.', '중지를 잡았다.', '약지를 잡았다.', '새끼손가락을 잡았다.'][i], '손은 움직이지 않는다. 숨도 쉬지 않는 것 같다.', '아버지: …….', async () => { box.hidden = true; await palm('hold', { n: 5, p: [bx, by + .12, .56], ask: '꼭 쥐고 있기', say: [[.3, '굳은살이 까칠하다. 따뜻하다.'], [.7, '손이 조금 떨린다. 어느 쪽 손인지 모르겠다.']] }); }, '아버지: 여보. 얘가 안 놔.', '어머니: 그럼 그러고 있어요. 나 좀 자게.'); await photo('안 놓음'); clue('finger'); await dark(1, 1800); blur(0);
 }
 async function one2() {
@@ -84,4 +87,23 @@ async function one3() {
   await lines('아버지의 발이 또 조금씩 움직인다. 이번에는 나도 그것이 무엇인지 안다.'); P.olddad.opt = o; nowCam.dad(); await lines('아버지: 오른쪽으로 돌면 깨.', '해인: 네.', '아버지: ……애가 아주 별나.'); P.olddad.smile = 1; sfx('line', .7); await wait(700);
   await lines('그 별난 애가 옆에 앉아 있다는 것은 모르시는 것 같았다.\n그래도 웃으셨다.'); nowCam.near(); const i = await choose(['같이 발을 움직여 보기', '손을 얹기'], { warm: 1 });
   if (i) { await handOn(); await palm('hold', { n: 5, p: [-.42, 40.62, .60], ask: '손을 얹고 있는다', say: [[.5, '아버지의 발이 천천히 멎는다.']] }); await lines('손을 얹었다. 이제는 내 손이 더 크다.'); } else { nowCam.two(); P.olddad.opt = { ...o, swing: 1 }; P.me.opt = { ...P.me.opt, swing: 1 }; await palm('tap', { n: 8, p: [-.52, 40.3, .16], ask: '아버지 발에 맞추어 한 발씩', say: [[.25, '왼쪽으로 한 발.'], [.5, '또 한 발. 서두르면 어긋난다.'], [.8, '이제 맞는다.']] }); await lines('나란히 앉아서 왼쪽으로, 왼쪽으로 발을 옮겼다.\n아무 데도 가지 않고 한참을 돌았다.'); } await photo('돌아야 자'); await dark(1, 1800);
+}
+
+/** 닿아도 되는지 망설이던 손이 되기까지. 신발이 닳기 며칠 전, 공장 */
+async function one4() {
+  scene_('e79', 'dusk', { factory: 5 }); cast('mom', 'dad'); as(P.dad); const d = P.dad, m = P.mom; d.smile = m.smile = 0; d.show(6.1, .1, 180); put('blade', 'blade', 4.4, .65, .32); put('pl', 'plank', 6.15, .68, .375); camJump(); const op = await title('뒷면', '사포', '1979년 이른 봄, 아기가 온 지 사흘'); amb({ far: .3, clock: .2 }); mus('back', .5); await op();
+  await lines('모두 돌아간 공장에 혼자 남았다.\n아기가 온 지 사흘. 아직 한 번도 안아 보지 못했다.', '안아 보라고 하면 손을 씻고 온다고 했다.\n씻고 와서는, 덜 씻겼다고 했다.'); const G = {};
+  const once = (id, f) => async () => { if (G[id]) return lines('다 됐다. 한 번 더 만져 볼 뿐이다.'); hero.keep = 1; await f(); G[id] = 1; hero.do('idle'); hero.keep = 0; follow(); }; const N = ['빨강', '파랑', '노랑'];
+  acts([
+    { id: 'pl', n: '남은 나무', p: [6.35, .75, .4], to: [6.35, .2], do: once('cut', async () => { hero.yawTo = 180; hero.do('plane'); shot([6.9, -2.9, 1.1], [6.3, .4, .55], 27); await lines('책상다리를 자르고 남은 토막이다. 새를 다섯 마리 뜬다.', '도면은 없다. 아침에 공장 지붕에 앉던 것들이 도면이다.'); await palm('rub', { n: 14, p: [6.3, .62, .5], ask: '새를 깎는다', say: [[.2, '한 마리. 부리가 너무 길다. 황새가 됐다.'], [.45, '두 마리, 세 마리. 이제 좀 참새 같다.'], [.7, '네 마리. 결을 따라가면 날개는 저절로 나온다.'], [.98, '다섯 마리. 마지막 것은 한쪽 날개가 짧다.']] }); await lines('짧은 것도 같이 매단다.\n그런 새도 어디서 날고 있을 것이다.'); }) },
+    { id: 'pa', n: '칠 통', p: [7.75, 1.2, .1], to: [7.4, .75], when: () => G.cut && !G.paint, do: once('paint', async () => { hero.do('crouch', { busy: 1 }); await lines('뚜껑을 열자 코가 싸하다. 신너 냄새.\n나는 이제 이 냄새를 잘 모른다. 너무 오래 맡았다.'); const i = await choose(N, { ask: '첫 새의 색' }); M().bird = N[i]; await lines(['빨강. 제일 먼저 보인다고 들었다.', '파랑. 하늘에 두면 안 보일 텐데, 방에는 하늘이 없으니까.', '노랑. 병아리 색이다. 겁나지 않을 색.'][i], '칠한 새를 창가에 두고 냄새가 빠지기를 기다린다.\n아기 머리맡에 걸 것이니 사흘은 말려야 한다.'); }) },
+    { id: 'win', n: '창문', p: [7.6, 1.6, 1.2], to: [7.4, .9], do: () => lines('집 쪽 창에 불이 켜져 있다. 우는 소리가 여기까지 들린다.\n목청이 좋다. 그건 나를 안 닮았다.') },
+    { id: 'saw', n: '멈춘 기계', p: [4.4, .65, .4], to: [4.4, .1], do: () => lines('낮에는 이것이 종일 운다.\n이제 집에도 종일 우는 것이 하나 생겼다.') },
+  ]);
+  HINTS = [[() => G.cut, '형 모빌 말이야, 아버지가 나무토막 남은 걸로 만든 거래.'], [() => 0, '칠은 구석에 있었을걸. 통이 세 개.']]; await todo('남은 나무로', [[() => G.cut, '작업대의 나무토막'], [() => G.paint, '구석의 칠 통']]); acts([]);
+  shot([6.7, -2.6, 1.15], [6.35, .1, .75], 25); d.show(6.35, .1, 0); d.do('read'); await wait(500); await lines('일이 끝나고, 손을 들여다본다.', '손바닥에 옹이가 박혔다. 이런 나무를 사 오면 물린다.', '아기 얼굴은 어제 처음 봤다. 볼이 대팻밥보다 얇았다.');
+  await choose(['사포 집기'], { warm: 1 }); sfx('soft'); await palm('rub', { n: 18, p: () => [d.x, d.y - .34, 1.0], ask: '손바닥을 사포로 문지른다', say: [[.12, '거친 것부터. 굳은살 모서리가 하얗게 일어난다.'], [.35, '손가락 하나씩. 나무라면 결을 따라가면 되는데, 손에는 결이 없다.'], [.6, '고운 사포로 바꾼다. 장롱 안쪽에나 쓰는 것이다.'], [.85, '볼에 대 본다. 아직 걸린다. 조금 더.']] });
+  await lines('손이 얼얼하다. 피가 조금 비친다.\n그래도 걸리는 데는 없다.'); halt(m); m.show(3.2, -.3, 90); await m.go(5.45, -.05); m.yawTo = 90; m.look = { x: 6.35, y: .1, h: 1.0 }; shot([5.9, -3.7, 1.35], [5.9, 0, .85], 27); await lines('어머니: 여기서 뭐 해요. 밥 다 식었어.', async () => wait(700), '어머니: ……손이 왜 그래요.', '아버지: 나무에 쓸렸어.', '어머니가 작업대를 본다. 사포가 두 장. 톱밥은 하얗고, 나무 색이 아니다.', async () => { sfx('sigh', .5); await wait(900); });
+  if (await choose(['손을 뒤로 감추기', '손을 내밀어 보이기'])) await lines('어머니가 손바닥을 볼에 대 본다. 아기 대신.', '어머니: 됐네. 안 걸리네.'); else await lines('어머니가 뒤로 돌아가 손을 끌어낸다. 볼에 대 본다. 아기 대신.', '어머니: 됐네. 안 걸리네.'); m.smile = .8; await lines('어머니: 근데요. 걔는 그런 거 몰라. 거칠어도 돼.', '아버지: …….', '어머니: 가요. 오늘은 당신이 안고 재워 봐.'); d.smile = .4; await photo('사포 두 장'); await dark(1, 900);
+  await lines('그날 밤 아기는 그 손가락을 잡았다.\n사포로 간 것은 다음 날이면 도로 거칠어졌다.', '그래서 저녁마다 갈았다.\n아기가 걸을 때까지, 저녁마다.'); await wait(500);
 }

@@ -54,6 +54,7 @@ button:focus-visible,input:focus-visible{outline:.2cqw solid var(--gam);outline-
 #dark{position:absolute;inset:0;background:#16101a;opacity:0;pointer-events:none;z-index:2}
 #card{z-index:12}
 #box,#choices{z-index:6}
+#stage:has(#card:not([hidden])) #choices{z-index:13}
 #box.led{z-index:10}
 #tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .tag{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;display:grid;place-items:center;width:2.6cqw;height:2.6cqw}
@@ -632,7 +633,7 @@ html:not(:lang(ko)) .pb .big{font-size:2.6em}
 .palm.down,.palm.hit{scale:.92}.palm.hit{animation:palmhit .3s}
 @keyframes palmhit{40%{scale:.84}}
 .palm.done{opacity:0;scale:1.15;transition:opacity .6s,scale .6s}
-.palmsay{position:absolute;left:50%;bottom:6%;translate:-50%;display:grid;justify-items:center;gap:.5em;width:max-content;max-width:88%}
+.palmsay{pointer-events:none;position:absolute;left:50%;bottom:6%;translate:-50%;display:grid;justify-items:center;gap:.5em;width:max-content;max-width:88%}
 .palmsay small{background:#2a2024b3;color:#f4ead8;padding:.2em 1em;border-radius:2em;font-size:.82em;text-align:center}
 /* 제작기 */
 .making .row{margin-top:1em}.making .tocs{margin:.7em 0 .6em}.making .tocb{height:26cqw}
@@ -655,6 +656,13 @@ html:not(:lang(ko)) .pb .big{font-size:2.6em}
 .nav>button:not(.btn){padding:.32em .8em}
 .nav .sum{line-height:1.5}
 .mem .grid:not(.small){grid-template-columns:repeat(auto-fill,minmax(5.4em,1fr))}
+/* 손가락으로 누르는 화면: 단추를 넉넉하게 */
+.touch #go{padding:.62em 1.2em}
+.touch #bar button{padding-top:.6em;padding-bottom:.6em}
+.unname{position:absolute;transform:translate(-50%,-50%);z-index:6;pointer-events:none;white-space:nowrap;font-size:2.5cqw;color:#fff6e0;text-shadow:0 .1cqw .5cqw #2a1c12cc,0 0 .2cqw #2a1c12}
+.unname span{display:inline-block;animation:unname 2.6s ease-in both}
+.unname.back span{animation-direction:reverse}
+@keyframes unname{0%{opacity:1;transform:none;filter:none}25%{opacity:.95}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(.5);filter:blur(.35cqw)}}
 
 /* 웹에서만 */
 #stage{width:min(100vw,177.78dvh)}

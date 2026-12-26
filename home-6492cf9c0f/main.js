@@ -20,12 +20,12 @@ const LETTER = [
 
 2026년 12월 Dragon`];
 const OPEN_ALL = true;      // 살펴보기용: 모든 장면을 바로 고름. 팔 때는 false
-// 차례: 큰 묶음 셋. 추억하기는 누구와의 추억인지로 다시 나눔. 숫자는 장면 번호
+// 차례: 큰 묶음 셋. 추억하기는 누구와의 추억인지로 다시 나눔. '장.차례' 로 적음
 const PARTS = [
   { t: '돌아가시기 전', s: '태어나서 자라고, 부모님의 하루를 알아 갑니다', chs: [0, 1, 2, 3, 4, 5, 6] },
   { t: '장례 절차', s: '새벽의 전화부터 사망신고까지, 미리 겪어 봅니다', chs: [7] },
   { t: '추억하기', s: '돌아가신 뒤, 보고 싶은 사람을 골라 만납니다', mem: [
-    ['어머니와의 추억', [7, 41, 42, 43, 44, 55, 56]], ['아버지와의 추억', [4, 16, 45, 46, 47, 49, 50, 51, 53, 54, 57]], ['부부의 추억', [12, 26, 27, 48, 52, 58]], ['내 마음', [59, 60, 61]]] },
+    ['어머니와의 추억', ['2.0', '8.0', '8.1', '8.2', '8.3', '9.9', '9.10']], ['아버지와의 추억', ['1.1', '1.3', '3.1', '3.3', '4.3', '5.2', '6.2', '6.3', '6.4', '6.5', '8.4', '8.5', '8.6', '9.0', '9.1', '9.2', '9.4', '9.5', '9.6', '9.7', '9.8', '10.0']], ['부부의 추억', ['2.5', '6.0', '6.1', '8.7', '9.3', '10.1']], ['내 마음', ['10.2', '10.3', '10.4']]] },
 ];
 let part_ = 0;
 function contents(top) {
@@ -34,13 +34,14 @@ function contents(top) {
     d.classList.add('wide', 'toc'); const nav = el('div', 'tabs'), sub = el('p', 'tocs'), body = el('div', 'tocb'); d.append(nav, sub, body);
     const go = (i, seq) => { $('#panel').close(); start(i, 0, seq) }, scene = f => { const b = el('button', '', L_[f].t); b.disabled = !ok(f); b.onclick = () => go(f); return b };
     const row = (no, t, s, fs, all) => { const r = el('div', 'prt'), h = el('p'), g = el('div'); if (no) h.append(el('b', '', no)); h.append(el('span', '', t)); if (s) h.append(el('small', '', s)); if (all && fs.some(ok)) { const b = el('button', 'all', '이어서 보기'); b.onclick = () => { const l = fs.filter(ok); go(l[0], l) }; h.append(b); } g.append(...fs.map(scene)); r.append(h, g); return r };
-    const show = k => { part_ = k; const q = PARTS[k]; [...nav.children].forEach((b, i) => { b.classList.toggle('sel', i == k); b.setAttribute('aria-pressed', i == k) }); sub.textContent = tr(q.s); body.replaceChildren(...(q.mem ? q.mem.map(([t, fs]) => row('', t, '', fs, 1)) : q.chs.map(c => row(CHS[c].no, CHS[c].t, CHS[c].sub, L_.flatMap((p, f) => p.ci == c ? [f] : []))))); body.scrollTop = 0; };
+    const show = k => { part_ = k; const q = PARTS[k]; [...nav.children].forEach((b, i) => { b.classList.toggle('sel', i == k); b.setAttribute('aria-pressed', i == k) }); sub.textContent = tr(q.s); body.replaceChildren(...(q.mem ? q.mem.map(([t, fs]) => row('', t, '', fs.map(k => L_.findIndex(p => p.ci + '.' + p.pi == k)), 1)) : q.chs.map(c => row(CHS[c].no, CHS[c].t, CHS[c].sub, L_.flatMap((p, f) => p.ci == c ? [f] : []))))); body.scrollTop = 0; };
     PARTS.forEach((q, k) => { const b = el('button', '', q.t); b.onclick = () => { sfx('page', .5); show(k) }; nav.append(b) }); show(part_);
   }, [['닫기', null, 1]]);
 }
 async function start(i, fresh, seq) { initAudio(); if (!FAST.on && (fresh || !opt.help)) await help('시작하기'); if (fresh) { S = NEW(); playTime = 0; } await play(i, seq); }
 function titleScreen() {
   const old = read(KEY); if (old && (old.v || 1) < 3) { for (const k of ['part', 'top']) { let n = old[k]; if (!old.v && n > 38) n++; old[k] = n + (n > 0) + (n > 41) + (n > 45) + 3 * (n > 50); } old.v = 3; }   // 장면이 늘기 전의 저장(7장 하나, 그다음 여는 장, 8장, 9장)
+  if (old?.at) { for (const k of ['part', 'top']) { const n = FLOW().findIndex(p => p.ci + p.t == old.at[k]); if (n >= 0) old[k] = n; } } else if (old) for (const k of ['part', 'top']) { const n = old[k]; old[k] = n + (n > 5) + (n > 17) + (n > 21) + (n > 24) + 4 * (n > 27) + 3 * (n > 53); }   // 장면이 늘어도 하던 자리에서 이어짐
   if (old?.clues) { S = { ...NEW(), ...old }; playTime = S.time || 0; } const L_ = FLOW(), m = $('#title .m'); m.replaceChildren();
   const mk = (t, f, c = '') => { const b = el('button', 'btn ' + c, t); b.onclick = f; m.append(b); return b }, on = old && !old.done && old.part !== undefined;
   if (on) mk(trf('이어서 하기: {0} {1}', L_[S.part].c.no, L_[S.part].t), () => start(S.part), 'main');
@@ -53,7 +54,7 @@ function titleScreen() {
 }
 (async () => {
   if (!LANG && !window.NOLANG) LANG = await pickLang(); await setLang(LANG || 'ko');
-  PIMG.push(...await Promise.all(PHOTO.map(async u => { const i = new Image; i.src = u; await i.decode(); return i; }))); look(); resize(); await load([...new Set(CHS[0].load.concat(['w_house', 'w_front', 'w_front2', 'w_yard', 'w_autumn', 'w_e06', 'p_oldmom', 'i_chair_new']))], v => $('#ld').textContent = trf('불러오는 중 {0}%', Math.round(v * 100)));
+  PIMG.push(...await Promise.all(PHOTO.map(async u => { const i = new Image; i.src = u; await i.decode(); return i; }))); look(); resize(); gfx(); await load([...new Set(CHS[0].load.concat(['w_house', 'w_front', 'w_front2', 'w_yard', 'w_autumn', 'w_e06', 'p_oldmom', 'i_chair_new']))], v => $('#ld').textContent = trf('불러오는 중 {0}%', Math.round(v * 100)));
   cast('olddad', 'oldmom'); setEra('e23'); mood('dusk', 1); lamps({ maru: 5 }); weather('leaf'); put('c1', 'chair_new', -4.0, -6.05, -.25, 8); put('c2', 'chair_new', -3.3, -6.05, -.25, -8); P.oldmom.show(-4.0, -6.05, 8, 'sit', { gz: -.25 }); P.olddad.show(-3.3, -6.05, -8, 'sit', { gz: -.25 }); P.oldmom.smile = .9; as(P.oldmom); hero.lock = 1; shot([-6.4, -12.6, 1.7], [-5.0, -5.6, .75], 30, .5); cut();
   requestAnimationFrame(frame); titleScreen(); window.ready = 1;
   const go = () => { initAudio(); if (!$('#title').hidden) mus('title', .6); removeEventListener('pointerdown', go) }; addEventListener('pointerdown', go);

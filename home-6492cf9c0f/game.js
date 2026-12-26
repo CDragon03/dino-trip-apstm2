@@ -69,7 +69,7 @@ function choose(list, o = {}) {
 /** 고른 말과 다른 말이 나오는 자리 */
 async function mute(list) { const i = await choose(list.map(l => l[0])); await list[i][1](); }
 function toast(t, img) { const e = $('#toast'); e.replaceChildren(); if (img) { const i = el('img'); i.src = img; e.append(i) } e.append(t); e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 3200); }
-function goal(t, sub = '') { const g = $('#goal'); if (g.dataset.t == t + sub) return; g.dataset.t = t + sub; if (goalNow.t != t) { goalNow.at = playTime; goalNow.ask = 0; } goalNow.t = t; goalNow.sub = sub.split('\n'); FEET.t = 0; g.hidden = !t; g.replaceChildren(el('b', '', t), ...sub.split('\n').map(x => el('small', x[0] == '*' ? 'ok' : '', x.replace('*', '')))); if (t && ACT.length) { const b = el('button', '', '그리로 걸어가기'); b.id = 'go'; b.onclick = goAim; g.append(b); } g.classList.remove('in'); void g.offsetWidth; g.classList.add('in'); }
+function goal(t, sub = '') { const g = $('#goal'); if (g.dataset.t == t + sub) return; g.dataset.t = t + sub; if (goalNow.t != t) { goalNow.at = playTime; goalNow.ask = 0; } goalNow.t = t; goalNow.sub = sub.split('\n'); FEET.t = 0; g.hidden = !t; g.replaceChildren(el('b', '', t), ...sub.split('\n').map(x => el('small', x[0] == '*' ? 'ok' : '', x.replace('*', '')))); if (t) { const b = el('button', '', '그리로 걸어가기'); b.id = 'go'; b.onclick = goAim; b.hidden = !ACT.length; g.append(b); } g.classList.remove('in'); void g.offsetWidth; g.classList.add('in'); }
 async function dark(v, ms = 900) { busy++; try { await dim(v, ms); } finally { busy--; } }
 async function dim(v, ms) { $('#dark').style.transition = `opacity ${ms}ms`; $('#dark').style.opacity = v; await sleep(ms + 60); }
 async function card(no, title, sub) { const c = $('#card'); c.querySelector('small').textContent = no; c.querySelector('h2').textContent = title; c.querySelector('p').textContent = sub; c.classList.remove('off'); c.hidden = false; await sleep(2600); return async () => { c.classList.add('off'); await sleep(1200); c.hidden = true; }; }
@@ -151,7 +151,7 @@ every.push(() => {
   nearA = null; if (!hero) return; const show = !busy && !C.fix && hero.on; let best = 1e9;
   for (const a of ACT) {
     const ok = show && usable(a); let vis = false;
-    if (ok) { const p = pos(a), d = Math.hypot(p[0] - hero.x, p[1] - hero.y), same = region(...(a.to || p)) == region(hero.x, hero.y) || d < 1.6; const [x, y, f] = project(p[0], p[1], p[2]); a.d = d; vis = f && x > .02 && x < .98 && y > .04 && y < .95 && (same && d < 4.6 || a == AIM?.a && opt.way !== 0); if (vis) { a.b.style.left = x * 100 + '%'; a.b.style.top = y * 100 + '%'; const q = d - (a.pri || 0); if (d < a.r + .25 && q < best) { best = q; nearA = a; } } }
+    if (ok) { const p = pos(a), d = Math.hypot(p[0] - hero.x, p[1] - hero.y), same = region(...(a.to || p)) == region(hero.x, hero.y) || d < 1.6; const [x, y, f] = project(p[0], p[1], p[2]); a.d = d; vis = f && x > .02 && x < .98 && y > .04 && y < .95 && (same && d < 4.6 || a == AIM?.a && opt.way !== 0); if (vis) { a.b.style.left = x * 100 + '%'; a.b.style.top = y * 100 + '%'; const s = a.to ? Math.hypot(a.to[0] - hero.x, a.to[1] - hero.y) : 9, q = (s < .5 ? Math.min(d, .35 + s * 3) : d) - (a.pri || 0); if ((d < a.r + .25 || s < .5) && q < best) { best = q; nearA = a; }   /* 서는 자리에 서면 그 물건이 켜짐 */  } }
     a.b.hidden = !vis;
   }
   for (const a of ACT) { a.b.classList.toggle('near', a == nearA); a.b.classList.toggle('done', !!a.seen); if (!a.b.hidden && (a == nearA || a.b.classList.contains('show'))) { const e = a.b.lastChild, W = tags.clientWidth, x = parseFloat(a.b.style.left) / 100 * W, w = e.offsetWidth / 2 + W * .008; e.style.transform = `translateX(${Math.round(clamp(x, w, W - w) - x)}px)`; e.classList.toggle('low', parseFloat(a.b.style.top) < 11); } }
@@ -205,10 +205,10 @@ addEventListener('keydown', e => {
   if (e.target.tagName == 'INPUT') return;
   if (KEYS[e.code]) { if ($('#view').hidden && $('#panel').hidden) { down[KEYS[e.code]] = 1; e.preventDefault(); } }
   const go = e.key == ' ' || e.key == 'Enter' || e.code == 'KeyE';
-  if (go && !e.repeat && $('#view').hidden && $('#panel').hidden && $('#title').hidden) { if (document.activeElement?.closest?.('#choices')) return; e.preventDefault(); if (advance) advance(); else if (!busy && nearA) doActKey(nearA); else if (!busy && AIM && !C.fix) toast(trf('조금 더 가까이 가야 합니다. F를 누르면 {0} 쪽으로 걸어갑니다', AIM.n)); }
+  if (go && !e.repeat && $('#view').hidden && $('#panel').hidden && $('#title').hidden) { const A = document.activeElement; if (A?.closest?.('#choices,.over' + (ACT.length ? '' : ',#tags'))) { if (e.code == 'KeyE') A.click(); return; } e.preventDefault(); if (advance) advance(); else if (!busy && nearA) doActKey(nearA); else if (!busy && AIM && !C.fix) toast(trf('조금 더 가까이 가야 합니다. F를 누르면 {0} 쪽으로 걸어갑니다', AIM.n)); }
   else if (/^[1-7]$/.test(e.key) && !$('#choices').hidden) $('#choices').children[e.key - 1]?.click();
   else if ((e.code == 'KeyI' || e.key == 'Tab') && !busy && $('#title').hidden && $('#panel').hidden) { e.preventDefault(); memory(); }
-  else if (e.key == 'Escape' && $('#title').hidden && $('#view').hidden) { if (!$('#panel').hidden) $('#panel').close?.(); else if (!busy) menu(); }
+  else if (e.key == 'Escape' && $('#view').hidden) { if (!$('#panel').hidden) $('#panel').close?.(); else if (!busy && $('#title').hidden) menu(); }
 });
 const doActKey = a => a.to && Math.hypot(a.to[0] - hero.x, a.to[1] - hero.y) > .35 ? goAct(a) : doAct(a);
 addEventListener('keyup', e => { if (KEYS[e.code]) down[KEYS[e.code]] = 0; }); addEventListener('blur', () => { for (const k in down) down[k] = 0; });
@@ -294,7 +294,7 @@ async function photo(t) { if (S.photos.some(f => f.t == t)) return; const src = 
 
 // ---------- 멈춤, 저장, 처음 화면 ----------
 function save() {
-  S.time = playTime; if (write(KEY, S)) return; const q = { ...S, photos: [...S.photos] };       // 저장할 자리가 모자라면 오래된 사진부터 덜어 냄
+  S.time = playTime; const L_ = FLOW(), at = i => L_[i] ? L_[i].ci + L_[i].t : ''; S.at = { part: at(S.part), top: at(S.top || 0) }; if (write(KEY, S)) return; const q = { ...S, photos: [...S.photos] };       // 저장할 자리가 모자라면 오래된 사진부터 덜어 냄
   while (q.photos.length) { q.photos.splice(0, 4); if (write(KEY, q)) return; }
 }
 const look = () => { stage.style.setProperty('--fs', opt.fs); fitTitle(); };
@@ -307,9 +307,10 @@ function fitTitle() {
 let HELP = `걷기: 방향 키나 W A S D, 또는 갈 곳을 누르기<br>다음에 갈 곳으로 저절로 걷기: F<br>달리기: Shift 누른 채 걷기<br>살펴보기: E, 스페이스, 또는 이름표 누르기<br>기억 상자: I &nbsp; 도움말: H &nbsp; 멈춤: Esc &nbsp; 가까이, 멀리: 마우스 휠<br>게임패드: 왼쪽 스틱 걷기, A 살펴보기, X 저절로 걷기, Y 기억 상자, RB 달리기, Start 멈춤`;
 /** 설정과 조작 안내. 처음 화면과 멈춤에서 함께 씀 */
 function options(d) {
-  const o = el('div'); o.innerHTML = `<label><span>음악</span><input type="range" min="0" max="1" step=".05" data-k="mus"></label><label><span>생활 소리</span><input type="range" min="0" max="1" step=".05" data-k="snd"></label><label><span>글자 크기</span><input type="range" min=".85" max="1.3" step=".05" data-k="fs"></label><label><span>글 빠르기</span><input type="range" min=".6" max="3" step=".2" data-k="sp"></label><label><span>길 안내</span><button class="btn" data-way></button></label><label><span>화면 흔들림</span><button class="btn" data-calm></button><button class="btn" data-full>전체 화면</button></label><h3 class="k">조작</h3><p>${HELP}</p>`;
+  const o = el('div'); o.innerHTML = `<label><span>음악</span><input type="range" min="0" max="1" step=".05" data-k="mus"></label><label><span>생활 소리</span><input type="range" min="0" max="1" step=".05" data-k="snd"></label><label><span>글자 크기</span><input type="range" min=".85" max="1.3" step=".05" data-k="fs"></label><label><span>글 빠르기</span><input type="range" min=".6" max="3" step=".2" data-k="sp"></label><label><span>화질</span><button class="btn" data-gq></button></label><label><span>길 안내</span><button class="btn" data-way></button></label><label><span>화면 흔들림</span><button class="btn" data-calm></button><button class="btn" data-full>전체 화면</button></label><h3 class="k">조작</h3><p>${HELP}</p>`;
   for (const i of o.querySelectorAll('input')) { i.value = opt[i.dataset.k]; i.oninput = () => { opt[i.dataset.k] = +i.value; vol(); look(); write(OPT, opt) } }
   const c = o.querySelector('[data-calm]'), t = () => c.textContent = opt.calm ? '없앰' : '있음'; t(); c.onclick = () => { opt.calm = opt.calm ? 0 : 1; write(OPT, opt); t() };
+  const g = o.querySelector('[data-gq]'), n = () => g.textContent = ['자동', '높음', '보통', '가벼움'][opt.gq || 0]; n(); g.onclick = () => { opt.gq = ((opt.gq || 0) + 1) % 4; write(OPT, opt); n(); gfx() };
   const w = o.querySelector('[data-way]'), u = () => w.textContent = opt.way === 0 ? '없음' : '발자국과 화살표'; u(); w.onclick = () => { opt.way = opt.way === 0 ? 1 : 0; write(OPT, opt); u() };
   o.querySelector('[data-full]').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => { });
   d.append(o);

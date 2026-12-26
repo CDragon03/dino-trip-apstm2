@@ -2,13 +2,14 @@
 const Y97 = '1997년 겨울', DOOR = [-7.67, -1.5, 0];
 chapter({
   no: '4장', t: '닫힌 문', sub: '1997년 12월',
-  load: ['w_house', 'w_yard', 'w_front', 'w_front2', 'w_e97', 'w_e25', 'w_gyeot', 'p_me18', 'p_mom', 'p_dad', 'p_me', 'p_olddad', ...'door form form2 gyul0 gyul1 gyul2 gyul3 coat ticket radio clock calendar ledger ledger_open blade'.split(' ').map(n => 'i_' + n)],
+  load: ['w_house', 'w_yard', 'w_front', 'w_front2', 'w_e97', 'w_e25', 'w_gyeot', 'p_me18', 'p_mom', 'p_dad', 'p_me', 'p_olddad', ...'door sawdust form form2 gyul0 gyul1 gyul2 gyul3 coat ticket radio clock calendar ledger ledger_open blade'.split(' ').map(n => 'i_' + n)],
   words: { boiler: { text: '"보일러 돌려놨다."', from: '닫힌 문 너머에서' } },
   clues: {
     quiet: { n: '멎어 있던 벽', m: 'blade', year: Y97, room: '아이방', where: '그날 밤의 방', text: '늘 울리던 벽이 그날 밤에는 조용했다. 톱도, 대패도.' },
     gyul: { n: '까다 만 귤', m: 'gyul2', year: Y97, room: '아이방', where: '문 앞', text: '문 앞에 놓여 있던 귤. 껍질이 반쯤 까져 있었다.' },
     form2: { n: '다시 편 원서', m: 'form2', doc: 'apply', year: Y97, room: '아이방', secret: 1, where: '숨은 기억', text: '구겨진 원서를 손바닥으로 문질러 폈다. 접힌 자국은 남았다. 그대로 냈다.' },
     ticket: { n: '전당표', m: 'ticket', doc: 'pawn', year: Y25, room: '안방', where: '아버지 외투 안주머니', text: '품목, 손목시계. 1997년 12월. 외투 안주머니에 이십팔 년 동안 있었다.' },
+    dust: { n: '마른 톱밥', m: 'sawdust', year: Y97, room: '공장', where: '문 닫은 공장', text: '갓 켠 톱밥은 축축하고 달다. 이것은 마른 톱밥이다. 어머니는 옷을 털 때마다 알았을 것이다.' },
     dent: { n: '문고리 자국', m: 'door', year: Y25, room: '아이방', secret: 1, where: '숨은 기억', text: '문기둥에 움푹 들어간 자국. 내가 그렇게 세게 닫았다. 누가 사포로 갈아 둔 흔적이 있다.' },
   },
   board: { boiler: { word: 'boiler', q: '"보일러 돌려놨다."', hint: '그 겨울, 아버지가 말하지 않은 두 가지. 하나는 물건이고 하나는 소리다.', need: ['ticket', 'quiet'], sol: '공장은 이미 멎어 있었다. 원서비는 손목시계였다.\n아버지는 문 앞에서 그 말을 다 고르다가, 하나도 하지 못했다.\n\n보일러를 돌려놨다는 말은,\n춥지 않게 있으라는 말이었다. 미안하다는 말이기도 했다.', no: { gyul: '귤은 아직 이르다. 왜 반만 까져 있었는지 모른다.', umb: '우산을 들고 왔던 사람과 같은 사람이다. 하지만 그날은 비가 아니라 진눈깨비였다.', wet: '어깨가 젖던 사람이다. 그 겨울에는 다른 것을 내주었다.', phone: '밀린 품삯 전화. 그때부터 이어진 일이다. 1997년의 물건을 찾아본다.' } } },
@@ -16,6 +17,7 @@ chapter({
     { t: '문 닫는 소리', f: four0, words: ['boiler'], gain: ['quiet', 'gyul'] },
     { t: '이십팔 년 뒤, 같은 방', f: four1, pocket: ['ledger'], gain: ['ticket'], lit: ['boiler'] },
     { t: '뒷면, 문 바깥', f: four2, quiet: 1 },
+    { t: '아침마다', f: four4, gain: ['dust'], load: ['w_gil97', 'i_lunch', 'i_egg'] },
     { t: '아버지 곁', f: four3, quiet: 1 },
   ],
 });
@@ -74,4 +76,26 @@ async function four3() {
   await beside(); const d = P.olddad; d.hold(model('i_gyul0', true), 'both', [0, -.31, -.12]); await lines('귤을 쥐여 드리고 옆에 앉았다.', '먹다 만 것이 아니었다.\n할 말을 고르는 동안 까진 만큼이었다.'); await choose(['들려드리기: 그 겨울밤'], { warm: 1 });
   await lines('해인: 아버지, 나 고등학교 때요. 문 쾅 닫고 들어간 날.', '아버지: …….', '해인: 아버지가 문 앞에 귤 놔두고 가셨잖아요.'); lookAtMe(); nowCam.hands(); sfx('peel'); d.hold(model('i_gyul1', true), 'both', [0, -.31, -.12]); await lines('아버지는 나를 한참 본다. 알아보는 것인지는 알 수 없다.\n귤을 천천히 깐다. 손이 느리다. 나는 기다린다.'); sfx('peel'); d.hold(model('i_gyul2', true), 'both', [0, -.31, -.12]); await wait(1200);
   await lines('반쯤 까서, 내게 내민다.', '아버지: ……춥다. 보일러 돌려라.'); nowCam.near(); await choose(['그때 미안했어요'], { warm: 1 }); sfx('breath'); await wait(1400); await lines('해인: ……네. 돌려놨어요, 아버지.'); sfx('line', .8); d.drop(); P.me.hold(model('i_gyul3', true), 'both', [0, -.31, -.12]); P.me.smile = .8; await palm('rub', { n: 8, p: [-.70, 40.6, .62], ask: '하얀 실을 하나씩 떼어 낸다', say: [[.4, '아버지가 내 손을 보고 계신다.'], [.75, '아버지: ……그냥 먹어. 그게 약이야.']] }); d.smile = .8; await lines('둘이 귤을 나눠 먹는다.\n상자의 그 말에 작은 불이 켜진다.'); await photo('반쯤 깐 귤'); await dark(1, 1800);
+}
+
+/** 공장이 문을 닫은 뒤, 일하러 가는 척한 사람의 하루 */
+async function four4() {
+  scene_('gil97', 'snow', {}, 'sleet'); as(P.dad); const d = P.dad; d.smile = 0; d.speed = 1.15; d.show(-9.6, -.6, 90); camJump(); const op = await title('뒷면', '아침마다', '1997년 12월, 아침 일곱 시'); amb({ wind: .4, city: .2 }); mus('alone', .5); await op();
+  await lines('일곱 시에 집을 나선다. 도시락을 들고.\n갈 데는 없다.', '공장이 문을 닫은 지 열흘이 넘었다.\n애들은 모른다. 모르게 하라고 했다.'); const G = {}; let n = 0; const one = (id, f) => async () => { if (G[id]) return lines('아까 섰던 자리다. 하루에 두 번 서면 눈에 띈다.'); await f(); G[id] = 1; n++; };
+  acts([
+    { id: 'wall', n: '벽보', p: [-4.65, 1.5, 1.2], to: [-4.65, 1.05], r: 1, do: one('wall', async () => { hero.do('read'); await lines('사람 구한다는 종이가 한 장. 그 위에 연필로 줄이 그어져 있다.', '"구했음." 아래에 날짜. 지난달이다.', '그래도 전화번호를 외워 둔다. 한 줄은 지워질 수도 있으니까.'); hero.do('idle'); }) },
+    { id: 'shop', n: '문방구', p: [-.8, 1.7, 1.0], to: [-.8, 1.0], r: 1, do: one('shop', async () => { await lines('유리에 대학 원서 봉투가 붙어 있다.', '해인이 방에 붙은 그림을 본 적이 있다. 손이었다.\n내 손이었다.', '아버지: ……잘 그렸더라.', '유리에 대고 말하니 김이 서린다. 소매로 닦았다.'); }) },
+    { id: 'watch', n: '빈 손목', p: () => [hero.x + .2, hero.y - .1, 1.0], r: 3, color: 0, pri: -1, when: () => n > 0 && !G.watch, do: one('watch', async () => { hero.do('read'); await lines('몇 시인가 보려고 손목을 든다. 하얀 자국만 있다.', '시계가 없으니 하루가 더 길다.\n학교 종소리로 센다. 두 번째 종.'); hero.do('idle'); }) },
+    { id: 'car', n: '세워 둔 차', p: [7.4, -2.4, .6], to: [7.4, -1.7], r: 1, do: one('car', async () => { await lines('창에 내가 비친다. 작업복에 도시락. 누가 봐도 일하러 가는 사람이다.', '그렇게 보이면 됐다.'); }) },
+  ]);
+  HINTS = [[() => n > 1, '그때 아버지 매일 나가셨잖아. 난 공장 가시는 줄 알았어.'], [() => 0, '하루가 길었을 거야. 천천히 걸어 봐.']]; await todo('여섯 시까지', [[() => n > 0, '서 있을 자리 하나'], [() => n > 1, '서 있을 자리 둘'], [() => n > 2, '서 있을 자리 셋']]); acts([]); await dark(1, 900); await lines('열두 시. 두 시. 네 시.\n걷는 것도 일이다. 품삯이 없을 뿐이다.');
+  scene_('e97', 'dusk', { factory: 2 }, 'sleet'); as(d); d.smile = 0; d.show(5.3, -1.1, 90); put('lu', 'lunch', 6.2, .66, .375, 10); camJump(); amb({ wind: .35 }); await dark(0, 900); await lines('다섯 시. 뒷문으로 공장에 들어왔다. 열쇠는 아직 받아 가지 않았다.', '기계에 천이 덮여 있다. 조용하다.\n벽 너머가 우리 집이다.'); let eat = 0, dusted = 0;
+  acts([
+    { id: 'lu', n: '도시락', p: [6.2, .66, .5], to: [6.2, .15], r: .9, when: () => !eat, do: async () => { shot([6.8, -2.7, 1.1], [6.25, .4, .5], 26); hero.do('lean', { a: 20 }); await lines('다 식었다. 뚜껑을 여니 계란이 두 개다.', '줄이라고 했다. 한 개만 넣으라고 했다.'); if (await choose(['두 개 다 먹기', '하나 남기기'])) await lines('하나는 남겼다. 남겨 가면 배가 덜 고팠던 날이 된다.\n일이 쉬웠던 날.'); else await lines('두 개 다 먹었다. 싹 비워 가면 일을 많이 한 날이 된다.'); hero.do('idle'); follow(); eat = 1; } },
+    { id: 'wall', n: '집 쪽 벽', p: [2.75, .7, 1.1], to: [3.1, .7], r: .9, do: async () => { hero.yawTo = -90; hero.do('listen'); await wait(900); await lines('벽에 귀를 댄다. 도마 소리. 라디오.\n쿵쿵 발소리도 난다. 해준이가 뛰는 것이다.', '저쪽에서도 이 벽을 듣고 있을 것이다.\n톱을 한 번 켤까 하다가 그만두었다.'); hero.do('idle'); } },
+    { id: 'dust', n: '작업대 밑', p: [6.1, .1, -.15], to: [6.0, -.45], r: .9, when: () => eat && !dusted, do: async () => { hero.keep = 1; hero.do('crouch', { busy: 1 }); shot([6.6, -3.3, 1.0], [6.0, -.3, .25], 26); await lines('쓸어 두었던 톱밥이 남아 있다.\n마지막 날에도 청소를 했는데, 구석은 늘 남는다.'); await palm('rub', { n: 9, p: [6.05, -.25, 0], ask: '톱밥을 모은다', say: [[.4, '한 줌. 마른 것은 손가락 사이로 샌다.'], [.9, '두 줌이면 하루치가 된다.']] }); hero.do('idle'); await wait(400); await palm('rub', { n: 10, p: () => [hero.x, hero.y - .2, 1.15], ask: '어깨와 소매에 바른다', say: [[.3, '왼쪽 어깨. 오른쪽 소매.'], [.6, '머리에도 조금. 톱질을 하면 머리부터 앉는다.'], [.95, '다 됐다. 일하고 온 사람이다.']] }); clue('dust'); hero.keep = 0; follow(); dusted = 1; } },
+  ]);
+  HINTS = [[() => eat, '도시락 남겨 오신 날 있었지. 엄마가 아무 말 안 했어.'], [() => 0, '작업대 밑에 톱밥 좀 남아 있지 않아?']]; goal('일이 끝날 때까지', '식은 도시락'); await did(() => eat); goal('집에 갈 준비', '작업대 밑'); await did(() => dusted); goal(''); acts([]); await dark(1, 1000);
+  lamps({ maru: 14 }); mood('night'); const m = P.mom; m.show(-.35, -.55, 90); m.smile = .2; d.show(.55, -.55, -90); shot([.3, -4.3, 1.45], [.1, -.4, .8], 27); cut(); amb({ fridge: .4, clock: .3, boiler: .25 }); mus('back', .55); await dark(0, 900); await lines('아버지: 다녀왔다.', '어머니: 바빴나 보네. 아주 톱밥을 뒤집어썼네.', '어머니가 마당 쪽으로 돌려세우고 어깨를 턴다.'); d.yawTo = 40; m.do('reach', { h: 1.08 }); await palm('hold', { n: 5, p: [.4, -.6, 1.2], ask: '가만히 서 있는다', say: [[.25, '툭, 툭. 아내 손이 어깨에서 멈춘다.'], [.55, '손가락으로 톱밥을 비벼 본다.\n마른 톱밥이다. 갓 켠 것은 이렇지 않다.'], [.85, '다시 턴다. 툭, 툭. 아까보다 약하게.']] }); m.do('idle');
+  await lines('어머니: ……내일은 추우니까 목도리 해요.', '아버지: 공장은 안 추워.', '어머니: 알아요. 그래도.', async () => wait(1000), '두 사람이 같은 것을 알고, 서로 모르는 줄로 했다.'); await photo('마른 톱밥'); await dark(1, 900); await lines('다음 날 도시락에도 계란은 두 개였다.\n그 옆에 목도리가 개어져 있었다.');
 }

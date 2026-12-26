@@ -7,13 +7,14 @@ const WAY = {
   '마당을 지나 마루로': () => [0, -.9, '마루'], '마루 앞에 놓인 것': ['shoes'], '안방 상자에 든 것': ['box'], '멈추지 않고, 왼쪽으로 돌기': ['st'],
   '아이방의 라디오': () => F().bat ? 'radio' : 'clock', '마루의 문기둥': () => !F().post || got('paper') && got('pen25') ? 'post' : !got('paper') ? 'box2' : 'bench',
   '마당 수돗가': ['tap'], '부엌': ['mom'], '부엌의 어머니': ['mom'], '마당 오른쪽': ['line'], '아버지라면 있을 것이다': ['st'], '두 팔로 안고': ['line'],
-  '마루 오른쪽 문 너머': ['dad'], '공장 안을 살펴보기': ['lb', 'lr', 'lc', 'lw', 'dad'], '톱밥과 새 의자': () => F().dust ? 'chair' : 'dust', '해준이가 깼을 것이다': () => [.6, -2.0, '집'],
+  '마루 오른쪽 문 너머': ['dad'], '공장 안을 살펴보기': () => { const u = ['bench', 'rack', 'cans', 'wood'].filter(k => !F()['l' + k]); return u.length < 3 ? 'dad' : 'l' + u[0][0]; }, '톱밥과 새 의자': () => F().dust ? 'chair' : 'dust', '해준이가 깼을 것이다': () => [.6, -2.0, '집'],
   '아이방': ['bro'], '마루': ['mom'], '어머니께 말 걸기': ['mom'], '마루의 밥상': ['tb'], '공장': ['dad'], '옆자리': ['bro'], '책상 위의 라디오': ['radio'], '아이방에 앉아 가계부 펴기': ['read'],
-  '내일 도시락': ['pan'], '아이 방의 라디오': ['radio'], '아이들 이불': ['kid', 'bro'], '공장의 불빛': ['dad'],
+  '내일 도시락': () => F().egg || !ACT.find(a => a.id == 'pan').seen ? 'pan' : 'fr', '아이 방의 라디오': ['radio'], '아이들 이불': ['kid', 'bro'], '공장의 불빛': ['dad'],
   '교문 앞 아이들': ['kids'], '우산 한쪽이 처져 있다': ['dad'], '오른쪽으로': () => P.dad.x - hero.x > .9 ? [P.dad.x - .7, P.dad.y, '아버지'] : null, '벽에 걸린 작업복': ['ov'], '문 옆의 우산': ['um'], '어머니의 수건': ['mom'], '오른쪽으로 천천히': right_('앞으로'), '비가 아이 쪽으로 든다': ['tilt'],
   '시끄러운 라디오': ['radio'], '너무 조용한 벽': ['wall'], '문 열어 보기': ['open'], '문 앞에 놓인 것': ['g'], '안방 자개장의 외투': ['jagae'], '1997년 십이월의 가계부': ['read'], '마루 끝, 공장 쪽 벽': ['wall'],
   '책상의 화면': ['pc'], '한 번 더 고치기': ['pc'], '마지막으로 고치기': ['pc'], '먹을 것 찾기': ['fr'], '냉장고 위의 통': ['box'], '바닥에 두었다': ['ph'], '통이 몇 개나 있나': ['shelf'], '반찬통에 이름표 붙이기': ['tb'], '달력 보기': ['cal'], '서랍장 위의 전화기': ['tel'],
-  '마당의 감나무': ['tree'], '담 너머에서 나는 소리': ['wall'], '누가 대답하는지 보기': ['dad'], '어머니와 이야기하기': ['mom'],
+  '가까이 가 보기': ['kid'], '아버지 옆': ['ny'], '머리 닦을 것': ['tow'], '상 위에 약이 있다': ['door'], '따뜻한 것 뽑아 오기': ['cup'], '수건 주기': ['kid'],
+  '마당의 감나무': ['tree'], '굴러다니는 감 세 개 줍기': ['fall'], '담 너머에서 나는 소리': ['wall'], '누가 대답하는지 보기': ['dad'], '어머니와 이야기하기': ['mom'],
   '의사의 말 듣기': ['dr'], '커튼 안쪽': ['bed'], '해준에게 전화하기': ['tel'], '원무과에서 서류 받기': ['desk'], '간호사에게 장례식장 말하기': ['nu'], '불 켜진 안방': ['mom'], '드시던 약 챙기기': ['pl'], '신분증 찾기': ['id'],
   '의식: 지도사와': ['desk'], '부고 보내기': ['tel'], '어머니 사진 앞에': ['por'], '쌓이는 문자': ['tel'], '지도사가 맡아 둔 것': ['dj'], '신발 정리하기': ['sh0', 'sh1', 'sh2', 'sh3'], '서류 내기': ['desk'], '창구에서 신고하기': ['desk'],
   '어머니에게 인사하기': ['mom'], '냉장고 안의 통': ['fr'], '마지막 가계부': ['led'], '감나무 아래의 두 의자': ['c1', 'c2'], '냉동실 열어 보기': ['fz'], '감 따기': ['tree'], '반찬통에 이름 붙이기': ['tb'], '해인이한테 전화하기': ['tel'], '땡감 옆에 잠깐 앉기': ['dad'],
@@ -33,7 +34,7 @@ function aimOf() {
   for (const t of L_) {
     let w = WAY[t]; if (w === 0) return null;
     if (typeof w == 'function') { w = w(); if (!w) return null; if (typeof w == 'string') w = [w]; else return { p: w, n: w[2] }; }
-    const id = w?.find(by); if (id) return out(by(id));
+    const id = w?.find(q => by(q) && !by(q).seen) || w?.find(by); if (id) return out(by(id));      // 이미 해 본 곳보다 아직 안 해 본 곳부터
     const m = U_.filter(a => t && t.includes(a.n)).sort((a, b) => b.n.length - a.n.length)[0]; if (m) return out(m);
   }
   if (goalNow.t && !open.length && goalNow.sub.some(s => s)) return null;
@@ -54,7 +55,7 @@ const FEET = (() => {
 })();
 const way = $('#way'), fO = new THREE.Object3D();
 function trail() {
-  const c = S.part >= 30 && S.part < 41 ? '#4a7896' : '#d8581a'; FEET.m.material.color.set(c); FEET.ring.material.color.set(c);   // 장례 동안은 붉은 자국으로 보이지 않게
+  const c = FLOW()[S.part]?.ci == 7 && FLOW()[S.part].pi ? '#4a7896' : '#d8581a'; FEET.m.material.color.set(c); FEET.ring.material.color.set(c);   // 장례 동안은 붉은 자국으로 보이지 않게
   const t = aimAt(); FEET.pts = []; if (!t) return; const r = route(hero.x, hero.y, t[0], t[1], hero); if (!r?.length) return;
   let [x, y] = [hero.x, hero.y], left = .42, n = 0;
   for (const q of r) { let d = Math.hypot(q[0] - x, q[1] - y); const a = Math.atan2(-(q[0] - x), q[1] - y); while (d > left) { x += (q[0] - x) / d * left; y += (q[1] - y) / d * left; d -= left; left = .27; const k = n++ % 2 ? .075 : -.075; if (n <= 40) FEET.pts.push([x + Math.cos(a) * k, y + Math.sin(a) * k, a]); } left -= d; [x, y] = q; }

@@ -1,6 +1,6 @@
 // 다녀왔습니다: 제작기. 실제로 만든 과정과 참고한 자료, 확인하지 못한 것. 자료의 원본은 7장_장례절차_조사.md, 서류_고증.md
 const MAKING = [
-  { t: '만든 과정', s: '그림 한 장에서 장면 예순두 개가 되기까지', a: [
+  { t: '만든 과정', s: '그림 한 장에서 장면 일흔세 개가 되기까지', a: [
     ['디자인 그림에서 시작', '힉스필드로 인물과 옛집의 디자인 그림을 먼저 만들었습니다. 색과 비율, 분위기의 기준으로만 쓰고, 게임에 나오는 모습은 블렌더에서 새로 빚었습니다.', 'mk_face', '왼쪽은 디자인 그림, 오른쪽은 블렌더에서 빚은 얼굴'],
     ['얼굴을 여러 번 다시', '처음 얼굴은 어색했고, 옆에서 보면 머리가 가발 같았습니다. 이마와 귀, 뒷머리를 고치고 또 고쳤습니다.', 'mk_side', '옆모습을 고친 차례'],
     ['연필 선과 색', '잊은 기억은 연필 선으로만 남고, 곁에 앉으면 맞닿은 자리부터 색이 돌아옵니다. 가장 먼저 정한 그림이고, 이야기도 여기서 자랐습니다.', 'mk_room', '선만 남은 방, 번지는 색, 돌아온 방'],
@@ -26,7 +26,13 @@ const MAKING = [
     ['장례가 끝난 뒤', '사망신고, 안심상속 원스톱서비스, 통장이 멈추는 때. 구청 창구 장면에 썼습니다.', [['행정안전부, 안심상속', 'https://eiec.kdi.re.kr/policy/materialView.do?num=291276&topic=L'], ['금융위원회', 'https://www.fsc.go.kr/no010101/87657'], ['국세청', 'https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2325&cntntsId=7719']]],
     ['풍습의 유래', '완장, 검은 리본, 삼베 수의, 사흘장이 일제강점기를 지나며 어떻게 바뀌었는지. 지도사에게 묻는 장면에 썼습니다.', [['이철영, 2024, 의례준칙 연구', 'https://koreascience.kr/article/JAKO202415080394362.pdf'], ['이춘희·강혜승, 2016, 상복 연구', 'https://koreascience.kr/article/JAKO201613363799477.pdf'], ['국가기록원, 가정의례준칙', 'https://theme.archives.go.kr/next/koreaOfRecord/homeRule.do'], ['경향신문, 삼베 수의', 'https://www.khan.co.kr/article/201812311131001'], ['한국민족문화대백과, 상례', 'https://encykorea.aks.ac.kr/Article/E0027059']]],
     ['종교별 의식', '유교식, 불교, 개신교, 천주교, 원불교, 그리고 의식 없이. 의식을 고르는 장면에 썼습니다.', [['서울시설공단, 종교별 제례', 'https://sisul.or.kr/open_content/memorial/tip/funeral_religion.jsp'], ['박광수, 2020, 원불교 의례', 'https://www.mdpi.com/2077-1444/11/7/324/htm'], ['교황청 훈령, 2016', 'https://press.vatican.va/content/salastampa/en/bollettino/pubblico/2016/10/25/161025c.html']]],
-    ['아버지의 병', '냄새를 못 맡고 글씨가 작아지는 것이 먼저 온 신호일 수 있다는 말. 여는 장 진료실의 설명에 썼습니다.', [['파킨슨 재단(영어)', 'https://www.parkinson.org/understanding-parkinsons/10-early-signs'], ['하버드 헬스(영어)', 'https://www.health.harvard.edu/brain-health/how-to-spot-parkinsons-disease-symptoms']]],
+    ['아버지의 병, 첫 신호', '냄새를 못 맡고 글씨가 작아지는 것이 먼저 온 신호일 수 있다는 말. 여는 장 진료실의 설명에 썼습니다.', [['질병관리청 파킨슨병', 'https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=5809'], ['파킨슨 재단(영어)', 'https://www.parkinson.org/understanding-parkinsons/10-early-signs'], ['작은 글씨 연구, 2014(영어)', 'https://pubmed.ncbi.nlm.nih.gov/25156696/']]],
+    ['굳는 발과 흰 테이프', '재촉하면 발이 더 굳고, 바닥에 넘을 선이 있으면 풀리기도 합니다. 누구에게나 듣는 방법은 아닙니다. 6장과 9장에 썼습니다.', [['파킨슨TV 10편', 'https://www.youtube.com/watch?v=SE2ZmkXda9w'], ['시각과 청각 신호 연구, 2023(영어)', 'https://pubmed.ncbi.nlm.nih.gov/37086934/'], ['파킨슨 재단 돌봄 안내(영어)', 'https://www.parkinson.org/resources-support/carepartners/pointers']]],
+    ['없는 아이가 보일 때', '다투거나 고쳐 주지 않고, 무서운지 묻고, 방을 밝게 합니다. 심해지면 숨기지 말고 의사에게 알립니다. 6장 우산 없는 아이에 썼습니다.', [['파킨슨TV 13편', 'https://www.youtube.com/watch?v=-aZRyddHSAU'], ['파킨슨 재단 안내서(영어)', 'https://www.parkinson.org/sites/default/files/documents/psychosis.pdf'], ['질병관리청 치매 가족 안내', 'https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=6858']]],
+    ['차례와 이름', '파킨슨병 치매는 기억보다 차례를 세우는 힘이 먼저 약해지는 경우가 많습니다. 귀띔이 이름을 떠올리게 한다는 연구가 있고, 그렇지 않다는 연구도 있습니다. 6장 설탕 둘에 썼습니다.', [['서울아산병원 강의', 'https://www.youtube.com/watch?v=JKU3yyfDWWA'], ['신경과 전문의 인터뷰', 'https://news.hidoc.co.kr/news/articleView.html?idxno=31476'], ['귀띔 연구, 2021(영어)', 'https://pubmed.ncbi.nlm.nih.gov/32967754/'], ['다른 결과, 2019(영어)', 'https://pubmed.ncbi.nlm.nih.gov/30816784/']]],
+    ['맑았다가 흐려지는 하루', '하루 안에서도 맑은 때와 흐린 때가 바뀔 수 있습니다. 9장 맑은 십 분에 썼습니다. 늘 같은 시각에 온다는 뜻은 아닙니다.', [['제주광역치매센터', 'https://jeju.nid.or.kr/m/information/m_diction_1/diction_list4.aspx?gubun=0408'], ['기복 연구, 2026(영어)', 'https://pubmed.ncbi.nlm.nih.gov/41837340/']]],
+    ['치매가 오는 비율', '자료마다 30%에서 80%까지 다릅니다. 몇 해를 지켜보았는지가 다르기 때문입니다. 그래서 게임에서는 숫자로 말하지 않습니다.', [['연구 32편을 모은 분석, 2024(영어)', 'https://pubmed.ncbi.nlm.nih.gov/39036849/'], ['20년 추적, 2008(영어)', 'https://pubmed.ncbi.nlm.nih.gov/18307261/'], ['진단 기준, 2007(영어)', 'https://pubmed.ncbi.nlm.nih.gov/17542011/']]],
+    ['밥상', '밥은 왼쪽, 국은 오른쪽, 그 오른쪽에 숟가락과 젓가락. 반찬은 가운데에 함께 놓았습니다. 한식 상차림 사진을 여러 장 견주어 배치만 따르고, 음식은 블렌더에서 새로 빚었습니다.', []],
     ['옛 물건', '2006년의 부재중 전화 화면과 1997년의 전당표에 썼습니다.', [['애니콜 SPH-B3000 설명서', 'https://manualzilla.com/doc/6842483/samsung-sph-b3000-user-manual'], ['전당포영업법', 'https://ko.wikisource.org/wiki/전당포영업법'], ['대법원 판결문, 전당 대장', 'https://www.law.go.kr/LSW/precInfoP.do?precSeq=102062']]],
   ] },
   { t: '확인하지 못한 것', s: '모르는 것을 아는 것처럼 적지 않으려고 남겨 둡니다', a: [
@@ -37,7 +43,8 @@ const MAKING = [
     ['곳마다 다른 것', '봉안당 위패의 크기, 장의차의 거리 제한과 통행료, 입관에 어린이가 들어가도 되는지, 바다 산분의 요금과 승선 서류, 사설 봉안당과 수목장의 값, 화장 예약이 열리는 날은 전국에 똑같은 기준을 찾지 못했습니다.'],
     ['상조회사의 주인', '상조의 틀이 일본에서 왔다는 기사는 있지만, 지금 회사들이 모두 일본 소유라는 근거는 찾지 못했습니다.'],
     ['풍습의 유래에서 갈리는 말', '삼베 수의는 언론과 전문가의 글에 기댔고 의례준칙 원문은 보지 못했습니다. 국화 제단은 의견이 갈립니다.'],
-    ['아직 받지 못한 확인', '장례지도사와 의료인의 감수, 다섯 언어를 쓰는 사람의 교정은 아직 받지 못했습니다. 틀린 곳이 있을 수 있습니다.'],
+    ['기억이 흩어지는 모습', '물건과 사람이 톱밥처럼 흩어지는 것은 게임의 연출입니다. 환자의 눈에 실제로 그렇게 보인다는 자료는 아닙니다.'],
+    ['아직 받지 못한 확인', '장례지도사와 신경과 의사의 감수, 다섯 언어를 쓰는 사람의 교정은 아직 받지 못했습니다. 틀린 곳이 있을 수 있습니다.'],
   ] },
 ];
 let mk_ = 0;
