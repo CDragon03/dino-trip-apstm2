@@ -297,7 +297,13 @@ function save() {
   S.time = playTime; if (write(KEY, S)) return; const q = { ...S, photos: [...S.photos] };       // 저장할 자리가 모자라면 오래된 사진부터 덜어 냄
   while (q.photos.length) { q.photos.splice(0, 4); if (write(KEY, q)) return; }
 }
-const look = () => stage.style.setProperty('--fs', opt.fs);
+const look = () => { stage.style.setProperty('--fs', opt.fs); fitTitle(); };
+addEventListener('resize', () => fitTitle());
+/** 첫 화면의 글과 단추가 아래 제작자 글과 화면 밖으로 넘치지 않을 때까지만 줄임. 단추 수, 글자 크기, 언어에 따라 달라짐 */
+function fitTitle() {
+  const t = $('#title'), q = t.querySelector('.in'), m = q.querySelector('.m'), f = t.querySelector('.foot'); if (t.hidden) return;
+  for (let k = 1; k > .5; k -= .03) { q.style.fontSize = k + 'em'; f.style.fontSize = k * .8 + 'em'; const s = stage.getBoundingClientRect(), b = m.getBoundingClientRect(); if (b.bottom <= f.getBoundingClientRect().top - s.height * .02 && b.right <= s.left + s.width * .61) return; }
+}
 let HELP = `걷기: 방향 키나 W A S D, 또는 갈 곳을 누르기<br>다음에 갈 곳으로 저절로 걷기: F<br>달리기: Shift 누른 채 걷기<br>살펴보기: E, 스페이스, 또는 이름표 누르기<br>기억 상자: I &nbsp; 도움말: H &nbsp; 멈춤: Esc &nbsp; 가까이, 멀리: 마우스 휠<br>게임패드: 왼쪽 스틱 걷기, A 살펴보기, X 저절로 걷기, Y 기억 상자, RB 달리기, Start 멈춤`;
 /** 설정과 조작 안내. 처음 화면과 멈춤에서 함께 씀 */
 function options(d) {

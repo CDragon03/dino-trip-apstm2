@@ -642,6 +642,19 @@ html:not(:lang(ko)) .pb .big{font-size:2.6em}
 .making ul{margin:.45em 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:.4em}
 .making li{border:.1cqw solid var(--line);border-radius:.4cqw;padding:.3em .8em;background:#fffaf0}
 .making a{color:var(--ink);text-underline-offset:.2em}.making a:focus-visible,.making .tocb:focus-visible{outline:.2cqw solid var(--gam);outline-offset:.15cqw}.making li small{color:var(--soft);margin-left:.6em}
+/* 첫 화면 단추: 세 칸. 그림 위에서도 읽히게 바탕을 깖 */
+#title .m{grid-template-columns:repeat(3,auto);width:max-content}
+#title .m .btn{min-width:0;padding:.42em .85em;white-space:nowrap}
+#title .m .btn:not(.main){background:#f6efe0d9}
+#title .m .btn.main{grid-column:1/-1}
+/* 기억 상자: 큰 글자에서도 닫기 단추가 보이게 */
+.mem{grid-template-rows:minmax(0,1fr)}
+.nav{overflow:auto;padding:1em;gap:.2em}
+.nav h3{margin-bottom:.3em}
+.nav>button{flex-shrink:0}
+.nav>button:not(.btn){padding:.32em .8em}
+.nav .sum{line-height:1.5}
+.mem .grid:not(.small){grid-template-columns:repeat(auto-fill,minmax(5.4em,1fr))}
 
 /* 웹에서만 */
 #stage{width:min(100vw,177.78dvh)}
