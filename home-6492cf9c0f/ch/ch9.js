@@ -15,7 +15,7 @@ chapter({
     { t: '꽃길', f: nine1, words: ['slow'], quiet: 0 },
     { t: '긴 의자', f: nine2, gain: ['step'], lit: ['slow'] },
     { t: '뒷면, 한나절', f: nine3, quiet: 1 },
-    { t: '네 발짝', f: nine4, quiet: 1 },
+    { t: '네 발짝', f: nine4, told: ['slow', -1], quiet: 1 },
     { t: '흰 선', f: nine8, load: ['i_note', 'i_towel', 'i_umb_y', 'i_pills', 'p_kid', 'w_e06'] },
     { t: '톱밥이 모이는 쪽', f: nine9, quiet: 1, load: ['p_kid', 'i_block', 'i_blade', 'i_plank', 'i_mobile'] },
     { t: '맑은 십 분', f: nine10, quiet: 1, load: ['i_note', 'i_mug', 'i_smart'] },
@@ -25,7 +25,7 @@ chapter({
   ],
 });
 async function nine0() {
-  scene_('gyeot', 'spring', {}); as(P.me); P.olddad.show(-.22, 40.95, 0, 'sit', SOFA); P.olddad.smile = .3; P.me.show(1.6, 39.2, -90); put('bk', 'phonebook', -.45, 39.95, .31, 20); put('sh', 'shoes', 1.35, 39.75, 0, 90); put('c1', 'chair_new', .75, 40.95, 0, -10); put('c2', 'chairx', 1.32, 40.7, 0, -26); put('cane', 'cane', 1.75, 39.95, 0); camJump(); amb({ clock: .25, birds: .3 });
+  scene_('gyeot', 'spring', {}); as(P.me); P.olddad.show(-.22, 40.95, 0, 'sit', SOFA); P.olddad.smile = .3; P.me.show(1.6, 39.2, -90); put('bk', 'phonebook', -.45, 39.95, .31, 20); put('sh', 'shoes', 1.35, 39.75, 0, 90); put('c1', 'chair_new', .75, 40.95, 0, -10); put('c2', 'chairx', 1.32, 40.7, 0, -26); put('cane', 'cane', 1.75, 39.95, 0).rotation.y = .3; camJump(); amb({ clock: .25, birds: .3 });
   const op = await title('9장', '기다리는 속도', '2026년 4월, 일요일 아침'); mus('walk', .5); await op(); await lines('해인: 다녀왔습니다.'); P.olddad.look = { x: 1.2, y: 39.4, h: 1.2 }; await lines('아버지: ……어디 갔다 이제 와.', '오늘은 대답이 빠르다.'); P.olddad.look = null; let ask = 0, sh = 0;
   acts([
     { id: 'book', n: '전화번호부', p: [-.45, 39.95, .35], to: [-.55, 39.4], do: async () => { if (has('book')) return lines('"땡감 색시" 번호는 지우지 않았다.\n아버지가 가끔 그 장을 펴 놓으신다.'); await keep('book', .5)(); if (has('book')) await lines('어머니가 아버지 보시라고 만든 것이다. 글씨가 해마다 커졌을 것이다.', '해인: ……두 분이 참.'); } },
@@ -34,13 +34,20 @@ async function nine0() {
     { id: 'chairs', n: '두 의자', p: [1.15, 40.95, .5], to: [1.3, 39.42], do: () => lines('겨울에 가져온 의자. 하나는 아직 가로대가 없다.\n아버지는 아침마다 그 홈을 만져 보신다.') },
     { id: 'shoe', n: '아버지 신발', p: [1.35, 39.75, .1], to: [1.2, 39.4], pri: .1, when: () => ask && !sh, do: async () => { hero.do('crouch'); await wait(700); take('sh'); hold2(hero, 'shoes', [0, -.33, -.14], .9); hero.do('idle'); await hero.go(.45, 39.75); await dark(1, 400); hero.keep = 1; hero.show(.46, 40.22, -100, 'crouch', { busy: 1 }); hero.drop(); put('sh', 'shoes', -.22, 40.30, .02, 0); shot([.45, 37.8, 2.15], [.08, 40.35, .42], 27); cut(); lookDown9(); await dark(0, 500); await wait(600); await lines('끈이 없는 신발이다. 그래도 쉽지 않다.\n발이 신발 앞에서 멈춘다.'); const T = ['발을 잡아 넣어 드리기', '기다리기'];
         for (let k = 0; k < 3;) { const i = await choose(T, { warm: 1 }); if (!i) { M().shoe = (M().shoe || 0) + 1; sfx('soft', .5); await lines(M().shoe > 1 ? '아버지: ……내가 해.' : '발가락이 꼭 오므라든다. 들어가지 않는다.\n서두르면 발이 먼저 안다.'); if (M().shoe > 1) T.shift(); if (T.length == 1) T.unshift('손 떼고 있기'); continue; } sfx('slow', .7); await wait(1500); await lines(['발끝이 들어갔다. 숨을 한 번 쉬신다.', '뒤꿈치가 걸렸다. 손가락으로 천천히 당기신다.\n그 손가락이 못을 줍던 손가락이다.', '다 됐다. 한 발에 칠 분 남짓 걸렸다. 두 발이니까 십오 분.'][k]); k++; }
-        await lines('아버지: ……됐다.', '나 어릴 때는 아버지가 신겨 주셨을 텐데,\n얼마나 걸렸는지 누구도 적어 두지 않았다.'); sh = 1; P.olddad.look = null; hero.keep = 0; hero.show(.6, 39.6, -120); follow(); } },
+        await lines('아버지: ……됐다.', '내가 어릴 때는 아버지가 신을 신겨 주셨을 것이다.\n그때 얼마나 걸렸는지는 아무도 적어 두지 않았다.'); sh = 1; P.olddad.look = null; hero.keep = 0; hero.show(.6, 39.6, -120); follow(); } },
   ].map(a => ({ r: 1.7, ...a })));
   HINTS = [[() => ask, '날 좋으면 모시고 나가 봐. 물어보고.'], [() => sh, '신발은 형이 갖다드려. 신는 건 아버지가 하시게 두고.'], [() => 0, '엄마가 만든 전화번호부, 탁자에 있어.']]; await todo('꽃 폈대요', [[() => ask, '아버지께 여쭙기'], [() => sh, '신발 신기'], [() => has('book'), '탁자 위의 전화번호부']]); acts([]); await dark(1);
 }
 const lookDown9 = () => { P.olddad.look = { x: -.2, y: 40.1, h: .2 }; };
 const lookAt9 = () => { P.olddad.look = { x: hero.x, y: hero.y, h: 1.4 }; };
-const caneOn = w => { w.arm = { R: [-.24, -.22, .80] }; w.carry(model('i_cane', true), [-.24 * w.sc, -.24 * w.sc, 0], [0, 0, 0], .92); };
+const CANE = { h: .72, y: -.285, k: 1.07, e: .034 };      // 손잡이 높이, 몸 앞으로 나온 거리, 크기, 모양의 아래 빈틈
+const caneOn = w => { w.cane = 0; w.carry(model('i_cane', true), [0, 0, 0], [0, 0, 0], CANE.k); caneStep(w, 9); };
+/** 지팡이 끝은 바닥을 짚고 손잡이는 손바닥 안에 있음. 걸을 때는 짚고, 들어 옮기고, 다시 짚음 */
+function caneStep(w, dt) {
+  const c = w.phase / 6.2832 % 1, on = w.moving && c > .5, f = w.moving ? on ? 3 - c * 4 : c * 4 - 1 : 0, o = w.held; w.cane += (f * .26 - w.cane) * (1 - Math.exp(-dt * 14));
+  const a = w.cane, H = CANE.h, L = H + CANE.e, z = H * Math.cos(a) + (on ? .035 * Math.sin((c - .5) * 6.2832) : 0);
+  o.rotation.x = a; o.position.set(-.24, CANE.y + L * Math.sin(a), z - L * Math.cos(a)); w.arm = { R: [-.24, CANE.y + .055, z + .02] };
+}
 let push9 = 0; cv.addEventListener('pointerdown', () => push9 = 1);
 /** 아버지와 팔을 끼고 걸음. 아무것도 누르지 않으면 걸으시고, 재촉하면 발이 멎음 */
 async function stroll(to) {
@@ -50,9 +57,9 @@ async function stroll(to) {
     if (stuck > 0) { stuck -= dt; d.moving = hero.moving = 0; push9 = 0; return; }
     if (down.r || down.l || down.u || down.d || push9) { push9 = 0; stuck = 2.6; K.rush = (K.rush || 0) + 1; M().rush = (M().rush || 0) + 1; sfx('breath', .6); lines('해인: 아버지, 조금만 더요.', ['아버지의 발이 바닥에 붙는다. 길을 잃은 얼굴이 된다.', '발이 더 굳는다. 서두르면 더 멀어진다.', '손을 떼고 숨을 골랐다. 발은 저절로 떨어진다.'][Math.min(2, K.rush - 1)]); return; }
     d.x += dt * .40; d.moving = hero.moving = 1;
-  });
+  }), cane = during(dt => caneStep(d, dt));
   let n = 0; const beat = during(() => { const k = Math.floor(d.phase / Math.PI); if (d.moving && k != n) { n = k; sfx(k % 2 ? 'slow' : 'soft', .35); } });
-  await until(() => d.x >= to); off(); beat(); d.moving = hero.moving = 0; hero.speed = d.speed = 1.5;
+  await until(() => d.x >= to); off(); beat(); d.moving = 0; await wait(260); cane(); d.moving = hero.moving = 0; hero.speed = d.speed = 1.5;
 }
 async function nine1() {
   scene_('san', 'spring', {}, 'petal'); as(P.me); const d = P.olddad; d.show(-7.9, -.62, 90); caneOn(d); P.me.show(-8.9, -.2, 90); camJump(); amb({ birds: .6, wind: .1 }); mus('walk', .7); await dark(0, 1600); await lines('저기 긴 의자까지. 내 걸음으로는 이 분 거리다.'); let go = 0;
@@ -63,10 +70,10 @@ async function nine1() {
   const r = P.me27, b = P.bro; r.show(-4.0, .45, 90); r.run_ = 1; r.speed = 2.6; r.go(9.6, .45).then(() => r.hide()); setTimeout(() => { if (era == 'san') { b.show(-4.4, .1, 90); b.run_ = 1; b.speed = 2.2; b.go(9.6, .5).then(() => b.hide()); } }, 1500); await stroll(2.0); await lines('사람들이 우리를 앞질러 간다. 한 사람, 또 한 사람.', '아무도 우리를 재촉하지 않는다.\n재촉하던 것은 나 하나였다.');
   { const b0 = PHYS.bodies.find(q => q.id == 'ph_ball'); if (b0) { b0.x = 5.4; b0.y = -.2; b0.vx = -2.1; b0.vy = -.25; b0.still = 0; b0.z = b0.r + .4; b0.vz = .8; shot([3.4, -4.6, 1.3], [2.7, -.45, .55], 28); await wait(2400); b0.x = 2.42; b0.y = -.72; b0.vx = b0.vy = 0; await lines('공이 하나 굴러와 아버지 발 앞에 멎었다.\n저쪽에서 아이가 손을 흔든다.', '아이: 아저씨! 공이요!'); const i = await choose(['아버지가 차실 때까지 기다리기', '내가 차 주기'], { warm: 1 }); d.look = { x: 2.42, y: -.72, h: 0 }; await wait(i ? 500 : 2400); if (!i) await lines('아버지가 공을 내려다본다. 오래 내려다본다.\n지팡이를 옮겨 쥐고, 발을 든다.'); b0.vx = i ? 4.2 : 2.6; b0.vy = .5; b0.vz = i ? 1.6 : .7; b0.still = 0; sfx('soft', .7); await wait(1800); await lines(...(i ? ['공은 잘 갔다. 아이가 꾸벅 인사를 했다.', '아버지는 아직 발을 반쯤 들고 계셨다.\n차시려던 것이었다. 또 내가 빨랐다.'] : ['툭. 공이 세 걸음쯤 굴러갔다.\n아이가 달려와 주워 들고 꾸벅 인사를 했다.', '아버지: ……옛날에는 잘 찼어.', '해인: 지금도 잘 차시는데요.'])); d.look = null; follow(); } }
   await stroll(4.1);
-  shot([4.9, -4.0, 1.35], [4.0, -.4, .9], 27); lookAt9(); await wait(700); await lines('아버지: 천천히 와라.', async () => wait(900), '아버지: ……안 도망간다.', '나는 앞서간 것도, 뒤처진 것도 아닌데 그렇게 말씀하셨다.'); say1('slow'); d.look = null; follow(); await stroll(6.0); goal(''); await lines(M().rush ? '의자에 닿았다. 이십 분이 걸렸다.' : '의자에 닿았다. 이십 분이 걸렸다.\n한 번도 재촉하지 않았다. 그것이 조금 자랑스러웠다.'); await dark(1);
+  shot([4.9, -4.0, 1.35], [4.0, -.4, .9], 27); lookAt9(); await wait(700); await lines('아버지: 천천히 와라.', async () => wait(900), '아버지: ……안 도망간다.', '나는 바로 옆에서 걷고 있는데, 아버지는 그렇게 말씀하셨다.'); say1('slow'); d.look = null; follow(); await stroll(6.0); goal(''); await lines(M().rush ? '의자에 닿았다. 이십 분이 걸렸다.' : '의자에 닿았다. 이십 분이 걸렸다.\n한 번도 재촉하지 않았다. 그것이 조금 자랑스러웠다.'); await dark(1);
 }
 const BENCH = { gz: 0, seat: .40 };
-function bench9() { scene_('san', 'spring', {}, 'petal'); as(P.me); P.olddad.show(6.12, 1.18, 0, 'sit', BENCH); P.olddad.smile = .3; P.me.show(6.72, 1.18, 0, 'sit', BENCH); hero.lock = 1; shot([5.6, -4.4, 1.5], [6.4, 1.0, .75], 28); cut(); amb({ birds: .55, wind: .1 }); mus('walk', .55); }
+function bench9() { scene_('san', 'spring', {}, 'petal'); as(P.me); put('cane', 'cane', 5.66, .98, 0, 0, 1.07).rotation.x = -.22; P.olddad.show(6.12, 1.18, 0, 'sit', BENCH); P.olddad.smile = .3; P.me.show(6.72, 1.18, 0, 'sit', BENCH); hero.lock = 1; shot([5.6, -4.4, 1.5], [6.4, 1.0, .75], 28); cut(); amb({ birds: .55, wind: .1 }); mus('walk', .55); }
 async function nine2() {
   bench9(); await dark(0, 1200); await lines('의자에 앉았다. 무릎에 가계부를 폈다.\n가져오길 잘했다.', '천천히 오라고 했다. 안 도망간다고.\n누구에게 하던 말일까.'); hero.hold(model('i_ledger_open', true), 'both', [0, -.30, -.06], [40, 0, 0]); await palm('rub', { n: 6, p: () => [hero.x, hero.y - .35, .62], ask: '종이에 앉은 꽃잎을 쓸어 낸다', say: [[.5, '쓸어 내면 또 앉는다.'], [.9, '한 장은 그대로 끼워 두기로 했다.']] }); await lines('1980년 봄. 내가 돌을 막 지난 때다.');
   await pages({ '4월 6일': '4월 6일. 해인이 잡고 서는 건 하는데 손만 떼면 주저앉음. 옆집 애는 벌써 뜀.', '4월 15일': ['4월 15일. 해인이 마당에서 처음 걸음. 네 발짝.', '애 아버지 일도 안 가고 쪼그리고 앉아 한나절 기다림. 다리 저려서 못 일어남.'], '4월 21일': '4월 21일. 애 무릎 성할 날이 없음. 빨간약 한 병 다 씀. 이제 앉아 있질 않음.' }, '4월 15일', '누군가의 걸음을 기다린 날', { '4월 6일': '어머니도 재촉하고 싶으셨던 모양이다.', '4월 21일': '걷기 시작한 다음이다. 그 앞을 찾아본다.' });
@@ -101,11 +108,11 @@ const CARN = { bongan: [.62, 1.2, 1.095], sup: [.62, .2, .0], jandi: [-.6, .05, 
 function pin_(w) { w.pin?.removeFromParent(); const o = w.pin = model('i_corsage', true); o.position.set(.085, -.165, .10); o.rotation.set(-.12, 0, .30); o.scale.setScalar(.8); w.B.chest.add(o); }
 async function nine5() {
   const k = placeOf(), V = AGAIN[k], E = VISIT[k], sea = k == 'bada'; await beside('now'); put('c1', 'corsage', -.45, 39.95, .335, 20).rotation.x = -1.2; put('c2', 'carn', -.62, 40.02, .33).rotation.set(1.5, 0, 1.1); const op = await title('9장', '두 송이', '2026년 5월 8일, 어버이날'); await op();
-  await lines('꽃집에서 두 송이를 달라고 했다.\n말하고 나서야 알았다. 그래도 고치지 않았다.', '작년에는 전화도 못 하고 그림 하나를 보냈다. 카네이션 그림.\n어머니의 답장은 "그래 고맙다 밥은"이었다.'); await choose(['아버지께 달아 드리기'], { warm: 1 }); await handOn(); take('c1'); pin_(P.olddad); await lines('아버지: ……곱네.', '해인: 어버이날이에요.', '아버지: 누가 줬나.', '해인: 제가요. 해인이가요.', '아버지: 해인이는 학교 갔지.', '아버지가 꽃을 한 번 더 들여다보셨다.\n해인이 오면 주겠다고 하셨다.'); await photo('곱네'); await lines('남은 한 송이를 들고 집을 나섰다.'); await dark(1);
+  await lines('꽃집에서 두 송이를 달라고 했다.\n말하고 나서야 한 송이면 된다는 것을 알았다. 그래도 고쳐 말하지 않았다.', '작년에는 전화도 못 하고 그림 하나를 보냈다. 카네이션 그림.\n어머니의 답장은 "그래 고맙다 밥은"이었다.'); await choose(['아버지께 달아 드리기'], { warm: 1 }); await handOn(); take('c1'); pin_(P.olddad); await lines('아버지: ……곱네.', '해인: 어버이날이에요.', '아버지: 누가 줬나.', '해인: 제가요. 해인이가요.', '아버지: 해인이는 학교 갔지.', '아버지가 꽃을 한 번 더 들여다보셨다.\n해인이 오면 주겠다고 하셨다.'); await photo('곱네'); await lines('남은 한 송이를 들고 집을 나섰다.'); await dark(1);
   scene_(k == 'tteul' ? 'jandi' : k, sea ? 'sea' : E.mood || 'spring', E.lamps || {}); as(P.me); V.set(); hero.show(...V.at); hold2(hero, 'carn', [0, -.30, -.12]); camJump(); amb(sea ? { wind: .5 } : { birds: E.lamps ? 0 : .4, tube: E.lamps ? .2 : 0 }); mus('alone', .45); await dark(0); let on = 0;
   await lines('오늘은 사람이 많다. 다들 붉은 꽃을 한 송이씩 들고, 말이 없다.'); acts([{ id: 'mom', n: '어머니', p: V.spot[0], to: V.spot[1], r: 1.4, do: async () => on = 1 }]); goal('어버이날', '어머니에게 꽃 드리기'); await did(() => on); goal(''); acts([]);
-  hero.do(E.lamps ? 'reach' : 'crouch', { h: 1.1, busy: 1 }); await wait(900); hero.drop(); const c = CARN[k]; put('cn', 'carn', c[0], c[1], c[2], 20, 1); sfx('soft', .6); const w = E.lamps ? 1 : 0; hero.keep = 1; hero.do('idle'); hero.show(c[0] - .72, c[1] - (w ? .5 : .35), 125); shot([c[0] + .7, c[1] - (w ? 3.7 : 5.0), c[2] + (w ? .55 : 1.6)], [c[0] - .3, c[1], c[2] + (w ? .02 : .72)], 27); await wait(700); await lines(sea ? '뱃머리에 꽃을 놓았다. 돌아갈 때 물에 띄울 것이다.' : '꽃을 놓았다. 달아 드리는 것이 아니라, 놓는 것이 되었다.');
-  await lines('할 말을 준비해 왔다.'); await mute([['보고 싶어요', () => lines('해인: 엄마, 오늘 날 좋네.')], ['전화 못 받아서 미안해요', () => lines('해인: 밥은 먹고 왔어요.')], ['아프다고 왜 말 안 했어요', () => lines('해인: 꽃 비싼 거야, 이거.', '비싼 걸 뭐 하러 사, 하실 차례였다.', async () => wait(2200))]]);
+  hero.do(E.lamps ? 'reach' : 'crouch', { h: 1.1, busy: 1 }); await wait(900); hero.drop(); const c = CARN[k]; put('cn', 'carn', c[0], c[1], c[2], 20, 1); sfx('soft', .6); const w = E.lamps ? 1 : 0; hero.keep = 1; hero.do('idle'); hero.show(c[0] - .72, c[1] - (w ? .5 : .35), 125); shot([c[0] + .7, c[1] - (w ? 3.7 : 5.0), c[2] + (w ? .55 : 1.6)], [c[0] - .3, c[1], c[2] + (w ? .02 : .72)], 27); await wait(700); await lines(sea ? '뱃머리에 꽃을 놓았다. 돌아갈 때 물에 띄울 것이다.' : '꽃을 놓았다. 이제는 달아 드릴 수가 없어서, 앞에 놓아 드렸다.');
+  await lines('할 말을 준비해 왔다.'); await mute([['보고 싶어요', () => lines('해인: 엄마, 오늘 날 좋네.')], ['전화 못 받아서 미안해요', () => lines('해인: 밥은 먹고 왔어요.')], ['아프다고 왜 말 안 했어요', () => lines('해인: 꽃 비싼 거야, 이거.', '어머니가 들으셨으면 "비싼 걸 뭐 하러 사" 하셨을 것이다.', async () => wait(2200))]]);
   await lines('옆에서 어떤 아이가 큰 소리로 노래를 불렀다. 유치원에서 배운 모양이었다.\n끝까지 부르고, 인사도 했다.', '나는 한 번도 끝까지 불러 드린 적이 없었다.'); hero.do('bow', { a: 34 }); await wait(3200); hero.do('idle'); await photo('두 송이'); hero.keep = 0; await dark(1, 1800);
 }
 /** 해지한 어머니의 번호에 다른 사람이 삶 */
@@ -167,7 +174,7 @@ async function nine10() {
   const Q = [
     ['비를 만들어 주신 토요일', ['해인: 비 안 오던 토요일에요. 저 우산 쓰라고 물 뿌려 주셨잖아요.', async () => wait(1000), '아버지: 노란 거.', '아버지: ……네가 자꾸 내 쪽으로 기울였어. 쪼그만 게.', '나는 기억하지 못하는 것을, 아버지가 갖고 계셨다.']],
     ['공장이 닫힌 뒤의 아침', ['해인: 공장 닫고 나서요. 아침마다 어디 가셨어요?', async () => wait(1200), '아버지: 공원.', '아버지: 겨울 해가 길더라.', '짧은 해를 길다고 하셨다.\n나는 그 겨울에 새 운동화를 사 달라고 했었다.']],
-    ['문 앞의 보자기', ['해인: 자취방 문 앞에 국 두고 가신 거, 아버지였죠. 왜 안 두드리셨어요?', async () => wait(1000), '아버지: 자판 소리가 나더라.', '아버지: 일하는 소리는 건드리는 게 아니다.', '벽 너머로 톱 소리를 듣던 아이는 나였는데.']],
+    ['문 앞의 보자기', ['해인: 자취방 문 앞에 국 두고 가신 거, 아버지였죠. 왜 안 두드리셨어요?', async () => wait(1000), '아버지: 자판 소리가 나더라.', '아버지: 일하는 소리는 건드리는 게 아니다.', '어릴 때 나도 벽 너머로 톱 소리가 나면 아버지를 부르지 않았다.']],
     ['무서우신지', ['해인: 무서우세요, 아버지? 자꾸 잊어버리는 거.', async () => wait(1800), '아버지: 잊어버리는 건 괜찮아.', '아버지: 네가 불렀는데 내가 대답을 못 할까 봐.', async () => wait(900), '아버지: 그게 좀 그렇다.']],
   ]; const L = [6, 4.6, 3.2, 2];
   for (let k = 0; k < 3; k++) { const i = await choose(Q.map(q => q[0]), { warm: 1, ask: ['무엇부터 물을까', '해가 구름에 들어간다', '하나쯤 더 물을 수 있다'][k] }); await lines(...Q[i][1]); Q.splice(i, 1); lamps({ gyeot: L[k + 1] }); if (k == 1) mood('dawn', 1); sfx('slow', .25); await wait(900); d.smile = .6 - k * .25; }

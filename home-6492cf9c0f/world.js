@@ -23,11 +23,11 @@ const MAT = {}, WIND = { grass: 'gu*.22*position.z', leaf: 'gu*.012' };
 THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fragment.replace('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )', `#elif defined( SHADOWMAP_TYPE_PCF_SOFT )
 #ifdef FINE
 if(uFine>.5){float ga=6.2832*fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584)))),bs=0.,bn=0.;vec3 sx=dFdx(shadowCoord.xyz),sy=dFdy(shadowCoord.xyz);float dt_=sx.x*sy.y-sx.y*sy.x;vec2 gz=abs(dt_)<1e-14?vec2(0.):clamp(vec2(sy.y*sx.z-sx.y*sy.z,sx.x*sy.z-sy.x*sx.z)/dt_,-5.,5.);
-for(int i=0;i<18;i++){float k=pow((float(i)+.5)/18.,1.4),g=ga+float(i)*2.39996;vec2 of=vec2(cos(g),sin(g))*k*.021;float z=unpackRGBAToDepth(texture2D(shadowMap,shadowCoord.xy+of));if(z<shadowCoord.z+dot(gz,of)-.0006){bs+=z;bn+=1.;}}
+for(int i=0;i<18;i++){float k=pow((float(i)+.5)/18.,1.4),g=float(i)*2.39996;vec2 of=vec2(cos(g),sin(g))*k*.021;float z=unpackRGBAToDepth(texture2D(shadowMap,shadowCoord.xy+of));if(z<shadowCoord.z+dot(gz,of)-.0006){bs+=z;bn+=1.;}}
 if(bn>.5){
-float pr=clamp((shadowCoord.z-bs/bn)*33./14.*.085,.00042,.019);shadow=0.;
-for(int i=0;i<22;i++){float k=sqrt((float(i)+.5)/22.),g=ga+float(i)*2.39996;vec2 of=vec2(cos(g),sin(g))*k*pr;shadow+=texture2DCompare(shadowMap,shadowCoord.xy+of,shadowCoord.z+dot(gz,of)-k*pr*.05);}
-return shadow/22.;}}
+float pr=clamp((shadowCoord.z-bs/bn)*33./14.*.085,.00042,.019),nn=bn>17.5?16.:48.;shadow=0.;
+for(int i=0;i<48;i++){if(float(i)>=nn)break;float k=sqrt((float(i)+.5)/nn),g=ga+float(i)*2.39996;vec2 of=vec2(cos(g),sin(g))*k*pr;shadow+=texture2DCompare(shadowMap,shadowCoord.xy+of,shadowCoord.z+dot(gz,of)-k*pr*.05);}
+return shadow/nn;}}
 #endif
 `);
 /** kind: lit glow face plaid ink. own: 사람과 든 물건은 선만 남은 방에서도 색을 지님. cut: 서서히 사라지는 앞벽의 값 */
@@ -47,7 +47,7 @@ varying vec3 vW;uniform float uAll,uCut,uFine,uTile;uniform vec4 uB[24],uGq;unif
 float gone_=1.;
 float h3(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
-` + s.fragmentShader.replace('void main() {', 'void main() {\nif(uGo>0.){gone_=clamp(dot(vW,uGq.xyz)-uGq.w,0.,1.)*.6+n3(vW*30.)*.2+n3(vW*8.)*.2-uGo;if(gone_<0.)discard;}\nif(uCut>.01&&fract(sin(dot(floor(gl_FragCoord.xy*.5),vec2(12.99,78.23)))*43758.5)<uCut)discard;')
+` + s.fragmentShader.replace('void main() {', 'void main() {\nif(uGo>0.){gone_=clamp(dot(vW,uGq.xyz)-uGq.w,0.,1.)*.6+n3(vW*30.)*.2+n3(vW*8.)*.2-uGo;if(gone_<0.)discard;}\nif(uCut>.01&&fract(52.9829*fract(dot(floor(gl_FragCoord.xy),vec2(.06711,.00584))))<uCut)discard;')
       .replace('#include <opaque_fragment>', `${kind == 'glow' ? 'outgoingLight*=uGlow;' : ''}
 float gloss=0.;${kind == 'ink' ? 'outgoingLight*=mix(vec3(1.),uGlow,.6);' : `float nz=n3(vW*9.);${kind == 'lit' && !own && !WIND[key] ? `
 vec3 fn=normalize(cross(dFdx(vW),dFdy(vW)));float up=step(.6,abs(fn.z)),far_=smoothstep(15.,6.,distance(vW,cameraPosition));
@@ -599,6 +599,12 @@ function camGoal() {
   const z = groundZ(h.x, h.y) + .62 + h.sc * .22;
   return { t: V3(tx, ty, z), p: V3(tx + .55, ty - d * Math.cos(a), z + d * Math.sin(a)), fov: 30, k: 3.2 };
 }
+/** 해 그림자의 가운데를 그림자 격자 한 칸 단위로만 옮김. 카메라가 움직일 때 그림자 가장자리가 기어가지 않게 */
+const SX = V3(0, 0, 0), SY = V3(0, 0, 0);
+function sunAt(x, y, dir) {
+  const p = sun.target.position.set(x, y, 0), q = 14 / sun.shadow.mapSize.x; SX.crossVectors(sun.shadow.camera.up, dir).normalize(); SY.crossVectors(dir, SX).normalize();
+  const u = p.dot(SX), v = p.dot(SY); p.addScaledVector(SX, Math.round(u / q) * q - u).addScaledVector(SY, Math.round(v / q) * q - v);
+}
 function camJump() { const g = camGoal(); C.p.copy(g.p); C.t.copy(g.t); C.fov = g.fov; }
 
 // ---------- 한 장면마다 ----------
@@ -626,7 +632,7 @@ function step(dt) {
   // 카메라
   if (hero) { const g = camGoal(), k = 1 - Math.exp(-dt * g.k); C.p.lerp(g.p, k); C.t.lerp(g.t, k); C.fov = lerp(C.fov, g.fov, k); }
   cam.position.copy(C.p); cam.fov = C.fov; cam.updateProjectionMatrix(); cam.lookAt(C.t); if (C.shake > 0) { C.shake -= dt; const q = C.shake * .06; cam.position.x += rnd(-q, q); cam.position.z += rnd(-q, q); }
-  sun.target.position.set(C.t.x, C.t.y, 0); sun.position.copy(sun.target.position).addScaledVector(a.dir, 16);
+  sunAt(C.t.x, C.t.y, a.dir); sun.position.copy(sun.target.position).addScaledVector(a.dir, 16);
 }
 function frame(t) {
   requestAnimationFrame(frame);

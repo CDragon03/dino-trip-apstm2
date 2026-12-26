@@ -62,6 +62,19 @@ function scene_(e, m, l = {}, w) { clearStage(); setEra(e); mood(m, 1); lamps(l)
 const faded = () => { paper(1); };
 /** 할 일을 줄로 보여 주며 다 마칠 때까지 기다림. L: [[마쳤는지, 글]..] */
 async function todo(t, L_, ready) { const g = () => goal(t, L_.map(([d, x]) => (d() ? '*' : '') + x).join('\n')); g(); const off = during(g); await did(() => L_.every(([d]) => d())); off(); goal(''); }
+/** 큰 목표: 알아듣지 못한 말의 까닭을 찾아 아버지께 들려 드리기. 장이 끝날 때마다 알아들은 말과 남은 말, 옛집을 비우는 날(2025년 12월 5일)까지 남은 날을 보여 줌 */
+const MEAN = { turn: '밤마다 나를 재우던 말이었다.', mot: '그래도 살고 있다는 말이었다.', way: '데리러 왔다는 말이었다.', boiler: '춥지 않게 있으라는 말이었다.', tong: '한번 오라는 말이었다.', gam: '세상에 하나뿐인 호칭이었다.', js: '어머니가 오래 끼니를 챙기던 분의 이름이었다.', slow: '넘어져도 거기 있겠다는 말이었다.' };
+function told(id, days) {
+  busy++; const o = el('div', 'over'), d = el('div', 'quest'), row = el('div', 'row'), b = el('button', 'btn main', '다음'), left = S.words.filter(w => !S.lit.includes(w.id)); o.id = 'ask'; sfx(id ? 'link' : 'page', .6);
+  d.append(...(id ? [el('small', '', '알아들은 말'), el('b', '', WORDS[id].text), el('p', '', MEAN[id])] : [el('small', '', '해야 할 일'), el('b', '', '알아듣지 못한 말의 까닭을 찾아\n아버지께 들려 드리기')]), el('small', 'sep', '아직 모르는 말'), ...left.map(w => el('p', 'un', w.text)), el('p', 'day', days > 0 ? trf('옛집을 비우는 날까지 {0}일', days) : days ? '' : '옛집은 비웠다. 말은 아직 남아 있다.'));
+  row.append(b); d.append(row); o.append(d); $('#stage').append(o);
+  return new Promise(r => { b.onclick = () => { o.remove(); busy--; r(); }; setTimeout(() => b.focus({ preventScroll: true }), 600); if (PICK) setTimeout(() => b.click(), 60); });
+}
+/** 지금 화면에 띄울 말: 이 장에서 까닭을 찾는 말, 없으면 아직 모르는 첫 말. 뒷면과 장례에서는 띄우지 않음 */
+function seek() {
+  const c = CHS[CHS_NOW()], no = w => !S.lit.includes(w.id), w = S.words.find(w => no(w) && c.board?.[w.id]); if (w) return ['찾는 말', w.text];
+  const u = hero && hero === P.me && c.no != '7장' && S.words.find(no); return u ? ['아직 모르는 말', u.text] : null;
+}
 /** 말을 이어 봄 */
 const join = id => S.lit.includes(id) ? 0 : memory({ task: id });
 const title = async (no, t, sub) => { const f = await card(no, t, sub); await dark(0, 10); return f; };
@@ -91,10 +104,14 @@ async function handOn() { hero.do('beside', { ...SOFA, side: 1 }); nowCam.near()
 let goOn = [];
 /** 지금 장면을 건너뛰고 다음 장면부터. 화면을 새로 열어 깨끗이 이어 감 */
 function skipTo() { const n = goOn[0]; if (n === undefined) { save(); return location.reload(); } S = jump(n); save(); try { sessionStorage.setItem('dany_go', JSON.stringify(goOn)); } catch { } location.reload(); }
+const keyOf = i => FLOW()[i].ci + FLOW()[i].t;
+/** 지금 장면(0)이나 앞 장면(-1)을 처음부터 다시. 그 장면을 시작하던 때의 물건과 고른 것으로 되돌림 */
+function redo(d) { const i = S.part + d, b = S.back?.[keyOf(i)]; if (b) Object.assign(S, structuredClone(b)); goOn = [...(d ? [i] : []), S.part, ...goOn]; skipTo(); }
 /** i 번째 장면을 시작할 때 가지고 있어야 하는 것까지 챙김 */
 function jump(i) {
   const L_ = FLOW(), q = L_[i], s = { ...NEW(), ...S, part: i, top: Math.max(S.top || 0, i), F: {}, pocket: [...(q.pocket || [])], done: 0 };
   s.clues = [...new Set([...S.clues, ...L_.slice(0, i).flatMap(p => p.gain || [])])];
+  const all = [...new Set([...s.clues, ...(S.hid || [])])]; s.hid = all.filter(c => S.got?.[c] == keyOf(i)); s.clues = all.filter(c => !s.hid.includes(c));   // 다시 하는 장면에서 얻은 기억은 그 장면에서 다시 얻고, 지나가면 돌려놓음
   for (const p of L_.slice(0, i)) { for (const w of p.words || []) if (!s.words.some(x => x.id == w)) s.words = [...s.words, { id: w, ...WORDS[w], sol: undefined }]; for (const w of p.lit || []) if (!s.lit.includes(w)) s.lit = [...s.lit, w]; }
   if (q.carry) for (const t of q.carry) if (S.pocket.includes(t)) s.pocket.push(t); return s;
 }
@@ -102,8 +119,8 @@ const loads = q => [...(q.c.load || []), ...(q.load || [])];
 async function play(i, seq) {
   initAudio(); await dark(1, 700); $('#title').hidden = true; $('#bar').hidden = false; busy = 0; const L_ = FLOW();
   const from = { part: S.part, done: S.done }; for (const list = seq || L_.map((_, k) => k).slice(i); list.length;) {
-    i = list.shift(); goOn = list; S = jump(i); save(); const nm = loads(L_[i]); await need([...nm, ...S.pocket.map(t => 'i_' + THINGS[t].m)]); bag(); cast(...nm.filter(n => n.startsWith('p_')).map(n => n.slice(2))); const nx = L_[i + 1]; if (nx) setTimeout(() => load(loads(nx)).catch(() => { }), 4000);
-    $('#bHint').hidden = !!L_[i].quiet; await L_[i].f(); box.hidden = true; $('#choices').hidden = true;
+    i = list.shift(); goOn = list; S = jump(i); (S.back ??= {})[keyOf(i)] = structuredClone({ M: S.M, pocket: S.pocket, words: S.words, lit: S.lit }); save(); const nm = loads(L_[i]); await need([...nm, ...S.pocket.map(t => 'i_' + THINGS[t].m)]); bag(); cast(...nm.filter(n => n.startsWith('p_')).map(n => n.slice(2))); const nx = L_[i + 1]; if (nx) setTimeout(() => load(loads(nx)).catch(() => { }), 4000);
+    $('#bHint').hidden = !!L_[i].quiet; await L_[i].f(); box.hidden = true; $('#choices').hidden = true; if (L_[i].told) await told(...L_[i].told);
     if (L_[i + 1]?.ci != L_[i].ci) award('CH' + L_[i].ci); awardCount();
     if (window.STOP_AT === i) { window.ended = 1; return; }
   }

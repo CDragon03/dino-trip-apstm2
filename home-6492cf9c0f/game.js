@@ -69,7 +69,7 @@ function choose(list, o = {}) {
 /** 고른 말과 다른 말이 나오는 자리 */
 async function mute(list) { const i = await choose(list.map(l => l[0])); await list[i][1](); }
 function toast(t, img) { const e = $('#toast'); e.replaceChildren(); if (img) { const i = el('img'); i.src = img; e.append(i) } e.append(t); e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 3200); }
-function goal(t, sub = '') { const g = $('#goal'); if (g.dataset.t == t + sub) return; g.dataset.t = t + sub; if (goalNow.t != t) { goalNow.at = playTime; goalNow.ask = 0; } goalNow.t = t; goalNow.sub = sub.split('\n'); FEET.t = 0; g.hidden = !t; g.replaceChildren(el('b', '', t), ...sub.split('\n').map(x => el('small', x[0] == '*' ? 'ok' : '', x.replace('*', '')))); if (t) { const b = el('button', '', '그리로 걸어가기'); b.id = 'go'; b.onclick = goAim; b.hidden = !ACT.length; g.append(b); } g.classList.remove('in'); void g.offsetWidth; g.classList.add('in'); }
+function goal(t, sub = '') { const g = $('#goal'), q = t && seek(), key = t + sub + (q || ''); if (g.dataset.t == key) return; g.dataset.t = key; if (goalNow.t != t) { goalNow.at = playTime; goalNow.ask = 0; } goalNow.t = t; goalNow.sub = sub.split('\n'); FEET.t = 0; g.hidden = !t; g.replaceChildren(...(q ? [el('span', 'seek', q[0]), el('span', 'seek w', q[1])] : []), el('b', '', t), ...sub.split('\n').map(x => el('small', x[0] == '*' ? 'ok' : '', x.replace('*', '')))); if (t) { const b = el('button', '', '그리로 걸어가기'); b.id = 'go'; b.onclick = goAim; b.hidden = !ACT.length; g.append(b); } g.classList.remove('in'); void g.offsetWidth; g.classList.add('in'); }
 async function dark(v, ms = 900) { busy++; try { await dim(v, ms); } finally { busy--; } }
 async function dim(v, ms) { $('#dark').style.transition = `opacity ${ms}ms`; $('#dark').style.opacity = v; await sleep(ms + 60); }
 async function card(no, title, sub) { const c = $('#card'); c.querySelector('small').textContent = no; c.querySelector('h2').textContent = title; c.querySelector('p').textContent = sub; c.classList.remove('off'); c.hidden = false; await sleep(2600); return async () => { c.classList.add('off'); await sleep(1200); c.hidden = true; }; }
@@ -78,7 +78,7 @@ async function card(no, title, sub) { const c = $('#card'); c.querySelector('sma
 const thumbs = {};
 const thumb = m => thumbs[m == 'portrait' ? m + (J().photo ?? 0) : m] ??= VIEW.still(m);
 /** 기억 상자에 넣음 */
-function clue(id, quiet) { if (S.clues.includes(id)) return; S.clues.push(id); save(); const c = CLUES[id]; if (!quiet) { sfx('pick'); toast(c.secret ? trf('숨은 기억: {0}', c.n) : trf('기억 상자: {0}', c.n), thumb(c.m)); } $('#bBox').classList.add('new'); }
+function clue(id, quiet) { if (S.clues.includes(id)) return; S.clues.push(id); (S.got ??= {})[id] = keyOf(S.part); save(); const c = CLUES[id]; if (!quiet) { sfx('pick'); toast(c.secret ? trf('숨은 기억: {0}', c.n) : trf('기억 상자: {0}', c.n), thumb(c.m)); } $('#bBox').classList.add('new'); }
 const has = id => S.clues.includes(id), got = id => S.pocket.includes(id);
 function give(id, quiet) { if (!got(id)) S.pocket.push(id); if (!quiet) { sfx('pick', .8); toast(trf('주머니: {0}', THINGS[id].n), thumb(THINGS[id].m)); } bag(); }
 function lose(id) { S.pocket = S.pocket.filter(x => x != id); bag(); }
@@ -206,9 +206,9 @@ addEventListener('keydown', e => {
   if (KEYS[e.code]) { if ($('#view').hidden && $('#panel').hidden) { down[KEYS[e.code]] = 1; e.preventDefault(); } }
   const go = e.key == ' ' || e.key == 'Enter' || e.code == 'KeyE';
   if (go && !e.repeat && $('#view').hidden && $('#panel').hidden && $('#title').hidden) { const A = document.activeElement; if (A?.closest?.('#choices,.over' + (ACT.length ? '' : ',#tags'))) { if (e.code == 'KeyE') A.click(); return; } e.preventDefault(); if (advance) advance(); else if (!busy && nearA) doActKey(nearA); else if (!busy && AIM && !C.fix) toast(trf('조금 더 가까이 가야 합니다. F를 누르면 {0} 쪽으로 걸어갑니다', AIM.n)); }
-  else if (/^[1-7]$/.test(e.key) && !$('#choices').hidden) $('#choices').children[e.key - 1]?.click();
+  else if (/^[1-7]$/.test(e.key) && !$('#choices').hidden && $('#panel').hidden) $('#choices').children[e.key - 1]?.click();
   else if ((e.code == 'KeyI' || e.key == 'Tab') && !busy && $('#title').hidden && $('#panel').hidden) { e.preventDefault(); memory(); }
-  else if (e.key == 'Escape' && $('#view').hidden) { if (!$('#panel').hidden) $('#panel').close?.(); else if (!busy && $('#title').hidden) menu(); }
+  else if (e.key == 'Escape' && $('#view').hidden) { if (!$('#panel').hidden) $('#panel').close?.(); else menu(); }
 });
 const doActKey = a => a.to && Math.hypot(a.to[0] - hero.x, a.to[1] - hero.y) > .35 ? goAct(a) : doAct(a);
 addEventListener('keyup', e => { if (KEYS[e.code]) down[KEYS[e.code]] = 0; }); addEventListener('blur', () => { for (const k in down) down[k] = 0; });
@@ -320,7 +320,12 @@ function sheet(title, fill, btns) {
   const close = () => { p.hidden = true; p.replaceChildren(); p.close = null; paused = false; busy-- }; p.close = close;
   for (const [t, f, m] of btns) { const b = el('button', 'btn' + (m ? ' main' : ''), t); b.onclick = () => f ? f(close) : close(); r.append(b) } p.replaceChildren(d); p.hidden = false; r.lastChild.focus({ preventScroll: true });
 }
-function menu() { sfx('page'); sheet('잠시 멈춤', options, [['다음 장면으로', () => skipTo()], ['처음 화면으로', () => { save(); location.reload() }], ['이어서 하기', null, 1]]); }
+/** 걷는 동안, 그리고 말이나 고르기를 기다리는 동안 열림 */
+function menu() {
+  if (!$('#title').hidden || !$('#panel').hidden || !$('#view').hidden || busy && !advance && $('#choices').hidden) return;
+  const f = document.activeElement; sfx('page');
+  sheet('잠시 멈춤', options, [['이 장면 다시 하기', () => redo(0)], ...(S.part ? [['앞 장면 다시 하기', () => redo(-1)]] : []), ['다음 장면으로', () => skipTo()], ['처음 화면으로', () => { save(); location.reload() }], ['이어서 하기', c => { c(); f?.focus?.({ preventScroll: true }); }, 1]]);
+}
 
 // 창 안의 글이 다 보이도록 글자를 조금씩 줄여 맞춤. 길게 넘겨 보는 목록(기억 상자의 물건과 사진, 장면 고르기)은 그대로 둠
 function fit(d) {
@@ -370,4 +375,4 @@ addEventListener('keydown', e => {
   const host = ['#choices', '#panel', '#title'].map($).find(h => !h.hidden); if (!host || !e.key.startsWith('Arrow') || !$('#view').hidden || document.activeElement?.type == 'range' && /Left|Right/.test(e.key)) return;
   const L_ = [...host.querySelectorAll('button:not(:disabled):not(.gone),input')].filter(b => b.offsetParent); if (!L_.length) return; const i = L_.indexOf(document.activeElement), d = /Down|Right/.test(e.key) ? 1 : -1; L_[i < 0 ? 0 : (i + d + L_.length) % L_.length].focus(); e.preventDefault(); e.stopImmediatePropagation();
 }, true);
-$('#bMenu').onclick = () => { if (!busy) menu() }; $('#bBox').onclick = () => { if (!busy) memory() }; $('#bHint').onclick = async () => { if (!busy) { sfx('vibe', .25); await lines(HINT()); } };
+$('#bMenu').onclick = () => menu(); $('#bBox').onclick = () => { if (!busy) memory() }; $('#bHint').onclick = async () => { if (!busy) { sfx('vibe', .25); await lines(HINT()); } };

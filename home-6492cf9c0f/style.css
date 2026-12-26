@@ -337,7 +337,7 @@ kbd{display:inline-block;min-width:1.7em;text-align:center;font:inherit;font-siz
 #lang svg{width:6em;border:.08cqw solid #0003;border-radius:.25cqw;display:block}
 .btn.lng{position:absolute;right:1.6cqw;top:1.6cqw;width:auto;white-space:nowrap;background:var(--paper);display:inline-flex;align-items:center;gap:.55em}.lng svg{width:1.7em;border:.06cqw solid #0004;border-radius:.15cqw}
 /* 차례 */
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:.6em}
+.tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:.6em}
 .tabs button{padding:.6em;font-size:1.12em;border:.12cqw solid var(--line);border-radius:.5cqw;background:#fffaf0}
 .tabs button.sel{background:var(--gam);border-color:var(--gam);color:#fff}
 .tabs button:focus-visible{outline:.25cqw solid var(--gam);outline-offset:.2cqw}
@@ -663,6 +663,22 @@ html:not(:lang(ko)) .pb .big{font-size:2.6em}
 .unname span{display:inline-block;animation:unname 2.6s ease-in both}
 .unname.back span{animation-direction:reverse}
 @keyframes unname{0%{opacity:1;transform:none;filter:none}25%{opacity:.95}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(.5);filter:blur(.35cqw)}}
+/* 장 제목이 떠 있을 때도 멈춤 창이 위에 */
+#stage:has(#card:not([hidden])) #panel{z-index:14}
+.sheet>.row{margin-top:.9em}
+
+/* 큰 목표: 화면 왼쪽 위의 찾는 말, 장 끝의 카드 */
+#goal .seek{color:var(--gam);font-size:.8em;margin-right:.5em}
+#goal .seek.w{color:var(--ink);margin:0}
+#goal .seek+b{border-top:.1cqw solid var(--line);margin-top:.25em;padding-top:.25em}
+.quest{width:min(50%,34em);max-height:92%;overflow:auto;background:#fbf5e2;border-radius:.5cqw;padding:1.6em 2.2em 1.3em;box-shadow:0 1cqw 4cqw #0008;text-align:center;line-height:1.6;color:var(--ink)}
+.quest small{display:block;color:var(--gam)}
+.quest b{display:block;font-size:1.45em;line-height:1.5;white-space:pre-line}
+.quest p{margin:.1em 0}
+.quest .sep{border-top:.1cqw solid var(--line);margin-top:.9em;padding-top:.7em;color:var(--soft)}
+.quest .day{margin-top:.9em;color:var(--soft)}
+.quest .day:empty{display:none}
+.quest .row{margin-top:1em;justify-content:center}
 
 /* 웹에서만 */
 #stage{width:min(100vw,177.78dvh)}

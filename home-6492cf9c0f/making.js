@@ -35,6 +35,14 @@ const MAKING = [
     ['밥상', '밥은 왼쪽, 국은 오른쪽, 그 오른쪽에 숟가락과 젓가락. 반찬은 가운데에 함께 놓았습니다. 한식 상차림 사진을 여러 장 견주어 배치만 따르고, 음식은 블렌더에서 새로 빚었습니다.', []],
     ['옛 물건', '2006년의 부재중 전화 화면과 1997년의 전당표에 썼습니다.', [['애니콜 SPH-B3000 설명서', 'https://manualzilla.com/doc/6842483/samsung-sph-b3000-user-manual'], ['전당포영업법', 'https://ko.wikisource.org/wiki/전당포영업법'], ['대법원 판결문, 전당 대장', 'https://www.law.go.kr/LSW/precInfoP.do?precSeq=102062']]],
   ] },
+  { t: '학자와 작가', s: '누구의 글을 찾아 무엇에 견주었는지. 어디까지 읽었는지도 함께 적습니다', a: [
+    ['우리말 문장', '번역한 글처럼 어색한 문장을 다룬 두 교수의 글입니다. 앞뒤가 이어지지 않거나 토막 난 문장을 백이십여 곳 고치며 견주어 보았습니다.', [['김순영, 동국대, 2012', 'https://www.korean.go.kr/nkview/nklife/2012_1/22_0106.pdf'], ['김한식, 한국외대, 2012', 'https://www.korean.go.kr/nkview/nklife/2012_1/22_0105.pdf']]],
+    ['애도를 연구한 학자', '슬픔을 마주하는 때와 살림으로 돌아가는 때를 오간다는 이론, 떠난 사람과의 이어짐을 재는 연구입니다. 장례 뒤의 장면들이 이와 어긋나지 않는지 견주어 보았습니다.', [['스트로베·슈트, 위트레흐트대, 2010(영어)', 'https://research-portal.uu.nl/ws/files/67873067/DPMtenyearslater.pdf'], ['김계양·박종원·김완석, 아주대, 2016, 초록', 'https://koreascience.kr/article/JAKO201618857600779.page']]],
+    ['곁에 있는데 잃어 가는 마음', '치매 가족을 돌보는 사람이 겪는 모호한 상실을 다룬 글입니다. 가족의 의식을 없애지 말고 줄여서 이어 가라는 권고를 9장과 견주어 보았습니다.', [['폴린 보스의 글, 가족돌봄연합(영어)', 'https://www.caregiver.org/resource/caregiving-and-ambiguous-loss/']]],
+    ['게임으로 슬픔을 다루는 일', '바꿀 수 없는 결말, 적은 선택, 멈추어 생각할 자리를 살핀 연구입니다. 공감을 억지로 끌어내려 하지 말라는 주의도 있어, 재촉하지 않고 오래 머물 수 있는지 견주어 보았습니다.', [['파버·슈리어, 2021(영어)', 'https://gamestudies.org/2104/articles/farber_schrier']]],
+    ['장례가 바뀌어 온 길', '삼베 수의와 의례준칙, 병원 장례식장의 오늘을 다룬 연구입니다. 지도사의 설명을 견주어 보았습니다. Jinil Choi·Jina Choi의 글은 끝까지, 나머지는 초록만 읽었습니다.', [['최연우, 단국대, 2017, 삼베 수의', 'https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART002240342'], ['신여진·이철영, 2024, 수의의 상징', 'https://koreascience.kr/article/JAKO202433443258682.page'], ['최종성, 서울대, 2017, 의례 매뉴얼', 'https://koreascience.kr/article/JAKO201735766080821.page?lang=ko'], ['송재용, 단국대, 2013, 상례의 변화', 'https://www.earticle.net/Article/A198704'], ['황규성 외, 을지대, 2015, 한일 비교', 'https://koreascience.kr/article/JAKO201512841571454.page'], ['Jinil Choi·Jina Choi, 2026, 오늘의 장례(영어)', 'https://www.mdpi.com/2077-1444/17/3/353']]],
+    ['어머니를 보내고 쓴 책', '롤랑 바르트와 아니 에르노가 어머니를 보낸 뒤 쓴 책입니다. 책 소개만 읽었고 본문은 읽지 않았습니다. 문장이나 장면을 가져오지 않았습니다.', [['롤랑 바르트, 애도 일기', 'https://pedia.watcha.com/ko/contents/b977Kqd/book_description'], ['아니 에르노, 한 여자', 'https://pedia.watcha.com/ko/contents/boGbg84/book_description']]],
+  ] },
   { t: '확인하지 못한 것', s: '모르는 것을 아는 것처럼 적지 않으려고 남겨 둡니다', a: [
     ['[예시]와 [관습]', '게임에서 [예시]는 곳마다 다르거나 꾸며 넣은 것, [관습]은 법이 아니라 널리 하는 일이라는 뜻입니다.'],
     ['실제 양식을 보지 못한 서류', '거래명세서, 상조 회원증서와 계약서, 전당표는 실물을 보지 못했습니다. 법이 적으라고 한 항목으로 꾸몄습니다.'],
