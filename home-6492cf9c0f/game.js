@@ -40,7 +40,7 @@ setInterval(() => { if (ambFn && hero && ac) amb(ambFn(hero.x, hero.y, region(he
 // ---------- 말 ----------
 const box = $('#box'); let advance = null, busy = 0;
 // 말하는 이름 -> 지금 나와 있는 인물
-const NAMES = { 해인: ['me_s', 'me', 'me27', 'me18', 'kid', 'tod'], 어머니: ['oldmom', 'mom'], 아버지: ['olddad', 'dad'], 해준: ['hj', 'bro'], 의사: ['dr'], 간호사: ['nu'], 지도사: ['dj'], 경찰: ['po'], 당숙: ['ds'], 할머니: ['js'], 직원: ['nu', 'dj'] };
+const NAMES = { 해인: ['me_s', 'me', 'me27', 'me18', 'kid', 'tod'], 어머니: ['oldmom', 'mom'], 아버지: ['olddad', 'dad'], 해준: ['hj', 'bro'], 의사: ['dr'], 간호사: ['nu'], 지도사: ['dj'], 경찰: ['po'], 당숙: ['ds'], 할머니: ['js'], 직원: ['staff', 'nu', 'dj'] };
 const speaker = n => (NAMES[n] || []).map(k => P[k]).find(w => w?.on);
 let talkQ = Promise.resolve();      // 말은 언제나 한 마디씩 차례로
 function talk(...a) { const p = talkQ.then(() => say(...a)); talkQ = p.catch(() => { }); return p; }
@@ -221,7 +221,7 @@ function control(dt) {
     if (free(x, y, r, hero)) { hero.x = x; hero.y = y; } else if (dx && free(x, hero.y, r, hero)) hero.x = x; else if (dy && free(hero.x, y, r, hero)) hero.y = y; else if (!free(hero.x, hero.y, r, hero) && free(x, y, .05, hero)) { hero.x = x; hero.y = y; }
     hero.yawTo = Math.atan2(dx, -dy) * 180 / Math.PI; hero.moving = 1; hero.act = 'idle';
   } else if (!hero.path) hero.moving = 0;
-  if (hero.moving) { const n = Math.floor(hero.phase / Math.PI); if (n != steps) { steps = n; const g_ = region(hero.x, hero.y); sfx(['maru', 'an', 'ai', 'porch', 'gyeot', 'final', 'jachwi', 'binso', 'bada'].includes(g_) || PLACE[era].hard ? 'step' : 'soft', .3); } }
+  if (hero.moving) { const n = Math.floor(hero.phase / Math.PI); if (n != steps) { steps = n; PHYS.splash(hero); const g_ = region(hero.x, hero.y); sfx(['maru', 'an', 'ai', 'porch', 'gyeot', 'final', 'jachwi', 'binso', 'binso2', 'bada'].includes(g_) || PLACE[era].hard ? 'step' : 'soft', .3); } }
 }
 const ray = new THREE.Raycaster();
 cv.addEventListener('pointerdown', e => {

@@ -36,7 +36,11 @@ async function open0() {
 }
 async function open1() {
   await beside('now'); P.olddad.hold(model('i_block', true), 'both', [0, -.30, -.06]);
-  await lines('옆에 앉으니 아버지의 발이 조금씩 움직인다.\n앉은 채로 걷는 사람처럼.'); nowCam.hands(); const o = P.olddad.opt; P.olddad.opt = { ...o, swing: 1 }; sfx('slow', .5); await wait(1600);
+  nowCam.hands(); await touch([
+    { n: '손톱', p: [-.36, 40.62, .60], do: () => lines('손톱 밑에 나무 물이 들어 있다.\n나무 일을 놓으신 지 오래인데 아직 빠지지 않았다.') },
+    { n: '쥐고 계신 것', p: [-.12, 40.60, .56], do: () => lines('네모난 나뭇조각이다. 모서리가 닳아서 둥글다.\n달라고 하면 손을 더 꼭 쥐신다.') },
+    { n: '무릎', p: [-.14, 40.5, .36], do: () => lines('바지가 헐렁하다. 접어 올린 단이 양쪽 높이가 다르다.\n오늘 아침에 내가 접은 것이다.') },
+  ]); nowCam.two(); await lines('옆에 앉으니 아버지의 발이 조금씩 움직인다.\n앉은 채로 걷는 사람처럼.'); nowCam.hands(); const o = P.olddad.opt; P.olddad.opt = { ...o, swing: 1 }; sfx('slow', .5); await wait(1600);
   await lines('해인: 어디 가세요?', '아버지: 돌아야지. ……돌아야 자.', '해인: 누가요?', '아버지: 쉿.'); say1('turn'); P.olddad.opt = o; nowCam.two();
   await lines('무슨 말인지 모르겠다. 요즘은 그런 말이 많다.', '아버지의 기억은 없어지는 것이 아니라 흩어지는 것 같다.\n그렇다면 주워 올 수도 있지 않을까.', '나는 상자를 하나 마련했다. 알아듣지 못한 말을 적어 두고,\n그 말의 까닭이 될 만한 것을 모으기로 했다.');
   toast('알아듣지 못한 말은 기억 상자의 "말" 칸에 적힙니다');
@@ -88,7 +92,7 @@ async function open2() {
   ]); await todo('집에 가기', [[() => G.tree, '우리 집 찾기'], [() => G.jang, '우리 집 찾기'], [() => G.fac, '우리 집 찾기'], [() => G.maru, '우리 집 찾기']]); acts([]);
   busy++; mood('night'); lamps({ maru: 18, an: 7 }); await wait(1500); m.show(0, -2.0, 0); await m.go(hero.x + (hero.x > 0 ? -1.15 : 1.15), hero.y - .05); m.face_(hero.x, hero.y); hero.face_(m.x, m.y); shot([hero.x + (hero.x > 0 ? -.6 : .6), hero.y - 4.2, 1.5], [hero.x + (hero.x > 0 ? -.55 : .55), hero.y, .8], 27); busy--; await lines('어머니: 여보. 거기서 뭐 해요.', '아버지: 집에 가야 하는데.', async () => wait(1000), '아버지: ……실례지만, 우리 집이 어딘지 아십니까.');
   await wait(1700); await lines('어머니가 한참 서 있었다.', '어머니: 알지요.', '어머니: 나도 마침 그리 가는 길이에요. 같이 갑시다.'); await choose(['손 잡기'], { warm: 1 }); sfx('soft', .6); await dark(1, 900);
-  d.show(-6.6, -6.1, 90); m.show(-6.1, -5.75, 90); hero.lock = 1; d.speed = m.speed = .62; shot([-4.4, -13.0, 2.0], [-4.4, -5.0, .8], 31); cut(); await dark(0, 900); busy++; m.go(-2.3, -5.75); await d.go(-2.8, -6.1); busy--; await lines('대문까지 갔다가, 감나무를 지나, 마당을 한 바퀴 돌았다.\n그리고 아까 그 집 앞에 섰다.', '어머니: 다 왔네.', '아버지: ……여기요?', '어머니: 불 켜 놨잖아요. 들어가요. 밥 식어.', '아버지: 좋은 집이네.', '어머니: 그럼요. 당신이 고친 집인데.'); await photo('집에 가는 길'); d.speed = m.speed = 1.5; await dark(1, 1500);
+  d.show(-6.6, -6.1, 90); m.show(-6.1, -5.75, 90); hero.lock = 1; d.speed = m.speed = .62; shot([-4.4, -13.0, 2.0], [-4.4, -5.0, .8], 31); cut(); await dark(0, 900); busy++; m.go(-2.3, -5.75); const w0 = d.go(-2.8, -6.1); await palm('hold', { n: 5, p: () => [(d.x + m.x) / 2, (d.y + m.y) / 2, .62], ask: '손을 놓지 않고 걷는다', say: [[.35, '손이 자꾸 빠져나가려고 한다. 조금 더 꼭 쥔다.'], [.75, '이제 걸음이 맞는다.']] }); await w0; busy--; await lines('대문까지 갔다가, 감나무를 지나, 마당을 한 바퀴 돌았다.\n그리고 아까 그 집 앞에 섰다.', '어머니: 다 왔네.', '아버지: ……여기요?', '어머니: 불 켜 놨잖아요. 들어가요. 밥 식어.', '아버지: 좋은 집이네.', '어머니: 그럼요. 당신이 고친 집인데.'); await photo('집에 가는 길'); d.speed = m.speed = 1.5; await dark(1, 1500);
 
   // 다시 지금
   await beside('now'); d.hold(model('i_block', true), 'both', [0, -.30, -.06]); await lines('수첩의 마지막 장. 글씨가 조금 흔들려 있다.'); await read0('해인이 보아라. 아버지가 집에 가자고 하면, 여기가 집이라고 우기지 말 것.', '손 잡고 한 바퀴 돌고 올 것. 그러면 집이 됨.'); give('note', 1);

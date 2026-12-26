@@ -24,7 +24,7 @@ async function one0() {
   acts([
     { id: 'shoes', n: '작업화', p: [-.35, -1.9, .15], r: .8, do: keep('shoes', .3, '해인: 한쪽으로만 걸으셨나.') },
     { id: 'box', n: '안방 상자', p: [-4.9, .8, .4], to: [-4.7, .38], acts: () => has('babycloth') ? { '다시 보기': () => inspectClue('babycloth') } : { '테이프 뜯기': async () => { hero.do('crouch', { busy: 1 }); sfx('tape', .7); await wait(1300); sfx('tape', .5); await lines('이불 상자다. 어머니가 싸 두고 테이프를 두 번 감았다.', '이불 사이에 손을 넣으니 아주 작은 것이 잡힌다.'); await inspectClue('babycloth', { take: '기억하기' }); clue('babycloth'); await lines('해인: 이걸 여태 갖고 계셨네.'); } } },
-    { id: 'mob', n: '벽에 걸린 것', p: [5.5, 1.5, 1.35], to: [5.4, 1.15], r: 1, do: keep('mobile', 1.2, '손으로 툭 건드려 본다. 마흔 해가 넘어 새들이 다시 돈다.') },
+    { id: 'mob', n: '벽에 걸린 것', p: [5.5, 1.5, 1.35], to: [5.4, 1.15], r: 1, do: async () => { await keep('mobile', 1.2)(); if (!has('mobile')) return; hero.do('reach', { h: 1.35 }); await wait(500); PHYS.nudge('mob', 1.4); await lines('손으로 툭 건드려 본다. 마흔 해가 넘어 새들이 다시 돈다.'); hero.do('idle'); } },
     see('fr', '냉장고', [1.08, 1.0, .8], [1.08, .72], '웅웅거리는 냉장고. 전기를 끊는 날까지는 켜 두기로 했다.', '문을 열려다 그만두었다. 어머니가 마지막으로 넣어 둔 것들이 아직 있다.', '해인: ……나중에.'),
     see('radio', '라디오 하나 더', [-7.2, .9, .55], [-7.78, .62], '똑같은 라디오가 하나 더 있었다. 하나가 고장 나면 쓰려고 사 두신 모양이다.'),
     see('an', '안방 바닥', [-3.75, -.4, .05], [-4.1, -.6], '내가 태어나 처음 잔 방이라고 들었다.\n장판이 한 자리만 둥그렇게 닳아 있다. 상을 놓던 자리는 아닌데.'),
@@ -48,7 +48,7 @@ async function one1() {
   await nar('둥근 빛이 있다. 빛은 따뜻하고, 이름이 없다.'); blur(7, 3); box.hidden = true;
   await touch([
     { n: '빛', p: BULB79, do: () => lines('손을 뻗는다. 내 손이 어디까지인지 아직 모른다.\n빛은 잡히지 않는다. 눈을 감아도 남아 있다.') },
-    { n: '흔들리는 것', p: [bx - .42, by + .82, 1.3], do: async () => { puff = 1.4; await lines('빨강. 파랑. 노랑. 나무 냄새가 난다.\n누군가 깎아서 매단 것이다.', '닿지 않는다. 그런데 흔들린다.\n아래에서 누가 후, 하고 불었다.'); } },
+    { n: '흔들리는 것', p: [bx - .42, by + .82, 1.3], do: async () => { puff = 1.4; PHYS.nudge('mob', 1.2); await lines('빨강. 파랑. 노랑. 나무 냄새가 난다.\n누군가 깎아서 매단 것이다.', '닿지 않는다. 그런데 흔들린다.\n아래에서 누가 후, 하고 불었다.'); } },
   ]);
   await choose(['울기'], { warm: 1 }); sfx('cry', .7); C.shake = opt.calm ? 0 : .8; await wait(1700); blur(5, 2);
   P.mom.show(bx + .12, by + 1.35, 0, 'lean', { a: 34 }); P.mom.smile = .8; shot([bx, by - .42, .3], [bx + .06, by + .62, 1.12], 42, 1.2); await wait(700);
@@ -58,7 +58,7 @@ async function one1() {
   put('hand', 'hand_dad', bx + .03, by + .16, .52, 180, 1.0); shot([bx, by - .52, .92], [bx + .02, by + .16, .5], 34); cut(); await dark(0, 900);
   await lines('커다란 손이 내려온다. 가까이 오다가 멈춘다.\n거칠어서 닿아도 되는지 망설이는 손이다.');
   const N = ['엄지', '검지', '중지', '약지', '새끼손가락'], i = await choose(N, { ask: '손가락 하나를 잡는다' }); M().finger = N[i]; sfx('coo'); put('me', 'hand_baby', bx - .02, by + .02, .53, 0, 1); await wait(600);
-  await lines(['엄지를 잡았다.', '검지를 잡았다.', '중지를 잡았다.', '약지를 잡았다.', '새끼손가락을 잡았다.'][i], '손은 움직이지 않는다. 숨도 쉬지 않는 것 같다.', '아버지: …….', '아버지: 여보. 얘가 안 놔.', '어머니: 그럼 그러고 있어요. 나 좀 자게.'); await photo('안 놓음'); clue('finger'); await dark(1, 1800); blur(0);
+  await lines(['엄지를 잡았다.', '검지를 잡았다.', '중지를 잡았다.', '약지를 잡았다.', '새끼손가락을 잡았다.'][i], '손은 움직이지 않는다. 숨도 쉬지 않는 것 같다.', '아버지: …….', async () => { box.hidden = true; await palm('hold', { n: 5, p: [bx, by + .12, .56], ask: '꼭 쥐고 있기', say: [[.3, '굳은살이 까칠하다. 따뜻하다.'], [.7, '손이 조금 떨린다. 어느 쪽 손인지 모르겠다.']] }); }, '아버지: 여보. 얘가 안 놔.', '어머니: 그럼 그러고 있어요. 나 좀 자게.'); await photo('안 놓음'); clue('finger'); await dark(1, 1800); blur(0);
 }
 async function one2() {
   scene_('e79', 'night', { an: 5.5 }); cast('mom', 'dad'); as(P.dad); P.dad.show(-5.1, -.7, 180); P.dad.slow = 1; P.dad.speed = .85; P.dad.hold(model('i_baby', true), 'both', [0, -.30, .02], [0, 0, 0]); P.mom.show(-3.75, .06, 0, 'sleep'); put('cv', 'cover', -3.75, .06, .05); put('clock', 'clock', 1.95, 1.46, 1.7); put('mob', 'mobile', -4.9, 1.3, 1.6); camJump();
@@ -76,12 +76,12 @@ async function one2() {
   });
   HINTS = [[() => 0, '형 그때 진짜 별났대. 아빠가 한쪽으로만 돌아야 잤다던데?']]; goal('아기 재우기', '멈추지 않고, 왼쪽으로 돌기'); await lap(1);
   await mute([['무섭다', () => lines('아버지: ……거 참. 목청도 좋다.')], ['내가 잘할 수 있을까', () => lines('아버지: 어허. 그래그래.')]]); await lap(1);
-  await lines('시계가 네 시를 가리킨다. 왼쪽으로 돌면 덜 운다는 것을 알았다.'); close(hero, 2.4, .2); await mute([['사랑한다', () => lines('아버지: …….', '아버지: 자라. 좀 자.')]]); await photo('안 눕힘'); follow(); await lap(1); goal('');
+  await lines('시계가 네 시를 가리킨다. 왼쪽으로 돌면 덜 운다는 것을 알았다.'); close(hero, 2.4, .2); await palm('tap', { n: 7, p: () => [hero.x + Math.sin(rad(hero.yaw)) * .30, hero.y - Math.cos(rad(hero.yaw)) * .30, .98], ask: '등을 천천히 토닥인다', say: [[.3, '손바닥 하나가 등을 다 덮는다.'], [.65, '숨이 조금씩 고르게 된다.\n나도 같이 숨을 고른다.']] }); await mute([['사랑한다', () => lines('아버지: …….', '아버지: 자라. 좀 자.')]]); await photo('안 눕힘'); follow(); await lap(1); goal('');
   mood('dawn'); await lines('다섯 시. 창이 조금 파래진다. 아기가 잔다.', '눕히면 깰 것이다. 그래서 눕히지 않는다.\n왼발이 안쪽, 오른발이 바깥쪽. 같은 자리를 또 한 바퀴.', '두 시간 뒤면 벽 너머에서 톱이 돌기 시작한다.'); await dark(1, 1800);
 }
 async function one3() {
   await beside(); await lines('해인: 아버지. 나 아기 때요. 밤마다 안고 돌았다면서요.', '아버지: …….', '해인: 신발이 한쪽만 닳았던데. 왼쪽으로만 도셨어요?'); nowCam.hands(); const o = P.olddad.opt; P.olddad.opt = { ...o, swing: 1 }; sfx('slow', .5); await wait(1200);
   await lines('아버지의 발이 또 조금씩 움직인다. 이번에는 나도 그것이 무엇인지 안다.'); P.olddad.opt = o; nowCam.dad(); await lines('아버지: 오른쪽으로 돌면 깨.', '해인: 네.', '아버지: ……애가 아주 별나.'); P.olddad.smile = 1; sfx('line', .7); await wait(700);
   await lines('그 별난 애가 옆에 앉아 있다는 것은 모르시는 것 같았다.\n그래도 웃으셨다.'); nowCam.near(); const i = await choose(['같이 발을 움직여 보기', '손을 얹기'], { warm: 1 });
-  if (i) { await handOn(); await lines('손을 얹었다. 이제는 내 손이 더 크다.'); } else { nowCam.two(); P.olddad.opt = { ...o, swing: 1 }; P.me.opt = { ...P.me.opt, swing: 1 }; for (let j = 0; j < 3; j++) { sfx('slow', .4); await wait(800); } await lines('나란히 앉아서 왼쪽으로, 왼쪽으로 발을 옮겼다.\n아무 데도 가지 않고 한참을 돌았다.'); } await photo('돌아야 자'); await dark(1, 1800);
+  if (i) { await handOn(); await palm('hold', { n: 5, p: [-.42, 40.62, .60], ask: '손을 얹고 있는다', say: [[.5, '아버지의 발이 천천히 멎는다.']] }); await lines('손을 얹었다. 이제는 내 손이 더 크다.'); } else { nowCam.two(); P.olddad.opt = { ...o, swing: 1 }; P.me.opt = { ...P.me.opt, swing: 1 }; await palm('tap', { n: 8, p: [-.52, 40.3, .16], ask: '아버지 발에 맞추어 한 발씩', say: [[.25, '왼쪽으로 한 발.'], [.5, '또 한 발. 서두르면 어긋난다.'], [.8, '이제 맞는다.']] }); await lines('나란히 앉아서 왼쪽으로, 왼쪽으로 발을 옮겼다.\n아무 데도 가지 않고 한참을 돌았다.'); } await photo('돌아야 자'); await dark(1, 1800);
 }

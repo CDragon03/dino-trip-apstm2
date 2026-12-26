@@ -54,6 +54,7 @@ const FEET = (() => {
 })();
 const way = $('#way'), fO = new THREE.Object3D();
 function trail() {
+  const c = S.part >= 30 && S.part < 41 ? '#4a7896' : '#d8581a'; FEET.m.material.color.set(c); FEET.ring.material.color.set(c);   // 장례 동안은 붉은 자국으로 보이지 않게
   const t = aimAt(); FEET.pts = []; if (!t) return; const r = route(hero.x, hero.y, t[0], t[1], hero); if (!r?.length) return;
   let [x, y] = [hero.x, hero.y], left = .42, n = 0;
   for (const q of r) { let d = Math.hypot(q[0] - x, q[1] - y); const a = Math.atan2(-(q[0] - x), q[1] - y); while (d > left) { x += (q[0] - x) / d * left; y += (q[1] - y) / d * left; d -= left; left = .27; const k = n++ % 2 ? .075 : -.075; if (n <= 40) FEET.pts.push([x + Math.cos(a) * k, y + Math.sin(a) * k, a]); } left -= d; [x, y] = q; }

@@ -58,6 +58,6 @@ async function five1() {
 }
 async function five2() {
   await beside(); await lines('해인: 아버지, 엄마가 나한테 반찬통 가져오라고 전화 많이 했잖아요. 통이 스무 개나 있었으면서.'); nowCam.dad(); P.olddad.look = { x: 1.3, y: 40.6, h: .9 }; await wait(1000); await lines('아버지: ……전화 왔다.', '해인: 지금요?', '전화는 오지 않았다. 아버지는 가만히 귀를 기울이신다.'); nowCam.two();
-  if (!await choose(['받는 시늉 하기', '같이 귀 기울이기'], { warm: 1 })) { hero.do('sit', SOFA); hero.arm = { R: [-.16, -.10, 1.05] }; await lines('빈손을 귀에 댔다.', '해인: 여보세요. 네. 밥 먹었어요.'); lookAtMe(); await lines('아버지: 통 가져오래?', '해인: ……네. 가져간대요.'); hero.arm = null; } else await lines('냉장고 소리, 시계 소리. 멀리 차 지나가는 소리.\n그 사이 어딘가에 아홉 시의 신호음이 있을 것 같았다.', '아버지: 애가 바쁜가 보다.', '해인: ……이제 안 바빠요.');
+  if (!await choose(['받는 시늉 하기', '같이 귀 기울이기'], { warm: 1 })) { hero.do('sit', SOFA); hero.arm = { R: [-.16, -.10, 1.05] }; await lines('빈손을 귀에 댔다.'); await palm('hold', { n: 5, p: [-1.0, 40.8, 1.15], ask: '받고 있는다', say: [[.3, '손바닥에서 바다 소리 같은 것이 난다.'], [.7, '정말로 누가 말을 고르고 있는 것 같다.']] }); await lines('해인: 여보세요. 네. 밥 먹었어요.'); lookAtMe(); await lines('아버지: 통 가져오래?', '해인: ……네. 가져간대요.'); hero.arm = null; } else { await palm('hold', { n: 6, p: [-.22, 40.85, 1.2], ask: '같이 귀를 기울인다', say: [[.25, '냉장고.'], [.5, '시계.'], [.75, '멀리, 차 한 대.']] }); await lines('냉장고 소리, 시계 소리. 멀리 차 지나가는 소리.\n그 사이 어딘가에 아홉 시의 신호음이 있을 것 같았다.', '아버지: 애가 바쁜가 보다.', '해인: ……이제 안 바빠요.'); }
   P.olddad.smile = 1; nowCam.near(); sfx('line', .7); await lines('아버지: 끊어라. 전화비 나온다.'); await photo('전화 왔다'); await dark(1, 1800);
 }

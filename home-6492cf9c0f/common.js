@@ -45,7 +45,7 @@ const halt = w => { w.life = null; w.stop(); };
 async function chat(w, ...a) { w.stop(); const y = w.yaw, ac = w.act, o = w.opt; if (!['floor', 'sit', 'sleep', 'kneel', 'beside'].includes(ac)) { w.do('idle'); w.face_(hero.x, hero.y); } w.look = { x: hero.x, y: hero.y, h: hero.sc * 1.25 }; await wait(250); await lines(...a); w.look = null; if (w.on) { w.do(ac, o); w.yawTo = y; } }
 /** 다이얼을 돌리는 동안 시간도 흐르게 함 */
 async function turn(o) { const t = setInterval(() => $('#dial').set?.($('#dial').val()), 150); const v = await dial(o); clearInterval(t); return v; }
-function clearStage() { for (const p of PEOPLE) { p.life = null; p.keep = 0; p.look = null; p.lock = 0; p.arm = null; p.drop(); p.stop(); p.hide(); p.smile = .3; p.slow = 0; p.shut = 0; p.old = p.id == 'olddad'; p.speed = 1.5; if (p.sc0) p.size(p.sc0); } clearProps(); acts([]); follow(); goal(''); ambFn = null; stage_(null); weather(); cv.style.filter = ''; C.shake = 0; $('#hint').hidden = true; for (const f of tmp) f(); tmp = []; }
+function clearStage() { for (const p of PEOPLE) { p.life = null; p.keep = 0; p.look = null; p.lock = 0; p.arm = null; p.drop(); p.stop(); p.hide(); p.smile = mien(); p.slow = 0; p.shut = 0; p.old = p.id == 'olddad'; p.speed = 1.5; if (p.sc0) p.size(p.sc0); } clearProps(); acts([]); follow(); goal(''); ambFn = null; stage_(null); weather(); cv.style.filter = ''; C.shake = 0; $('#hint').hidden = true; for (const f of tmp) f(); tmp = []; }
 let tmp = [];       // 장면이 끝날 때 치울 것
 /** 장면 동안만 도는 일 */
 function during(f) { every.push(f); const off = () => every = every.filter(x => x != f); tmp.push(off); return off; }
@@ -111,6 +111,26 @@ function touch(L_, end) {
     const run = async q => { if (busy || fini) return; busy++; q.seen = 1; q.b.classList.add('done'); try { await q.do(); } finally { busy--; } if (over()) { fini = 1; off(); tags.replaceChildren(); fin(); } };
     for (const q of L_) { q.seen = 0; const b = q.b = el('button', 'tag show'); b.append(el('i'), el('em', '', q.n)); b.onclick = e => { e.stopPropagation(); run(q) }; b.onkeydown = e => { const d = /Right|Down/.test(e.key) ? 1 : /Left|Up/.test(e.key) ? -1 : 0; if (d) { const i = L_.indexOf(q); L_[(i + d + L_.length) % L_.length].b.focus(); e.stopPropagation(); } }; tags.append(b); }
     let was = 1; const off = during(() => { for (const q of L_) { const [x, y, f] = project(...q.p); q.b.style.left = clamp(x, .06, .94) * 100 + '%'; q.b.style.top = clamp(y, .08, .9) * 100 + '%'; q.b.hidden = busy > 0 || !f || q.when && !q.when(); } if (was && !busy) L_[0].b.focus({ preventScroll: true }); was = busy > 0; if (PICK && !busy) { const q = L_.find(q => !q.seen && !(q.when && !q.when())); q && run(q); } });
+  });
+}
+/** 손으로 하는 일. kind: rub 문지르기, hold 누르고 있기, tap 다독이기. o: p 손 둘 곳, ask 할 일, n 몇 번(hold는 몇 초), say [[0~1, 글]], tick(v) */
+const PALM = { rub: '누른 채 이리저리 문지르기, 또는 왼쪽과 오른쪽 키를 번갈아', hold: '누르고 있기, 또는 E 키를 누르고 있기', tap: '천천히 한 번씩 누르기, 또는 E 키' };
+function palm(kind, o) {
+  busy++;
+  return new Promise(fin => {
+    const d = $('#dial'), n = o.n || 6, at = typeof o.p == 'function' ? o.p : () => o.p, say = (o.say || []).slice(); let v = 0, stop = 0, down = 0, last = null, key = '', t0 = -1e9, q = 0;
+    const k = el('button', 'palm ' + kind), w = el('div', 'palmsay'), t = el('p', '', o.ask); w.append(t, el('small', '', PALM[kind])); d.className = 'on'; d.replaceChildren(k, w); d.hidden = false;
+    const set = x => { if (stop) return; v = clamp(x, 0, 1); k.style.setProperty('--v', v); while (say.length && v >= say[0][0]) t.textContent = tr(say.shift()[1]); o.tick?.(v); if (v >= 1) end(); };
+    const end = async () => { stop = 1; k.classList.add('done'); await sleep(700); off(); d.hidden = true; d.className = ''; d.replaceChildren(); d.set = null; busy--; fin(); };
+    const beat = () => { const a = performance.now(); if (a - t0 < 380) { t0 = a; return; } t0 = a; sfx('soft', .4); k.classList.remove('hit'); void k.offsetWidth; k.classList.add('hit'); set(v + 1 / n); };
+    const stroke = m => { q += m; if (q > .5) { q = 0; sfx('soft', .2); } set(v + m / n); };
+    k.onpointerdown = e => { e.preventDefault(); k.focus({ preventScroll: true }); k.setPointerCapture(e.pointerId); down = 1; last = [e.clientX, e.clientY]; if (kind == 'tap') beat(); };
+    k.onpointermove = e => { if (!down || kind != 'rub') return; const r = $('#stage').clientWidth; stroke(Math.min(.5, Math.hypot(e.clientX - last[0], e.clientY - last[1]) / r / .16)); last = [e.clientX, e.clientY]; };
+    k.onpointerup = k.onpointercancel = k.onblur = () => down = 0; k.onclick = e => e.stopPropagation();
+    k.onkeydown = e => { const g = e.code == 'KeyE' || e.code == 'Space' || e.key == 'Enter', r = e.key.startsWith('Arrow'); if (!g && !r) return; e.preventDefault(); e.stopPropagation(); if (kind == 'rub') { if (r && e.key != key) { key = e.key; stroke(1); } else if (g && !e.repeat) stroke(1); } else if (g) { down = 1; if (kind == 'tap' && !e.repeat) beat(); } };
+    k.onkeyup = e => { if (!e.key.startsWith('Arrow')) down = 0; };
+    const off = during(dt => { const [x, y] = project(...at()); k.style.left = clamp(x, .1, .9) * 100 + '%'; k.style.top = clamp(y, .14, .72) * 100 + '%'; k.classList.toggle('down', !!down); if (kind == 'hold' && down) set(v + dt * timeK / n); });
+    d.set = set; d.val = () => v; k.style.setProperty('--v', 0); k.focus({ preventScroll: true });
   });
 }
 /** 카메라를 흐리게. 천천히 또렷해짐 */

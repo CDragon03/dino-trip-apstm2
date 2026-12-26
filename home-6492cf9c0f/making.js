@@ -1,0 +1,58 @@
+// 다녀왔습니다: 제작기. 실제로 만든 과정과 참고한 자료, 확인하지 못한 것. 자료의 원본은 7장_장례절차_조사.md, 서류_고증.md
+const MAKING = [
+  { t: '만든 과정', s: '그림 한 장에서 장면 예순두 개가 되기까지', a: [
+    ['디자인 그림에서 시작', '힉스필드로 인물과 옛집의 디자인 그림을 먼저 만들었습니다. 색과 비율, 분위기의 기준으로만 쓰고, 게임에 나오는 모습은 블렌더에서 새로 빚었습니다.', 'mk_face', '왼쪽은 디자인 그림, 오른쪽은 블렌더에서 빚은 얼굴'],
+    ['얼굴을 여러 번 다시', '처음 얼굴은 어색했고, 옆에서 보면 머리가 가발 같았습니다. 이마와 귀, 뒷머리를 고치고 또 고쳤습니다.', 'mk_side', '옆모습을 고친 차례'],
+    ['연필 선과 색', '잊은 기억은 연필 선으로만 남고, 곁에 앉으면 맞닿은 자리부터 색이 돌아옵니다. 가장 먼저 정한 그림이고, 이야기도 여기서 자랐습니다.', 'mk_room', '선만 남은 방, 번지는 색, 돌아온 방'],
+    ['집 한 채를 시절마다', '집과 가구, 사람을 블렌더로 만들고 three.js로 화면에 그립니다. 같은 집이 1979년부터 지금까지 벽지와 물건, 마당의 나무를 바꿔 가며 늙습니다.'],
+    ['구르고 날리고 흔들리는 것', '구슬과 감과 공이 구르고, 낙엽은 밟으면 날리고, 빨래는 바람에 흔들리고, 눈에는 발자국이 남습니다. 이 게임에 맞춰 작은 물리를 직접 짰습니다.'],
+    ['벽에 닿는 머리', '사람의 머리가 벽이나 가구를 뚫고 보이는 곳이 있었습니다. 블렌더에서 모든 장소의 벽과 가구가 차지한 자리를 5센티미터 칸으로 계산해 두고, 게임이 그 자리에 머리와 어깨가 닿으면 밀어냅니다.'],
+    ['말 대신 물건', '병원부터 화장장까지는 슬프다고 적는 대신 물건을 놓았습니다. 봉투에 담긴 신발, 토요일마다 울리는 알람, 자판기에서 뽑은 세 잔. 앞에 나온 것이 뒤에서 다른 뜻으로 돌아옵니다.'],
+    ['서류와 전화', '사망진단서, 사망신고서, 가격표, 부고, 휴대전화 화면은 실제 서식의 칸과 차례를 보고 다시 그렸습니다. 이름과 번호, 병원과 회사는 모두 지어낸 것입니다.'],
+    ['소리', '음악과 생활 소리는 힉스필드에서 인공지능으로 만들었고, 인사 선율과 알림 소리는 짧은 프로그램으로 직접 만들었습니다. 무섭게 들린다는 의견에 따라 모든 효과음을 낮고 부드럽게 다시 다듬었습니다.'],
+    ['인공지능과 함께', '프로그램과 글의 초안, 자료 찾기, 다섯 언어 번역에 인공지능 도구를 썼습니다. 무엇을 담고 무엇을 뺄지는 사람이 정했습니다.'],
+    ['해 보고 고친 것', '손으로 밥을 먹는 것처럼 보여 숟가락과 젓가락을 놓았습니다. 너무 가까이 서던 인물을 떼어 놓았습니다. 완장과 머리핀은 입관 뒤에 다는 것으로 차례를 바로잡았습니다. 금방 끝나던 장면에는 손으로 하는 일을 보탰습니다.'],
+  ] },
+  { t: '참고한 자료', s: '무엇을 보고, 게임의 어디에 썼는지. 2026년 12월에 찾아본 자료입니다', a: [
+    ['장례 절차와 법', '화장까지 스물네 시간, 신고와 장소의 규칙, 병원과 집에서 돌아가셨을 때의 차이. 7장 전체의 뼈대입니다.', [['장사 등에 관한 법률', 'https://www.law.go.kr/법령/장사등에관한법률'], ['같은 법 시행령', 'https://www.law.go.kr/법령/장사등에관한법률시행령'], ['의료법 제17조', 'https://www.law.go.kr/법령/의료법/제17조'], ['변사사건 처리 규칙', 'https://www.law.go.kr/행정규칙/변사사건처리규칙'], ['찾기 쉬운 생활법령, 장례', 'https://www.easylaw.go.kr/CSA/template/hwp/csm/1811/1-1-1-7/parsed/content.view.html']]],
+    ['사흘의 차례', '안치, 빈소, 입관, 성복, 발인. 지도사의 설명과 빈소에서 하는 일에 썼습니다.', [['한국장례문화진흥원', 'https://www.kfcpi.or.kr/portal/home/contents/contents_view.do?menuId=M0001000200030000'], ['서울아산병원 장례식장', 'https://www.amc.seoul.kr/asan/depts/funeral/K/content.do?menuId=3850'], ['포항의료원 장례식장', 'https://pmc.or.kr/front/funeral/step.do'], ['국립중앙의료원 장례식장', 'https://www.nmc.or.kr/fnrl/contents/use_procedure']]],
+    ['병원과 장례식장의 자리', '병동은 위층, 입원과 퇴원 창구는 일 층, 장례식장은 따로 난 입구. 층의 쓰임과 다니는 길만 참고했고, 게임 속 병원은 꾸며 낸 곳입니다. 관보와 명정, 관을 옮기는 차례도 여기서 보았습니다.', [['분당차병원, 원내 위치', 'https://bundang.chamc.co.kr/guide/guidance/bundang.cha'], ['분당차병원 장례식장', 'https://bundang.chamc.co.kr/funeral/']]],
+    ['화장장의 방과 차례', '접수, 고별실, 유족 대기실, 수골실. 네 방을 이 차례대로 지었습니다.', [['서울추모공원', 'https://www.sisul.or.kr/open_content/memorial/use/cremate02.jsp'], ['세종 은하수공원', 'https://www.sjfmc.or.kr/eunhasu/sub02_02_01.do'], ['창원 상복공원', 'https://www.cwsisul.or.kr/_sangbok/_sub02/sub02_02_01.html'], ['홍성 추모공원', 'https://www.hongseong.go.kr/choomo/sub04_04_02.do']]],
+    ['위패, 표지, 비석', '봉안당 위패의 크기와 재질, 나무에 거는 표지, 비석의 수와 높이, 유골을 뿌리는 거리.', [['울산하늘공원, 봉안당', 'https://www.uic.or.kr/skypark/enshrine/enshrine01.do'], ['국립기억의숲', 'https://nfm.wbf.or.kr/info/regulation.do'], ['같은 법 시행령', 'https://www.law.go.kr/법령/장사등에관한법률시행령']]],
+    ['화장과 모시는 곳', '화장 예약, 봉안당, 수목장, 잔디장, 산분장. 여섯 군데를 직접 걸어 보고 고르는 장면에 썼습니다.', [['e하늘 장사정보시스템', 'https://www.15774129.go.kr'], ['서울시설공단 승화원', 'https://sisul.or.kr/open_content/memorial/use/cremate.jsp'], ['국립하늘숲추모원', 'https://sky.fowi.or.kr/nb/useinfo/nbUseInfo30.do'], ['보건복지부, 산분장', 'https://mohw.go.kr/board.es?act=view&bid=0027&list_no=1484299&mid=a10503000000']]],
+    ['서류의 모양', '원무과와 구청에서 받는 서류의 칸과 글을 맞췄습니다.', [['사망진단서 서식', 'https://www.law.go.kr/LSW/flDownload.do?flSeq=172960433'], ['화장증명서 서식', 'https://www.law.go.kr/LSW/flDownload.do?flSeq=163088631'], ['전자가족관계등록시스템', 'https://efamily.scourt.go.kr/cs/CsBltnWrtList.do?bltnbordId=0000005']]],
+    ['값', '벽에 걸린 가격표와 정산서의 금액은 전국 장례식장 가격 자료의 가운데 값을 직접 구해 썼습니다.', [['보건복지부 장례식장 가격정보', 'https://www.data.go.kr/data/15178660/fileData.do'], ['장사법 제29조, 가격표', 'https://www.law.go.kr/법령/장사등에관한법률/제29조'], ['성남시의료원 장례식장 요금', 'https://funeral.scmc.kr/sub/sub2_2.html'], ['장례식장 가격표 서식', 'https://www.law.go.kr/LSW/flDownload.do?flSeq=163088687']]],
+    ['상조', '가입했는지 확인하는 일, 계약서에 적히는 것, 포함과 별도를 가르는 장면에 썼습니다.', [['할부거래법 제23조', 'https://www.law.go.kr/법령/할부거래에관한법률/제23조'], ['찾기 쉬운 생활법령, 상조', 'https://www.easylaw.go.kr/CSA/template/hwp/csm/1811/1-2-2-2/parsed/content.view.html'], ['상조의 역사 기사, MTN', 'https://news.mtn.co.kr/article/2026103009480862713']]],
+    ['장례가 끝난 뒤', '사망신고, 안심상속 원스톱서비스, 통장이 멈추는 때. 구청 창구 장면에 썼습니다.', [['행정안전부, 안심상속', 'https://eiec.kdi.re.kr/policy/materialView.do?num=291276&topic=L'], ['금융위원회', 'https://www.fsc.go.kr/no010101/87657'], ['국세청', 'https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2325&cntntsId=7719']]],
+    ['풍습의 유래', '완장, 검은 리본, 삼베 수의, 사흘장이 일제강점기를 지나며 어떻게 바뀌었는지. 지도사에게 묻는 장면에 썼습니다.', [['이철영, 2024, 의례준칙 연구', 'https://koreascience.kr/article/JAKO202415080394362.pdf'], ['이춘희·강혜승, 2016, 상복 연구', 'https://koreascience.kr/article/JAKO201613363799477.pdf'], ['국가기록원, 가정의례준칙', 'https://theme.archives.go.kr/next/koreaOfRecord/homeRule.do'], ['경향신문, 삼베 수의', 'https://www.khan.co.kr/article/201812311131001'], ['한국민족문화대백과, 상례', 'https://encykorea.aks.ac.kr/Article/E0027059']]],
+    ['종교별 의식', '유교식, 불교, 개신교, 천주교, 원불교, 그리고 의식 없이. 의식을 고르는 장면에 썼습니다.', [['서울시설공단, 종교별 제례', 'https://sisul.or.kr/open_content/memorial/tip/funeral_religion.jsp'], ['박광수, 2020, 원불교 의례', 'https://www.mdpi.com/2077-1444/11/7/324/htm'], ['교황청 훈령, 2016', 'https://press.vatican.va/content/salastampa/en/bollettino/pubblico/2016/10/25/161025c.html']]],
+    ['아버지의 병', '냄새를 못 맡고 글씨가 작아지는 것이 먼저 온 신호일 수 있다는 말. 여는 장 진료실의 설명에 썼습니다.', [['파킨슨 재단(영어)', 'https://www.parkinson.org/understanding-parkinsons/10-early-signs'], ['하버드 헬스(영어)', 'https://www.health.harvard.edu/brain-health/how-to-spot-parkinsons-disease-symptoms']]],
+    ['옛 물건', '2006년의 부재중 전화 화면과 1997년의 전당표에 썼습니다.', [['애니콜 SPH-B3000 설명서', 'https://manualzilla.com/doc/6842483/samsung-sph-b3000-user-manual'], ['전당포영업법', 'https://ko.wikisource.org/wiki/전당포영업법'], ['대법원 판결문, 전당 대장', 'https://www.law.go.kr/LSW/precInfoP.do?precSeq=102062']]],
+  ] },
+  { t: '확인하지 못한 것', s: '모르는 것을 아는 것처럼 적지 않으려고 남겨 둡니다', a: [
+    ['[예시]와 [관습]', '게임에서 [예시]는 곳마다 다르거나 꾸며 넣은 것, [관습]은 법이 아니라 널리 하는 일이라는 뜻입니다.'],
+    ['실제 양식을 보지 못한 서류', '거래명세서, 상조 회원증서와 계약서, 전당표는 실물을 보지 못했습니다. 법이 적으라고 한 항목으로 꾸몄습니다.'],
+    ['영정의 검은 띠', '우리나라에서는 보통 위 양쪽에 두른다는 설명과 그림을 따랐습니다. 공식 기준과, 언제부터 둘렀는지를 적은 기록은 찾지 못했습니다. 그래서 검은 띠, 흰 꽃, 꾸미지 않음 가운데 고르게 했습니다.'],
+    ['집에 유골을 모시는 일', '된다거나 안 된다고 분명히 적은 공식 안내를 찾지 못해, 게임에서도 단정하지 않았습니다.'],
+    ['곳마다 다른 것', '봉안당 위패의 크기, 장의차의 거리 제한과 통행료, 입관에 어린이가 들어가도 되는지, 바다 산분의 요금과 승선 서류, 사설 봉안당과 수목장의 값, 화장 예약이 열리는 날은 전국에 똑같은 기준을 찾지 못했습니다.'],
+    ['상조회사의 주인', '상조의 틀이 일본에서 왔다는 기사는 있지만, 지금 회사들이 모두 일본 소유라는 근거는 찾지 못했습니다.'],
+    ['풍습의 유래에서 갈리는 말', '삼베 수의는 언론과 전문가의 글에 기댔고 의례준칙 원문은 보지 못했습니다. 국화 제단은 의견이 갈립니다.'],
+    ['아직 받지 못한 확인', '장례지도사와 의료인의 감수, 다섯 언어를 쓰는 사람의 교정은 아직 받지 못했습니다. 틀린 곳이 있을 수 있습니다.'],
+  ] },
+];
+let mk_ = 0;
+function making() {
+  sheet('제작기', d => {
+    d.classList.add('wide', 'making'); const nav = el('div', 'tabs'), sub = el('p', 'tocs'), body = el('div', 'tocb'); d.append(nav, sub, body); body.tabIndex = 0;
+    const show = k => {
+      mk_ = k; const q = MAKING[k]; [...nav.children].forEach((b, i) => { b.classList.toggle('sel', i == k); b.setAttribute('aria-pressed', i == k) }); sub.textContent = tr(q.s);
+      body.replaceChildren(...q.a.map(([t, s, x, cap]) => {
+        const r = el('section'); r.append(el('h4', '', t), el('p', '', s));
+        if (typeof x == 'string') { const f = el('figure'), i = new Image; i.src = `data/${x}.jpg`; i.alt = tr(cap); f.append(i, el('figcaption', '', cap)); r.append(f); }
+        else if (x) { const u = el('ul'); for (const [n, h] of x) { const l = el('li'), a = el('a', '', n); a.href = h; a.target = '_blank'; a.rel = 'noopener noreferrer'; const w = el('small'); w.dataset.raw = ''; w.textContent = new URL(h).hostname.replace(/^www\./, ''); l.append(a, w); u.append(l); } r.append(u); }
+        return r;
+      })); body.scrollTop = 0;
+    };
+    MAKING.forEach((q, k) => { const b = el('button', '', q.t); b.onclick = () => { sfx('page', .5); show(k) }; nav.append(b) }); show(mk_);
+  }, [['닫기', null, 1]]);
+}

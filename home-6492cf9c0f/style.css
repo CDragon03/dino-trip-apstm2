@@ -624,6 +624,25 @@ html:not(:lang(ko)) .pb .big{font-size:2.6em}
 :lang(th) #title p{line-height:1.55;margin:.3em 0 .9em}
 :lang(th) .nav .sum{line-height:1.45}
 
+/* 손으로 하는 일 */
+#dial.on{display:block;padding:0}
+.palm{--v:0;position:absolute;width:8.6cqw;height:8.6cqw;margin:-4.3cqw 0 0 -4.3cqw;padding:0;border-radius:50%;background:radial-gradient(circle,#fff8e8d9 0 18%,#fff8e840 19% 60%,#0000 61%);cursor:grab;touch-action:none;transition:scale .15s}
+.palm::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--gam) calc(var(--v)*360deg),#fff8e8b3 0);-webkit-mask:radial-gradient(circle,#0000 61%,#000 62%);mask:radial-gradient(circle,#0000 61%,#000 62%)}
+.palm:focus{outline:none}.palm:focus-visible::before{filter:drop-shadow(0 0 .3cqw #fff)}
+.palm.down,.palm.hit{scale:.92}.palm.hit{animation:palmhit .3s}
+@keyframes palmhit{40%{scale:.84}}
+.palm.done{opacity:0;scale:1.15;transition:opacity .6s,scale .6s}
+.palmsay{position:absolute;left:50%;bottom:6%;translate:-50%;display:grid;justify-items:center;gap:.5em;width:max-content;max-width:88%}
+.palmsay small{background:#2a2024b3;color:#f4ead8;padding:.2em 1em;border-radius:2em;font-size:.82em;text-align:center}
+/* 제작기 */
+.making .row{margin-top:1em}.making .tocs{margin:.7em 0 .6em}.making .tocb{height:26cqw}
+.making section{border-top:.1cqw solid var(--line);padding:.7em .4em .8em 0}
+.making h4{margin:0 0 .25em;color:var(--gam);font-size:1.12em}.making section p{margin:0;line-height:1.7}
+.making figure{margin:.7em 0 .1em}.making figure img{display:block;width:82%;border-radius:.4cqw}.making figcaption{color:var(--soft);font-size:.88em;margin-top:.3em}
+.making ul{margin:.45em 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:.4em}
+.making li{border:.1cqw solid var(--line);border-radius:.4cqw;padding:.3em .8em;background:#fffaf0}
+.making a{color:var(--ink);text-underline-offset:.2em}.making a:focus-visible,.making .tocb:focus-visible{outline:.2cqw solid var(--gam);outline-offset:.15cqw}.making li small{color:var(--soft);margin-left:.6em}
+
 /* 웹에서만 */
 #stage{width:min(100vw,177.78dvh)}
 html{-webkit-text-size-adjust:100%;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;overscroll-behavior:none}

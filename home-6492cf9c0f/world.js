@@ -24,9 +24,10 @@ function mat(kind, own, cut, key = '') {
   if (MAT[id]) return MAT[id];
   const m = kind == 'ink' ? new THREE.MeshBasicMaterial({ color: '#4a3428' }) : kind == 'glow' ? new THREE.MeshBasicMaterial({ vertexColors: true })
     : new THREE.MeshToonMaterial({ vertexColors: kind != 'plaid', gradientMap: kind == 'face' ? SOFT : RAMP, map: kind == 'plaid' ? PLAID : null });
+  if (kind == 'glow' && own) m.side = THREE.DoubleSide;   // 흰자와 눈동자는 면이 안쪽을 보고 있음
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, { uAll: own ? { value: 1 } : U.all, uB: U.blobs, uGlow: own ? { value: new THREE.Color('#fff6e2') } : key.startsWith('front') ? U.pane : U.glow, uPaper: U.paper, uCut: cut || { value: 0 } });
-    s.vertexShader = 'varying vec3 vW;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;');
+    s.vertexShader = 'varying vec3 vW;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n#ifdef USE_INSTANCING\nvW=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;\n#else\nvW=(modelMatrix*vec4(transformed,1.)).xyz;\n#endif');
     s.fragmentShader = `varying vec3 vW;uniform float uAll,uCut;uniform vec4 uB[24];uniform vec3 uGlow,uPaper;
 float h3(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
@@ -52,9 +53,15 @@ function MESH(h, b64) {
   for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
   RAW[h.name] = { h, b: u.buffer };
 }
+/** 눈과 입은 머리뼈에만 붙어 있으므로 입 위의 살도 머리뼈에만 붙임. 목뼈가 섞이면 고개를 숙일 때 눈과 입이 살에 묻힘 */
+function stiff_(P, I, W, head, chin) {
+  for (let v = 0; v < W.length / 4; v++) { const t = Math.min(1, Math.max(0, (P[v * 3 + 2] - chin + .065) / .04)), i = v * 4; if (!t) continue; let h = -1; for (let c = 0; c < 4; c++) if (I[i + c] == head && W[i + c]) h = c; if (h < 0) continue; for (let c = 0; c < 4; c++) W[i + c] = Math.round(c == h ? W[i + c] + (255 - W[i + c]) * t : W[i + c] * (1 - t)); }
+}
 function geos(name) {
   const R = RAW[name];
   if (!R) throw Error('모양 없음: ' + name);
+  const lip = R.h.parts.find(p => p.smile), head = R.h.bones?.findIndex(b => b[0] == 'head'); let chin = null;
+  if (lip && !R.geo) { chin = 9; const q = new Uint16Array(R.b, lip.p, lip.nv * 3); for (const i of new Uint32Array(R.b, lip.smile[1], lip.smile[0])) chin = Math.min(chin, lip.lo[2] + q[i * 3 + 2] / 65535 * lip.s[2]); }
   return R.geo ??= R.h.parts.map(p => {
     const g = new THREE.BufferGeometry(), n = p.nv, q = new Uint16Array(R.b, p.p, n * 3), P = new Float32Array(n * 3), c8 = new Uint8Array(R.b, p.c, n * 3), C = new Uint16Array(n * 3);
     for (let i = 0; i < n * 3; i++) { P[i] = p.lo[i % 3] + q[i] / 65535 * p.s[i % 3]; C[i] = LIN[c8[i]]; }
@@ -62,7 +69,7 @@ function geos(name) {
     at('position', P, 3); at('normal', new Int8Array(R.b, p.n, n * 3), 3, true); at('color', C, 3, true);
     g.setIndex(new THREE.BufferAttribute(new Uint32Array(R.b, p.t, p.nt), 1));
     if (p.uv !== undefined) at('uv', new Float32Array(R.b, p.uv, n * 2), 2);
-    if (p.bi !== undefined) { at('skinIndex', new Uint8Array(R.b, p.bi, n * 4), 4); const W = new Uint8Array(R.b, p.bw, n * 4); for (let i = 0; i < n * 4; i += 4) W[i] += 255 - W[i] - W[i + 1] - W[i + 2] - W[i + 3]; at('skinWeight', W, 4, true); }   // 반올림으로 합이 1을 벗어나면 선이 살을 뚫고 나옴
+    if (p.bi !== undefined) { at('skinIndex', new Uint8Array(R.b, p.bi, n * 4), 4); const W = new Uint8Array(R.b, p.bw, n * 4); if (chin !== null) stiff_(P, g.attributes.skinIndex.array, W, head, chin); for (let i = 0; i < n * 4; i += 4) W[i] += 255 - W[i] - W[i + 1] - W[i + 2] - W[i + 3]; at('skinWeight', W, 4, true); }   // 반올림으로 합이 1을 벗어나면 선이 살을 뚫고 나옴
     if (p.shut || p.smile) {
       g.morphTargetsRelative = true;
       g.morphAttributes.position = ['shut', 'smile'].map(k => { const a = new Float32Array(n * 3); if (p[k]) { const [m, i, d] = p[k], I = new Uint32Array(R.b, i, m), D = new Float32Array(R.b, d, m * 3); for (let j = 0; j < m; j++) a.set(D.subarray(j * 3, j * 3 + 3), I[j] * 3); } return new THREE.BufferAttribute(a, 3); });
@@ -87,6 +94,17 @@ const board = (key, W, H, draw) => TEX[key] || texOf(key, (() => { const c = doc
 const SANS = '"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Hiragino Sans","PingFang TC","Microsoft JhengHei","Thonburi","Leelawadee UI",sans-serif';
 /** 칸에 맞게 글자를 줄여서 씀 */
 function word_(x, t, X, Y, w, size, col, al = 'center', wt = 500) { t = tr(t); x.fillStyle = col; x.textAlign = al; x.textBaseline = 'middle'; let k = size; do x.font = `${wt} ${k}px ${SANS}`; while (x.measureText(t).width > w && (k -= 2) > 8); x.fillText(t, X, Y); }
+const plate_ = (k, t, W, H, bg = '#46536b', col = '#fff') => board('pl_' + k, W, H, x => { x.fillStyle = bg; x.fillRect(0, 0, W, H); word_(x, t, W / 2, H * .53, W * .92, H * .62, col, 'center', 600); });
+/** 세로로 읽는 글. 한글이 아니면 눕혀서 적음 */
+function vert_(x, t, X, y0, y1, size, col, wt = 500) { t = tr(t); if (/[가-힣\u3040-\u9fff]/.test(t)) { const L = [...t.replace(/\s/g, '')], d = Math.min(size * 1.12, (y1 - y0) / L.length), a = (y0 + y1) / 2 - d * L.length / 2; L.forEach((c, i) => word_(x, c, X, a + (i + .5) * d, size * 1.3, Math.min(size, d * .92), col, 'center', wt)); } else { x.save(); x.translate(X, (y0 + y1) / 2); x.rotate(Math.PI / 2); word_(x, t, 0, 0, y1 - y0, size, col, 'center', wt); x.restore(); } }
+/** 화장 진행 화면. BURN: -1 미리 가 볼 때, 0 접수 전, 1 기다리는 동안, 2 끝난 뒤 */
+let BURN = -1;
+function burn_(x) {
+  x.fillStyle = '#1f2733'; x.fillRect(0, 0, 1216, 656); x.fillStyle = '#33415a'; x.fillRect(0, 0, 1216, 104); word_(x, '화장 진행 안내', 608, 56, 1100, 58, '#e8eef2');
+  const w = ['대기', '화장 중', '수골 중'];
+  [[BURN < 1 ? '김○○' : BURN < 2 ? '' : '정○○', ['수골 중', '비어 있음', '준비 중']], [BURN < 0 ? '정○○' : '한정임', w], ['박○○', ['화장 중', '화장 중', '수골 중']], ['이○○', ['준비 중', '화장 중', '화장 중']], ['최○○', ['대기', '준비 중', '화장 중']]].forEach(([b, c], i) => { const y = 164 + i * 100, on = i == 1 && BURN >= 0; if (on) { x.fillStyle = '#4a3f2c'; x.fillRect(0, y - 47, 1216, 94); } word_(x, String(i + 1), 110, y, 120, 54, '#8fb0b8'); if (b) word_(x, b, 470, y, 440, 56, on ? '#ffe2a0' : '#cfe0e4'); word_(x, c[Math.max(0, BURN)], 930, y, 440, 50, on ? '#ffb45a' : '#8fb0b8'); });
+}
+function reburn(k) { BURN = k; const t = TEX.burn; if (t) { burn_(t.image.getContext('2d')); t.needsUpdate = true; } }
 const PIMG = []; const shotOf = i => texOf('photo' + i, PIMG[i]);
 /** 모양 이름 -> [[자리 x, y, z, 너비, 높이, 그림, 스스로 빛남]]. 모두 -y 쪽을 봄 */
 const SIGN = {
@@ -97,23 +115,42 @@ const SIGN = {
     x.fillStyle = '#fbfaf4'; x.fillRect(0, 0, 904, 664); x.fillStyle = '#46536b'; x.fillRect(0, 0, 904, 96); word_(x, '장례식장 가격표', 452, 50, 840, 50, '#fff');
     PRICE.map(q => [q[0], q[2]]).forEach(([n, v], i) => { const y = 146 + i * 75; word_(x, n, 40, y, 520, 40, '#3f2c22', 'left'); word_(x, v.toLocaleString('en-US'), 864, y, 300, 40, '#8a4a3c', 'right'); x.fillStyle = '#d9d2c0'; x.fillRect(30, y + 36, 844, 2); });
   })]],
-  w_binso: () => { const j = J(), out = j.how ? '20일 08:00' : ['20일 05:00', '20일 12:00', '21일 07:00'][j.day || 0]; const rb = 'ribbon'; return [
-    [2.4, 1.569, 1.52, .96, .60, board('room' + (j.photo ?? 0) + out, 960, 600, x => {
+  w_binso: (big = 0) => { const j = J(), out = j.how ? '20일 08:00' : ['20일 05:00', '20일 12:00', '21일 07:00'][j.day || 0]; const rb = 'ribbon'; return [
+    [5.27, .572, 1.48, .96, .60, board('room' + (j.photo ?? 0) + out, 960, 600, x => {
       const g = x.createLinearGradient(0, 0, 0, 600); g.addColorStop(0, '#f7f5ee'); g.addColorStop(1, '#e3e6e2'); x.fillStyle = g; x.fillRect(0, 0, 960, 600); x.fillStyle = '#3a4252'; x.fillRect(0, 0, 960, 100); word_(x, '2호실', 480, 52, 880, 58, '#fff');
       x.fillStyle = '#1f1c22'; x.fillRect(46, 136, 316, 408); x.drawImage(PIMG[j.photo ?? 0], 58, 148, 292, 384);
       word_(x, '고인', 410, 166, 480, 30, '#8a8378', 'left'); word_(x, '한정임', 410, 222, 500, 66, '#2b2420', 'left', 600); word_(x, '상주', 410, 312, 480, 30, '#8a8378', 'left'); word_(x, '아들 해인, 해준', 410, 356, 510, 42, '#2b2420', 'left'); word_(x, '발인', 410, 440, 480, 30, '#8a8378', 'left'); word_(x, out, 410, 486, 510, 46, '#2b2420', 'left');
     }), 1],
-    ...[-1, 1].map(s => [-3.85 + s * .165, 1.25 - .142, .66, .084, .74, board(rb + s, 90, 792, x => { x.fillStyle = '#fbfaf4'; x.fillRect(0, 0, 90, 792); const t = tr(s < 0 ? '삼가 고인의 명복을 빕니다' : '옛 공장 식구 일동'); if (/[가-힣\u3040-\u9fff]/.test(t)) { const L = [...t.replace(/\s/g, '')], d = Math.min(70, 760 / L.length); L.forEach((c, i) => word_(x, c, 45, 30 + (i + .5) * d, 80, d * .88, '#1f1c22', 'center', 600)); } else { x.save(); x.translate(45, 396); x.rotate(Math.PI / 2); word_(x, t, 0, 0, 750, 52, '#1f1c22', 'center', 600); x.restore(); } })])]; },
+    [5.27, .577, 2.04, .22, .22, board('no2', 128, 128, x => { x.fillStyle = '#2b2a30'; x.fillRect(0, 0, 128, 128); word_(x, '2', 64, 70, 110, 100, '#fff', 'center', 600); })],
+    ...['옛 공장 식구 일동', '시장 상인회 일동', '초등학교 동창회 일동'].slice(0, big ? 3 : 2).flatMap((from, k) => [-1, 1].map(s => [6.40 + k * 1.2 + s * .165, .22 - .142, .66, .084, .74, board(rb + s + k, 90, 792, x => { x.fillStyle = '#fbfaf4'; x.fillRect(0, 0, 90, 792); const t = tr(s < 0 ? '삼가 고인의 명복을 빕니다' : from); if (/[가-힣\u3040-\u9fff]/.test(t)) { const L = [...t.replace(/\s/g, '')], d = Math.min(70, 760 / L.length); L.forEach((c, i) => word_(x, c, 45, 30 + (i + .5) * d, 80, d * .88, '#1f1c22', 'center', 600)); } else { x.save(); x.translate(45, 396); x.rotate(Math.PI / 2); word_(x, t, 0, 0, 750, 52, '#1f1c22', 'center', 600); x.restore(); } })]))]; },
+  w_binso2: () => SIGN.w_binso(1),
   w_minwon: () => {
     const post = (k, c, t, ...L) => board('post' + k, 340, 460, x => { x.fillStyle = c; x.fillRect(0, 0, 340, 460); x.fillStyle = '#5f8a70'; x.fillRect(0, 0, 340, 14); word_(x, t, 170, 74, 300, 44, '#2f3b34', 'center', 600); L.forEach((q, i) => { x.fillStyle = '#ffffff99'; x.fillRect(22, 132 + i * 76, 296, 60); word_(x, q, 170, 163 + i * 76, 280, 30, '#3f2c22'); }); });
     const num = (k, t, c) => board('num' + k, 310, 150, x => { x.fillStyle = '#20262c'; x.fillRect(0, 0, 310, 150); word_(x, t, 155, 80, 290, 116, c, 'center', 700); });
     return [[-.1, 1.533, 1.82, .60, .28, num(1, '27', '#ffb45a'), 1], [1.95, 1.533, 1.82, .60, .28, num(2, '26', '#8fd0a0'), 1], [.9, 1.563, 2.14, 1.98, .19, board('minwon', 1584, 152, x => { x.fillStyle = '#5f8a70'; x.fillRect(0, 0, 1584, 152); word_(x, '가족관계 신고 · 민원', 792, 80, 1500, 92, '#fff', 'center', 600); })],
       [-2.85, 1.559, 1.70, .33, .45, post(1, '#fbfaf4', '출생신고', '한 달 안에', '출생증명서', '신분증')], [-2.42, 1.559, 1.66, .35, .51, post(2, '#dfeadf', '사망신고', '한 달 안에', '사망진단서', '신분증')], [-2.02, 1.559, 1.72, .27, .39, post(3, '#f6e3c0', '안심상속', '사망신고와 함께', '한 번에 조회')]];
   },
-  w_hwajang: () => [[.75, 1.652, 1.75, 1.44, .56, board('burn', 1152, 448, x => {
-    x.fillStyle = '#1f2733'; x.fillRect(0, 0, 1152, 448); x.fillStyle = '#33415a'; x.fillRect(0, 0, 1152, 84); word_(x, '화장 진행 안내', 576, 44, 1100, 46, '#e8eef2');
-    [['1', '김○○', '마침'], ['2', '한정임', '진행 중'], ['3', '박○○', '진행 중'], ['4', '이○○', '기다림']].forEach(([a, b, c], i) => { const y = 132 + i * 84, on = i == 1; if (on) { x.fillStyle = '#4a3f2c'; x.fillRect(0, y - 40, 1152, 80); } word_(x, a, 90, y, 100, 46, '#8fb0b8'); word_(x, b, 420, y, 420, 48, on ? '#ffe2a0' : '#cfe0e4'); word_(x, c, 880, y, 420, 44, on ? '#ffb45a' : '#8fb0b8'); });
-  }), 1], [3.7, 1.672, 2.0, 1.18, .22, board('recv', 944, 176, x => { x.fillStyle = '#46536b'; x.fillRect(0, 0, 944, 176); word_(x, '접수', 472, 92, 860, 110, '#fff', 'center', 600); })], ...[0, 1, 2].map(k => [-3.6 + k * 1.25, 1.638, 2.02, .20, .16, board('win' + k, 160, 128, x => { x.fillStyle = '#46536b'; x.fillRect(0, 0, 160, 128); word_(x, String(k + 1), 80, 68, 140, 104, '#fff', 'center', 600); })])],
+  w_byeong: () => [[1.55, 1.562, 1.95, 1.84, .23, plate_('ward', '7층 간호사실', 1472, 184), 1], [3.80, 1.516, 2.08, .26, .07, board('fl7', 208, 56, x => { x.fillStyle = '#20242c'; x.fillRect(0, 0, 208, 56); word_(x, '7', 104, 31, 190, 46, '#ffb45a', 'center', 700); }), 1]],
+  w_lobby: () => [[-.02, 1.642, 1.50, 1.18, 1.28, board('floors', 944, 1024, x => {
+    x.fillStyle = '#46606e'; x.fillRect(0, 0, 944, 1024); word_(x, '층별 안내', 472, 70, 860, 64, '#fff', 'center', 600);
+    [['5-11', '입원 병동'], ['4', '신경과, 중환자실'], ['3', '수술실'], ['2', '외래, 채혈실, 증명서 창구'], ['1', '응급의료센터, 입원과 퇴원, 약국'], ['B1', '영상 검사'], ['B2', '주차장, 기도실']].forEach(([a, b], i) => { const y = 190 + i * 106, on = a == '1'; if (on) { x.fillStyle = '#ffb45a'; x.fillRect(24, y - 50, 896, 100); } word_(x, a, 120, y, 160, 54, on ? '#3a2a20' : '#cfe0e4', 'center', 700); word_(x, b, 236, y, 670, 46, on ? '#3a2a20' : '#fff', 'left'); });
+    word_(x, '장례식장은 본관 옆 별도 입구', 472, 965, 880, 42, '#cfe0e4'); })],
+    [2.95, 1.638, 2.30, 2.24, .20, plate_('admit', '입원 · 퇴원 · 증명서', 1792, 160)], [2.08, 1.633, 1.90, .50, .20, plate_('n1', '304', 400, 160, '#20262c', '#ffb45a')], [3.82, 1.633, 1.90, .50, .20, plate_('n0', '- - -', 400, 160, '#20262c', '#5a6470')], [3.82, .808, 1.16, .42, .18, plate_('shut', '옆 창구로', 420, 180, '#fbfaf4', '#3f2c22')],
+    [-2.45, 1.340, 1.35, .68, .58, board('way', 816, 696, x => { x.fillStyle = '#46606e'; x.fillRect(0, 0, 816, 696); [['→', '입원과 퇴원 창구'], ['→', '엘리베이터'], ['←', '응급의료센터'], ['↓', '장례식장 입구']].forEach(([a, b], i) => { const y = 100 + i * 166; word_(x, a, 90, y, 120, 80, '#ffcf7a', 'center', 700); word_(x, b, 170, y, 620, 58, '#fff', 'left'); }); })],
+    [-1.55, 1.596, 2.08, .26, .07, plate_('fl1', '1', 208, 56, '#20242c', '#ffb45a'), 1]],
+  w_jrye: () => [[-1.35, 1.627, 1.62, 1.52, .90, board('rooms', 1216, 720, x => {
+    x.fillStyle = '#1f2733'; x.fillRect(0, 0, 1216, 720); x.fillStyle = '#3a4256'; x.fillRect(0, 0, 1216, 120); word_(x, '빈소 안내', 608, 64, 1100, 66, '#e8eef2');
+    [['특실', '故 김○○', '발인 19일'], ['1호실', '故 박○○', '발인 20일'], ['2호실', '비어 있음', ''], ['3호실', '故 이○○', '발인 19일']].forEach(([a, b, c], i) => { const y = 205 + i * 135; word_(x, a, 150, y, 240, 56, '#8fb0b8'); word_(x, b, 560, y, 480, 60, c ? '#fff' : '#6f7c8c'); word_(x, c, 990, y, 400, 48, '#cfe0e4'); }); }), 1],
+    [1.5, 1.647, 2.28, .94, .17, plate_('office', '장례식장 사무실', 940, 170, '#5a4030')], [3.62, 1.647, 2.28, 1.16, .17, plate_('inside', '입관실 · 안치실', 1160, 170, '#5a4030')]],
+  w_hwajang: () => [[.95, 1.632, 1.82, 1.52, .82, board('burn', 1216, 656, burn_), 1],
+    [4.0, 1.648, 2.36, 1.14, .20, plate_('recv', '화장 접수', 1140, 200)], [-1.35, 1.648, 2.36, .87, .18, plate_('gob', '고별실', 870, 180)]],
+  w_gobyeol: () => [[0, 1.648, 2.38, 1.08, .16, plate_('gob2', '고별실', 1080, 160)], ...[1, 2, 3].map((k, i) => [-1.75 + i * 1.75, 4.273, 1.92, .26, .20, plate_('fire' + k, String(k), 260, 200, '#2f2c2a', '#e8dcc0')])],
+  w_sugol: () => [[0, 1.648, 2.38, .87, .16, plate_('sugol', '수골실', 870, 160)], [0, 1.692, 1.865, .90, .15, plate_('rest', '삼가 고인의 명복을 빕니다', 1080, 180, '#2f3b3a', '#e8eee8'), 1]],
+  i_portrait_f: () => SIGN.i_portrait(), i_portrait_p: () => SIGN.i_portrait(),
+  i_wp: () => [[0, -.0095, .083, .080, .120, board('wp', 320, 480, x => { x.fillStyle = '#f4f8f8'; x.fillRect(0, 0, 320, 480); vert_(x, '故 한정임', 160, 40, 440, 74, '#2b2a30', 600); vert_(x, '1953년 태어남', 262, 70, 410, 30, '#5a5a60'); vert_(x, '2025. 10. 18.', 58, 70, 410, 30, '#5a5a60'); })]],
+  i_nameplate: () => [[0, -.0068, 0, .094, .144, board('np', 376, 576, x => { x.fillStyle = '#e6d3a8'; x.fillRect(0, 0, 376, 576); vert_(x, '한정임', 188, 70, 506, 104, '#4a3324', 600); vert_(x, '1953년 태어남', 306, 80, 496, 36, '#6b5240'); vert_(x, '2025. 10. 18.', 70, 80, 496, 36, '#6b5240'); })]],
+  i_myeong: () => [[0, -.012, 1.14, .30, 1.36, board('myeong', 180, 816, x => { x.fillStyle = '#a8352f'; x.fillRect(0, 0, 180, 816); [...'孺人淸州韓氏之柩'].forEach((c, i) => word_(x, c, 90, 60 + i * 99, 170, 82, '#fbf7ea', 'center', 600)); })]],
+  i_stone: () => [[0, -.0665, .55, .32, .72, board('stone', 320, 720, x => { x.fillStyle = '#4a4d52'; x.fillRect(0, 0, 320, 720); vert_(x, '한정임의 묘', 160, 60, 660, 92, '#f1eee2', 600); vert_(x, '1953년 태어남', 262, 120, 600, 34, '#d3d0c6'); vert_(x, '2025. 10. 18.', 58, 120, 600, 34, '#d3d0c6'); })]],
 };
 const dressMat = {};
 function dress(o, name) {
@@ -168,6 +205,8 @@ function paper(on) { U.all.to = on ? 0 : 1; if (on) { U.all.value = 0; spots.len
 // ---------- 인물 ----------
 const E_ = new THREE.Euler(), qA = Q4(), qB = Q4(), vA = V3(), vB = V3(), vC = V3(), vD = V3();
 const STAND = { 'uparm.L': [0, 15, 0], 'uparm.R': [0, -15, 0], 'forearm.L': [-10, 0, 0], 'forearm.R': [-10, 0, 0] };
+/** 장면마다 기본 입 모양. 장례 동안과 그 겨울에는 웃지 않음 */
+const mien = () => S?.part >= 30 && S.part <= 40 ? -.45 : S?.part > 40 && S.part < 49 ? -.1 : .3;
 const PEOPLE = [], sM_ = new THREE.Matrix4();
 class Who {
   constructor(id, name) {
@@ -185,10 +224,10 @@ class Who {
       root.add(m);
     }
     this.W = {}; this.to = {}; this.cur = {}; for (const n of this.names) { this.W[n] = Q4(); this.to[n] = Q4(); this.cur[n] = Q4(); }
-    Object.assign(this, { x: 0, y: 0, z: 0, yaw: 0, tilt: 0, vx: 0, vy: 0, phase: rnd(0, 6), t: rnd(0, 9), act: 'idle', opt: {}, smile: .3, shut: 0, talk: 0, look: null, blink: rnd(1, 4), speed: 1.5, r: .17, z0: 0 });
+    Object.assign(this, { x: 0, y: 0, z: 0, yaw: 0, tilt: 0, vx: 0, vy: 0, phase: rnd(0, 6), t: rnd(0, 9), act: 'idle', opt: {}, smile: mien(), shut: 0, talk: 0, look: null, blink: rnd(1, 4), speed: 1.5, r: .17, z0: 0 });
     scene.add(root); PEOPLE.push(this); this.hide();
   }
-  show(x, y, yaw = 0, act = 'idle', opt = {}) { Object.assign(this, { x, y, yaw, act, opt, tilt: 0, yawTo: undefined, path: null, moving: 0, fresh: 1, on: true }); this.root.visible = true; this.z = this.zt = opt.z ?? groundZ(x, y); return this; }
+  show(x, y, yaw = 0, act = 'idle', opt = {}) { Object.assign(this, { x, y, yaw, act, opt, tilt: 0, ox: 0, oy: 0, bp: null, yawTo: undefined, path: null, moving: 0, fresh: 1, on: true }); this.root.visible = true; this.z = this.zt = opt.z ?? groundZ(x, y); return this; }
   hide() { this.on = false; this.act = 'idle'; this.meal_(); this.root.visible = false; this.path = null; return this; }
   do(act, opt = {}) { this.act = act; this.opt = opt; return this; }
   face_(x, y) { this.yawTo = Math.atan2(x - this.x, -(y - this.y)) * 180 / Math.PI; return this; }
@@ -274,7 +313,7 @@ class Who {
     this.zt = o.z ?? groundZ(this.x, this.y);
     this.z = this.fresh ? this.zt : lerp(this.z, this.zt, 1 - Math.exp(-dt * 12));
     if (this.yawTo !== undefined) { const d = ((this.yawTo - this.yaw + 540) % 360) - 180; this.yaw += d * (1 - Math.exp(-dt * 10)); if (Math.abs(d) < 1) this.yawTo = undefined; }
-    this.root.position.set(this.x, this.y, this.z + (o.lift || 0) * this.sc);
+    bump_(this, dt); this.root.position.set(this.x + this.ox, this.y + this.oy, this.z + (o.lift || 0) * this.sc);
     E_.set(rad(o.tilt || 0), 0, rad(this.yaw), 'ZYX'); this.root.quaternion.setFromEuler(E_);
     if (this.ml?.d && this.opt.eat) {   // 손에 쥔 숟가락: 자리는 손을 따르고 방향은 그릇과 입을 향함
       this.root.updateMatrixWorld(true); const m = this.ml.sp; this.B['hand.R'].localToWorld(m.position.set(-.012, -.016, -.062)); vB.copy(this.ml.d).applyQuaternion(this.root.quaternion); vC.set(0, 0, 1).addScaledVector(vB, -vB.z).normalize(); vA.crossVectors(vB, vC); m.quaternion.setFromRotationMatrix(sM_.makeBasis(vA, vB, vC));
@@ -367,9 +406,14 @@ const PLACE = {
   jinryo: { sets: ['jinryo'], box: [-2.5, 2.5, -1.5, 1.4], b: [], cam: [6.0, 23, -.8, .8, .2], p1: [-.6, -.4, 2.0], p2: [1.2, -.4, 2.0], hard: 1 },
   sangdam: { sets: ['sangdam'], box: [-2.7, 2.7, -1.5, 1.5], b: [[-.99, .99, .02, .82], [-.68, -.22, -.55, -.05], [.22, .68, -.55, -.05], [-2.75, -1.18, 1.1, 1.6], [2.1, 2.7, .82, 1.4]], cam: [6.0, 23, -.9, .9, .2], p1: [0, 0, 2.0], hard: 1 },
   minwon: { sets: ['minwon'], box: [-3.4, 3.4, -1.6, 1.5], b: [[-1.28, 3.1, .30, 1.0], [-.35, .15, -.27, .25], [1.7, 2.2, -.27, .25], [-3.25, -1.85, .62, 1.3], [-1.65, -1.25, 1.15, 1.5], [-3.2, -1.7, -1.2, -.7], [3.08, 3.5, 1.0, 1.5]], cam: [6.2, 22, -1.6, 1.4, .2], p1: [-1.6, 0, 2.1], p2: [1.6, 0, 2.1], hard: 1 },
-  binso: { sets: ['binso'], box: [-4.1, 4.5, -1.65, 1.5], b: [[-3.7, -.52, .64, 1.7], [-.82, .1, .68, 1.2], [-4.2, -3.45, 1.0, 1.5], [.1, .3, .5, 1.7], [.8, 2.1, .4, 1.1], [2.7, 4.0, .4, 1.1], [1.75, 3.05, -.9, -.2], [4.12, 4.6, -.2, 1.3]], cam: [6.4, 23, -2.4, 2.8, .2], p1: [-2.1, -.2, 2.1], p2: [2.4, -.2, 2.1] },
+  binso: { sets: ['binso'], box: [-4.7, 8.0, -1.65, 1.5], b: [[-3.7, -.52, .64, 1.7], [-.82, .1, .68, 1.2], [.1, .3, .5, 1.7], [.8, 2.1, .4, 1.1], [2.7, 4.0, .4, 1.1], [1.75, 3.05, -.9, -.2], [4.12, 4.6, -.2, 1.3], [4.5, 4.82, -.2, 1.5], [4.8, 8.2, -.35, 1.5], [-4.15, -3.7, .7, 1.2], [.1, 1.1, 1.15, 1.6]], cam: [6.4, 23, -2.4, 5.8, .2], p1: [-2.1, -.2, 2.1], p2: [2.4, -.2, 2.1] },
+  binso2: { sets: ['binso2'], box: [-4.7, 9.2, -1.65, 3.2], b: [[-3.7, -.52, .64, 1.7], [-.82, .1, .68, 1.2], [.1, .3, .5, 1.7], [.8, 2.1, .4, 1.1], [2.7, 4.0, .4, 1.1], [1.75, 3.05, -.9, -.2], [4.12, 4.6, -.2, 1.3], [4.5, 4.82, -.2, 3.3], [-4.75, .3, 1.45, 3.3], [.8, 2.1, 1.75, 2.45], [2.7, 4.0, 1.75, 2.45], [4.8, 9.4, -.35, 3.3], [-4.15, -3.7, .7, 1.2], [.1, 1.1, 2.9, 3.4]], cam: [6.4, 23, -2.4, 6.8, .2], p1: [-2.1, -.2, 2.1], p2: [2.4, -.2, 2.1] },
   ipgwan: { sets: ['ipgwan'], box: [-2.5, 2.5, -1.6, 1.5], b: [[-.46, .46, -.62, 1.5], [1.36, 2.14, .76, 1.3], [-2.45, -1.35, .58, 1.3]], cam: [6.0, 24, -.8, .8, .2], p1: [0, 0, 2.1], hard: 1 },
-  hwajang: { sets: ['hwajang'], box: [-4.9, 4.9, -1.7, 1.55], b: [[-.95, .55, .26, .92], [.75, 2.25, .26, .92], [-.15, 1.35, -1.04, -.38], [2.65, 4.75, .85, 1.6], [2.2, 2.7, 1.12, 1.65]], cam: [6.6, 22, -3.2, 3.2, .3], p1: [-2.4, .2, 2.2], p2: [1.4, 0, 2.2], hard: 1 },
+  lobby: { sets: ['lobby'], box: [-4.6, 4.6, -1.7, 1.45], b: [[1.1, 4.8, .65, 1.5], [-.75, 1.45, -.9, -.3], [-2.85, -2.05, 1.2, 1.6], [4.2, 4.7, .0, .5]], cam: [6.4, 22, -3.0, 3.0, .3], p1: [-2.6, 0, 2.2], p2: [2.4, 0, 2.2], hard: 1 },
+  jrye: { sets: ['jrye'], box: [-4.6, 4.6, -1.7, 1.45], b: [[2.72, 4.38, -.12, .45], [-2.32, -.38, -.75, .05], [-2.8, -2.3, 1.15, 1.6], [0, .5, 1.15, 1.6]], cam: [6.4, 22, -3.0, 3.0, .3], p1: [-1.6, 0, 2.2], p2: [2.6, 0, 2.2], hard: 1 },
+  hwajang: { sets: ['hwajang'], box: [-5.2, 5.2, -1.7, 1.5], b: [[-5.22, -2.08, .66, 1.25], [-.17, 1.37, -1.03, -.42], [-4.17, -3.13, -.03, .43], [2.8, 5.2, 1.26, 1.6], [2.07, 2.77, 1.12, 1.6], [-2.5, -2.06, 1.14, 1.6], [-.64, -.2, 1.14, 1.6], [.28, 1.62, 1.44, 1.6]], cam: [6.8, 22, -3.5, 3.5, .3], p1: [-2.6, 0, 2.3], p2: [1.8, 0, 2.3], hard: 1 },
+  gobyeol: { sets: ['gobyeol'], box: [-3.0, 3.0, -1.7, 1.5], b: [[1.45, 2.65, 1.06, 1.6], [-3.07, -2.03, 1.07, 1.6], [-.42, .42, -1.15, 1.15]], cam: [6.4, 23, -1.0, 1.0, .3], p1: [0, -.3, 2.3], p2: [0, 3.0, 2.3], hard: 1 },
+  sugol: { sets: ['sugol'], box: [-2.4, 2.4, -1.7, 1.28], b: [[-2.42, -1.95, -.3, 1.0], [1.95, 2.42, -.3, 1.0], [-1.88, -1.42, 1.13, 1.6], [1.42, 1.88, 1.13, 1.6]], cam: [6.0, 23, -.8, .8, .3], p1: [0, -.2, 2.2], hard: 1 },
   bongan: { sets: ['bongan'], box: [-3.5, 3.5, -1.6, 1.22], b: [[-3.44, -2.76, -.27, .87], [2.62, 3.3, -.3, .9]], cam: [6.2, 20, -1.8, 1.8, .4], p1: [0, 0, 2.2], hard: 1 },
   sup: { sets: ['sup'], box: [-9, 9, -3.2, 2.7], b: [...T_([[-6.2, 1.6], [-3.9, .9], [-1.7, 1.9], [.9, .8], [3.2, 1.8], [5.4, .9], [7.6, 1.9]]), [-3.75, -2.25, -.68, -.05]], cam: [7.8, 20, -7, 7, .6], out: 1 },
   jandi: { sets: ['jandi'], box: [-9, 9, -3.2, 2.7], b: [[-6.3, -4.9, .75, 1.05], [-8.2, -6.6, .4, 1.2], [2.8, 6.4, -.55, 2.95], [.88, 2.32, -.1, .46]], cam: [7.8, 21, -7, 7, .5], out: 1 },
@@ -382,8 +426,50 @@ function free(x, y, r, me) {
   if (era == 'gyeot') return x > -1.55 && x < 1.75 && y > 38.7 && y < 39.45;
   const B = PLACE[era].box; if (B && (x < B[0] || x > B[1] || y < B[2] || y > B[3])) return false;
   for (const b of blocks) if (x > b[0] - r && x < b[1] + r && y > b[2] - r && y < b[3] + r) return false;
+  if (r > .05 && GR && me) { const s = me.skull ??= skull_(me), z = (me.rest[me.names.indexOf('head')][1][2] + s.c.z) * me.sc + groundZ(x, y), h = s.z * me.sc * .8; if (disc_(x, y, .06, band_(z - h, z + h))) return false; }   // 머리 위치가 물건 속인 자리
   for (const p of PEOPLE) if (p !== me && p.on && !p.moving && p.act != 'sleep' && Math.hypot(p.x - x, p.y - y) < r + .17) return false;
   return true;
+}
+/** 머리와 어깨가 벽이나 가구 속으로 들어가지 않게 밀어냄. 막힌 자리는 블렌더가 실제 모양에서 계산해 둔 것(hit.js) */
+const HB = {}, hC = .05; let GR = null;
+function grid_() {
+  const P_ = PLACE[era], L = P_.sets.filter(n => HITS[n]), k = L.join(); if (HB[k]) { GR = HB[k]; return; } if (!L.length) { GR = null; return; }
+  const x0 = Math.min(...L.map(n => HITS[n][0])), y0 = Math.min(...L.map(n => HITS[n][1])), x1 = Math.max(...L.map(n => HITS[n][0] + HITS[n][2])), y1 = Math.max(...L.map(n => HITS[n][1] + HITS[n][3])), g = { x0, y0, nx: x1 - x0, ny: y1 - y0, dy: P_.y || 0 };
+  g.a = new Uint32Array(g.nx * g.ny);
+  for (const n of L) { const [a, b, w, , t] = HITS[n], d = new DataView(Uint8Array.from(atob(t), c => c.charCodeAt(0)).buffer); let i = 0; for (let p = 0; p < d.byteLength; p += 6) { const m = d.getUint16(p, true), v = d.getUint32(p + 2, true); if (v) for (let q = i; q < i + m; q++) g.a[(b - y0 + Math.floor(q / w)) * g.nx + a - x0 + q % w] |= v; i += m; } }
+  GR = HB[k] = g;
+}
+const band_ = (z0, z1) => { const a = clamp(Math.floor((z0 - .5) / .075), 0, 24), b = clamp(Math.ceil((z1 - .5) / .075), 0, 24); let m = 0; for (let i = a; i < b; i++) m |= 1 << i; return m; };
+/** 둥근 자리 하나가 막힌 칸과 겹치는 수 */
+function disc_(x, y, r, m) {
+  const g = GR, X = x / hC - g.x0, Y = (y - g.dy) / hC - g.y0, R = r / hC; let n = 0;
+  for (let j = Math.max(0, Math.floor(Y - R)); j <= Math.min(g.ny - 1, Y + R); j++) for (let i = Math.max(0, Math.floor(X - R)); i <= Math.min(g.nx - 1, X + R); i++) if (g.a[j * g.nx + i] & m && (i + .5 - X) ** 2 + (j + .5 - Y) ** 2 < R * R) n++;
+  return n;
+}
+const TRY = []; for (let r = 1; r <= 14; r++) for (let a = 0; a < 16; a++) TRY.push([Math.cos(a * Math.PI / 8) * r * .03, Math.sin(a * Math.PI / 8) * r * .03]);
+/** 머리의 실제 크기: 머리뼈에 붙은 점들의 가운데와 반지름 */
+function skull_(w) {
+  const i = w.names.indexOf('head'), h = w.rest[i][1], lo = [9, 9, 9], hi = [-9, -9, -9];
+  for (const { g, k } of geos('p_' + w.id)) if (k != 'ink') { const P = g.attributes.position.array, I = g.attributes.skinIndex.array, W = g.attributes.skinWeight.array; for (let v = 0; v < P.length / 3; v++) if (I[v * 4] == i && W[v * 4] > 200) for (let c = 0; c < 3; c++) { const q = P[v * 3 + c]; if (q < lo[c]) lo[c] = q; if (q > hi[c]) hi[c] = q; } }
+  return { c: V3((lo[0] + hi[0]) / 2 - h[0], (lo[1] + hi[1]) / 2 - h[1], (lo[2] + hi[2]) / 2 - h[2]), r: Math.max(hi[0] - lo[0], hi[1] - lo[1]) / 2, z: (hi[2] - lo[2]) / 2 };
+}
+const hV = V3();
+function bump_(w, dt) {
+  w.ox ??= 0; w.oy ??= 0; let tx = 0, ty = 0;
+  if (GR && w.act != 'sleep' && !w.fresh) {
+    const s = w.skull ??= skull_(w); w.B.head.updateWorldMatrix(true, false); hV.copy(s.c); w.B.head.localToWorld(hV);
+    const x = hV.x - w.ox, y = hV.y - w.oy, z = hV.z, r = s.r * w.sc, m = band_(z - s.z * w.sc * .8, z + s.z * w.sc * .8), sit = /^(sit|floor|kneel|beside|bow|crouch)$/.test(w.act) && !w.moving, m2 = sit ? 0 : band_(z - .52 * w.sc, z - .3 * w.sc), r2 = .15 * w.sc;
+    const hit = (dx, dy) => disc_(x + dx, y + dy, r, m) + (m2 ? disc_(w.x + dx, w.y + dy, r2, m2) : 0), h0 = hit(0, 0); w.hit = disc_(hV.x, hV.y, r * .9, m);
+    if (h0 && !window.NOBUMP) {
+      if (w.bp && w.bp[4] == m && Math.hypot(w.bp[0] - x, w.bp[1] - y) < .012) { tx = w.bp[2]; ty = w.bp[3]; }
+      else {
+        const see = (a, b) => { const n = Math.ceil(Math.hypot(a - w.x, b - w.y) / .04); for (let i = 0; i <= n; i++) if (disc_(lerp(w.x, a, i / n || 0), lerp(w.y, b, i / n || 0), .03, m)) return false; return true; };
+        let best = h0, k = 0; for (const [a, b] of TRY) { const n = hit(a, b); if (n < best && see(x + a, y + b)) { best = n; tx = a; ty = b; if (!n) break; } }
+        w.bp = [x, y, tx, ty, m];
+      }
+    }
+  }
+  const k = w.fresh ? 1 : 1 - Math.exp(-dt * 16); w.ox += (tx - w.ox) * k; w.oy += (ty - w.oy) * k;
 }
 function rebuild() { const p = PLACE[era]; blocks = p.box ? [...p.b, ...extra.values()] : [...WALLS, ...(ERA[p.era || era] || []), ...extra.values()]; }
 function route(x, y, tx, ty, me) {
@@ -421,7 +507,7 @@ function setEra(n) {
   for (const k of P_.sets) { const o = set_(k); o.visible = true; o.position.y = P_.y || 0; }
   const b = P_.box; if (b) { X0 = b[0] - .2; Y0 = b[2] - .2; NX = Math.ceil((b[1] - b[0] + .4) / CELL); NY = Math.ceil((b[3] - b[2] + .4) / CELL); } else { X0 = -10.2; Y0 = -8.4; NX = 170; NY = 88; }
   LAMPS.maru.position.set(...(P_.p1 || LPOS.maru)); LAMPS.an.position.set(...(P_.p2 || LPOS.an));
-  extra.clear(); rebuild(); weather();
+  extra.clear(); rebuild(); grid_(); weather(); FAR.show(n); PHYS.reset();
 }
 const PROPS = {};
 /** 물건 놓기. o: 자리, yaw, k 크기, own 늘 색이 있음 */
@@ -444,10 +530,10 @@ function tickWeather(dt) {
   if (!WX.m) return; const k = WX.kind, v = WK[k][3], cx = C.t.x, cy = C.t.y, home = !PLACE[era].box && era != 'gyeot';
   WX.p.forEach((q, i) => {
     q.a += dt * 1.6; q.z -= v * q.s * dt; if (k != 'rain') { q.x += Math.sin(q.a) * dt * .32 + dt * .12; q.y += Math.cos(q.a * .7) * dt * .16; }
-    if (q.z < -.25) { q.z += 6; q.x = rnd(-9, 9); q.y = rnd(-7, 9); }
+    if (q.z < -.25) { if (k == 'leaf' || k == 'petal') PHYS.land(cx + ((q.x - cx + 900) % 18) - 9, cy + ((q.y - cy + 1608) % 16) - 7, k); q.z += 6; q.x = rnd(-9, 9); q.y = rnd(-7, 9); }
     const x = cx + ((q.x - cx + 900) % 18) - 9, y = cy + ((q.y - cy + 1608) % 16) - 7, out = home && k != 'dust' && y > -2.75 && y < 2 && x > -9.6 && x < 9.4;
     if (k == 'rain') wO.rotation.set(0, .04, 0); else if (k == 'dust' || k == 'snow' || k == 'sleet') wO.quaternion.copy(cam.quaternion); else wO.rotation.set(q.a, q.a * .7, q.a * .3);
-    wO.position.set(x, y, k == 'dust' ? q.z % 2.2 : q.z); wO.scale.setScalar(out || k == 'rain' && Math.hypot(x - cam.position.x, y - cam.position.y) < 2.2 ? 0 : 1); wO.updateMatrix(); WX.m.setMatrixAt(i, wO.matrix);
+    wO.position.set(x, y, k == 'dust' ? q.z % 2.2 : q.z); wO.scale.setScalar(out || k == 'leaf' && cam.position.distanceTo(wO.position) < 3.6 || k == 'rain' && Math.hypot(x - cam.position.x, y - cam.position.y) < 2.2 ? 0 : 1); wO.updateMatrix(); WX.m.setMatrixAt(i, wO.matrix);
   });
   WX.m.instanceMatrix.needsUpdate = true;
 }
@@ -489,9 +575,9 @@ function step(dt) {
   a.si = lerp(a.si, b.si, e); a.ai = lerp(a.ai, b.ai, e); a.dir.lerp(b.dir, e);
   const pz = 1 - U.all.value;
   sun.color.copy(a.sun); sun.intensity = a.si; ambient.color.copy(a.am).multiplyScalar(1.13); ambient.groundColor.copy(a.am).multiply(BOUNCE); ambient.intensity = a.ai; U.glow.value.copy(a.glow); U.pane.value.copy(a.glow).lerp(PANE, (1 - a.glow.r) * Math.min(1, LAMPS.maru.intensity / 14));   // 밤에 마루 불을 켜면 창살문이 따뜻하게 비침
-  scene.background.copy(a.sky).lerp(U.paper.value, pz * .85); scene.fog.color.copy(scene.background);
+  FAR.void_(scene.background.copy(a.sky)).lerp(U.paper.value, pz * .85); scene.fog.color.copy(scene.background);
   for (const k in LAMPS) { const l = LAMPS[k]; l.intensity = lerp(l.intensity, lampTo[k] || 0, 1 - Math.exp(-dt * 4)); }
-  tickWeather(dt);
+  tickWeather(dt); PHYS.step(dt);
   // 카메라
   if (hero) { const g = camGoal(), k = 1 - Math.exp(-dt * g.k); C.p.lerp(g.p, k); C.t.lerp(g.t, k); C.fov = lerp(C.fov, g.fov, k); }
   cam.position.copy(C.p); cam.fov = C.fov; cam.updateProjectionMatrix(); cam.lookAt(C.t); if (C.shake > 0) { C.shake -= dt; const q = C.shake * .06; cam.position.x += rnd(-q, q); cam.position.z += rnd(-q, q); }

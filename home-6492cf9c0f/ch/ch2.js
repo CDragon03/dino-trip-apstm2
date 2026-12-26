@@ -132,6 +132,18 @@ const HOUSE86 = () => [
   { id: 'bench', n: '평상', p: [-7.6, -4.2, .2], to: [-7.6, -4.98], do: () => lines('여름에는 여기서 잤다. 지금은 고추가 누워 있던 자리만 빨갛다.') },
   { id: 'gate', n: '대문', p: [-9.9, -5.25, .7], to: [-9.6, -5.25], do: () => lines('어두워지기 전에 들어오라고 했다. 이미 들어왔으니까 지킨 거다.') },
 ];
+/** 마당의 구슬치기. 구르고 부딪히는 것은 phys.js가 셈함 */
+async function marbles() {
+  const L_ = () => PHYS.bodies.filter(b => b.kind == 'marble' && b.id != 'shoot'); if (F().mar) return lines('구슬은 그대로 두었다. 저녁에 해준이하고 또 할 것이다.');
+  hero.x = -4.1; hero.y = -7.0; hero.yaw = 90; hero.yawTo = undefined; hero.do('crouch', { busy: 1 }); bloom(-3.3, -6.95, 0, 3.2); shot([-3.5, -9.6, 1.5], [-3.45, -6.95, -.2], 26); await lines('흙바닥에 구슬이 흩어져 있다. 어제 해준이하고 하다 만 것이다.\n엄지로 하나를 튕긴다.'); let hit = 0, k = 0;
+  for (; ;) {
+    const i = await choose(['살살 튕기기', '세게 튕기기', '그만하기']); if (i == 2) break; const T = L_().sort((a, b) => Math.hypot(a.x - hero.x, a.y - hero.y) - Math.hypot(b.x - hero.x, b.y - hero.y))[0]; if (!T) break;
+    const was = L_().map(b => [b, b.x, b.y]), x = hero.x + .3, y = hero.y + .02, a = Math.atan2(T.y - y, T.x - x) + rnd(-.05, .05), v = i ? 2.9 : 1.7, s = PHYS.loose('shoot', 'marble', x, y, 0, [Math.cos(a) * v, Math.sin(a) * v, .1]); sfx('click', .3);
+    await wait(500); for (let q = 0; q < 24 && Math.hypot(s.vx, s.vy) > .12; q++) await wait(100); await wait(500); const n = was.filter(([b, x0, y0]) => Math.hypot(b.x - x0, b.y - y0) > .03).length; hit += n;
+    await lines(n > 1 ? '딱. 하나가 맞고, 그것이 또 하나를 밀었다.' : n ? '딱. 하나가 맞고 또르르 달아난다.' : i ? '너무 셌다. 구슬이 저 혼자 멀리 굴러갔다.' : '닿을 듯 말 듯 하다가 멎었다.'); if (++k > 5) { await lines('엄지손톱이 얼얼하다.'); break; }
+  }
+  take('shoot'); await lines(hit > 2 ? '이만하면 잘했다. 해준이가 보았으면 반은 제 것이라고 우겼을 것이다.' : '해준이가 깨면 같이 해야겠다. 혼자 하면 이겨도 재미가 없다.'); F().mar = 1; hero.do('idle'); follow();
+}
 async function two1() {
   day86(1); weather('leaf'); P.kid.show(-9.3, -5.25, 90); P.mom.show(-.1, .78, 180, 'cook'); P.dad.show(6.35, 1.24, 0, 'plane'); P.bro.show(-4.2, -.12, 0, 'sleep'); life(P.mom, MOM); life(P.dad, DAD);
   camJump(); mus('child', .6);
@@ -156,6 +168,7 @@ async function two1() {
       take('cloth'); sfx('soft'); F().cloth = 1; await lines('닿았다.\n보자기에서 볕 냄새가 난다.'); await photo('처음으로 빨랫줄에 닿은 날'); clue('cloth'); give('cloth', 1); hero.keep = 0; hero.y = -5.62; follow(); } },
     { id: 'st', n: '디딤상자', p: [4.3, -1.35, .1], r: .8, when: () => !F().st, do: async () => { if (!F().tried) return lines('아버지가 높은 데를 볼 때 밟는 상자다. 지금은 필요 없다.'); await grab(.3); F().st = 1; take('stool'); give('stool'); hero.hold(model('i_stool', true), 'both', [0, -.30, -.14]); await lines('끙. 생각보다 무겁다. 두 팔로 안았다.'); } },
     { id: 'dad', n: '아버지', p: () => [P.dad.x, P.dad.y, 1.3], to: () => 0, r: 1.5, do: () => chat(P.dad, F().st ? '아버지: 어디 쓰게.' : '아버지: 왔냐.', F().st ? '해인: 엄마 심부름!' : '해인: 네.', F().st ? '아버지: ……발밑 봐라.' : '아버지는 나를 보고도 손을 멈추지 않는다.') },
+    { id: 'mar', n: '구슬', p: [-3.3, -7.0, .0], to: [-4.1, -7.0], r: .9, pri: .1, do: marbles },
     { id: 'saw', n: '톱 기계', p: [4.4, .5, .4], to: [4.4, -.5], do: () => lines('멀리서만 본다. 소리가 배 속까지 온다.') },
   ]);
   async function giveCloth() {
@@ -254,7 +267,7 @@ async function two4() {
   put('radio', 'radio', -6.95, 1.2, .597); put('b1', 'blanket', -8.62, .22, 0); put('b2', 'blanket', -7.98, -.42, 0); P.bro.show(-8.62, -.36, 0, 'sleep'); P.kid.show(-7.4, -.4, 0); P.mom.show(-.75, .62, 0, 'floor', { down: 8 }); P.dad.show(.02, -.02, -90, 'floor', { down: 12 }); camJump(); mus(null); amb({ argue: 1.0, clock: .4, night: .15 }); await dark(0);
   let kicks = 0;
   acts([
-    { id: 'bro', n: '해준', p: [-8.62, .1, .3], to: [-8.2, .35], r: 1.1, pri: .2, do: async () => { if (F().cover) return lines('해준: ……형아, 톱 소리야?', '해인: 응. 톱 소리야.', '해준이는 그 말을 믿고 눈을 감는다. 믿어 주는 것 같기도 하다.'); hero.do('cover'); sfx('soft'); await wait(1300); put('c1', 'cover', -8.62, -.36, .05); await lines('해준이가 이불을 찼다. 끌어다 목까지 덮어 준다.', '벽 너머가 커지면 또 찬다. 또 덮어 준다.'); await photo('해준이 이불'); clue('blanket'); F().cover = 1; } },
+    { id: 'bro', n: '해준', p: [-8.62, .1, .3], to: [-8.2, .35], r: 1.1, pri: .2, do: async () => { if (F().cover) return lines('해준: ……형아, 톱 소리야?', '해인: 응. 톱 소리야.', '해준이는 그 말을 믿고 눈을 감는다. 믿어 주는 것 같기도 하다.'); hero.do('cover'); sfx('soft'); await wait(1300); put('c1', 'cover', -8.62, -.36, .05); await lines('해준이가 이불을 찼다. 끌어다 목까지 덮어 준다.'); await palm('tap', { n: 6, p: [-8.62, -.3, .3], ask: '어머니가 하는 것처럼 다독인다', say: [[.4, '숨소리가 조금 느려진다.'], [.8, '나도 누가 이렇게 해 주면 좋겠다.']] }); await lines( '벽 너머가 커지면 또 찬다. 또 덮어 준다.'); await photo('해준이 이불'); clue('blanket'); F().cover = 1; } },
     { id: 'door', n: '문', p: [-7.25, -1.4, 1.0], to: [-7.25, -.98], r: 1.0, acts: { '귀 대 보기': async () => { hero.do('listen'); amb({ argue: 1.6, clock: .2 }, .5); await wait(900); await lines('말은 들리지 않는다. 높은 소리와 낮은 소리만 번갈아 지나간다.', '높은 소리는 어머니. 낮은 소리는 아버지.\n낮은 소리가 짧아질수록 높은 소리가 길어진다.'); amb({ argue: 1.0, clock: .4, night: .15 }); F().ear = 1; }, '열어 보기': () => lines('손잡이를 잡았다가 놓았다.\n열면 두 분이 웃으면서 왜 안 자냐고 할 것이다. 그게 더 무섭다.') } },
     { id: 'win', n: '창문', p: [-8.25, 1.45, 1.4], to: [-8.05, 1.05], do: () => lines('감나무가 까맣다. 공장 불은 꺼졌다.\n저 소리는 톱 소리가 아니다.') },
     { id: 'pic', n: '벽에 붙인 그림', p: [-6.75, 1.45, 1.5], to: [-6.5, .75], do: () => lines('네 식구가 손을 잡고 있다. 어두워서 얼굴은 안 보인다. 손만 보인다.') },
@@ -330,6 +343,6 @@ async function two7() {
   await lines('해인: 아버지, 나 어릴 때 라디오 틀고 자면, 아침에 꺼져 있었거든요. 엄마가 끈 거였어요.'); P.olddad.look = { x: -.82, y: 40.5, h: 1.15 }; await wait(900); await lines('아버지: ……내가 껐지.', '해인: 네?', '아버지: 니 엄마가 켜고. 내가 끄고.', '내가 아는 것과 다르다. 가계부와도 다르다.\n어느 쪽이 맞는지는 이제 확인할 수 없다.');
   const i = await choose(['두 분이 다 껐겠네요', '그랬어요? 몰랐어요'], { warm: 1 }); P.olddad.smile = .8; await lines(i ? '해인: 그랬어요? 몰랐어요.' : '해인: 그럼 두 분이 다 껐겠네요.', '아버지: ……소리가 너무 커. 애 귀 상해.');
   shot([.9, 38.0, 1.5], [.35, 40.9, .72], 29); sfx('click'); await turn({ from: .9, side: 'r', ask: '곁에 있는 라디오를 줄인다. 아버지가 고개를 끄덕일 만큼만', tick(v, d, m) { amb({ radio: v * .8, clock: .25 }, .2); if (v < .5) { P.olddad.look = { x: .3, y: 40.2, h: 1.0 }; m('조금만 더.'); } return v < .2; } });
-  P.olddad.do('sit', { gz: 0, seat: .31, dial: 1 }); await lines('아버지: ……됐다.', '아버지가 고개를 끄덕인다. 손이 다이얼을 돌리듯 조금 움직인다.\n많이 해 본 손이다.', '라디오 뒤의 금 세 줄이 생각난다. 여기까지만, 하고 그어 둔 자리였을까.'); P.olddad.look = { x: -.82, y: 40.5, h: 1.15 }; P.me.smile = .8; P.olddad.do('sit', { gz: 0, seat: .31 }); hero.do('sit', { gz: 0, seat: .31, hold: 1 }); shot([.35, 37.6, 1.35], [-.5, 40.8, .8], 24); await wait(900); sfx('soft', .6); await lines('그 손등 위에 내 손을 얹는다. 차다. 조금 있으니 따뜻해진다.'); sfx('line', .7); await photo('내가 껐지');
+  P.olddad.do('sit', { gz: 0, seat: .31, dial: 1 }); await lines('아버지: ……됐다.', '아버지가 고개를 끄덕인다. 손이 다이얼을 돌리듯 조금 움직인다.\n많이 해 본 손이다.', '라디오 뒤의 금 세 줄이 생각난다. 여기까지만, 하고 그어 둔 자리였을까.'); P.olddad.look = { x: -.82, y: 40.5, h: 1.15 }; P.me.smile = .8; P.olddad.do('sit', { gz: 0, seat: .31 }); hero.do('sit', { gz: 0, seat: .31, hold: 1 }); shot([.35, 37.6, 1.35], [-.5, 40.8, .8], 24); await wait(900); sfx('soft', .6); await lines('그 손등 위에 내 손을 얹는다. 차다.'); await palm('hold', { n: 6, p: [-.36, 40.62, .60], ask: '따뜻해질 때까지 얹고 있는다', say: [[.3, '아버지의 손은 가만히 있다가, 조금 떨리다가 한다.'], [.7, '떨림이 잦아든다.']] }); await lines('조금 있으니 따뜻해진다.'); sfx('line', .7); await photo('내가 껐지');
   await lines('어쩌면 정말 그랬을 것이다.\n번갈아 문을 열고 들어와, 서로 모르게.'); await dark(1, 1800); 
 }
