@@ -56,7 +56,7 @@ function names0() {
 async function open2() {
   const read0 = async (...a) => { for (const t of a) { sfx('page', .5); await talk('어머니의 약 수첩', t, 'led'); } box.hidden = true; };
   await beside('now'); P.olddad.hold(model('i_block', true), 'both', [0, -.30, -.06]);
-  await lines('아버지의 짐을 풀다가 수첩을 하나 찾았다.\n어머니 글씨다. 이름표에 "애 아버지 약".'); await inspect({ n: '어머니의 약 수첩', m: 'note', text: '손바닥만 한 수첩. 약 먹을 시간과 그날의 일이 빼곡하다.\n첫 장의 날짜는 구 년 전이다.' }, { close: '펴 보기' });
+  await lines('아버지의 짐을 풀다가 수첩을 하나 찾았다.\n어머니 글씨다. 이름표에 "애 아버지 약".'); await inspect({ n: '어머니의 약 수첩', doc: 'note', text: '손바닥만 한 수첩. 약 먹을 시간과 그날의 일이 빼곡하다.\n첫 장의 날짜는 구 년 전이다.' }, { close: '펴 보기' });
   await lines('구 년 전이면, 나는 아무것도 모르던 때다.'); await read0('2016년 4월. 신너 통이 열려 있는데 냄새가 안 난다고 함. 코감기인가.'); await dark(1);
 
   // 하나. 냄새와 글씨

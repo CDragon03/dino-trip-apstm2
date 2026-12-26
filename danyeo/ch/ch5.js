@@ -6,7 +6,7 @@ chapter({
   words: { tong: { text: '"반찬통 좀 가져와."', from: '어머니가 전화마다 하던 말' } },
   clues: {
     box: { n: '돌려주지 않은 반찬통', m: 'banchan', year: Y06, where: '자취방 냉장고 위', text: '씻어서 쌓아 둔 빈 통. 갖다드린다고 한 지 반년이 지났다.', hot: [{ id: 'bx1', at: [0, 0, .20], n: [0, 0, 1], t: '뚜껑에 종이 자국. "해인. 콩자반. 빨리 먹을 것."' }] },
-    miss: { n: '부재중 전화 열한 통', m: 'phone06', year: Y06, where: '자취방 전화기', text: '모두 저녁 아홉 시쯤. 설거지를 끝내고 상을 치운 뒤의 시간이다.' },
+    miss: { n: '부재중 전화 열한 통', m: 'phone06', doc: 'miss', year: Y06, where: '자취방 전화기', text: '모두 저녁 아홉 시쯤. 설거지를 끝내고 상을 치운 뒤의 시간이다.' },
     drawing: { n: '귤 그림', m: 'form2', year: Y06, secret: 1, where: '숨은 기억', text: '책 사이에 끼어 있던 연필 그림. 껍질이 반쯤 까진 귤이다. 언제 그렸는지 모르겠다. 버리지는 않았다.' },
     twenty: { n: '스무 개 넘는 통', m: 'box1', year: Y06, room: '마루', where: '어머니의 부엌', text: '선반에도, 바닥에도, 싱크대 밑에도 빈 통이 있다. 통이 모자란 적은 한 번도 없었다.' },
   },
@@ -27,11 +27,11 @@ async function five0() {
     { id: 'fr', n: '냉장고', p: [.35, 1.1, .5], to: [.35, .72], do: async () => { sfx('open', .5); await grab(.6); await lines('물, 간장, 그리고 어머니 반찬. 콩자반에 곰팡이가 피었다.', '해인: 아. ……버려야지. 나중에.'); F().fr = 1; } },
     { id: 'box', n: '반찬통', p: [.35, 1.2, 1.05], to: [.55, .74], when: () => F().n > 0, do: async () => { await grab(1.1); await inspectClue('box', { take: has('box') ? null : '기억하기' }); clue('box'); } },
     see('bed', '이불', [1.65, .25, .15], [1.0, -.1], '눕고 싶다. 누우면 내일이 온다.'), see('win', '창밖', [-.95, 1.5, 1.5], [-1.0, .74], '불 켜진 창이 많다. 다들 무언가를 미루고 있는 것처럼 보인다.'), see('carton', '상자', [-2.05, .3, .3], [-1.6, .1], '이사 온 지 두 해인데 아직 안 푼 상자가 있다. 옆에 "겨울옷, 엄마가 쌈"이라고 적혀 있다.'), see('shoes', '신발', [-1.9, -.9, .05], [-1.6, -1.0], '뒤축이 양쪽 다 닳았다. 급하게 걷는 사람 신발이다.'),
-    { id: 'ph', n: '전화', p: [-.2, .3, .05], to: [-.2, -.1], r: .8, pri: .2, when: () => F().n > 2, do: async () => { hero.do('crouch'); await grab(.3); await lines('부재중 전화 열한 통.', '음성 메시지가 하나 있다.', async () => { hero.do('phone'); sfx('click'); await wait(700); }, '어머니: 반찬통 좀 가져와. ……아니, 급한 건 아니고.'); await inspectClue('miss', { take: '기억하기' }); clue('miss'); } },
+    { id: 'ph', n: '전화', p: [-.2, .3, .05], to: [-.2, -.1], r: .8, pri: .2, when: () => F().n > 2, do: async () => { hero.do('crouch'); await grab(.3); await lines('부재중 전화 열한 통.', '음성 메시지가 하나 있다.', async () => { hero.do('phone', { who: '엄마', st: '음성 메시지' }); sfx('click'); await wait(700); }, '어머니: 반찬통 좀 가져와. ……아니, 급한 건 아니고.'); await inspectClue('miss', { take: '기억하기' }); clue('miss'); } },
   ]); F().n = 0;
   const call = async (n, talk_) => {
     await until(() => !busy); busy++; hero.stop(); sfx('vibe'); shot([-.6, -1.6, 1.0], [-.2, .25, .05], 24); const p = PROPS.ph, x = p.position.x; const off = during(() => p.position.x = x + Math.sin(performance.now() / 18) * .006); await wait(1100); sfx('vibe'); await lines('엄마.\n화면에 두 글자가 떠 있다.');
-    const i = await choose(['받기', '나중에']); off(); follow(); if (!i) { M().took++; hero.do('phone'); await wait(500); await talk_(); hero.do('idle'); } else { sfx('no', .5); await lines(['편한 단추다. 누르면 조용해진다.', '한 통 더 쌓인다. 내일 하면 된다.', '손가락이 먼저 눌렀다.'][n]); } F().n = n + 1; busy--;
+    const i = await choose(['받기', '나중에']); off(); follow(); if (!i) { M().took++; hero.do('phone', { who: '엄마', st: '통화 중' }); await wait(500); await talk_(); hero.do('idle'); } else { sfx('no', .5); await lines(['편한 단추다. 누르면 조용해진다.', '한 통 더 쌓인다. 내일 하면 된다.', '손가락이 먼저 눌렀다.'][n]); } F().n = n + 1; busy--;
   };
   HINTS = [[() => fix > 0, '형 그때 진짜 연락 안 됐어. 일만 하고.'], [() => has('box'), '냉장고 위에 통 쌓아 둔 거, 그거 엄마 거잖아.'], [() => has('miss'), '전화기 봐. 엄마 전화 몇 통이야.'], [() => 0, '형, 밥은 먹었어?']];
   goal('마감', '책상의 화면'); await did(() => fix > 0); await call(0, () => lines('어머니: 밥은?', '해인: 먹었어. 엄마, 나 바빠.', '어머니: 그래, 끊어. 전화비 나온다.')); goal('마감', '한 번 더 고치기\n먹을 것 찾기'); await todo('마감', [[() => fix > 1, '한 번 더 고치기'], [() => F().fr, '먹을 것 찾기']]);

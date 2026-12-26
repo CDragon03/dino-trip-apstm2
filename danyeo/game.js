@@ -45,10 +45,10 @@ const speaker = n => (NAMES[n] || []).map(k => P[k]).find(w => w?.on);
 let talkQ = Promise.resolve();      // 말은 언제나 한 마디씩 차례로
 function talk(...a) { const p = talkQ.then(() => say(...a)); talkQ = p.catch(() => { }); return p; }
 async function say(who, text, cls = '') {
-  text = tr(text);
+  if (who && typeof TEL != 'undefined') TEL.say(who); text = tr(text);
   $('#choices').hidden = true; box.hidden = false; box.className = cls; $('#who').textContent = tr(who || '');
   const sp = speaker(who), e = $('#line'); e.textContent = '';
-  const ch = [...text].map(c => { if (c == '\n') return el('br'); const s = el('span', '', c); return s }); e.append(...ch);
+  const ch = (LANG == 'th' ? [...new Intl.Segmenter('th', { granularity: 'word' }).segment(text)].map(q => q.segment) : [...text]).map(c => { if (c == '\n') return el('br'); const s = el('span', '', c); return s }); e.append(...ch);
   if (sp?.on) sp.talk = Math.min(2.4, text.length * .05);
   if (sp && hero && sp != hero && sp.on && hero.on && !['sleep', 'floor', 'sit', 'listen'].includes(hero.act) && !hero.moving && !hero.keep && !hero.lock) hero.face_(sp.x, sp.y);
   let skip = FAST.on; advance = () => skip = true;
@@ -76,7 +76,7 @@ async function card(no, title, sub) { const c = $('#card'); c.querySelector('sma
 
 // ---------- 물건과 단서 ----------
 const thumbs = {};
-const thumb = m => thumbs[m] ??= VIEW.still(m);
+const thumb = m => thumbs[m == 'portrait' ? m + (J().photo ?? 0) : m] ??= VIEW.still(m);
 /** 기억 상자에 넣음 */
 function clue(id, quiet) { if (S.clues.includes(id)) return; S.clues.push(id); save(); const c = CLUES[id]; if (!quiet) { sfx('pick'); toast(c.secret ? trf('숨은 기억: {0}', c.n) : trf('기억 상자: {0}', c.n), thumb(c.m)); } $('#bBox').classList.add('new'); }
 const has = id => S.clues.includes(id), got = id => S.pocket.includes(id);
@@ -93,7 +93,7 @@ const VIEW = (() => {
     sc = new THREE.Scene(); cm = new THREE.PerspectiveCamera(24, 1, .01, 20); key = new THREE.DirectionalLight('#fff3df', 2.5); key.position.set(-1.2, -3, 2.6); sc.add(key, new THREE.AmbientLight('#d8c8d0', 1.9));
   }
   const MM = {}; const own = k => MM[k] ??= k == 'ink' ? new THREE.MeshBasicMaterial({ color: '#4a3428' }) : k == 'glow' ? new THREE.MeshBasicMaterial({ vertexColors: true }) : new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: RAMP });
-  function make(m) { const o = new THREE.Group(), b = new THREE.Box3(); for (const { g: q, k } of geos('i_' + m)) { const x = new THREE.Mesh(q, own(k)); o.add(x); q.computeBoundingBox(); b.union(q.boundingBox); } const c = b.getCenter(V3()), s = b.getSize(V3()); o.children.forEach(x => x.position.copy(c).negate()); const w = new THREE.Group(); w.add(o); w.R = s.length() / 2; w.c = c; w.flat = s.z < .06; return w; }
+  function make(m) { const o = new THREE.Group(), b = new THREE.Box3(); for (const { g: q, k } of geos('i_' + m)) { const x = new THREE.Mesh(q, own(k)); o.add(x); q.computeBoundingBox(); b.union(q.boundingBox); } const c = b.getCenter(V3()), s = b.getSize(V3()); dress(o, 'i_' + m); o.children.forEach(x => x.position.sub(c)); const w = new THREE.Group(); w.add(o); w.R = s.length() / 2; w.c = c; w.flat = s.z < .06; return w; }
   function draw(o, w, h) { g.setSize(w, h, false); cm.aspect = w / h; const d = o.R / Math.sin(rad(12)) * (w < h ? h / w : 1) * 1.18; cm.position.set(0, -d, 0); cm.lookAt(0, 0, 0); cm.updateProjectionMatrix(); g.render(sc, cm); }
   return {
     make, spin,
@@ -110,7 +110,7 @@ function inspect(c, o = {}) {
   return new Promise(fin => {
     const p = $('#view'); p.hidden = false; p.replaceChildren();
     const host = el('div', 'host'), info = el('div', 'info'), dots = el('div', 'dots'), txt = el('p', '', c.text || ''), row = el('div', 'row'), tip = el('small', 'tip', '끌어서 돌려 보기');
-    info.append(el('h3', '', c.n), txt, row); host.append(dots, tip); p.append(host, info); const dom = VIEW.open(c.m, host);
+    info.append(el('h3', '', c.n), txt, row); host.append(dots, tip); p.append(host, info); if (c.doc) return sheet_(c, o, p, host, txt, row, dots, tip, fin); VIEW.open(c.m, host);
     const hot = (c.hot || []).map(h => { const b = el('button', 'dot'); b.setAttribute('aria-label', '여기를 살펴보기'); b.onclick = e => { e.stopPropagation(); txt.textContent = typeof h.t == 'function' ? h.t() : h.t; txt.classList.remove('in'); void txt.offsetWidth; txt.classList.add('in'); sfx('line', .5); if (!S.hot.includes(h.id)) S.hot.push(h.id); b.classList.add('seen'); h.do?.(); left(); }; if (S.hot.includes(h.id)) b.classList.add('seen'); dots.append(b); return { h, b }; });
     const left = () => tip.textContent = !hot.length ? '끌어서 돌려 보기' : hot.some(q => !S.hot.includes(q.h.id)) ? '끌어서 돌려 보기. 아직 못 본 곳이 있습니다' : '다 살펴보았습니다'; left();
     let drag = null; host.onpointerdown = e => { if (e.target.tagName == 'BUTTON') return; drag = [e.clientX, e.clientY]; host.setPointerCapture(e.pointerId) }; host.onpointermove = e => { if (!drag) return; const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; drag = [e.clientX, e.clientY]; VIEW.spin.z += dx * .5; VIEW.spin.x += dy * .5; VIEW.spin.vz = dx * 14; VIEW.spin.vx = dy * 14; }; host.onpointerup = host.onpointercancel = () => drag = null;
@@ -123,6 +123,21 @@ function inspect(c, o = {}) {
     if (o.take) mk(o.take, 1, 1); mk(o.close || '내려놓기', 0, !o.take);
     p.hot = hot; p.end = end;
   });
+}
+
+/** 종이와 전화 화면을 눈앞에 펴 봄. 누르면 가까이 보임 */
+function sheet_(c, o, p, host, txt, row, dots, tip, fin) {
+  host.classList.add('doc'); const d = DOC[c.doc](c.arg), ph = d.classList.contains('ph'), sheet = el('div', 'dw'); sheet.append(d, dots); host.prepend(sheet);
+  const hot = (c.hot || []).filter(q => q.xy).map(q => { const b = el('button', 'dot on'); b.setAttribute('aria-label', '여기를 살펴보기'); b.style.left = q.xy[0] + '%'; b.style.top = q.xy[1] + '%'; b.onclick = e => { e.stopPropagation(); txt.textContent = q.t; txt.classList.remove('in'); void txt.offsetWidth; txt.classList.add('in'); sfx('line', .5); if (!S.hot.includes(q.id)) S.hot.push(q.id); b.classList.add('seen'); left(); }; if (S.hot.includes(q.id)) b.classList.add('seen'); dots.append(b); return { h: q, b }; });
+  const left = () => { const a = hot.some(q => !S.hot.includes(q.h.id)); tip.textContent = a ? '아직 못 본 곳이 있습니다' : ''; }; left();
+  let ox = 50, oy = 20, big = 0; const org = () => { sheet.style.transformOrigin = ox + '%' + oy + '%'; }, zoom = () => { big = 1 - big; sheet.classList.toggle('big', !!big); zb && (zb.textContent = big ? '작게 보기' : '크게 보기'); sfx('page', .4); }; let zb = null;
+  if (!ph) { host.onclick = e => { const r = host.getBoundingClientRect(); ox = (e.clientX - r.left) / r.width * 100; oy = (e.clientY - r.top) / r.height * 100; org(); zoom(); }; host.onpointermove = e => { if (!big) return; const r = host.getBoundingClientRect(); ox = (e.clientX - r.left) / r.width * 100; oy = (e.clientY - r.top) / r.height * 100; org(); }; }
+  const kd = e => { if (e.key.startsWith('Arrow') && big) { if (e.key == 'ArrowLeft') ox -= 12; if (e.key == 'ArrowRight') ox += 12; if (e.key == 'ArrowUp') oy -= 12; if (e.key == 'ArrowDown') oy += 12; ox = clamp(ox, 0, 100); oy = clamp(oy, 0, 100); org(); e.preventDefault(); } else if (['Escape', 'e', 'E', 'ㄷ'].includes(e.key) && !e.repeat) end(0); };
+  addEventListener('keydown', kd, true);
+  const end = v => { removeEventListener('keydown', kd, true); p.hidden = true; p.replaceChildren(); busy--; sfx('soft', .5); fin(v); };
+  const mk = (t, v, m) => { const b = el('button', 'btn' + (m ? ' main' : ''), t); b.onclick = () => end(v); row.append(b); };
+  if (!ph) { zb = el('button', 'btn', '크게 보기'); zb.onclick = () => { ox = 50; oy = 0; org(); zoom(); }; row.append(zb); }
+  if (o.take) mk(o.take, 1, 1); mk(o.close || '내려놓기', 0, !o.take); p.hot = hot; p.end = end; if (!txt.textContent) txt.hidden = true;
 }
 
 // ---------- 다가가서 하는 일 ----------

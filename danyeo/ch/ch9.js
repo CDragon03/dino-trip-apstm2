@@ -5,8 +5,8 @@ chapter({
   load: [...'gyeot san house yard front front2 spring e79'.split(' ').map(n => 'w_' + n), ...'me olddad dad mom tod me27 bro'.split(' ').map(n => 'p_' + n), ...'cane phonebook shoes ledger_open chair_new chairx cloth basin calendar clock'.split(' ').map(n => 'i_' + n)],
   words: { slow: { text: '"천천히 와라. 안 도망간다."', from: '꽃길에서 아버지가 한 말' } },
   clues: {
-    book: { n: '큰 글씨 전화번호부', m: 'phonebook', year: Y9, where: '아버지 머리맡', text: '한 쪽에 번호가 하나씩. 주먹만 한 글씨로 첫 장이 "해인", 둘째 장이 "해준". 셋째 장은 어머니 번호인데 이름이 "땡감 색시"다.' },
-    step: { n: '네 발짝', m: 'ledger_open', year: '1980년 봄', where: '어머니의 가계부', text: '"해인이 마당에서 처음 걸음. 네 발짝. 애 아버지 일도 안 가고 쪼그리고 앉아 한나절 기다림. 다리 저려서 못 일어남."' },
+    book: { n: '큰 글씨 전화번호부', m: 'phonebook', doc: 'phoneb', year: Y9, where: '아버지 머리맡', text: '한 쪽에 번호가 하나씩. 주먹만 한 글씨로 첫 장이 "해인", 둘째 장이 "해준". 셋째 장은 어머니 번호인데 이름이 "땡감 색시"다.' },
+    step: { n: '네 발짝', m: 'ledger_open', doc: 'ledger', arg: [['', '해인이 마당에서 처음 걸음. 네 발짝. 애 아버지 일도 안 가고 쪼그리고 앉아 한나절 기다림. 다리 저려서 못 일어남.', '']], year: '1980년 봄', where: '어머니의 가계부', text: '"해인이 마당에서 처음 걸음. 네 발짝. 애 아버지 일도 안 가고 쪼그리고 앉아 한나절 기다림. 다리 저려서 못 일어남."' },
     ant: { n: '개미', m: 'cane', year: Y9, secret: 1, where: '숨은 기억', text: '지팡이 끝 옆으로 개미가 지나갔다. 아버지가 비켜 주셨다.' },
   },
   board: { slow: { word: 'slow', q: '"천천히 와라. 안 도망간다."', hint: '아버지가 누군가의 걸음을 기다린 적이 있다. 하나를 골라 이어 본다.', need: ['step'], sol: '앞서간 사람에게 하는 말이 아니었다.\n마당에 쪼그리고 앉아, 저만치 선 아이에게 하던 말이었다.\n\n넘어져도 거기 있겠다는 말.\n기다리는 것은 아버지가 먼저 했다.', no: { book: '글씨가 커진 것도 기다림이다. 하지만 걸음은 아니다.', bank: '걸음에 관한 말이다.', shoes: '오래 걸은 신발이다. 이번에는 처음 걸은 날을 찾아본다.', ant: '개미도 천천히 갔다. 하지만 그 말은 누군가에게 한 말이다.' } } },
@@ -102,9 +102,9 @@ async function nine5() {
 /** 해지한 어머니의 번호에 다른 사람이 삶 */
 async function nine6() {
   scene_('gyeot', 'night', { gyeot: 2.4, maru: 3 }); LAMPS.maru.position.set(-.3, 37.6, 1.9); as(P.me); P.me.show(.75, 39.4, 14); hero.lock = 1; shot([.1, 35.6, 1.5], [.35, 39.5, .92], 26); cut(); amb({ clock: .35, city: .2 }); mus('alone', .35); await dark(0, 1600);
-  await lines('칠월. 아버지가 먼저 주무신다.', '오늘 아버지가 신발 끈을 혼자 매셨다. 끈 없는 신발인데, 매는 시늉을 끝까지 하셨다.\n말할 사람이 있었으면 했다.', '저녁 아홉 시였다.\n손이 먼저 눌렀다.'); hero.do('phone'); await wait(700); await lines('어머니 번호는 지난겨울에 해지했다. 그건 안다.\n없는 번호라는 말이라도 듣고 끊으려고 했다.'); sfx('ring', .25); await wait(2300); sfx('ring', .22); await wait(2000); await lines('???: 여보세요?', async () => wait(900), '젊은 목소리였다.'); await choose(['잘못 걸었습니다'], { warm: 1 }); await lines('해인: 죄송합니다. 잘못 걸었습니다.', '???: 아, 네. ……저기요.', '???: 혹시, 어머니 찾으세요?'); await wait(1500);
+  await lines('칠월. 아버지가 먼저 주무신다.', '오늘 아버지가 신발 끈을 혼자 매셨다. 끈 없는 신발인데, 매는 시늉을 끝까지 하셨다.\n말할 사람이 있었으면 했다.', '저녁 아홉 시였다.\n손이 먼저 눌렀다.'); CLK = '21:00'; hero.do('phone', { who: '엄마' }); await wait(700); await lines('어머니 번호는 지난겨울에 해지했다. 그건 안다.\n없는 번호라는 말이라도 듣고 끊으려고 했다.'); sfx('ring', .25); await wait(2300); sfx('ring', .22); await wait(2000); await lines('???: 여보세요?', async () => wait(900), '젊은 목소리였다.'); await choose(['잘못 걸었습니다'], { warm: 1 }); await lines('해인: 죄송합니다. 잘못 걸었습니다.', '???: 아, 네. ……저기요.', '???: 혹시, 어머니 찾으세요?'); await wait(1500);
   await lines('???: 이 번호 받고 나서요. 가끔 와요, 이 시간쯤에.', '???: 아무 말씀 안 하시고 한참 계시다가, "엄마" 한 번 하고 끊는 분이 계세요.', '해준이다.', '???: 처음엔 번호를 바꿀까 했는데요. ……그냥 쓰고 있어요.', '???: 그러니까, 또 거셔도 돼요.'); const i = await choose(['고맙습니다', '이제 안 걸게요']); await lines(i ? '해인: 이제 안 걸게요. 죄송합니다.' : '해인: 고맙습니다.', '끊으려다가, 말이 하나 더 나왔다.', '해인: 저, 밥은 드셨어요?', '???: ……네. 먹었어요.', '해인: 네. 그럼 됐어요.'); hero.do('idle'); sfx('click', .4); await wait(1800);
-  hero.do('read'); await lines('해준에게 문자를 썼다.\n"너 엄마한테 전화했지."', async () => { await wait(1700); sfx('vibe', .25); await wait(500); }, '"형도?"'); await wait(1400); await photo('저녁 아홉 시, 다시'); await lines('그 번호로 다시 걸지는 않았다.\n아홉 시가 되면 해준에게 걸었다. 별일 없지, 하고.'); await dark(1, 1800);
+  hero.do('read'); TEL.show(phone_('smart', scr.chat('해준', [[1, '너 엄마한테 전화했지.', '21:14']]))); await lines('해준에게 문자를 썼다.', async () => { await wait(1700); sfx('vibe', .25); TEL.show(phone_('smart', scr.chat('해준', [[1, '너 엄마한테 전화했지.', '21:14'], [0, '형도?', '21:15']]))); await wait(1600); }); TEL.close(); await wait(1400); await photo('저녁 아홉 시, 다시'); await lines('그 번호로 다시 걸지는 않았다.\n아홉 시가 되면 해준에게 걸었다. 별일 없지, 하고.'); await dark(1, 1800);
 }
 /** 첫 기일 전날 밤의 꿈. 모두가 저마다의 나이로 집에 있음 */
 async function nine7() {

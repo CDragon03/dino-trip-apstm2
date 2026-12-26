@@ -53,7 +53,7 @@ function titleScreen() {
 }
 (async () => {
   if (!LANG && !window.NOLANG) LANG = await pickLang(); await setLang(LANG || 'ko');
-  look(); resize(); await load([...new Set(CHS[0].load.concat(['w_house', 'w_front', 'w_front2', 'w_yard', 'w_autumn', 'w_e06', 'p_oldmom', 'i_chair_new']))], v => $('#ld').textContent = trf('불러오는 중 {0}%', Math.round(v * 100)));
+  PIMG.push(...await Promise.all(PHOTO.map(async u => { const i = new Image; i.src = u; await i.decode(); return i; }))); look(); resize(); await load([...new Set(CHS[0].load.concat(['w_house', 'w_front', 'w_front2', 'w_yard', 'w_autumn', 'w_e06', 'p_oldmom', 'i_chair_new']))], v => $('#ld').textContent = trf('불러오는 중 {0}%', Math.round(v * 100)));
   cast('olddad', 'oldmom'); setEra('e23'); mood('dusk', 1); lamps({ maru: 5 }); weather('leaf'); put('c1', 'chair_new', -4.0, -6.05, -.25, 8); put('c2', 'chair_new', -3.3, -6.05, -.25, -8); P.oldmom.show(-4.0, -6.05, 8, 'sit', { gz: -.25 }); P.olddad.show(-3.3, -6.05, -8, 'sit', { gz: -.25 }); P.oldmom.smile = .9; as(P.oldmom); hero.lock = 1; shot([-6.4, -12.6, 1.7], [-5.0, -5.6, .75], 30, .5); cut();
   requestAnimationFrame(frame); titleScreen(); window.ready = 1;
   const go = () => { initAudio(); if (!$('#title').hidden) mus('title', .6); removeEventListener('pointerdown', go) }; addEventListener('pointerdown', go);

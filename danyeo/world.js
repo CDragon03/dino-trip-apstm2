@@ -77,6 +77,47 @@ function model(name, own = false, cut = null, key = '') {
     m.castShadow = k != 'ink' && k != 'glow'; m.receiveShadow = k != 'ink' && k != 'glow';
     o.add(m);
   }
+  return dress(o, name);
+}
+// ---------- 모양에 붙이는 사진과 글씨 ----------
+const TEX = {};
+const texOf = (key, src) => TEX[key] ??= (() => { const t = new THREE.Texture(src); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true; return t; })();
+/** 글씨를 그린 그림. draw(x, W, H): 2D 붓과 크기 */
+const board = (key, W, H, draw) => TEX[key] || texOf(key, (() => { const c = document.createElement('canvas'); c.width = W; c.height = H; draw(c.getContext('2d'), W, H); return c; })());
+const SANS = '"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Hiragino Sans","PingFang TC","Microsoft JhengHei","Thonburi","Leelawadee UI",sans-serif';
+/** 칸에 맞게 글자를 줄여서 씀 */
+function word_(x, t, X, Y, w, size, col, al = 'center', wt = 500) { t = tr(t); x.fillStyle = col; x.textAlign = al; x.textBaseline = 'middle'; let k = size; do x.font = `${wt} ${k}px ${SANS}`; while (x.measureText(t).width > w && (k -= 2) > 8); x.fillText(t, X, Y); }
+const PIMG = []; const shotOf = i => texOf('photo' + i, PIMG[i]);
+/** 모양 이름 -> [[자리 x, y, z, 너비, 높이, 그림, 스스로 빛남]]. 모두 -y 쪽을 봄 */
+const SIGN = {
+  i_pic0: () => [[0, -.0070, 0, .174, .234, shotOf(0)]], i_pic1: () => [[0, -.0070, 0, .174, .234, shotOf(1)]], i_pic2: () => [[0, -.0070, 0, .174, .234, shotOf(2)]],
+  i_portrait: () => [[0, -.0070, .31, .396, .536, shotOf(J().photo ?? 0)]],
+  i_wipae: () => [[0, -.0205, .20, .072, .235, board('wipae', 96, 312, x => { x.fillStyle = '#fbf7ea'; x.fillRect(0, 0, 96, 312); [...'顯妣孺人淸州韓氏神位'].forEach((c, i) => word_(x, c, 48, 22 + i * 29.6, 90, 27, '#2b2420')); })]],      // 자식이 어머니를 모실 때 쓰는 말. 이름은 쓰지 않음
+  w_sangdam: () => [[1.35, 1.572, 1.45, 1.13, .83, board('price', 904, 664, x => {
+    x.fillStyle = '#fbfaf4'; x.fillRect(0, 0, 904, 664); x.fillStyle = '#46536b'; x.fillRect(0, 0, 904, 96); word_(x, '장례식장 가격표', 452, 50, 840, 50, '#fff');
+    PRICE.map(q => [q[0], q[2]]).forEach(([n, v], i) => { const y = 146 + i * 75; word_(x, n, 40, y, 520, 40, '#3f2c22', 'left'); word_(x, v.toLocaleString('en-US'), 864, y, 300, 40, '#8a4a3c', 'right'); x.fillStyle = '#d9d2c0'; x.fillRect(30, y + 36, 844, 2); });
+  })]],
+  w_binso: () => { const j = J(), out = j.how ? '20일 08:00' : ['20일 05:00', '20일 12:00', '21일 07:00'][j.day || 0]; const rb = 'ribbon'; return [
+    [2.4, 1.569, 1.52, .96, .60, board('room' + (j.photo ?? 0) + out, 960, 600, x => {
+      const g = x.createLinearGradient(0, 0, 0, 600); g.addColorStop(0, '#f7f5ee'); g.addColorStop(1, '#e3e6e2'); x.fillStyle = g; x.fillRect(0, 0, 960, 600); x.fillStyle = '#3a4252'; x.fillRect(0, 0, 960, 100); word_(x, '2호실', 480, 52, 880, 58, '#fff');
+      x.fillStyle = '#1f1c22'; x.fillRect(46, 136, 316, 408); x.drawImage(PIMG[j.photo ?? 0], 58, 148, 292, 384);
+      word_(x, '고인', 410, 166, 480, 30, '#8a8378', 'left'); word_(x, '한정임', 410, 222, 500, 66, '#2b2420', 'left', 600); word_(x, '상주', 410, 312, 480, 30, '#8a8378', 'left'); word_(x, '아들 해인, 해준', 410, 356, 510, 42, '#2b2420', 'left'); word_(x, '발인', 410, 440, 480, 30, '#8a8378', 'left'); word_(x, out, 410, 486, 510, 46, '#2b2420', 'left');
+    }), 1],
+    ...[-1, 1].map(s => [-3.85 + s * .165, 1.25 - .142, .66, .084, .74, board(rb + s, 90, 792, x => { x.fillStyle = '#fbfaf4'; x.fillRect(0, 0, 90, 792); const t = tr(s < 0 ? '삼가 고인의 명복을 빕니다' : '옛 공장 식구 일동'); if (/[가-힣\u3040-\u9fff]/.test(t)) { const L = [...t.replace(/\s/g, '')], d = Math.min(70, 760 / L.length); L.forEach((c, i) => word_(x, c, 45, 30 + (i + .5) * d, 80, d * .88, '#1f1c22', 'center', 600)); } else { x.save(); x.translate(45, 396); x.rotate(Math.PI / 2); word_(x, t, 0, 0, 750, 52, '#1f1c22', 'center', 600); x.restore(); } })])]; },
+  w_minwon: () => {
+    const post = (k, c, t, ...L) => board('post' + k, 340, 460, x => { x.fillStyle = c; x.fillRect(0, 0, 340, 460); x.fillStyle = '#5f8a70'; x.fillRect(0, 0, 340, 14); word_(x, t, 170, 74, 300, 44, '#2f3b34', 'center', 600); L.forEach((q, i) => { x.fillStyle = '#ffffff99'; x.fillRect(22, 132 + i * 76, 296, 60); word_(x, q, 170, 163 + i * 76, 280, 30, '#3f2c22'); }); });
+    const num = (k, t, c) => board('num' + k, 310, 150, x => { x.fillStyle = '#20262c'; x.fillRect(0, 0, 310, 150); word_(x, t, 155, 80, 290, 116, c, 'center', 700); });
+    return [[-.1, 1.533, 1.82, .60, .28, num(1, '27', '#ffb45a'), 1], [1.95, 1.533, 1.82, .60, .28, num(2, '26', '#8fd0a0'), 1], [.9, 1.563, 2.14, 1.98, .19, board('minwon', 1584, 152, x => { x.fillStyle = '#5f8a70'; x.fillRect(0, 0, 1584, 152); word_(x, '가족관계 신고 · 민원', 792, 80, 1500, 92, '#fff', 'center', 600); })],
+      [-2.85, 1.559, 1.70, .33, .45, post(1, '#fbfaf4', '출생신고', '한 달 안에', '출생증명서', '신분증')], [-2.42, 1.559, 1.66, .35, .51, post(2, '#dfeadf', '사망신고', '한 달 안에', '사망진단서', '신분증')], [-2.02, 1.559, 1.72, .27, .39, post(3, '#f6e3c0', '안심상속', '사망신고와 함께', '한 번에 조회')]];
+  },
+  w_hwajang: () => [[.75, 1.652, 1.75, 1.44, .56, board('burn', 1152, 448, x => {
+    x.fillStyle = '#1f2733'; x.fillRect(0, 0, 1152, 448); x.fillStyle = '#33415a'; x.fillRect(0, 0, 1152, 84); word_(x, '화장 진행 안내', 576, 44, 1100, 46, '#e8eef2');
+    [['1', '김○○', '마침'], ['2', '한정임', '진행 중'], ['3', '박○○', '진행 중'], ['4', '이○○', '기다림']].forEach(([a, b, c], i) => { const y = 132 + i * 84, on = i == 1; if (on) { x.fillStyle = '#4a3f2c'; x.fillRect(0, y - 40, 1152, 80); } word_(x, a, 90, y, 100, 46, '#8fb0b8'); word_(x, b, 420, y, 420, 48, on ? '#ffe2a0' : '#cfe0e4'); word_(x, c, 880, y, 420, 44, on ? '#ffb45a' : '#8fb0b8'); });
+  }), 1], [3.7, 1.672, 2.0, 1.18, .22, board('recv', 944, 176, x => { x.fillStyle = '#46536b'; x.fillRect(0, 0, 944, 176); word_(x, '접수', 472, 92, 860, 110, '#fff', 'center', 600); })], ...[0, 1, 2].map(k => [-3.6 + k * 1.25, 1.638, 2.02, .20, .16, board('win' + k, 160, 128, x => { x.fillStyle = '#46536b'; x.fillRect(0, 0, 160, 128); word_(x, String(k + 1), 80, 68, 140, 104, '#fff', 'center', 600); })])],
+};
+const dressMat = {};
+function dress(o, name) {
+  if (SIGN[name]) for (const [x, y, z, w, h, t, lit] of SIGN[name]()) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), dressMat[t.uuid] ??= lit ? new THREE.MeshBasicMaterial({ map: t, color: '#d8d8d8' }) : new THREE.MeshToonMaterial({ map: t, gradientMap: SOFT, polygonOffset: true, polygonOffsetFactor: -1 })); m.rotation.x = Math.PI / 2; m.position.set(x, y, z); m.receiveShadow = !lit; o.add(m); }
   return o;
 }
 function load(names, tick) {
@@ -91,7 +132,7 @@ gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 16 / 9, .1, 90);
 scene.background = new THREE.Color('#f6efe0'); scene.fog = new THREE.Fog('#f6efe0', 16, 42);
 const sun = new THREE.DirectionalLight('#fff', 2.4), ambient = new THREE.HemisphereLight('#fff', '#fff', 1.6);
-sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 1.6; sun.shadow.bias = -.0006; sun.shadow.normalBias = .02;
+sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.radius = 2.4; sun.shadow.bias = -.0006; sun.shadow.normalBias = .02;
 Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 34 });
 scene.add(sun, sun.target, ambient);
 const LAMPS = { maru: [-.6, -1.0, 2.6], an: [-4.5, .1, 1.7], ai: [-7.75, .1, 1.7], factory: [5.9, -.5, 2.1], gyeot: [1.7, 41.1, 1.1] };
@@ -191,6 +232,7 @@ class Who {
     for (const o of Object.values(PROPS)) if (/^i_(homephone|phone86)$/.test(o.name)) {   // 수화기를 들면 본체에는 받침만 남음
       const up = act && /^i_handset/.test(n) && RAW[n] && RAW[o.name + '_off']; o.visible = !up; if (up) { const q = this.off = model(o.name + '_off'); q.position.copy(o.position); q.quaternion.copy(o.quaternion); scene.add(q); }
     }
+    if (typeof TEL != 'undefined' && act == 'phone' && this.opt?.ui !== 0) TEL.open({ handset86: 'dial', handset: 'desk', tel06: 'flip' }[n.slice(2)] || 'smart', this.opt?.who, this.opt?.st); else if (typeof TEL != 'undefined' && !act) TEL.close();
     if (!act || !RAW[n]) return;
     const o = this.tel = model(n, true);
     if (act == 'phone') { o.quaternion.setFromEuler(E_.set(rad(-14), 0, 0, 'ZYX')).multiply(qB.setFromEuler(E_.set(rad(90), 0, rad(-90), 'ZYX'))); o.position.set(.202, -.040, .055); this.B.head.add(o); }
@@ -371,7 +413,10 @@ function route(x, y, tx, ty, me) {
 // ---------- 세상 ----------
 let era = 'e86'; const SETS = {}, CUT = { front: { value: 0, to: 0 }, front2: { value: 0, to: 0 } };
 const set_ = n => SETS[n] ??= (() => { const o = CUT[n] ? model('w_' + n, false, CUT[n], n) : model('w_' + n); scene.add(o); return o; })();
+/** 고른 것에 따라 글씨와 사진이 달라지는 곳을 다시 붙임 */
+function redress(n) { const o = SETS[n]; if (!o) return; for (const m of [...o.children]) if (m.material.map && m.material !== MAT.plaid0) { m.removeFromParent(); m.geometry.dispose(); } dress(o, 'w_' + n); }
 function setEra(n) {
+  if (typeof TEL != 'undefined') TEL.close();
   era = n; const P_ = PLACE[n]; for (const k in SETS) SETS[k].visible = false;
   for (const k of P_.sets) { const o = set_(k); o.visible = true; o.position.y = P_.y || 0; }
   const b = P_.box; if (b) { X0 = b[0] - .2; Y0 = b[2] - .2; NX = Math.ceil((b[1] - b[0] + .4) / CELL); NY = Math.ceil((b[3] - b[2] + .4) / CELL); } else { X0 = -10.2; Y0 = -8.4; NX = 170; NY = 88; }
@@ -463,7 +508,7 @@ function frame(t) {
 }
 // 느린 컴퓨터에서는 그림자를 한 장 걸러 그리고 해상도를 낮춤
 let slow = 0, acc = 0, cnt = 0, fr = 0; gl.shadowMap.autoUpdate = false;
-function tune(dt) { gl.shadowMap.needsUpdate = slow < 1 || fr++ % 2 == 0; acc += dt; if (++cnt == 90) { if (acc / 90 > .021 && slow < 3 && !document.hidden) { slow++; resize(); } acc = cnt = 0; } }
+function tune(dt) { gl.shadowMap.needsUpdate = slow < 1 || fr++ % 2 == 0; acc += dt; if (++cnt == 90) { if (acc / 90 > .021 && slow < 3 && !document.hidden) { if (!slow++) { sun.shadow.mapSize.set(2048, 2048); sun.shadow.map?.dispose(); sun.shadow.map = null; } resize(); } acc = cnt = 0; } }
 const snapshot = () => new Promise(r => { const q = snapWait; snapWait = u => { q?.(u); r(u); }; });
 function resize() { const r = cv.parentElement.getBoundingClientRect(); gl.setPixelRatio(Math.min(devicePixelRatio, [1.75, 1.4, 1.2, 1][slow])); gl.setSize(r.width, r.height, false); cam.aspect = r.width / r.height; }
 addEventListener('resize', resize);

@@ -1,7 +1,7 @@
 // 다녀왔습니다: 그린 뒤에 입히는 빛. 구석 그늘, 은은한 빛 번짐, 하늘, 종이 결, 색
 const POST = (() => {
   const px = (s, h = 1) => new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: s, depthBuffer: h > 1, generateMipmaps: false });
-  const main = px(4, 2), ao = px(0), ao2 = px(0), b1 = px(0), b2 = px(0); main.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType);
+  const main = px(4, 2), ao = px(0), ao2 = px(0), b1 = px(0), b2 = px(0), f1 = px(0), f2 = px(0); main.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType);
   const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), oc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), sc = new THREE.Scene(); q.frustumCulled = false; sc.add(q);
   const V = 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}', D = `varying vec2 v;uniform sampler2D tD;uniform vec2 uN,uP,uR;
 float dep(vec2 p){float z=texture2D(tD,p).x*2.-1.;return 2.*uN.x*uN.y/(uN.y+uN.x-z*(uN.y-uN.x));}
@@ -18,29 +18,34 @@ gl_FragColor=vec4(1.-min(1.,o/14.*2.3));}`, un);
   const blur = d => M_(D + `uniform sampler2D tA;uniform vec2 uD;void main(){float z=dep(v),s=0.,w=0.;for(int i=-3;i<=3;i++){vec2 p=v+uD*float(i)/uR;float k=exp(-abs(dep(p)-z)*9.)*exp(-float(i*i)*.12)+1e-4;s+=texture2D(tA,p).x*k;w+=k;}gl_FragColor=vec4(s/w);}`, { ...un, tA: { value: null }, uD: { value: d } });
   const mB = blur(new THREE.Vector2(1.4, 0)), mC = blur(new THREE.Vector2(0, 1.4));
   const glow = M_('varying vec2 v;uniform sampler2D tA;uniform vec2 uD;uniform float uF;void main(){vec3 s=vec3(0.);float w=0.;for(int i=-6;i<=6;i++){float k=exp(-float(i*i)*.07);vec3 c=texture2D(tA,v+uD*float(i)).rgb;if(uF>.5)c*=smoothstep(.72,1.25,max(c.r,max(c.g,c.b)));s+=min(c,vec3(2.))*k;w+=k;}gl_FragColor=vec4(s/w,1.);}', { tA: { value: null }, uD: { value: new THREE.Vector2() }, uF: { value: 1 } });
-  const out = M_(D + `uniform sampler2D tA,tO,tG;uniform float uAO,uG,uK,uS;uniform vec3 uSky;
+  const out = M_(D + `uniform sampler2D tA,tO,tG,tF;uniform float uAO,uG,uK,uS,uFo,uFd;uniform vec3 uSky;
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 float n2(vec2 x){vec2 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 void main(){vec3 c=texture2D(tA,v).rgb;float d=texture2D(tD,v).x;
+if(uFo>0.&&d<1.){float q=dep(v);c=mix(c,texture2D(tF,v).rgb,uFo*smoothstep(1.22,2.3,q/uFd));}
 if(d>=1.){float y=v.y;c=mix(c,mix(uSky*vec3(1.04,1.0,.95),uSky*vec3(.80,.90,1.04),smoothstep(.1,1.05,y)),uS);c=mix(c,vec3(max(c.r,max(c.g,c.b)))*1.06,uS*.22*smoothstep(.5,.78,n2(vec2(v.x*5.,v.y*11.))*.65+n2(v*vec2(17.,30.))*.35));}
 if(uAO>0.){float o=mix(1.,texture2D(tO,v).x,uAO);c*=mix(vec3(.30,.20,.24),vec3(1.),o);}
 if(uG>0.)c+=texture2D(tG,v).rgb*uG;
+float mx=max(c.r,max(c.g,c.b));if(mx>.74)c*=mix(1.,(.74+.32*(1.-exp(-(mx-.74)/.32)))/mx,uK);
 float l=dot(c,vec3(.2126,.7152,.0722));
 c=mix(c,mix(vec3(l),c,1.10)*mix(vec3(.955,.985,1.06),vec3(1.025,1.0,.965),smoothstep(.02,.55,l)),uK);
 vec2 q=v-.5;c*=1.-uK*.30*smoothstep(.28,.80,length(q*vec2(1.,.86)));
 c=mix(c*12.92,1.055*pow(max(c,vec3(0.)),vec3(1./2.4))-.055,step(.0031308,c));
 c*=1.+(n2(gl_FragCoord.xy*.55)-.5)*.022+(h(floor(gl_FragCoord.xy))-.5)*.012;
-gl_FragColor=vec4(c,1.);}`, { ...un, tA: { value: main.texture }, tO: { value: ao.texture }, tG: { value: b1.texture }, uAO: { value: 1 }, uG: { value: .3 }, uK: { value: 1 }, uS: { value: 1 }, uSky: { value: new THREE.Color() } });
-  const run = (m, t) => { q.material = m; gl.setRenderTarget(t); gl.render(sc, oc); }, S2 = new THREE.Vector2(); let w = 0, h = 0;
+gl_FragColor=vec4(c,1.);}`, { ...un, tA: { value: main.texture }, tO: { value: ao.texture }, tG: { value: b1.texture }, uAO: { value: 1 }, uG: { value: .3 }, uK: { value: 1 }, uS: { value: 1 }, uSky: { value: new THREE.Color() }, tF: { value: f1.texture }, uFo: { value: 0 }, uFd: { value: 5 } });
+  const run = (m, t) => { q.material = m; gl.setRenderTarget(t); gl.render(sc, oc); }, S2 = new THREE.Vector2(); let w = 0, h = 0, fo = 0;
   return {
     draw() {
-      gl.getDrawingBufferSize(S2); if (S2.x != w || S2.y != h) { w = S2.x; h = S2.y; main.setSize(w, h); const a = Math.max(2, w >> 1), b = Math.max(2, h >> 1); ao.setSize(a, b); ao2.setSize(a, b); b1.setSize(w >> 2 || 2, h >> 2 || 2); b2.setSize(w >> 2 || 2, h >> 2 || 2); un.uR.value.set(a, b); }
+      gl.getDrawingBufferSize(S2); if (S2.x != w || S2.y != h) { w = S2.x; h = S2.y; main.setSize(w, h); const a = Math.max(2, w >> 1), b = Math.max(2, h >> 1); ao.setSize(a, b); ao2.setSize(a, b); b1.setSize(w >> 2 || 2, h >> 2 || 2); b2.setSize(w >> 2 || 2, h >> 2 || 2); f1.setSize(w >> 1 || 2, h >> 1 || 2); f2.setSize(w >> 1 || 2, h >> 1 || 2); un.uR.value.set(a, b); }
       const u = out.uniforms, k = U.all.value; gl.setRenderTarget(main); gl.render(scene, cam);
       un.uN.value.set(cam.near, cam.far); const t = Math.tan(rad(cam.fov) / 2); un.uP.value.set(t * cam.aspect, t); gl.shadowMap.needsUpdate = false;
       u.uAO.value = slow < 2 ? k * .95 : 0; u.uG.value = slow < 3 ? .24 * k : 0; u.uK.value = .35 + .65 * k; u.uS.value = PLACE[era].box || era == 'gyeot' || era == 'gn' ? 0 : k; u.uSky.value.copy(scene.background);
       if (u.uAO.value > 0) { run(mAO, ao); mB.uniforms.tA.value = ao.texture; run(mB, ao2); mC.uniforms.tA.value = ao2.texture; run(mC, ao); }
       if (u.uG.value > 0) { const g = glow.uniforms; g.uF.value = 1; g.tA.value = main.texture; g.uD.value.set(3 / w, 0); run(glow, b1); g.uF.value = 0; g.tA.value = b1.texture; g.uD.value.set(0, 7 / h); run(glow, b2); g.tA.value = b2.texture; g.uD.value.set(8 / w, 0); run(glow, b1); }
-      run(out, null); 
+      // 바짝 다가간 장면에서는 뒤쪽을 살짝 흐리게
+      const D_ = C.p.distanceTo(C.t); fo += ((C.fix && slow < 2 && k > .99 && D_ < 4.6 ? .85 : 0) - fo) * .06; u.uFo.value = fo > .02 ? fo : 0; u.uFd.value = D_;
+      if (u.uFo.value) { const g = glow.uniforms; g.uF.value = 0; g.tA.value = main.texture; g.uD.value.set(.0011, 0); run(glow, f2); g.tA.value = f2.texture; g.uD.value.set(0, .0011 * w / h); run(glow, f1); }
+      run(out, null);
     }
   };
 })();

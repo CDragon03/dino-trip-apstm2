@@ -6,9 +6,9 @@ chapter({
   words: { js: { text: '"정순이네"', from: '반찬통 바닥에 적힌 이름' } },
   things: { tongjs: { n: '정순이네 반찬통', m: 'banchan', text: '바닥에 "정순이네"라고 적힌 통. 씻어서 물기까지 닦아 두셨다.' } },
   clues: {
-    bank: { n: '어머니의 통장', m: 'bankbook', year: Y8, room: '마루', where: '싱크대 서랍', text: '매달 삼만 원씩 들어온 줄이 끝까지 이어진다. 2006년 봄부터 한 달도 빠지지 않았다. 꺼내 쓴 줄은 없다.' },
+    bank: { n: '어머니의 통장', m: 'bankbook', doc: 'bank', year: Y8, room: '마루', where: '싱크대 서랍', text: '매달 삼만 원씩 들어온 줄이 끝까지 이어진다. 2006년 봄부터 한 달도 빠지지 않았다. 꺼내 쓴 줄은 없다.' },
     names: { n: '바닥의 이름들', m: 'box1', year: Y8, room: '마루', where: '반찬통 더미', text: '통을 뒤집으면 바닥마다 이름이 적혀 있다. 해인, 해준, 옆집. 그리고 가장 많은 이름, 정순이네.' },
-    blank: { n: '빈 줄', m: 'ledger_blank', year: Y8, room: '마루', where: '마지막 가계부', text: '10월 3일에서 글씨가 멈췄다. 그다음은 줄만 있다.' },
+    blank: { n: '빈 줄', m: 'ledger_blank', doc: 'ledger', arg: [['10월 1일', '애 아버지 약', ''], ['10월 2일', '무 한 단, 콩', '6,500'], ['10월 3일', '콩자반 함. 해인이 온다 함.', ''], ['', ''], ['', ''], ['', ''], ['', '']], year: Y8, room: '마루', where: '마지막 가계부', text: '10월 3일에서 글씨가 멈췄다. 그다음은 줄만 있다.' },
     chairx: { n: '한 쪽이 빈 의자', m: 'chairx', year: Y8, room: '마당', where: '감나무 아래', text: '아버지가 만든 의자. 등받이 가로대 하나가 빠져 있다. 끊어진 것이 아니라 뽑은 것이다. 네모난 홈만 남았다.' },
     lastpill: { n: '맨 끝의 약봉지', m: 'pills', year: Y8, room: '마루', secret: 1, where: '숨은 기억', text: '냉장고 문의 약봉지는 모두 아버지 것인데 맨 끝 하나만 어머니 이름이다. 뜯지 않았다. 뒷면에 연필로 "나중에"라고 적혀 있다.' },
   },
@@ -131,7 +131,7 @@ async function eight7() {
     { id: 'tree', n: '감나무', p: [-4.7, -5.3, .7], to: [-4.55, -5.85], do: async () => { if (f.tree) return lines('꼭대기 두 개는 까치 것.'); hero.do('up'); await wait(1000); hero.do('idle'); await lines('제일 잘 익은 것은 해인이 것. 그다음은 해준이 것.\n꼭대기 두 개는 까치 것.', '하나는 아직 덜 익었다.', '어머니: 너는 다음 주에 따자.'); later('감 하나 마저 따기'); f.tree = 1; } },
     { id: 'tb', n: '상 위의 반찬통', p: [-.95, -.02, .4], to: [-.95, .6], r: .9, do: async () => { if (f.tb) return lines('"해인. 콩자반."'); hero.do('floor', { write: 1, down: 14, lean: 12 }); sfx('write'); await wait(1200); await lines('"해인. 콩자반." 이름표를 붙인다.', '무말랭이도 해야 하는데 무가 없다.', '어머니: 내일 장에 가지, 뭐.'); hero.do('idle'); later('무 사 오기'); f.tb = 1; } },
     { id: 'led', n: '가계부', p: [-.5, -.1, .4], to: [-.35, .6], r: .9, do: async () => { if (f.led) return lines('빈 줄이다. 급할 것은 없다.'); hero.do('floor', { write: 1, down: 14, lean: 12 }); await wait(900); await lines('10월 3일 다음이 비어 있다. 며칠째 눈이 침침하다.', '오늘은 뭐라고 적나. 별일이 없었는데.\n별일 없는 날이 제일 좋은 날인데, 그런 날은 적을 말이 없다.', '어머니: 내일 쓰지, 뭐.'); hero.do('idle'); later('가계부 밀린 것 쓰기'); f.led = 1; } },
-    { id: 'tel', n: '전화기', p: [-2.15, .92, .8], to: [-1.85, .85], do: async () => { if (f.tel) return lines('전화기는 조용하다.'); hero.do('phone'); hero.yawTo = -28; await wait(600); for (let i = 0; i < 4; i++) { sfx('click', .35); await wait(230); } await lines('번호를 누르다가 시계를 본다. 아직 회사에 있을 시간이다.', '어머니: ……밥 먹는데 방해되지.', '수화기를 도로 놓는다.'); hero.do('idle'); later('해인이한테 전화하기'); f.tel = 1; } },
+    { id: 'tel', n: '전화기', p: [-2.15, .92, .8], to: [-1.85, .85], do: async () => { if (f.tel) return lines('전화기는 조용하다.'); hero.do('phone', { who: '해인', st: '번호 누르는 중' }); hero.yawTo = -28; await wait(600); for (let i = 0; i < 4; i++) { sfx('click', .35); await wait(230); } await lines('번호를 누르다가 시계를 본다. 아직 회사에 있을 시간이다.', '어머니: ……밥 먹는데 방해되지.', '수화기를 도로 놓는다.'); hero.do('idle'); later('해인이한테 전화하기'); f.tel = 1; } },
     { id: 'dad', n: '옆자리', p: [-.40, -5.55, .5], to: [-.70, -6.25], r: 1.1, when: () => N.length > 3, do: async () => { f.sit = 1; } },
   ]); await todo('저녁 하기 전에', [[() => f.tree, '감 따기'], [() => f.tb, '반찬통에 이름 붙이기'], [() => f.led, '가계부 쓰기'], [() => f.tel, '해인이한테 전화하기']]); goal('다 했다', '땡감 옆에 잠깐 앉기'); await did(() => f.sit); goal(''); acts([]);
   await dark(1, 600); m.show(...YARD.mom, 'sit', SEAT); hero.lock = 1; yardCam(.8); cut(); mood('dusk', 1); await dark(0, 900); await lines('어머니: 아이고, 다리야.', '의자 하나는 등받이가 허전하다. 저 사람은 아까부터 뭘 쥐고 놓지를 않는다.'); await wait(900); m.look = { x: .3, y: -6, h: .9 }; d.look = { x: -.4, y: -6, h: .9 };
