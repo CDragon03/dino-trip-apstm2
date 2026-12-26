@@ -19,7 +19,7 @@ chapter({
     { t: '마흔아홉째 날', f: eight0 },
     { t: '냉장고와 통장', f: eight1, words: ['js'], gain: ['bank', 'names', 'blank'], lit: ['js'] },
     { t: '얼려 둔 국', f: eight6, quiet: 1, load: ['i_soup', 'i_bowl', 'i_frozen', 'i_spoon', 'i_chops'] },
-    { t: '남길 것, 보낼 것', f: eight2 },
+    { t: '남길 것, 보낼 것', f: eight2, load: ['w_minwon', 'p_oldmom', 'p_staff', 'i_paper'] },
     { t: '눈 쌓인 의자', f: eight3, gain: ['chairx'], pocket: ['tongjs'] },
     { t: '다녀오겠습니다', f: eight4, quiet: 1 },
     { t: '아버지 곁', f: eight5, told: ['js', 0], quiet: 1 },
@@ -77,7 +77,21 @@ async function eight2() {
   await lines('버릴 것과 남길 것을 나눈다.\n버린다고 없던 일이 되지는 않고, 남긴다고 돌아오지도 않는다.', '해준: 왼쪽이 가져갈 상자, 오른쪽이 보낼 상자. 형이 골라. 나는 다 좋아.'); const K = [], O = [];
   acts(SORT8.map(q => ({ id: q.id, n: q.n, p: [q.at[0], q.at[1], .2], to: [q.at[0], q.at[1] - .42], r: .9, when: () => !K.includes(q.id) && !O.includes(q.id), acts: Object.fromEntries([['남기기', 1], ['보내기', 0]].map(([t, k]) => [t, async () => { hero.do('crouch', { busy: 1 }); await wait(600); take(q.id); hold2(hero, q.m, [0, -.33, -.18], .7); hero.do('idle'); await hero.go(k ? -1.15 : 1.25, .1); hero.yawTo = k ? -140 : 140; hero.do('reach', { h: .5, both: 1 }); await wait(600); hero.drop(); sfx('soft', .8); (k ? K : O).push(q.id); await lines(k ? q.keep : q.send); hero.do('idle'); }])) })));
   HINTS = [[() => 0, '하나씩. 틀린 답 없어.']]; await todo('남길 것, 보낼 것', SORT8.map(q => [() => K.includes(q.id) || O.includes(q.id), q.n])); acts([]); M().keep = K;
-  await lines(K.length == 5 ? '하나도 보내지 못했다. 상자를 다 차에 실었다. 괜찮다.' : K.length ? trf('남긴 것은 {0}.\n상자 하나에 다 들어갔다.', SORT8.filter(q => K.includes(q.id)).map(q => tr(q.n)).join(', ')) : '모두 보냈다. 손은 가벼운데, 하나도 사라지지 않았다.', '해준: 형, 이 통은 어떡하지. 정순이네.', '열한 개를 포개어 보자기에 쌌다.\n돌려줄 사람이 있는 통이다.'); await dark(1);
+  await lines(K.length == 5 ? '하나도 보내지 못했다. 상자를 다 차에 실었다. 괜찮다.' : K.length ? trf('남긴 것은 {0}.\n상자 하나에 다 들어갔다.', SORT8.filter(q => K.includes(q.id)).map(q => tr(q.n)).join(', ')) : '모두 보냈다. 손은 가벼운데, 하나도 사라지지 않았다.', '해준: 형, 이 통은 어떡하지. 정순이네.', '열한 개를 포개어 보자기에 쌌다.\n돌려줄 사람이 있는 통이다.'); await two8(); await dark(1);
+}
+/** 유품에서 나온 종이 두 장. 여는 장의 보건소 장면과 7장 응급실에서 이어짐 */
+async function two8() {
+  const h = P.hj, at = J().at; busy++; hero.stop(); await dark(1, 700);
+  const room = () => { empty8(); P.me.show(-.68, -.35, 120); h.show(.68, -.35, -120); hero.lock = 1; shot([0, -4.4, 1.35], [0, -.2, .82], 25); cut(); amb({ fridge: .3, wind: .2 }); };
+  room(); h.hold(model('i_paper', true), 'both', [0, -.33, -.14]); mus(null); await dark(0, 900); busy--;
+  await lines('안방을 치우던 해준이 봉투를 하나 들고 나왔다.', '해준: 형. 이거, 이불장 맨 밑에 있었어.'); await doc_('사전연명의료의향서', 'will', '어머니 글씨였다. 2019년 4월 17일.\n글씨를 크게 쓰시는 분인데, 이름만 이상하게 작았다.');
+  await lines(at ? '이런 종이가 있는 줄은 아무도 몰랐다.' : '응급실에서 의사가 물었던 것이 이 종이였다.', async () => wait(700), '해준: ……형. 한 장 더 있어.'); await doc_('사전연명의료의향서', 'will', '아버지 이름이었다. 같은 날 쓰신 것이다.\n작은 이름 두 개가 꼭 같은 크기였다.', {}, 1);
+  await lines('해준: 두 분이 같이 가셨네.', '해준: 우리한테는 말도 안 하고.'); await dark(1, 1200);
+  papers0(P.olddad, P.oldmom); shot([-.1, -3.0, 1.2], [.72, .25, .9], 23); cut(); amb({ tube: .2 }); mus('now', .35); await dark(0, 1200);
+  await lines('상담사: 혹시 자녀분들께 짐이 될까 봐 쓰시는 거면, 오늘 안 쓰셔도 돼요. 더 생각해 보고 오셔도 됩니다.', '어머니: 그래서가 아니에요. 줄 여러 개 달고 누워 있는 거, 내가 싫어요.', async () => wait(900), '어머니: 그리고 우리 큰애가요. 짜장면 먹을지 짬뽕 먹을지도 한참 걸리는 애예요.', '어머니: 그런 애한테 엄마 이제 그만할까요, 하고 묻게 해요?', async () => wait(1300), '어머니: 그걸 걔가 어떻게 정해. 내가 정하고 가야지.'); await wait(600); await dark(1, 1500);
+  room(); P.me.do('floor', { down: 12 }); h.do('floor', { down: 12 }); mus('alone', .4); await dark(0, 1200);
+  await lines(...(at ? ['해인: 여쭤봤으면 말씀해 주셨을까.', '해준: 나중에, 하셨겠지.', '해인: ……그러셨겠다.'] : ['해인: 응급실에서 의사가 물어봤어. 이거 맞냐고.', '해인: 나 그때 처음 알았는데, 맞다고 했어.', async () => wait(900), '해준: ……왜 이제 말해.', '해인: 내가 정한 것 같아서.', async () => wait(1200), '해준: 형이 정한 거 아니야. 여기 엄마 이름 있잖아.'])); await wait(1200);
+  await lines('빈 마루에 앉아서 둘이 오래 울었다.\n종이가 젖을까 봐 해준이 먼저 접었다.', '아버지 것은 내가 맡아 두기로 했다.'); await wait(600);
 }
 async function eight3() {
   empty8(); give('tongjs', 1); P.me.show(.6, -2.6, 0); P.hj.show(2.2, -4.7, 60); put('c1', 'chair_new', -3.55, -5.7, -.25, 12); put('c2', 'chairx', -2.85, -5.7, -.25, -14); extra.set('ch', [-3.9, -2.5, -6.0, -5.4]); rebuild(); camJump(); amb({ wind: .55 }); mus('alone', .45); await dark(0); await lines('마당에 눈이 쌓였다. 감나무 아래에 의자 두 개가 그대로 있다.\n10월 3일에 내놓은 뒤로 아무도 들이지 않았다.');

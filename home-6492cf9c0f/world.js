@@ -640,6 +640,7 @@ function frame(t) {
   if (!L.cur || document.hidden && timeK == 1) return;
   if (!paused) for (let i = 0; i < timeK; i++) step(dt);
   for (const f of every) f(dt);
+  if (introOn) return;
   tune(dt); POST.draw();
   if (snapWait) { const c = document.createElement('canvas'); c.width = 560; c.height = 350; const s = Math.min(cv.width / 560, cv.height / 350); c.getContext('2d').drawImage(cv, (cv.width - 560 * s) / 2, (cv.height - 350 * s) / 2, 560 * s, 350 * s, 0, 0, 560, 350); const w = snapWait; snapWait = null; w(c.toDataURL('image/jpeg', .76)); }
 }

@@ -8,7 +8,7 @@ chapter({
     turn: { text: '"돌아야 자."', from: '앉은 채로 발을 옮기던 아버지' },
   },
   things: { note: { n: '어머니의 약 수첩', m: 'note', text: '아버지의 약과 하루를 적은 수첩. 마지막 장에 나에게 남긴 말이 있다.' }, ledger: { n: '어머니의 가계부', m: 'ledger', text: '어머니가 평생 적은 가계부. 날짜 옆에 돈이 있고, 돈 옆에 가끔 사람이 있다.' } },
-  parts: [{ t: '다녀왔습니다', f: open0, words: ['block'], told: ['', 14] }, { t: '언제부터였을까', f: open2, quiet: 1, load: [...'house yard front front2 autumn spring e06 jinryo'.split(' ').map(n => 'w_' + n), ...'oldmom dr'.split(' ').map(n => 'p_' + n), ...'note sinner pencil chair_new plank pills clock'.split(' ').map(n => 'i_' + n)], pocket: ['ledger'] },
+  parts: [{ t: '다녀왔습니다', f: open0, words: ['block'], told: ['', 14] }, { t: '언제부터였을까', f: open2, quiet: 1, load: ['i_stool', ...'house yard front front2 autumn spring e06 jinryo minwon'.split(' ').map(n => 'w_' + n), ...'oldmom dr staff'.split(' ').map(n => 'p_' + n), ...'note sinner pencil chair_new plank pills clock'.split(' ').map(n => 'i_' + n)], pocket: ['ledger'] },
     { t: '돌아야 자', f: open1, words: ['turn'], pocket: ['ledger', 'note'] }],
 });
 async function open0() {
@@ -57,6 +57,11 @@ function names0() {
   row.append(b); d.append(row); o.append(d); $('#stage').append(o); sfx('write', .6);
   return new Promise(r => { b.onclick = () => { o.remove(); busy--; r(); }; setTimeout(() => b.focus({ preventScroll: true }), 600); if (PICK) setTimeout(() => b.click(), 60); });
 }
+/** 2019년 봄 보건소 창구에 나란히 앉은 두 분. 8장에서 한 번 더 씀 */
+function papers0(d, m) {
+  scene_('minwon', 'day', { p1: 2.4, p2: 2.4 }); as(d); hero.lock = 1; const Z = { gz: 0, seat: .46 }; put('ch2', 'stool', 1.02, .0, 0);
+  d.show(-.1, .02, 100, 'sit', Z); m.show(1.02, .02, 258, 'sit', Z); P.staff.show(.46, 1.15, 0);
+}
 /** 아버지가 아프게 된 까닭: 어머니의 약 수첩을 따라 아버지가 되어 걸어 봄 */
 async function open2() {
   const read0 = async (...a) => { for (const t of a) { sfx('page', .5); await talk('어머니의 약 수첩', t, 'led'); } box.hidden = true; };
@@ -80,6 +85,13 @@ async function open2() {
   const Q = ['나을 수 있습니까', '망치는 언제까지 쥘 수 있소'], n = await choose(Q, { ask: '의사에게 묻기' }), A = [['아버지: 나을 수 있습니까.', '의사: 낫게 하는 약은 아직 없습니다. 덜 떨리고 덜 굳게 하는 약은 있어요. 시간을 꼭 맞춰 드셔야 합니다.', '어머니가 그 말을 수첩에 적었다. "약 시간 꼭 맞출 것."'], ['아버지: 망치는 언제까지 쥘 수 있소.', '의사: 사람마다 달라요. 쓰실 수 있을 때까지 쓰세요. 그게 좋습니다.', '손이 무릎 위에서 떨렸다. 다른 손으로 눌러 덮었다.']];
   await lines(...A[n], ...A[1 - n], '의사: 오래 지나면 기억이 흐려지는 분도 계십니다. 그때는 곁에 계신 분이 더 힘드세요.', '어머니: 그건 내가 하면 되고요.'); await dark(1, 900);
   await lines('어머니: 애들한테는 말하지 맙시다. 바쁜데.', '아버지: ……그래.', '내가 그 사실을 안 것은 두 해가 지난 뒤였다.\n어머니는 "나이 들면 다 그래" 하셨고, 나는 그 말이 편해서 믿었다.');
+
+  // 둘 반. 종이 한 장씩. 어머니가 쓰신 까닭은 8장에서 유품을 나누는 날 나옴
+  await read0('2019년 4월. 둘이 보건소 가서 종이 한 장씩 씀. 애들한테는 나중에.'); papers0(d, m); shot([.46, -4.1, 1.3], [.46, .3, .84], 25); cut(); amb({ tube: .25 }); mus('now', .35); await dark(0);
+  await lines('어머니: 같이 왔는데, 한 장에 둘이 쓰면 안 돼요?', '상담사: 같이 오셨어도 설명은 한 분씩 듣고, 쓰는 것도 한 분씩 쓰셔야 해요. 본인 뜻이라야 하거든요.', '상담사: 사전연명의료의향서라고 합니다. 이름이 어렵지요.', '상담사: 치료를 해도 나아질 수 없고 임종이 가까웠다고 의사 두 사람이 판단했을 때, 그때를 위해 미리 적어 두는 종이예요.', '상담사: 심폐소생술이나 인공호흡기처럼, 낫게 하지는 못하고 시간만 늘리는 치료는 하지 않겠다는 뜻입니다.');
+  const Q2 = ['그럼 아파도 그냥 두는 거요', '쓰고 나서 마음이 바뀌면'], n2 = await choose(Q2, { ask: '상담사에게 묻기' }), A2 = [['아버지: 그럼 아파도 그냥 두는 거요.', '상담사: 아니에요. 치료는 똑같이 받으십니다. 마지막 때가 와도 통증을 덜어 드리는 약과 물, 영양, 산소는 그대로 드려요.'], ['아버지: 쓰고 나서 마음이 바뀌면.', '상담사: 언제든 바꾸거나 없던 일로 하실 수 있어요. 꼭 쓰셔야 하는 것도 아니고요. 오늘은 설명만 듣고 가셔도 됩니다.']];
+  await lines(...A2[n2], ...A2[1 - n2], '아버지: ……쓰겠소.'); sfx('write', .6); await doc_('사전연명의료의향서', 'will', '칸은 넓은데 글씨가 자꾸 작아진다.\n이름이 구석에 가서 붙었다.', { close: '펜 내려놓기' }, 1);
+  await lines('어머니: 크게 써요. 당신 이름인데.', '아버지: 크게 쓴 거야.', async () => { sfx('write', .5); await wait(1200); }, '어머니는 더 말하지 않았다.\n그리고 자기 종이에, 내 이름만큼 작게 이름을 적었다.', '상담사: 자녀분들도 알고 계세요?', '어머니: 나중에 말하지요. 바쁜데.', '상담사: 그래도 한번은 꼭 말씀해 두세요.', '어머니: 여보, 나온 김에 국수나 먹고 갑시다.', '아버지: ……그래.'); await dark(1, 1200);
 
   // 셋. 집
   await read0('2024년 11월. 해 질 때 나가서 안 들어옴. 찾아보니 우리 집 마당에 서 있음.');

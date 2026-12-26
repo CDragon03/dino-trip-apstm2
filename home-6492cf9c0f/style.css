@@ -402,6 +402,7 @@ html:not(:lang(ko)) .pp .ttl b{letter-spacing:0;font-size:1.5em}
 .pp .ex{display:block;margin-top:auto;padding-top:.8em;text-align:center;color:#8a8378;font-size:.82em}
 .hw{font-style:normal;font-family:"Grandma","MaruBuri",cursive;color:#24427a;font-size:1.45em;line-height:1.1}
 .hw.sign{font-size:1.9em;transform:rotate(-6deg);display:inline-block}
+.two2 .hw.sign.tiny{margin-left:.6em}.hw.sign.tiny{font-size:1.25em;transform:none}.kgrid.one{border:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:.15em}
 .hw.big{font-size:2em}
 html:not(:lang(ko)) .hw{font-family:"Bradley Hand","Segoe Print","Segoe Script",cursive;font-size:1.2em}
 :lang(ja) .hw{font-family:"Klee","Klee One","YuKyokasho","Yu Kyokasho",serif!important}
@@ -689,6 +690,14 @@ html:not(:lang(ko)) .pb .big{font-size:2.6em}
 .quest .day{margin-top:.9em;color:var(--soft)}
 .quest .day:empty{display:none}
 .quest .row{margin-top:1em;justify-content:center}
+
+/* 인트로: 확정된 견본의 보이는 크기에 맞춤 */
+#intro{position:absolute;inset:0;z-index:15;background:#f3ecdc;animation:gin2 .5s;transition:opacity .6s}
+#intro.off{opacity:0;pointer-events:none}
+#intro video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#intro p{position:absolute;left:4%;right:4%;bottom:3.02cqw;margin:0;text-align:center;font-size:calc(1.856cqw*var(--fs,1));line-height:1.5;color:#33261f;text-wrap:balance}
+#intro p.top{left:7%;right:auto;bottom:auto;top:13.9cqw;font-size:4.73cqw;text-align:left;white-space:nowrap}
+#intro .btn{position:absolute;right:2%;top:3%;z-index:1;background:#f6efe0d9}
 
 /* 웹에서만 */
 #stage{width:min(100vw,177.78dvh)}

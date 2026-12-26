@@ -38,7 +38,7 @@ function contents(top) {
     PARTS.forEach((q, k) => { const b = el('button', '', q.t); b.onclick = () => { sfx('page', .5); show(k) }; nav.append(b) }); show(part_);
   }, [['닫기', null, 1]]);
 }
-async function start(i, fresh, seq) { initAudio(); if (!FAST.on && (fresh || !opt.help)) await help('시작하기'); if (fresh) { S = NEW(); playTime = 0; } await play(i, seq); }
+async function start(i, fresh, seq) { initAudio(); if (fresh && !FAST.on) await intro(); if (!FAST.on && (fresh || !opt.help)) await help('시작하기'); if (fresh) { S = NEW(); playTime = 0; } await play(i, seq); }
 function titleScreen() {
   const old = read(KEY); if (old && (old.v || 1) < 3) { for (const k of ['part', 'top']) { let n = old[k]; if (!old.v && n > 38) n++; old[k] = n + (n > 0) + (n > 41) + (n > 45) + 3 * (n > 50); } old.v = 3; }   // 장면이 늘기 전의 저장(7장 하나, 그다음 여는 장, 8장, 9장)
   if (old?.at) { for (const k of ['part', 'top']) { const n = FLOW().findIndex(p => p.ci + p.t == old.at[k]); if (n >= 0) old[k] = n; } } else if (old) for (const k of ['part', 'top']) { const n = old[k]; old[k] = n + (n > 5) + (n > 17) + (n > 21) + (n > 24) + 4 * (n > 27) + 3 * (n > 53); }   // 장면이 늘어도 하던 자리에서 이어짐
