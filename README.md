@@ -113,7 +113,3 @@ Node.js 가 있으면 `실행.cmd` 를 더블클릭합니다(주소 http://127.0
 - 썰매방울과 교회 종(audio/bells.mp3, bells_fast.mp3, chime.mp3): `santa_bells.py` 로 합성
 - 글꼴: 어그로체(샌드박스네트워크), Pretendard
 - 캐릭터 모델·BGM·효과음: Higgsfield 로 생성
-
-## 다녀왔습니다 시험판 (danyeo/)
-
-부모님의 하루하루로 돌아가는 이야기 게임입니다. 제작 Dragon Choi. 폴더 안의 파일은 원본에서 만들어 낸 것이라 직접 고치지 않습니다. 음악과 효과음은 힉스필드로 만들었고, 글꼴 출처는 danyeo/font/출처.txt 에 있습니다.
