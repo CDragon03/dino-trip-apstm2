@@ -4194,7 +4194,7 @@ TR = {
 "서류와 전화": "Papers and phones",
 "사망진단서, 사망신고서, 가격표, 부고, 휴대전화 화면은 실제 서식의 칸과 차례를 보고 다시 그렸습니다. 이름과 번호, 병원과 회사는 모두 지어낸 것입니다.": "The death certificate, death registration form, price list, death notice and phone screens were redrawn after the fields and order of real ones. All names, numbers, hospitals and companies are made up.",
 "소리": "Sound",
-"음악과 생활 소리는 힉스필드에서 인공지능으로 만들었고, 인사 선율과 알림 소리는 짧은 프로그램으로 직접 만들었습니다. 무섭게 들린다는 의견에 따라 모든 효과음을 낮고 부드럽게 다시 다듬었습니다.": "Music and everyday sounds were made with AI on Higgsfield. The greeting melody and alert sounds were made directly with short programs. After hearing that some sounds were frightening, we reworked every effect to be lower and softer.",
+"배경 음악은 힉스필드와 수노에서, 생활 소리는 힉스필드에서 인공지능으로 만들었습니다. 수노의 곡은 만든이가 예전에 다른 영상에 쓰려고 만들어 둔 연주곡과, 만든이의 노래 한 곡을 이 게임에 맞게 편곡한 연주곡입니다. 인사 선율과 알림 소리는 짧은 프로그램으로 직접 만들었습니다. 무섭게 들린다는 의견에 따라 모든 효과음을 낮고 부드럽게 다시 다듬었습니다.": "The background music was made with AI on Higgsfield and Suno, and the everyday sounds with AI on Higgsfield. The Suno pieces are instrumentals the creator had made earlier for other videos, and instrumental arrangements of one of the creator's own songs made for this game. The greeting melody and alert sounds were made directly with short programs. After hearing that some sounds were frightening, we reworked every effect to be lower and softer.",
 "인공지능과 함께": "Working with AI",
 "프로그램과 글의 초안, 자료 찾기, 다섯 언어 번역에 인공지능 도구를 썼습니다. 무엇을 담고 무엇을 뺄지는 사람이 정했습니다.": "We used AI tools for drafts of the code and text, for finding sources, and for translation into five languages. What to include and what to leave out was decided by a person.",
 "해 보고 고친 것": "Played, then fixed",
