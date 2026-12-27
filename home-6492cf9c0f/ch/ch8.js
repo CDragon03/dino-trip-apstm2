@@ -65,6 +65,8 @@ async function eight1() {
   await todo('집 비우기', [[() => F().fr, '냉장고 안의 통'], [() => has('bank'), '싱크대 서랍'], [() => has('names'), '반찬통 더미'], [() => has('blank'), '마지막 가계부']]);
   await join('js'); halt(P.hj); await lines('해준: 그 봉투에 있던 이름이네. 언제 다녀가셨는지 아무도 못 봤잖아.', '해인: 밥도 안 드시고 가셨겠지.', '어머니가 아셨으면 붙잡으셨을 것이다.'); await dark(1);
 }
+/** 외투 모양에 함께 들어 있는 벽 못걸이를 뺌 */
+const offPeg = o => o.traverse(m => { if (!m.geometry) return; const g = m.geometry = m.geometry.clone(), z = g.attributes.position, I = g.index.array, a = []; for (let i = 0; i < I.length; i += 3) if (Math.max(z.getZ(I[i]), z.getZ(I[i + 1]), z.getZ(I[i + 2])) < 0) a.push(I[i], I[i + 1], I[i + 2]); g.setIndex(a); });
 const SORT8 = [
   { id: 'radio', n: '라디오', m: 'radio', at: [-1.15, -.45, 0], keep: '아버지 곁에 하나 더 두기로 했다. 하나가 꺼져도 하나는 켜져 있게.', send: '소리가 나니 누군가 쓸 것이다. 쪽지를 붙였다. "두드리면 나옵니다."' },
   { id: 'shoes', n: '작업화', m: 'shoes', at: [-.55, -.65, 0], keep: '왼쪽이 더 닳은 채로 두기로 했다. 고치지 않고.', send: '밤마다 걷던 길을 다 걸은 신발이다. 가지런히 묶었다.' },
@@ -73,9 +75,9 @@ const SORT8 = [
   { id: 'coat', n: '아버지 외투', m: 'coat', at: [1.2, -.45, .002], keep: '안주머니가 아직 불룩하다. 비어 있는데도 모양이 남았다.', send: '누군가의 겨울이 되라고 단추를 다 채워 보냈다.' },
 ];
 async function eight2() {
-  empty8(); P.me.show(.3, -1.05, 180); P.hj.show(1.9, -.2, -90); for (const q of SORT8) put(q.id, q.m, ...q.at, 0, q.id == 'umb' ? .9 : 1); PROPS.umb.rotation.set(rad(-90), 0, rad(24), 'ZYX'); PROPS.umb.position.set(.16, -.72, .038); PROPS.coat.rotation.set(rad(-90), 0, rad(8), 'ZYX'); PROPS.coat.position.set(1.15, -.10, .002); put('kb', 'suitcase', -1.5, .55, 0, 8); put('sb', 'suitcase', 1.6, .55, 0, -8); follow(); camJump(); amb({ fridge: .5, wind: .2 }); mus('alone', .45); await dark(0);
+  empty8(); P.me.show(.3, -1.05, 180); P.hj.show(1.9, -.2, -90); for (const q of SORT8) put(q.id, q.m, ...q.at, 0, q.id == 'umb' ? .9 : 1); PROPS.umb.rotation.set(rad(-90), 0, rad(24), 'ZYX'); PROPS.umb.position.set(.16, -.72, .038); PROPS.coat.rotation.set(rad(-90), 0, rad(8), 'ZYX'); PROPS.coat.position.set(1.15, -.10, .002); offPeg(PROPS.coat); put('kb', 'suitcase', -1.5, .55, 0, 8); put('sb', 'suitcase', 1.6, .55, 0, -8); follow(); camJump(); amb({ fridge: .5, wind: .2 }); mus('alone', .45); await dark(0);
   await lines('버릴 것과 남길 것을 나눈다.\n버린다고 없던 일이 되지는 않고, 남긴다고 돌아오지도 않는다.', '해준: 왼쪽이 가져갈 상자, 오른쪽이 보낼 상자. 형이 골라. 나는 다 좋아.'); const K = [], O = [];
-  acts(SORT8.map(q => ({ id: q.id, n: q.n, p: [q.at[0], q.at[1], .2], to: [q.at[0], q.at[1] - .42], r: .9, when: () => !K.includes(q.id) && !O.includes(q.id), acts: Object.fromEntries([['남기기', 1], ['보내기', 0]].map(([t, k]) => [t, async () => { hero.do('crouch', { busy: 1 }); await wait(600); take(q.id); hold2(hero, q.m, [0, -.33, -.18], .7); hero.do('idle'); await hero.go(k ? -1.15 : 1.25, .1); hero.yawTo = k ? -140 : 140; hero.do('reach', { h: .5, both: 1 }); await wait(600); hero.drop(); sfx('soft', .8); (k ? K : O).push(q.id); await lines(k ? q.keep : q.send); hero.do('idle'); }])) })));
+  acts(SORT8.map(q => ({ id: q.id, n: q.n, p: [q.at[0], q.at[1], .2], to: [q.at[0], q.at[1] - .42], r: .9, when: () => !K.includes(q.id) && !O.includes(q.id), acts: Object.fromEntries([['남기기', 1], ['보내기', 0]].map(([t, k]) => [t, async () => { hero.do('crouch', { busy: 1 }); await wait(600); take(q.id); hold2(hero, q.m, [0, -.33, { babycloth: -.03, coat: .03 }[q.m] ?? -.18], .7); if (q.m == 'coat') offPeg(hero.held); if (q.m == 'babycloth') hero.held.rotation.x = rad(40); hero.do('idle'); await hero.go(k ? -1.15 : 1.25, .1); hero.yawTo = k ? -140 : 140; hero.do('reach', { h: .5, both: 1 }); await wait(600); hero.drop(); sfx('soft', .8); (k ? K : O).push(q.id); await lines(k ? q.keep : q.send); hero.do('idle'); }])) })));
   HINTS = [[() => 0, '하나씩. 틀린 답 없어.']]; await todo('남길 것, 보낼 것', SORT8.map(q => [() => K.includes(q.id) || O.includes(q.id), q.n])); acts([]); M().keep = K;
   await lines(K.length == 5 ? '하나도 보내지 못했다. 상자를 다 차에 실었다. 괜찮다.' : K.length ? trf('남긴 것은 {0}.\n상자 하나에 다 들어갔다.', SORT8.filter(q => K.includes(q.id)).map(q => tr(q.n)).join(', ')) : '모두 보냈다. 손은 가벼운데, 하나도 사라지지 않았다.', '해준: 형, 이 통은 어떡하지. 정순이네.', '열한 개를 포개어 보자기에 쌌다.\n돌려줄 사람이 있는 통이다.'); await two8(); await dark(1);
 }
@@ -83,7 +85,7 @@ async function eight2() {
 async function two8() {
   const h = P.hj, at = J().at; busy++; hero.stop(); await dark(1, 700);
   const room = () => { empty8(); P.me.show(-.68, -.35, 120); h.show(.68, -.35, -120); hero.lock = 1; shot([0, -4.4, 1.35], [0, -.2, .82], 25); cut(); amb({ fridge: .3, wind: .2 }); };
-  room(); h.hold(model('i_paper', true), 'both', [0, -.33, -.14]); mus(null); await dark(0, 900); busy--;
+  room(); h.hold(model('i_paper', true), 'both', [0, -.32, -.03], [40, 0, 0]); mus(null); await dark(0, 900); busy--;
   await lines('안방을 치우던 해준이 봉투를 하나 들고 나왔다.', '해준: 형. 이거, 이불장 맨 밑에 있었어.'); await doc_('사전연명의료의향서', 'will', '어머니 글씨였다. 2019년 4월 17일.\n글씨를 크게 쓰시는 분인데, 이름만 이상하게 작았다.');
   await lines(at ? '이런 종이가 있는 줄은 아무도 몰랐다.' : '응급실에서 의사가 물었던 것이 이 종이였다.', async () => wait(700), '해준: ……형. 한 장 더 있어.'); await doc_('사전연명의료의향서', 'will', '아버지 이름이었다. 같은 날 쓰신 것이다.\n작은 이름 두 개가 꼭 같은 크기였다.', {}, 1);
   await lines('해준: 두 분이 같이 가셨네.', '해준: 우리한테는 말도 안 하고.'); await dark(1, 1200);

@@ -283,7 +283,7 @@ class Who {
   hide() { this.on = false; this.act = 'idle'; this.meal_(); this.root.visible = false; this.path = null; return this; }
   do(act, opt = {}) { this.act = act; this.opt = opt; return this; }
   face_(x, y) { this.yawTo = Math.atan2(x - this.x, -(y - this.y)) * 180 / Math.PI; return this; }
-  hold(o, side = 'R', p = [0, -.06, -.10], r = [0, 0, 0], k = 1) { this.drop(); if (o) { o.position.set(...p); o.rotation.set(...r.map(rad)); o.scale.setScalar(k / this.sc); (side == 'both' ? this.B.chest : this.B['hand.' + side]).add(o); this.held = o; this.heldBoth = side == 'both'; } return this; }
+  hold(o, side = 'R', p = [0, -.06, -.10], r = [0, 0, 0], k = 1) { this.drop(); if (o) { o.position.set(...p); o.rotation.set(...r.map(rad)); o.scale.setScalar(k / this.sc); if (side == 'both') { const b = new THREE.Box3().setFromObject(o); this.grip = clamp((b.max.x - b.min.x) / 2 + .05, .07, .17); } (side == 'both' ? this.B.chest : this.B['hand.' + side]).add(o); this.held = o; this.heldBoth = side == 'both'; } return this; }
   /** 몸에 붙여 드는 것(우산, 지팡이): 팔 흔들림을 따라가지 않음 */
   carry(o, p = [0, 0, 0], r = [0, 0, 0], k = 1) { this.drop(); o.position.set(...p).divideScalar(this.sc); o.rotation.set(...r.map(rad)); o.scale.setScalar(k / this.sc); this.root.add(o); this.held = o; return this; }
   size(k) { this.sc = k; this.root.scale.setScalar(k); return this; }
@@ -309,9 +309,9 @@ class Who {
     const u = 'uparm.' + s, f = 'forearm.' + s, h = 'hand.' + s, S = this.at(u, vA), T = vB.set(...tgt), q = s == 'L' ? 1 : -1;
     const ru = this.rest[this.names.indexOf(u)], rf = this.rest[this.names.indexOf(f)], d1 = V3(...ru[2]).sub(V3(...ru[1])), d2 = V3(...rf[2]).sub(V3(...rf[1])), a = d1.length(), b = d2.length();
     const D = T.clone().sub(S); let d = D.length(); if (d > (a + b) * .995) { D.multiplyScalar((a + b) * .995 / d); d = (a + b) * .995; } d = Math.max(d, .05);
-    const n = D.clone().normalize(), ca = clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1), pole = V3(q * .7, .55, -.75); pole.addScaledVector(n, -pole.dot(n)).normalize();
+    const n = D.clone().normalize(), ca = clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1), pole = tgt[4] || V3(q * .7, .55, -.75); pole.addScaledVector(n, -pole.dot(n)).normalize();
     const E = n.clone().multiplyScalar(a * ca).addScaledVector(pole, a * Math.sqrt(1 - ca * ca)), e2 = D.sub(E);
-    this.W[u].setFromUnitVectors(d1.normalize(), E.normalize()); this.W[f].setFromUnitVectors(d2.normalize(), e2.normalize()); this.W[h].copy(this.W[f]); this.W['fing.' + s].copy(this.W[f]);
+    this.W[u].setFromUnitVectors(d1.normalize(), E.normalize()); this.W[f].setFromUnitVectors(d2.normalize(), e2.normalize()); this.W[h].copy(this.W[f]); if (tgt[3]) this.W[h].premultiply(qB.setFromUnitVectors(e2, tgt[3])); this.W['fing.' + s].copy(this.W[h]);   // tgt[3]: 손끝이 향할 곳(없으면 팔뚝을 따라감)
   }
   /** 전화할 때와 문자를 볼 때 손에 들리는 것. 인물마다 그때의 전화기 */
   tel_(act) {
@@ -355,7 +355,7 @@ class Who {
     const A = ACTS[this.moving ? 'walk' : this.act] || ACTS.idle, o = A(this, this.t, this.moving ? {} : this.opt) || {};
     const T = { ...STAND, ...o.t };
     if (this.arm) o.hands = { ...o.hands, ...this.arm };
-    if (this.heldBoth) o.hands = { L: [.17, -.27, .86], R: [-.17, -.27, .86] };
+    if (this.heldBoth) o.hands = { L: [this.grip, -.27, .86], R: [-this.grip, -.27, .86] };   // 두 손은 든 물건의 너비에 맞춤
     const lk = this.look || this.glance;
     if (lk && !this.moving) {
       const a = Math.atan2(lk.x - this.x, -(lk.y - this.y)) * 180 / Math.PI, d = clamp(((a - this.yaw + 540) % 360) - 180, -62, 62), hz = clamp(((lk.h ?? 1.2) - this.sc * 1.3 - (this.z - (lk.z || 0))) * -18, -22, 22);
@@ -391,6 +391,11 @@ class Who {
   stop() { this.path = null; this.moving = 0; this.back = 0; const f = this.done; this.done = null; f?.(0); }
 }
 /** 앉은 다리. 어른은 허벅지를 조금 내리고 발끝을 내려 바닥에 닿게 함. 다리가 짧은 아이는 발이 뜬 채로 둠 */
+const BESIDE = [0.013, -0.08, 0.09];
+const HUG = {
+  old: { t: { spine: [28.7, 0, 0], chest: [-12.3, 0, 0], neck: [2, 0, 0], head: [-15.3, -22.9, -13.2] }, R: [[.169, .149, .141], [-.0471, -.504, .176]], L: [[.162, -.252, .0346], [.345, -.701, -1.65]] },
+  me: { t: { spine: [31.3, 0, 0], chest: [-2.6, 0, 0], neck: [2, 0, 0], head: [-10.9, -21.4, -18.9] }, R: [[.189, .145, .0823], [-1.63, -.128, -.411]], L: [[-.253, -.0985, -.0332], [.797, 1.16, -.116]] }
+};
 const sit_ = (o, w, s) => { const c = (s?.seat ?? .367) - (s?.fg || 0) - .281 * w.sc, g = c > 0 && c < .15, h = g ? 84 - (c < .11 ? Math.min(12, c * 240) : Math.min(20, 12 + (c - .11) * 250)) : 84, f = g ? Math.asin(clamp((c - .24 * w.sc * (Math.cos(rad(h)) - .1045)) / (.13 * w.sc), 0, .45)) * 180 / Math.PI : 0; return { 'thigh.L': [-h, 0, 0], 'thigh.R': [-h, 0, 0], 'shin.L': [h, 0, 0], 'shin.R': [h, 0, 0], 'foot.L': [f, 0, 0], 'foot.R': [f, 0, 0], ...o }; };
 /** 동작: {t: 뼈 각도, hands: 손목 자리(인물 안쪽), lift, z, tilt, shut} */
 const ACTS = {
@@ -425,8 +430,14 @@ const ACTS = {
   cross(w, t, o) { return { k: 9, t: { head: [6, 0, 0] }, hands: { R: [[-.03, -.27, 1.27], [-.02, -.25, .92], [.13, -.22, 1.04], [-.15, -.21, 1.04]][o.i || 0], L: [.03, -.24, .84] } }; },
   give(w, t, o) { return { t: { spine: [7, 0, 0], head: [6, 0, 0] }, hands: { R: [-.06, -.44, o.h ?? .92], L: [.06, -.44, o.h ?? .92] } }; },
   hug(w, t, o) { const b = Math.sin(t * 1.2) * 1.2, q = o.side || 1; return { k: 2.2, z: (o.gz ?? groundZ(w.x, w.y)) + (o.seat ?? .367) - .525 * w.sc, shut: 1, t: sit_({ hips: [0, 0, q * 5], spine: [5 + b, q * -4, q * 10], chest: [4, q * -4, q * 8], neck: [4, q * -5, 0], head: [5, q * -13, 0] }, w, o), hands: o.old ? { L: [.24 * q, -.30, .74], R: [-.05, -.30, .70] } : { L: [q * .42, -.20, .92], R: [q * .30, -.34, .80] } }; },
-  embrace(w, t, o) { const b = Math.sin(t * 1.1) * 1.1; return { k: 1.8, z: (o.gz ?? 0) + (o.seat ?? .367) - .525 * w.sc, shut: 1, t: sit_(o.old ? { spine: [10 + b, 0, 0], neck: [4, 0, 0], head: [8, -10, -20] } : { spine: [18 + b, 0, 0], neck: [4, 0, 0], head: [8, 10, 20] }, w, o), hands: o.old ? { L: [.10, -.44, .90], R: [-.30, -.42, .96 + b * .004] } : { L: [.36, -.46, .80], R: [-.16, -.54, 1.0] } }; },
-  beside(w, t, o) { const q = o.side || 1, b = Math.sin(t * 1.4); return { z: (o.gz ?? groundZ(w.x, w.y)) + (o.seat ?? .367) - .525 * w.sc, t: sit_({ spine: [4 + b, 0, 0], head: [o.down || 3, 0, 0] }, w, o), hands: { [q > 0 ? 'L' : 'R']: [q * (o.x ?? .44), -.25, .755], [q > 0 ? 'R' : 'L']: [-q * .13, -.25, .69] } }; },
+  /** 마주 앉아 안음. with: 안는 상대, open: 팔을 벌리고 있음(손 이름). 손은 상대의 가슴뼈에서 본 자리를 따라감. 몸이 서로 파고들지 않게 재어서 맞춘 값(HUG) */
+  embrace(w, t, o) {
+    const H = HUG[o.old ? 'old' : 'me'], c = o.with.B.chest, to = (x, y, z) => w.root.worldToLocal(c.localToWorld(V3(x, y, z)));
+    const on = s => { let [[x, y, z], e] = H[s]; if (o.open?.includes(s)) { x = Math.sign(x) * .37; y = -.04; } const k = clamp((y + .05) / .18, 0, 1), p = to(x, y, z); return [...p.toArray(), to(x - Math.sign(x) * k, y + (1 - k) * .8 + .1, z + .25).sub(p).normalize(), V3(...e)]; };
+    return { k: 1.8, z: (o.gz ?? 0) + (o.seat ?? .367) - .525 * w.sc, shut: 1, t: sit_({ ...H.t, spine: [H.t.spine[0] + Math.sin(t * 1.1) * .3, 0, 0] }, w, o), hands: { L: on('L'), R: on('R') } };
+  },
+  beside(w, t, o) { const q = o.side || 1, b = Math.sin(t * 1.4), d = P.olddad, a = rad(d.yaw), h = d.B[q > 0 ? 'hand.R' : 'hand.L'].getWorldPosition(V3(0, 0, 0)), [x, y, z] = BESIDE; h.x += q * x * Math.cos(a) - y * Math.sin(a); h.y += q * x * Math.sin(a) + y * Math.cos(a); h.z += z; w.root.worldToLocal(h); // 손은 아버지의 손등을 따라감
+    return { z: (o.gz ?? groundZ(w.x, w.y)) + (o.seat ?? .367) - .525 * w.sc, t: sit_({ spine: [4 + b, 0, 0], head: [o.down || 3, 0, 0] }, w, o), hands: { [q > 0 ? 'L' : 'R']: [h.x, h.y, h.z, V3(q * .6, -1, -.69).normalize(), V3(q * -.73, -.09, .64)], [q > 0 ? 'R' : 'L']: [-q * .13, -.25, .69] } }; },
   measure(w, t) { return { t: { spine: [6, 0, 0], neck: [6, 0, 0], head: [14, 0, 0] }, hands: { R: [-.06, -.50, 1.17 + Math.sin(t * 8) * .008], L: [.14, -.44, 1.17] } }; },
 };
 

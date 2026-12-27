@@ -131,7 +131,7 @@ async function six4() {
   await lines('옆으로 무엇이 지나갔다. 돌아보면 없다.\n요즘 자주 그런다.', '그런데 오늘은, 문 옆에 누가 앉아 있다.'); let near = 0, tow = 0, gave = 0;
   acts([
     { id: 'kid', n: '모르는 아이', p: [2.05, -.55, .8], to: [1.35, -.5], r: 1.1, do: async () => { if (tow) { hero.do('crouch', { busy: 1 }); await wait(700); flat_(put('tow2', 'towel', 1.72, -1.0, .019), .8); sfx('soft', .5); hero.do('idle'); await lines('수건을 내밀었다. 받지 않는다.\n옆에 반듯하게 놓아 주었다.'); gave = 1; return; } near = 1; k.look = { x: hero.x, y: hero.y, h: 1.4 }; await lines('머리가 다 젖었다. 우산이 없는 모양이다.', '아버지: 얘. 너 어느 집 애냐.', '대답이 없다. 묻는 말에 대답 안 하는 것이 꼭 누구를 닮았다.'); k.look = null; } },
-    { id: 'tow', n: '수건', p: [.06, 1.18, .95], to: [.06, .78], r: .9, when: () => near && !tow, do: async () => { await grab(.9); take('tow'); hero.hold(model('i_towel', true), 'both', [0, -.30, -.08]); tow = 1; await lines('마른 수건이다. 애들은 뒤통수를 꼭 안 말린다.'); } },
+    { id: 'tow', n: '수건', p: [.06, 1.18, .95], to: [.06, .78], r: .9, when: () => near && !tow, do: async () => { await grab(.9); take('tow'); hero.hold(model('i_towel', true), 'both', [0, -.30, .02]); tow = 1; await lines('마른 수건이다. 애들은 뒤통수를 꼭 안 말린다.'); } },
     see('coat', '벽의 사람', [-2.55, -.98, 1.1], [-2.0, -.75], '벽에 사람이 서 있다.', '한참 보니 외투다. 내 외투다.'),
   ]);
   goal('문 옆의 아이', '가까이 가 보기'); await did(() => near); goal('문 옆의 아이', '머리 닦을 것'); await did(() => tow); goal('문 옆의 아이', '수건 주기'); await did(() => gave); goal(''); acts([]); hero.drop(); await lines('아버지: 여보. 여기 애가 비를 맞았어.'); await dark(1, 1100);
