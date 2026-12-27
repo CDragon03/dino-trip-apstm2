@@ -66,6 +66,10 @@ function titleScreen() {
   if (!LANG && !window.NOLANG) LANG = await pickLang(); await setLang(LANG || 'ko');
   PIMG.push(...await Promise.all(PHOTO.map(async u => { const i = new Image; i.src = u; await i.decode(); return i; }))); look(); resize(); gfx(); await load([...new Set(CHS[0].load.concat(['w_house', 'w_front', 'w_front2', 'w_yard', 'w_autumn', 'w_e06', 'p_oldmom', 'i_chair_new']))], v => $('#ld').textContent = trf('불러오는 중 {0}%', Math.round(v * 100)));
   cast('olddad', 'oldmom'); setEra('e23'); mood('dusk', 1); lamps({ maru: 5 }); weather('leaf'); put('c1', 'chair_new', -4.0, -6.05, -.25, 8); put('c2', 'chair_new', -3.3, -6.05, -.25, -8); P.oldmom.show(-4.0, -6.05, 8, 'sit', { gz: -.25 }); P.olddad.show(-3.3, -6.05, -8, 'sit', { gz: -.25 }); P.oldmom.smile = .9; as(P.oldmom); hero.lock = 1; shot([-6.4, -12.6, 1.7], [-5.0, -5.6, .75], 30, .5); cut();
-  requestAnimationFrame(frame); titleScreen(); window.ready = 1;
-  const go = () => { initAudio(); if (!$('#title').hidden) mus('title', .6); removeEventListener('pointerdown', go) }; addEventListener('pointerdown', go);
+  requestAnimationFrame(frame);
+  if (!sessionStorage.getItem('dany_go')) {      // 브라우저가 소리를 막고 있으면 한 번 누르게 한 뒤 음악과 함께 메뉴를 보임
+    initAudio(); mus('title', .6); await Promise.race([ac.resume(), new Promise(r => setTimeout(r, 400))]);
+    if (ac.state != 'running') { $('#title .m').replaceChildren(el('button', 'btn main', '화면을 눌러 주세요')); await new Promise(r => { for (const k of ['click', 'keydown']) addEventListener(k, r, { once: true }) }); ac.resume(); }
+  }
+  titleScreen(); window.ready = 1;
 })().catch(e => { $('#ld').textContent = '파일을 불러오지 못했습니다. 게임 폴더가 온전한지 확인해 주세요.'; console.error(e) });

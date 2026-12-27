@@ -699,6 +699,26 @@ html:not(:lang(ko)) .pb .big{font-size:2.6em}
 #intro p.top{left:7%;right:auto;bottom:auto;top:13.9cqw;font-size:4.73cqw;text-align:left;white-space:nowrap}
 #intro .btn{position:absolute;right:2%;top:3%;z-index:1;background:#f6efe0d9}
 
+/* 말, 생각, 안내의 구분과 넘기는 방법 */
+#box:not(.nar,.led){border-radius:1.2cqw}
+#box:not(.nar,.led)::before{content:"";position:absolute;left:3.2em;top:-.84em;width:1.5em;height:.86em;background:var(--ink);clip-path:polygon(0 100%,18% 0,100% 100%)}
+#box:not(.nar,.led)::after{content:"";position:absolute;left:3.42em;top:-.5em;width:1.05em;height:.62em;background:#f8f2e4;clip-path:polygon(0 100%,16% 0,100% 100%)}
+#box:not(.nar,.led) b{font-weight:500}
+#box.mind{border-radius:3.4em}
+#box.mind::before,#box.mind::after{content:"";position:absolute;border-radius:50%;background:#2a2024e6}
+#box.mind::before{left:3.6em;top:-1.05em;width:.8em;height:.8em}
+#box.mind::after{left:2.9em;top:-1.7em;width:.46em;height:.46em}
+#box.nar b{color:#e9b48c;font-size:.8em;margin-bottom:.25em}
+#box.nar:has(b:not(:empty)){align-content:center;padding:.8em 2.6em 1.1em}
+#box.tell{border-radius:.3cqw;border-left:.5cqw solid var(--gam)}
+#next{right:1.4em;bottom:-1em;width:auto;height:auto;transform:none;border:.1cqw solid var(--ink);border-radius:2em;background:#fffaf0;color:var(--ink);padding:.12em 1em;font:400 .76em/1.75 "MaruBuri",serif;-webkit-text-stroke:0;white-space:nowrap}
+#next::after{content:"";display:inline-block;width:.42em;height:.42em;margin:0 .1em .22em .6em;border:solid var(--gam);border-width:0 .15em .15em 0;transform:rotate(45deg)}
+#next kbd{font-size:.86em;line-height:1.35;margin:0 .4em 0 .3em}
+#box.led #next{font-size:.475em}html:not(:lang(ko)) #box.led #next{font-size:.66em}
+#box.done #next{animation:nextin .3s}
+@keyframes nextin{from{opacity:0}}
+#choices[data-ask]::before{font-size:.95em}
+
 /* 웹에서만 */
 #stage{width:min(100vw,177.78dvh)}
 html{-webkit-text-size-adjust:100%;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;overscroll-behavior:none}

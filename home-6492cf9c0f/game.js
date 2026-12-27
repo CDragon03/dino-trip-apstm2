@@ -44,8 +44,17 @@ const NAMES = { 해인: ['me_s', 'me', 'me27', 'me18', 'kid', 'tod'], 어머니:
 const speaker = n => (NAMES[n] || []).map(k => P[k]).find(w => w?.on);
 let talkQ = Promise.resolve();      // 말은 언제나 한 마디씩 차례로
 function talk(...a) { const p = talkQ.then(() => say(...a)); talkQ = p.catch(() => { }); return p; }
+/** 말이 아닌 글이 누구의 생각인지. "~습니다"로 끝나면 안내, 따옴표로 시작하면 읽거나 들은 글이라 이름을 붙이지 않음 */
+function mind(t) {
+  if (t[0] == '"') return ['nar', '']; const e = t.match(/(.)니다\.?$/); if (e && (e[1].charCodeAt() - 0xAC00) % 28 == 17) return ['nar tell', '안내'];   // 앞 글자에 ㅂ 받침이 있을 때만. "아니다"는 생각
+  const n = hero?.on && Object.keys(NAMES).find(k => NAMES[k].some(q => P[q] == hero));
+  if (S.part == 4 || /^(old)?(dad|mom)$/.test(Object.keys(P).find(k => P[k] == hero)) && /아버지|어머니|아이[가는도를]|두 사람은|둘이 앉아|서로를 위해|부르는 소리가 하나/.test(t)) return ['nar', ''];   // 갓난아기 때, 그리고 부모님을 자식의 눈으로 부르는 글은 그분의 생각이 아님
+  return n && !new RegExp(`(^|[^가-힣])${n}(이가|은|는|가|께서) `).test(t) ? ['nar mind', trf('{0}의 생각', n)] : ['nar', ''];
+}
+/** 지금 쓰는 기기에 맞는 넘기는 방법 */
+const nextKey = () => touch_() ? tr('화면을 누르면 다음') : document.documentElement.classList.contains('pad') ? `<kbd>A</kbd>${tr('다음')}` : `${tr('다음')} <kbd>${tr('스페이스')}</kbd>${tr('또는 클릭')}`;
 async function say(who, text, cls = '') {
-  if (who && typeof TEL != 'undefined') TEL.say(who); text = tr(text);
+  if (who && typeof TEL != 'undefined') TEL.say(who); if (cls == 'nar') [cls, who] = mind(text); text = tr(text); $('#next').innerHTML = nextKey();
   $('#choices').hidden = true; box.hidden = false; box.className = cls; $('#who').textContent = tr(who || '');
   const sp = speaker(who), e = $('#line'); e.textContent = '';
   const ch = (LANG == 'th' ? [...new Intl.Segmenter('th', { granularity: 'word' }).segment(text)].map(q => q.segment) : [...text]).map(c => { if (c == '\n') return el('br'); const s = el('span', '', c); return s }); e.append(...ch);
@@ -62,7 +71,7 @@ async function lines(...a) { busy++; for (const l of a) { if (typeof l == 'funct
 let PICK = null;        // 시험용 고르기
 function choose(list, o = {}) {
   box.hidden = true; busy++; const c = $('#choices'); c.hidden = false; c.className = o.warm ? 'warm' : '';
-  if (o.ask) c.dataset.ask = o.ask; else delete c.dataset.ask;
+  if (o.ask) c.dataset.ask = o.ask; else if (list.length > 1) c.dataset.ask = tr('하나를 골라 주세요'); else delete c.dataset.ask;
   c.replaceChildren(...list.map((t, i) => { const b = el('button', (o.gone || []).includes(i) ? 'gone' : '', t); return b }));
   return new Promise(r => { const fin = i => { if (c.hidden) return; sfx('ui', .5); c.hidden = true; busy--; r(i) };[...c.children].forEach((b, i) => { if (b.className != 'gone') b.onclick = e => { e.stopPropagation(); fin(i) } }); if (PICK) setTimeout(() => fin(PICK(list, o)), 30); });
 }
@@ -304,7 +313,7 @@ function fitTitle() {
   const t = $('#title'), q = t.querySelector('.in'), m = q.querySelector('.m'), f = t.querySelector('.foot'); if (t.hidden) return;
   for (let k = 1; k > .5; k -= .03) { q.style.fontSize = k + 'em'; f.style.fontSize = k * .8 + 'em'; const s = stage.getBoundingClientRect(), b = m.getBoundingClientRect(); if (b.bottom <= f.getBoundingClientRect().top - s.height * .02 && b.right <= s.left + s.width * .61) return; }
 }
-let HELP = `걷기: 방향 키나 W A S D, 또는 갈 곳을 누르기<br>다음에 갈 곳으로 저절로 걷기: F<br>달리기: Shift 누른 채 걷기<br>살펴보기: E, 스페이스, 또는 이름표 누르기<br>기억 상자: I &nbsp; 도움말: H &nbsp; 멈춤: Esc &nbsp; 가까이, 멀리: 마우스 휠<br>게임패드: 왼쪽 스틱 걷기, A 살펴보기, X 저절로 걷기, Y 기억 상자, RB 달리기, Start 멈춤`;
+let HELP = `걷기: 방향 키나 W A S D, 또는 갈 곳을 누르기<br>다음에 갈 곳으로 저절로 걷기: F<br>달리기: Shift 누른 채 걷기<br>살펴보기: E, 스페이스, 또는 이름표 누르기<br>말 넘기기: 스페이스, 또는 화면 누르기<br>기억 상자: I &nbsp; 도움말: H &nbsp; 멈춤: Esc &nbsp; 가까이, 멀리: 마우스 휠<br>게임패드: 왼쪽 스틱 걷기, A 살펴보기, X 저절로 걷기, Y 기억 상자, RB 달리기, Start 멈춤`;
 /** 설정과 조작 안내. 처음 화면과 멈춤에서 함께 씀 */
 function options(d) {
   const o = el('div'); o.innerHTML = `<label><span>음악</span><input type="range" min="0" max="1" step=".05" data-k="mus"></label><label><span>생활 소리</span><input type="range" min="0" max="1" step=".05" data-k="snd"></label><label><span>글자 크기</span><input type="range" min=".85" max="1.3" step=".05" data-k="fs"></label><label><span>글 빠르기</span><input type="range" min=".6" max="3" step=".2" data-k="sp"></label><label><span>화질</span><button class="btn" data-gq></button></label><label><span>길 안내</span><button class="btn" data-way></button></label><label><span>화면 흔들림</span><button class="btn" data-calm></button><button class="btn" data-full>전체 화면</button></label><h3 class="k">조작</h3><p>${HELP}</p>`;
