@@ -21,7 +21,7 @@ const PHYS = (() => {
   };
   let n_ = 0, B = [], hush = 0;
   /** 구르는 물건을 놓음. v: 처음 빠르기 */
-  function loose(id, kind, x, y, z = 0, v = [0, 0, 0]) { const [r, make, e] = SHAPE[kind], k = FAR.kit(); make(k); take(id); const o = FAR.done(k); scene.add(o); PROPS[id] = o; const b = { id, o, kind, r, e, x, y, z: (z || groundZ(x, y)) + r, vx: v[0], vy: v[1], vz: v[2], still: 0 }; o.position.set(x, y, b.z); o.rotation.set(rnd(0, 6), rnd(0, 6), 0); B.push(b); return b; }
+  function loose(id, kind, x, y, z = 0, v = [0, 0, 0]) { const [r, make, e] = SHAPE[kind], k = FAR.kit(); make(k); take(id); const o = FAR.done(k); scene.add(o); PROPS[id] = o; const b = { id, o, kind, r, e, x, y, z: (z || groundZ(x, y)) + r, vx: v[0], vy: v[1], vz: v[2], still: 0 }; o.position.set(x, y, b.z); if (kind == 'chip') o.rotation.z = rnd(0, 6); else o.rotation.set(rnd(0, 6), rnd(0, 6), 0); B.push(b); return b; }
   const inBlock = (x, y, r) => blocks.find(q => x > q[0] - r && x < q[1] + r && y > q[2] - r && y < q[3] + r);
   function roll(dt) {
     hush -= dt; const W = walkers(); B = B.filter(b => PROPS[b.id] === b.o);
@@ -35,8 +35,8 @@ const PHYS = (() => {
         const f = groundZ(b.x, b.y) + b.r; if (b.z < f) { b.z = f; if (b.vz < -.5) { b.vz *= -b.e; if (hush < 0 && b.vz > .7) { hush = .3; sfx('soft', .16); } } else b.vz = 0; const q = Math.exp(-h * (b.kind == 'chip' ? 5 : b.kind == 'can' ? 1.6 : 1.1)); b.vx *= q; b.vy *= q; }
       }
       for (const c of B) if (c != b) { const dx = c.x - b.x, dy = c.y - b.y, d = Math.hypot(dx, dy), R = b.r + c.r; if (d < R && d > 1e-4 && Math.abs(c.z - b.z) < R) { const nx = dx / d, ny = dy / d, u = (b.vx - c.vx) * nx + (b.vy - c.vy) * ny; b.x -= nx * (R - d) / 2; b.y -= ny * (R - d) / 2; c.x += nx * (R - d) / 2; c.y += ny * (R - d) / 2; if (u > 0) { const m = b.r ** 3, n = c.r ** 3, j = u * 1.7 / (1 / m + 1 / n); b.vx -= nx * j / m; b.vy -= ny * j / m; c.vx += nx * j / n; c.vy += ny * j / n; c.still = 0; b.hitAt = c.hitAt = 1; } } }
-      const v = Math.hypot(b.vx, b.vy); if (v < .04 && Math.abs(b.vz) < .1) b.still += dt; else b.still = 0; if (v > .01) { ax.set(-b.vy / v, b.vx / v, 0); b.o.quaternion.premultiply(qR.setFromAxisAngle(ax, v * dt / b.r)); }
-      b.o.position.set(b.x, b.y, b.z);
+      const v = Math.hypot(b.vx, b.vy); if (v < .04 && Math.abs(b.vz) < .1) b.still += dt; else b.still = 0; if (v > .01) { ax.set(-b.vy / v, b.vx / v, 0); if (b.kind == 'chip') b.o.rotation.z += v * dt * 4; else b.o.quaternion.premultiply(qR.setFromAxisAngle(ax, v * dt / b.r)); }
+      b.o.position.set(b.x, b.y, b.kind == 'chip' ? b.z - .008 : b.z);
     }
   }
 

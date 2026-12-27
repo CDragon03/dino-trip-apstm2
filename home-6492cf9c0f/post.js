@@ -43,7 +43,7 @@ gl_FragColor=vec4(c,1.);}`, { ...un, tA: { value: main.texture }, tO: { value: a
   return {
     draw() {
       gl.getDrawingBufferSize(S2); if (S2.x != w || S2.y != h) { w = S2.x; h = S2.y; main.setSize(w, h); const a = Math.max(2, w >> 1), b = Math.max(2, h >> 1); ao.setSize(a, b); ao2.setSize(a, b); r1.setSize(a, b); r2.setSize(a, b); b1.setSize(w >> 2 || 2, h >> 2 || 2); b2.setSize(w >> 2 || 2, h >> 2 || 2); f1.setSize(w >> 1 || 2, h >> 1 || 2); f2.setSize(w >> 1 || 2, h >> 1 || 2); un.uR.value.set(a, b); }
-      const u = out.uniforms, k = U.all.value; gl.setRenderTarget(main); gl.render(scene, cam);
+      const u = out.uniforms, k = U.all.value; TOP(); gl.setRenderTarget(main); gl.render(scene, cam);
       un.uN.value.set(cam.near, cam.far); const t = Math.tan(rad(cam.fov) / 2); un.uP.value.set(t * cam.aspect, t); gl.shadowMap.needsUpdate = false;
       u.uAO.value = slow < 2 ? k * .95 : 0; u.uG.value = slow < 3 ? .24 * k : 0; u.uK.value = .35 + .65 * k; u.uS.value = PLACE[era].box && !PLACE[era].out || era == 'gyeot' || era == 'gn' ? 0 : k; u.uSky.value.copy(scene.background);
       mAO.uniforms.uWide.value = slow < 1 ? 1 : 0; u.uRf.value = slow < 1 ? k : 0;

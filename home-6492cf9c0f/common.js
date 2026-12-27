@@ -19,7 +19,7 @@ function brolly(w, m, tilt = 0, side = -1) { const q = [side * .17, -.30, .92]; 
 /** 마루의 상차림: 가운데 반찬, 사람마다 밥과 국과 수저. Q: [국그릇 x, y, 앉은 쪽 yaw] (0 이 부엌 쪽에 앉아 앞을 보는 사람). 먹는 사람의 수저는 Who.meal_ 이 놓으므로 빈 자리만 spoon 을 1 로 */
 function bapsang(Q) {
   const near = Q.some(q => q[1] < -.2); put('food', 'table_food', -.75, near ? -.04 : -.12, .302, 0, near ? 1.08 : 1.2);
-  Q.forEach(([x, y, a, spoon], i) => { put('bab' + i, 'bap', x, y, .302, a, .92); if (!spoon) return; const c = Math.cos(rad(a)), s = Math.sin(rad(a)); put('bsp' + i, 'spoon', x - c * .085, y - s * .085, .306, a + 180).scale.set(1.45, 1, 1.6); put('bch' + i, 'chops', x - c * .118, y - s * .118, .304, a + 180).scale.set(1.7, 1.05, 2); });
+  Q.forEach(([x, y, a, spoon], i) => { put('bab' + i, 'bap', x, y, .302, a, .92); if (!spoon) return; const c = Math.cos(rad(a)), s = Math.sin(rad(a)); put('bsp' + i, 'spoon', x - c * .085, y - s * .085, .306, a + 180).scale.set(1.45, 1, 1.6); put('bch' + i, 'chops', x - c * .118 + s * .03, y - s * .118 - c * .03, .304, a + 180).scale.set(1.7, 1.05, 2); });
 }
 const clearSang = () => { take('food'); for (let i = 0; i < 4; i++) for (const k of ['bab', 'bsp', 'bch']) take(k + i); };
 function pair(w, dx, dy) { return during(() => { w.x = hero.x + (typeof dx == 'function' ? dx() : dx); w.y = hero.y + dy; w.yaw = hero.yaw; w.moving = hero.moving; w.phase = hero.phase + 1; w.run_ = 0; }); }
@@ -57,6 +57,8 @@ let tmp = [];       // 장면이 끝날 때 치울 것
 function during(f) { every.push(f); const off = () => every = every.filter(x => x != f); tmp.push(off); return off; }
 function as(w) { hero = w; }
 /** 새 장면: 장소, 빛, 전등, 주인공 */
+/** 늘어뜨린 모양(수건)을 개어 평평하게 눕힘. k: 접힌 길이 */
+function flat_(o, k) { o.rotation.x = Math.PI / 2; o.scale.z *= k; return o; }
 function scene_(e, m, l = {}, w) { clearStage(); setEra(e); mood(m, 1); lamps(l); paper(0); U.all.value = 1; if (w) weather(w); }
 /** 선만 남은 장면: 살펴본 자리부터 색이 돌아옴 */
 const faded = () => { paper(1); };

@@ -64,7 +64,7 @@ async function one1() {
   await lines(['엄지를 잡았다.', '검지를 잡았다.', '중지를 잡았다.', '약지를 잡았다.', '새끼손가락을 잡았다.'][i], '손은 움직이지 않는다. 숨도 쉬지 않는 것 같다.', '아버지: …….', async () => { box.hidden = true; await palm('hold', { n: 5, p: [bx, by + .12, .56], ask: '꼭 쥐고 있기', say: [[.3, '굳은살이 까칠하다. 따뜻하다.'], [.7, '손이 조금 떨린다. 어느 쪽 손인지 모르겠다.']] }); }, '아버지: 여보. 얘가 안 놔.', '어머니: 그럼 그러고 있어요. 나 좀 자게.'); await photo('안 놓음'); clue('finger'); await dark(1, 1800); blur(0);
 }
 async function one2() {
-  scene_('e79', 'night', { an: 5.5 }); cast('mom', 'dad'); as(P.dad); P.dad.show(-5.1, -.7, 180); P.dad.slow = 1; P.dad.speed = .85; P.dad.hold(model('i_baby', true), 'both', [0, -.30, .02], [0, 0, 0]); P.mom.show(-3.75, .06, 0, 'sleep'); put('cv', 'cover', -3.75, .06, .05); put('clock', 'clock', 1.95, 1.46, 1.7); put('mob', 'mobile', -4.9, 1.3, 1.6); camJump();
+  scene_('e79', 'night', { an: 5.5 }); cast('mom', 'dad'); as(P.dad); P.dad.show(-5.1, -.7, 180); P.dad.slow = 1; P.dad.speed = .85; P.dad.hold(model('i_baby', true), 'both', [0, -.30, .02], [0, 0, 0]); P.mom.show(-3.75, -.10, 0, 'sleep'); put('cv', 'cover', -3.75, .33, .05, 0, 1.25); put('clock', 'clock', 1.95, 1.46, 1.7); put('mob', 'mobile', -4.9, 1.3, 1.6); camJump();
   const op = await title('뒷면', '밤 세 시', tr(V79) + ', ' + tr('안방')); amb({ clock: .7, night: .2 }); mus('back', .6); await op(); sfx('cry', .6);
   await lines('이번에는 내가 안고 있는 쪽이다.', '삼 킬로그램이 조금 넘는 아기가 내 팔 안에서 운다.\n아내는 이제 막 잠들었다.', '걸으면 울음이 잦아들고, 멈추면 다시 운다.\n그래서 방 안을 한 방향으로 계속 돈다.');
   const Q = [[-5.1, -.7], [-4.3, -1.1], [-3.4, -.75], [-4.3, -.38]]; let k = 0, cry = 1, idle = 0, bad = 0, left = 0;

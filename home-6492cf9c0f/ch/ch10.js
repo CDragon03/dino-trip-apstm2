@@ -17,7 +17,7 @@ chapter({
   ],
 });
 const CH1 = [-.62, .55, 8], CH2 = [.02, .55, -8], S0 = { gz: 0 };
-function final10(fixed, sat) { scene_('final', 'spring', { p1: 1.4 }); as(P.me); put('c1', 'chair_new', CH1[0], CH1[1], 0, CH1[2]); put('c2', fixed ? 'chair_new' : 'chairx', CH2[0], CH2[1], 0, CH2[2]); put('led', 'ledger', 1.0, .35, .31, 14); P.olddad.show(...CH1, 'sit', S0); P.olddad.smile = .1; if (sat) { P.me.show(...CH2, 'sit', S0); hero.lock = 1; } }
+function final10(fixed, sat) { scene_('final', 'spring', { p1: 1.4 }); as(P.me); put('c1', 'chair_new', CH1[0], CH1[1], 0, CH1[2]); put('c2', fixed ? 'chair_new' : 'chairx', CH2[0], CH2[1], 0, CH2[2]); put('led', 'ledger', 1.0, .35, .302, 14); P.olddad.show(...CH1, 'sit', S0); P.olddad.smile = .1; if (sat) { P.me.show(...CH2, 'sit', S0); hero.lock = 1; } }
 const cam10 = (k = 1) => shot([-.3 + .25 * k, .55 - 4.2 * k, 1.05 + .3 * k], [-.3, .5, .78], 27);
 async function ten0() {
   final10(0); const d = P.olddad; d.smile = 0; d.hold(model('i_block', true), 'both', [0, -.30, -.06]); P.me.show(1.55, -.7, -90); camJump(); amb({ birds: .3, clock: .3 }); const op = await title('10장', '여기 앉아', '2026년 10월 18일, 첫 기일 아침'); mus('sit', .5); await op(); await lines('해인: 다녀왔습니다.'); sfx('ask', .6); d.look = { x: 1.4, y: -.7, h: 1.4 }; await wait(2600);

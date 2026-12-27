@@ -8,7 +8,7 @@ chapter({
     turn: { text: '"돌아야 자."', from: '앉은 채로 발을 옮기던 아버지' },
   },
   things: { note: { n: '어머니의 약 수첩', m: 'note', text: '아버지의 약과 하루를 적은 수첩. 마지막 장에 나에게 남긴 말이 있다.' }, ledger: { n: '어머니의 가계부', m: 'ledger', text: '어머니가 평생 적은 가계부. 날짜 옆에 돈이 있고, 돈 옆에 가끔 사람이 있다.' } },
-  parts: [{ t: '다녀왔습니다', f: open0, words: ['block'], told: ['', 14] }, { t: '언제부터였을까', f: open2, quiet: 1, load: ['i_stool', ...'house yard front front2 autumn spring e06 jinryo minwon'.split(' ').map(n => 'w_' + n), ...'oldmom dr staff'.split(' ').map(n => 'p_' + n), ...'note sinner pencil chair_new plank pills clock'.split(' ').map(n => 'i_' + n)], pocket: ['ledger'] },
+  parts: [{ t: '다녀왔습니다', f: open0, words: ['block'], told: ['', 14] }, { t: '언제부터였을까', f: open2, quiet: 1, load: ['i_chair_p', ...'house yard front front2 autumn spring e06 jinryo minwon'.split(' ').map(n => 'w_' + n), ...'oldmom dr staff'.split(' ').map(n => 'p_' + n), ...'note sinner pencil chair_new plank pills clock'.split(' ').map(n => 'i_' + n)], pocket: ['ledger'] },
     { t: '돌아야 자', f: open1, words: ['turn'], pocket: ['ledger', 'note'] }],
 });
 async function open0() {
@@ -59,7 +59,7 @@ function names0() {
 }
 /** 2019년 봄 보건소 창구에 나란히 앉은 두 분. 8장에서 한 번 더 씀 */
 function papers0(d, m) {
-  scene_('minwon', 'day', { p1: 2.4, p2: 2.4 }); as(d); hero.lock = 1; const Z = { gz: 0, seat: .46 }; put('ch2', 'stool', 1.02, .0, 0);
+  scene_('minwon', 'day', { p1: 2.4, p2: 2.4 }); as(d); hero.lock = 1; const Z = { gz: 0, seat: .42 }; put('ch2', 'chair_p', 1.02, .02, 0, 258);
   d.show(-.1, .02, 100, 'sit', Z); m.show(1.02, .02, 258, 'sit', Z); P.staff.show(.46, 1.15, 0);
 }
 /** 아버지가 아프게 된 까닭: 어머니의 약 수첩을 따라 아버지가 되어 걸어 봄 */
@@ -70,10 +70,10 @@ async function open2() {
   await lines('구 년 전이면, 나는 아무것도 모르던 때다.'); await read0('2016년 4월. 신너 통이 열려 있는데 냄새가 안 난다고 함. 코감기인가.'); await dark(1);
 
   // 하나. 냄새와 글씨
-  scene_('e06', 'spring', { factory: 3 }); const d = P.olddad, m = P.oldmom; as(d); d.smile = .1; d.show(4.7, -1.2, 90); put('can', 'sinner', 6.85, .72, .35, -8); put('pl', 'plank', 6.2, .62, .38); put('pc', 'pencil', 5.85, .6, .35, 30); put('ch', 'chair_new', 4.6, -.2, -.25, 20); camJump(); const op = await title('아버지', '냄새', '2016년 봄, 문 닫은 공장'); amb({ birds: .4 }); mus('now', .45); await op();
+  scene_('e06', 'spring', { factory: 3 }); const d = P.olddad, m = P.oldmom; as(d); d.smile = .1; d.show(4.7, -1.2, 90); put('can', 'sinner', 6.78, .80, .35, -8); put('pl', 'plank', 6.2, .62, .38); put('pc', 'pencil', 5.85, .6, .35, 30); put('ch', 'chair_new', 4.6, -.2, -.25, 20); camJump(); const op = await title('아버지', '냄새', '2016년 봄, 문 닫은 공장'); amb({ birds: .4 }); mus('now', .45); await op();
   await lines('공장은 문을 닫았지만, 아침마다 버릇처럼 여기로 나온다.\n오늘은 의자 다리 하나만 칠하면 된다.'); let a = 0, b = 0;
   acts([
-    { id: 'can', n: '신너 통', p: [6.85, .72, .7], to: [6.75, .16], r: 1.0, do: async () => { if (a) return lines('뚜껑을 꼭 닫았다. 두 번 확인했다.'); hero.do('lean', { a: 24 }); await wait(900); await lines('뚜껑이 열려 있다. 얼굴을 가까이 대 본다.', async () => wait(1200), '아무 냄새도 나지 않는다.', '삼십 년을 맡은 냄새다.\n물인가 싶어 손가락을 담갔다. 차갑고, 금방 마른다. 물이 아니다.'); hero.do('idle'); a = 1; } },
+    { id: 'can', n: '신너 통', p: [6.78, .80, .7], to: [6.75, .16], r: 1.0, do: async () => { if (a) return lines('뚜껑을 꼭 닫았다. 두 번 확인했다.'); hero.do('lean', { a: 24 }); await wait(900); await lines('뚜껑이 열려 있다. 얼굴을 가까이 대 본다.', async () => wait(1200), '아무 냄새도 나지 않는다.', '삼십 년을 맡은 냄새다.\n물인가 싶어 손가락을 담갔다. 차갑고, 금방 마른다. 물이 아니다.'); hero.do('idle'); a = 1; } },
     { id: 'pc', n: '연필', p: [5.85, .6, .65], to: [5.8, .16], r: 1.0, do: async () => { if (b) return lines('연필은 잘못이 없다.'); hero.do('reach', { h: .8 }); await lines('나무 밑에 이름을 적어 둔다. 늘 하던 일이다.\n언제나 같은 이름을 같은 크기로 적었다.'); await names0(); hero.do('idle'); await lines('같은 크기로 썼는데, 자꾸 작아진다.', '연필을 깎아 다시 써도 작아진다.'); b = 1; } },
   ]); await todo('의자 하나 칠하기', [[() => a, '신너 통 열어 보기'], [() => b, '나무에 이름 적기']]); acts([]);
   busy++; m.show(5.4, -2.9, 180); await m.go(5.4, -1.5); m.yawTo = 180; d.yawTo = 0; busy--; await lines('어머니: 여보! 통이 열렸잖아요. 온 마당에 신너 냄새가 진동하는데 머리도 안 아파요?', '아버지: ……안 나는데.', '어머니: 뭐가 안 나요, 뭐가. 나는 눈이 다 매운데.', '아버지: …….', '어머니는 화를 내려다가 말았다.\n그리고 그날 저녁에 수첩을 하나 샀다.'); await dark(1);
