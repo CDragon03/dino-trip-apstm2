@@ -63,7 +63,8 @@ function scene_(e, m, l = {}, w) { clearStage(); setEra(e); mood(m, 1); lamps(l)
 /** 선만 남은 장면: 살펴본 자리부터 색이 돌아옴 */
 const faded = () => { paper(1); };
 /** 할 일을 줄로 보여 주며 다 마칠 때까지 기다림. L: [[마쳤는지, 글]..] */
-async function todo(t, L_, ready) { const g = () => goal(t, L_.map(([d, x]) => (d() ? '*' : '') + x).join('\n')); g(); const off = during(g); await did(() => L_.every(([d]) => d())); off(); goal(''); }
+let retodo = null;      // 할 일 도중에 다른 곳을 다녀왔을 때 다시 보여 줌
+async function todo(t, L_, ready) { const g = () => goal(t, L_.map(([d, x]) => (d() ? '*' : '') + x).join('\n')); g(); let off = during(g); retodo = () => { off = during(g); }; await did(() => L_.every(([d]) => d())); off(); goal(''); }
 /** 큰 목표: 알아듣지 못한 말의 까닭을 찾아 아버지께 들려 드리기. 장이 끝날 때마다 알아들은 말과 남은 말, 옛집을 비우는 날(2025년 12월 5일)까지 남은 날을 보여 줌 */
 const MEAN = { turn: '밤마다 나를 재우던 말이었다.', mot: '그래도 살고 있다는 말이었다.', way: '데리러 왔다는 말이었다.', boiler: '춥지 않게 있으라는 말이었다.', tong: '한번 오라는 말이었다.', gam: '세상에 하나뿐인 호칭이었다.', js: '어머니가 오래 끼니를 챙기던 분의 이름이었다.', slow: '넘어져도 거기 있겠다는 말이었다.' };
 function told(id, days) {

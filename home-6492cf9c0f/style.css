@@ -212,7 +212,10 @@ button:focus-visible,input:focus-visible{outline:.2cqw solid var(--gam);outline-
 .chl button:disabled{opacity:.4;pointer-events:none}
 .chl b{font-weight:400;color:var(--gam)}
 .chl small{color:var(--soft)}
-#steps{position:absolute;left:50%;top:2.2%;transform:translateX(-50%);display:flex;gap:0;background:#f8f2e4e8;border-radius:.4cqw;padding:.35em .5em;font-size:.76em;z-index:3;pointer-events:none;max-width:44%;flex-wrap:wrap;justify-content:center}
+#steps{position:absolute;right:1.4%;top:9.8%;display:flex;gap:0;background:#f8f2e4e8;border-radius:.4cqw;padding:.35em .5em;font-size:.76em;z-index:3;pointer-events:none}
+.touch #steps{top:13%}
+#bar #bSkip{background:var(--ink);color:#f8f2e4}#bar #bSkip:hover{color:#fff}
+.skip :is(#box,#choices,#dial,#tags,#goal,#steps,#way,#hint){visibility:hidden}
 #steps span{padding:.1em .7em;color:#a08f7d;position:relative;white-space:nowrap}
 #steps span.past{color:var(--soft);text-decoration:line-through;opacity:.7}
 #steps span.now{background:var(--gam);color:#fff;border-radius:.3cqw}
@@ -325,7 +328,8 @@ kbd{display:inline-block;min-width:1.7em;text-align:center;font:inherit;font-siz
 @media (prefers-reduced-motion:reduce){#way,.tag.aim i{animation:none}}
 
 /* 알림이 할 일을 가리지 않게 오른쪽 아래로 */
-#toast{left:auto;right:1.6%;top:11%;transform:translateX(2cqw)}
+#toast{left:auto;right:1.6%;top:11%;max-width:52%;transform:translateX(2cqw)}
+#stage:has(#steps:not([hidden])) #toast{top:16.5%}.touch #stage:has(#steps:not([hidden])) #toast{top:20.5%}
 #steps:not([hidden])~#bar #bHelp{min-width:2.6cqw}
 /* 언어 고르기 */
 #lang{position:absolute;inset:0;z-index:60;display:grid;place-content:center;justify-items:center;gap:1.6em;background:#efe4cd;font-family:"MaruBuri","Hiragino Mincho ProN","Yu Mincho","Songti TC","PMingLiU",serif}

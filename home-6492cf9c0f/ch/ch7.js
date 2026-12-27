@@ -567,9 +567,81 @@ async function seven10() {
   M().j = j0; stage_(null); await dark(1, 10); await lines('어느 길에도 정답은 없었다.\n그래도 어느 길에서나 우리는 함께였다.');
 }
 
+// ---------- 종교마다 미리 해 보기 ----------
+/** 절 n번. 해인과 해준이 함께 */
+const bows7 = async n => { for (let i = 0; i < n; i++) { hero.do('kneel', { d: 1 }); P.hj.do('kneel', { d: 1 }); sfx('soft', .4); await wait(1700); hero.do('idle'); P.hj.do('idle'); await wait(900); } };
+const hand7 = async (h = .7) => { hero.do('give', { h }); await wait(900); };
+const mum7 = async (x, y, z) => { await hand7(.75); put('m7', 'mum', x, y, z, 0, .7); PROPS.m7.rotation.x = -Math.PI / 2 + .13; await wait(500); hero.do('bow', { a: 24 }); await wait(1700); hero.do('idle'); };
+const inc7 = async (...t) => { await hand7(.75); sfx('soft', .3); await wait(400); hero.do('idle'); await lines(...t); };
+const hbook = (w, m = 'gido') => { w.do('give', { h: .98, book: 1 }); hold2(w, m, [0, -.32, -.055], m == 'paper' ? .8 : 1); };
+/** 빈소에서 a, 떠나는 날의 자리에서 b. who 의식을 맡는 사람, end 그 뒤. 할 일: [이름, 하는 일] */
+const TRY7 = [
+  { a: [['향 올리기', () => inc7('두 손으로 향을 들어 향로에 꽂았다.\n여기 왔다고 알리는 일이라고 했다. [관습]')],
+    ['술 올리기', async () => { await hand7(.75); put('j7', 'jan', -2.42, .78, .445); sfx('dish', .3); await wait(400); hero.do('idle'); await lines('잔에 술을 따라 상에 올렸다. [관습]\n잔이 작아서 두 손이 다 필요했다.'); }],
+    ['두 번 절하기', async () => { await bows7(2); await lines('돌아가신 분께는 두 번 절한다. [관습]\n몸을 다 낮추고 나니, 고개를 들기가 싫었다.'); }]],
+    b: [['발인제 올리기', async () => { hbook(P.ds2, 'paper'); await hand7(); hero.do('idle'); await lines('떠나는 날에는 맏상주가 향을 피우고 술을 올린다. [관습]', '집안 어른이 축문을 읽었다. 보내 드린다는 뜻의 글이라고 했다.'); await bows7(2); }]],
+    end: '지도사: 발인제를 올리고 떠나십니다. 그 뒤에 삼우제가 있고, 해마다 기일에 제사를 모십니다.' },
+  { who: 'su', a: [['향 올리기', () => inc7('향 하나를 올렸다. 연기가 곧게 올라갔다.')],
+    ['합장하기', async () => { hero.do('pray'); P.hj.do('pray'); await wait(2400); await lines('두 손바닥을 가슴 앞에서 맞대고 고개를 숙였다. 합장이라고 했다. [관습]'); hero.do('idle'); P.hj.do('idle'); }],
+    ['독경 듣기', async w => { w.do('pray'); for (let i = 0; i < 4; i++) { sfx('wood', .22); await wait(620); } await lines('스님이 목탁을 치며 경을 읽었다. [관습]', '지도사: 뜻을 모르셔도 됩니다. 옆에 앉아 듣기만 하셔도 됩니다.'); }]],
+    b: [['꽃 놓기', async w => { w.do('pray'); await mum7(.16, -1.42, .70); await lines('스님이 경을 읽는 동안 가족부터 한 사람씩 꽃을 놓는다. [관습]'); }],
+      ['세 번 절하기', async () => { await bows7(3); await lines('상주가 향을 올리고, 다 같이 세 번 절한다. [관습]\n세 번째에는 옆 사람과 숨이 맞았다.'); }]],
+    end: '지도사: 장례 뒤에는 이레마다 재를 올리고, 일곱 번째가 49재입니다.' },
+  { who: 'mk', a: [['꽃 놓기', async () => { await mum7(-2.32, .69, .372); await lines('향 대신 흰 꽃을 놓았다. [관습]\n꽃송이를 어느 쪽으로 둘지는 곳마다 다르다고 했다.'); }],
+    ['고개 숙여 기도하기', async () => { hero.do('pray'); P.hj.do('pray'); await wait(2600); await lines('절은 하지 않는다. 눈을 감고 서서 기도한다. [관습]', '지도사: 교회에 다니지 않으시면, 조용히 서 계시기만 해도 됩니다.'); hero.do('idle'); P.hj.do('idle'); }],
+    ['위로예배 드리기', async w => { hbook(w); await lines('목사님이 성경을 펴고 짧게 읽었다. 돌아가신 분보다, 남은 사람에게 하는 말이 많았다. [관습]'); }]],
+    b: [['발인예배 드리기', async w => { hbook(w); hero.do('bow', { a: 14 }); P.hj.do('bow', { a: 14 }); await lines('찬송과 기도, 성경 말씀, 위로의 말. 마지막은 축도다. [관습]\n순서를 적은 종이가 한 장씩 돌아갔다.', '모르는 노래는 따라 부르지 않아도 되었다.\n옆에서 불러 주는 소리만으로도 자리가 채워졌다.'); hero.do('idle'); P.hj.do('idle'); }]],
+    end: '지도사: 묘지나 화장장에서 한 번 더 예배하시고, 기일에는 추도예배를 드립니다.' },
+  { who: 'sb', church: 1, a: [['성호 긋기', async () => { for (let i = 0; i < 4; i++) { hero.do('cross', { i }); P.hj.do('cross', { i }); await wait(750); } hero.do('pray'); P.hj.do('pray'); await lines('이마, 가슴, 왼쪽 어깨, 오른쪽 어깨.\n손끝으로 십자가를 그리고 두 손을 모았다. [관습]', '지도사: 신자가 아니시면 고개만 숙이셔도 됩니다. 향을 올리고 절하시는 분도 있습니다.'); hero.do('idle'); P.hj.do('idle'); }],
+    ['연도 바치기', async () => { hbook(hero); hbook(P.hj); await lines('교우들이 두 편으로 나누어 앉았다.\n한 편이 한 줄을 하면, 다른 편이 다음 줄을 받는다. [관습]'); if (!out7) await palm('tap', { p: [-1.9, -.3, 1.0], ask: '저쪽이 한 줄을 마쳤다.\n이제 우리 차례', n: 4, say: [[.25, '우리가 한 줄을 받고,\n다시 저쪽이 이어 간다'], [.5, '노래 같기도 하고\n이야기 같기도 한 가락'], [.75, '숨을 쉬는 자리가\n저절로 맞아 간다']] }); hero.drop(); P.hj.drop(); hero.do('idle'); P.hj.do('idle'); await lines('혼자 하면 막힐 자리를, 다른 편이 이어 주었다.'); }]],
+    b: [['장례미사 드리기', async w => { hbook(w); hero.do('pray'); P.hj.do('pray'); await lines('떠나는 날, 관을 성당으로 모시고 장례미사를 드린다. [관습]', '지도사: 성체는 세례받은 신자만 모십니다. 아니시면 자리에 그대로 계시면 됩니다.'); hero.do('idle'); P.hj.do('idle'); }],
+      ['고별식에서 향 올리기', async w => { hold2(w, 'seongsu', [0, -.33, -.12]); await w.step(-1.70, .78); await w.go(-.88, -.30); w.yawTo = 90; w.do('give', { h: .98 }); sfx('soft', .3); await wait(1300); await lines('미사 끝에 고별식이 이어졌다.\n신부님이 관에 성수를 뿌렸다. 세례를 기억하는 물이라고 했다. [관습]'); w.do('idle'); await hand7(); hero.do('idle'); await lines('그다음이 향이었다. 마지막으로 인사하는 예식이라고 했다. [관습]'); w.drop(); }]],
+    end: '지도사: 장례미사를 드리지 못하는 날이 있습니다. 그런 날은 날을 옮기거나 미사 없이 예식을 드리니, 성당에 먼저 여쭤보세요.' },
+  { a: [['꽃 놓기', async () => { await mum7(-2.32, .69, .372); await lines('꽃 한 송이를 놓았다. 절을 할지 고개만 숙일지는 저마다 정한다. [예시]'); }],
+    ['노래 틀기', async () => { await hand7(.72); put('r7', 'radio_on', -1.66, .80, .372, 0, .7); sfx('knob', .4); hero.do('idle'); amb({ tube: .2, radio: .22 }); await wait(1400); await lines('어머니가 좋아하시던 노래를 작게 틀었다. [예시]\n의식이 없어도 방이 비어 보이지 않았다.'); }]],
+    b: [['편지 읽기', async () => { hbook(hero, 'paper'); await lines('종이를 폈다. 떠나는 날 편지를 읽는 집도 있다고 했다. [예시]', '지도사: 잘 쓰지 않으셔도 됩니다. 부르는 말 하나만 적어 오신 분도 계셨어요.'); hero.drop(); hero.do('idle'); }],
+      ['다 같이 묵념하기', async () => { for (const w of [hero, P.hj]) w.do('bow', { a: 16 }); await wait(3200); for (const w of [hero, P.hj]) w.do('idle'); await lines('짧게 해도 되고, 길게 해도 된다. 끝나는 때도 우리가 정한다.'); }]],
+    end: '지도사: 정해진 순서가 없으니, 하실 일을 미리 적어 두시면 그날 덜 헤매십니다.' },
+  { who: 'gm', a: [['인사하기', async () => { await both(28, 2200); await lines('사진 자리 앞에 서서 고개를 숙였다.\n의식을 하는 중이면 끝난 뒤에 인사한다. [관습]'); }],
+    ['마음 모으기', async () => { hero.do('pray'); P.hj.do('pray'); await wait(2800); await lines('눈을 감고 숨을 골랐다. 입정이라고 했다. [관습]\n아무것도 하지 않는 순서가 있다는 것이 좋았다.'); hero.do('idle'); P.hj.do('idle'); }],
+    ['독경 듣기', async w => { hbook(w); await lines('교무님이 경전을 읽었다. 함께 읽어도 되고, 듣기만 해도 된다고 했다. [관습]'); }]],
+    b: [['발인식에서 절하기', async w => { hbook(w); await lines('교무님이 고인이 살아온 길을 읽고, 좋은 길로 가시라는 법문을 이었다. [관습]'); await bows7(2); await lines('가족은 영전에 두 번 절한다.\n축원문을 읽을 때 상주는 불전에 네 번 더 절한다. [관습]'); }]],
+    end: '지도사: 이레마다 재를 올리시고, 마지막 재를 종재라고 합니다.' },
+];
+let out7 = 0;
+/** 하나를 미리 해 봄. 고른 것은 바뀌지 않음. 언제든 건너뛸 수 있음 */
+async function try7(r) {
+  const j = J(), T = TRY7[r], old = j.rite, fast = FAST.on, k0 = timeK, b0 = busy, N = [...T.a, ...T.b].map(q => q[0]), st = $('#stage'); out7 = 0; busy = 0;   // 상담 도중에 들어오므로 잠시 풀어 둠
+  const b = el('button', '', '건너뛰기'); b.id = 'bSkip';
+  b.onclick = e => { e.stopPropagation(); if (out7) return; out7 = 1; b.remove(); sfx('page', .5); st.classList.add('skip'); $('#dark').style.transition = 'none'; $('#dark').style.opacity = 1; FAST.on = true; timeK = 20; advance?.(); $('#dial').set?.(1); };
+  const run = async (L_, k0, at) => { for (let i = 0; i < L_.length && !out7; i++) { const [n, f] = L_[i]; let ok = 0; stage_(N, k0 + i); follow(); acts([{ id: 't7', n, p: at.p, to: at.to, r: 1.3, do: async () => { busy++; acts([]); goal(''); at.shot(); await hero.go(...at.to); hero.yawTo = 180; await wait(400); try { await f(T.who && P[T.who]); } finally { busy--; } ok = 1; } }]); goal(trf('미리 해 보기: {0}', RITE7[r].n), n); await until(() => ok && !busy || out7 && !busy); } acts([]); goal(''); };
+  await dark(1); if (T.who) await load(['p_' + T.who]); await load([T.church ? 'w_seong' : 'w_yeong', ...'jan hyangno seongsu gido radio_on'.split(' ').map(n => 'i_' + n)]);
+  try {
+    j.rite = r; $('#bar').prepend(b); HINTS = [[() => 0, '하나씩 해 보자. 틀려도 돼. 아직 아니니까.']];
+    // 빈소: 사진 자리는 비워 둠
+    scene_(bin7(), 'hall', { p1: 2.6, p2: 2.6 }); if (r != 2) put('inc', 'incense', -2.1, .80, .445); redress(bin7()); mark7(-1.80, .77, .36); as(P.me_s); hero.show(-2.45, -1.10, 170); P.hj.show(-1.20, -.10, 180); if (T.who) extra_(T.who, T.who).show(-3.15, .10, 150); camJump(); amb({ tube: .3 }); mus('hall', .3);
+    if (!out7) { await dark(0); await lines(...(M().try7 ? [] : ['지도사가 말하는 대로, 눈을 감고 따라가 보았다.\n사진 자리는 비워 두었다. 아직은 아무도 없는 곳이었으면 했다.'])); }
+    await run(T.a, 0, { p: [-2.1, .8, .75], to: [-2.1, -.02], shot: () => shot([-3.9, -4.4, 1.7], [-1.95, .0, .85], 28) });
+    if (!out7) {
+      await dark(1); scene_(T.church ? 'seong' : 'yeong', 'hall', { p1: 2.4, p2: 2.4 }); as(P.me_s); hero.show(-.32, -2.95, 180); P.hj.show(.40, -2.55, 180); put('ct', 'cart', 0, .0, 0); put('co', 'coffin_c', 0, .0, .585); put('tb', 'chosang', 0, -1.36, 0); if (r != 2) put('hy', 'hyangno', 0, -1.36, .67); if (r) mark7(0, 1.38, .935); else put('rt', 'wipae', 0, 1.38, .935, 0, .9);
+      const sit = { gz: 0, seat: T.church ? .442 : .44 }; extra_('gu2', 'gu').show(1.94, -1.42, 180, 'sit', sit); extra_('ds2', 'ds'); if (r) P.ds2.show(-1.94, -1.42, 180, 'sit', sit); else P.ds2.show(1.10, -.62, -60); if (T.who) P[T.who].show(-2.35, 1.0, 0); camJump(); amb({ tube: .25 }); if (!out7) { await dark(0); await lines(T.church ? '떠나는 날의 성당.' : '떠나는 날의 영결식장.'); }
+      await run(T.b, T.a.length, { p: [0, -1.4, .95], to: [-.32, -2.10], shot: () => { P.hj.show(.40, -2.10, 180); shot([1.75, -6.1, 2.75], [-.40, -.55, .75], 34); } });
+    }
+    if (!out7) { hero.do('idle'); await lines(T.end); (M().try7 ??= {})[r] = 1; }
+  } finally { j.rite = old; b.remove(); follow(); await dim(1, out7 ? 10 : 900); FAST.on = fast; timeK = k0; busy = b0; st.classList.remove('skip'); }
+  return !out7;
+}
+/** 해 보고 상담실로 돌아옴 */
+async function tries7(r, O) {
+  const A = ACT, H = HINTS;
+  for (; ;) { const ok = await try7(r), nx = O.find(i => !M().try7?.[i]); room7(); step7(2); desk7(); await dark(0); if (!ok) break; if (nx === undefined) { await lines('여섯 가지를 다 걸어 보았다.\n이름과 순서는 달라도 하는 일은 같았다. 부르고, 인사하고, 보내 드리는 일.'); break; } if (await choose([trf('이어서 해 보기: {0}', RITE7[nx].n), '고르는 화면으로'], { ask: '미리 해 보기', back: 1 })) break; r = nx; await wait(50); }
+  acts(A); HINTS = H; retodo?.(); hero.show(.0, -.62, 180); return r;
+}
+
 // ---------- 의식, 오래된 줄 알았던 것, 부고 ----------
 async function askRite() {
-  const j = J(), O = [0, 1, 2, 3, 5, 4]; j.rite = O[await weigh('의식을 어떻게 할까', O.map(i => RITE7[i]), { sub: '고인의 종교를 먼저 생각합니다. 가족의 종교가 서로 다르면 함께 정합니다. 집집마다, 다니시던 곳마다 다릅니다.' })];
+  const j = J(), O = [0, 1, 2, 3, 5, 4]; let sel = -1;
+  for (; ;) { const q = await weigh('의식을 어떻게 할까', O.map(i => ({ ...RITE7[i], see: 1, v: M().try7?.[i] ? '해 봄' : '' })), { sel, see: '미리 해 보기', sub: '고인의 종교를 먼저 생각합니다. 가족의 종교가 서로 다르면 함께 정합니다. 하나씩 미리 해 볼 수 있고, 언제든 건너뛸 수 있습니다.' }); if (q.see === undefined) { j.rite = O[q]; break; } sel = O.indexOf(await tries7(O[q.see], O)); }
   await lines(['지도사: 네. 그렇게 준비하겠습니다.', '지도사: 네. 스님이 오실 수 있는지 절에 여쭤 볼게요.', '지도사: 네. 교회에 연락하시면 예배를 준비해 주세요.', '지도사: 네. 성당에 연락하시면 연도를 와 주십니다.', '지도사: 네. 그런 댁도 많습니다. 국화 한 송이면 됩니다.', '지도사: 네. 교당에 연락하시면 의식을 맡아 주십니다.'][j.rite]);
   if (j.rite == 3 && ['tteul', 'bada'].includes(j.where)) await lines('지도사: 그런데 성당에서는 유골을 뿌리지 않도록 가르친다고 들었습니다.\n모실 곳은 신부님께 먼저 여쭤보시는 게 좋겠어요.', '해준이 수첩에 적고 밑줄을 그었다. 아직 바꿀 시간은 있다고 했다.');
 }
