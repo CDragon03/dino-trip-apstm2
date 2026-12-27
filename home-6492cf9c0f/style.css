@@ -727,6 +727,13 @@ html:not(:lang(ko)) .pb .big{font-size:2.6em}
 #box.done #next{animation:nextin .3s}
 @keyframes nextin{from{opacity:0}}
 #choices[data-ask]::before{font-size:.95em}
+#title h1:not(.on){opacity:0}
+#title h1.hand{line-height:0;margin:.06em 0 .02em -.03em;letter-spacing:0}
+#title h1.hand span{position:absolute;opacity:0;pointer-events:none}
+#title h1.hand canvas{width:6.35em;aspect-ratio:1636/399}
+#title h1.hand+p{margin-top:.2em;margin-bottom:1.2em}
+#title h1.wipe{animation:wipe 2.6s ease-in-out both}
+@keyframes wipe{from{clip-path:inset(-20% 100% -20% 0)}to{clip-path:inset(-20% -5% -20% 0)}}
 
 /* 웹에서만 */
 #stage{width:min(100vw,177.78dvh)}
