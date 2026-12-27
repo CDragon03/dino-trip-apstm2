@@ -33,6 +33,11 @@ button:focus-visible,input:focus-visible{outline:.2cqw solid var(--gam);outline-
 #card small{color:var(--gam);font-size:1.15em;letter-spacing:.1em}
 #card h2{font-size:3.6em;font-weight:400;margin:.25em 0 .2em}
 #card p{margin:0;color:var(--soft);font-size:1.1em}
+#card.pic{background:#2a2024 center/cover;place-content:center start;text-align:left;padding-left:8%}
+#card.pic small{color:#f3ad68}
+#card.pic h2{color:#fbf1df;max-width:36cqw;line-height:1.25;text-wrap:balance}
+#card.pic:is([style*=card7],[style*=card8]) h2{max-width:46cqw}
+#card.pic p{color:#e2d0bd;max-width:33cqw;text-wrap:balance}
 .row{display:flex;gap:.7em;justify-content:flex-end;align-items:center;flex-wrap:wrap}
 .btn.main{background:var(--gam);color:#fff;border-color:var(--gam)}
 .btn.main:hover{background:#a9480f;color:#fff}
