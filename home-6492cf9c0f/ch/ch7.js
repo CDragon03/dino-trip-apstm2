@@ -624,7 +624,7 @@ async function try7(r) {
     await run(T.a, 0, { p: [-2.1, .8, .75], to: [-2.1, -.02], shot: () => shot([-3.9, -4.4, 1.7], [-1.95, .0, .85], 28) });
     if (!out7) {
       await dark(1); scene_(T.church ? 'seong' : 'yeong', 'hall', { p1: 2.4, p2: 2.4 }); as(P.me_s); hero.show(-.32, -2.95, 180); P.hj.show(.40, -2.55, 180); put('ct', 'cart', 0, .0, 0); put('co', 'coffin_c', 0, .0, .585); put('tb', 'chosang', 0, -1.36, 0); if (r != 2) put('hy', 'hyangno', 0, -1.36, .67); if (r) mark7(0, 1.38, .935); else put('rt', 'wipae', 0, 1.38, .935, 0, .9);
-      const sit = { gz: 0, seat: T.church ? .442 : .44 }; extra_('gu2', 'gu').show(1.94, -1.42, 180, 'sit', sit); extra_('ds2', 'ds'); if (r) P.ds2.show(-1.94, -1.42, 180, 'sit', sit); else P.ds2.show(1.10, -.62, -60); if (T.who) P[T.who].show(-2.35, 1.0, 0); camJump(); amb({ tube: .25 }); if (!out7) { await dark(0); await lines(T.church ? '떠나는 날의 성당.' : '떠나는 날의 영결식장.'); }
+      const sit = { gz: 0, seat: T.church ? .442 : .44 }; extra_('gu2', 'gu').show(1.94, -1.42, 180, 'sit', sit); extra_('ds2', 'ds'); if (r) P.ds2.show(-2.66, -1.42, 180, 'sit', sit); else P.ds2.show(1.10, -.62, -60); if (T.who) P[T.who].show(-2.35, 1.0, 0); camJump(); amb({ tube: .25 }); if (!out7) { await dark(0); await lines(T.church ? '떠나는 날의 성당.' : '떠나는 날의 영결식장.'); }
       await run(T.b, T.a.length, { p: [0, -1.4, .95], to: [-.32, -2.10], shot: () => { P.hj.show(.40, -2.10, 180); shot([1.75, -6.1, 2.75], [-.40, -.55, .75], 34); } });
     }
     if (!out7) { hero.do('idle'); await lines(T.end); (M().try7 ??= {})[r] = 1; }
