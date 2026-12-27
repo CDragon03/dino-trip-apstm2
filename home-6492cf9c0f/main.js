@@ -5,6 +5,8 @@ Dragon Choi
 이야기, 그림, 프로그램: Dragon Choi
 글꼴: 마루 부리(네이버), 나눔손글씨 할머니의 나눔(네이버), 나눔손글씨 가람연꽃(네이버)
 3D: three.js (MIT)
+인트로 효과음: Joseph SARDIN - BigSoundBank.com
+인트로 피아노: VSCO 2 CE - Versilian Studios, Ivy Audio
 그림과 소리, 글의 일부는 인공지능 도구를 써서 만들고 사람이 고르고 다듬었습니다.
 
 등장인물과 사건은 지어낸 것입니다.
