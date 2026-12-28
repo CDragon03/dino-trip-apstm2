@@ -23,15 +23,16 @@ const PLAID = (() => {
 })();
 const NOGO = { p: { value: 0 }, q: { value: new THREE.Vector4(0, 0, 1, 0) } };      // 흩어지는 정도와 방향(dust.js)
 const MAT = {}, WIND = { grass: 'gu*.22*position.z', leaf: 'gu*.012' };
-/** 해 그림자: 물건에 가까우면 또렷하고 멀어질수록 번짐. 느린 기기(uFine 0)에서는 원래의 고른 그림자 */
+/** 해 그림자: 물건에 가까우면 또렷하고 멀어질수록 번짐. 가까운 가림(28cm 안)과 먼 가림을 따로 재서 합침: 한데 평균 내면 사람이 지나갈 때 상판 밑의 또렷한 그림자가 번져 사라짐. 느린 기기(uFine 0)에서는 원래의 고른 그림자 */
 THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fragment.replace('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )', `#elif defined( SHADOWMAP_TYPE_PCF_SOFT )
 #ifdef FINE
 if(uFine>.5){float ga=6.2832*fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584)))),bs=0.,bn=0.;vec3 sx=dFdx(shadowCoord.xyz),sy=dFdy(shadowCoord.xyz);float dt_=sx.x*sy.y-sx.y*sy.x;vec2 gz=abs(dt_)<1e-14?vec2(0.):clamp(vec2(sy.y*sx.z-sx.y*sy.z,sx.x*sy.z-sy.x*sx.z)/dt_,-5.,5.);
-for(int i=0;i<18;i++){float k=pow((float(i)+.5)/18.,1.4),g=float(i)*2.39996;vec2 of=vec2(cos(g),sin(g))*k*.021;float z=unpackRGBAToDepth(texture2D(shadowMap,shadowCoord.xy+of));if(z<shadowCoord.z+dot(gz,of)-.00022){bs+=z;bn+=1.;}}
-if(bn>.5){
-float pr=clamp((shadowCoord.z-bs/bn)*33./14.*.085,.00042,.019),nn=bn>17.5?16.:48.;shadow=0.;
-for(int i=0;i<48;i++){if(float(i)>=nn)break;float k=sqrt((float(i)+.5)/nn),g=ga+float(i)*2.39996;vec2 of=vec2(cos(g),sin(g))*k*pr;shadow+=texture2DCompare(shadowMap,shadowCoord.xy+of,shadowCoord.z+dot(gz,of)-k*pr*.05);}
-return shadow/nn;}}
+float bf=0.,fn_=0.;for(int i=0;i<18;i++){float k=pow((float(i)+.5)/18.,1.4),g=float(i)*2.39996;vec2 of=vec2(cos(g),sin(g))*k*.021;float z=unpackRGBAToDepth(texture2D(shadowMap,shadowCoord.xy+of)),r=shadowCoord.z+dot(gz,of);if(z<r-.00022){if(z>r-.0085){bs+=z;bn+=1.;}else{bf+=z;fn_+=1.;}}}
+if(bn+fn_>.5){float oc=0.,cu=.0085;if(bn>.5&&fn_>.5&&bs/bn-bf/fn_<.0065){bs+=bf;bn+=fn_;fn_=0.;cu=1.;}for(int c=0;c<2;c++){float n_=c==0?bn:fn_;if(n_<.5)continue;
+float pr=clamp((shadowCoord.z-(c==0?bs:bf)/n_)*33./14.*.085,.00042,.019),nn=n_>17.5?16.:48.,o_=0.;
+for(int i=0;i<48;i++){if(float(i)>=nn)break;float k=sqrt((float(i)+.5)/nn),g=ga+float(i)*2.39996;vec2 of=vec2(cos(g),sin(g))*k*pr;float r=shadowCoord.z+dot(gz,of),z=unpackRGBAToDepth(texture2D(shadowMap,shadowCoord.xy+of));if(z<r-k*pr*.05&&(z>r-cu)==(c==0))o_+=1.;}
+oc+=o_/nn;}
+return max(0.,1.-oc);}}
 #endif
 `);
 /** kind: lit glow face plaid ink. own: 사람과 든 물건은 선만 남은 방에서도 색을 지님. cut: 서서히 사라지는 앞벽의 값 */
@@ -216,7 +217,7 @@ function geos(name) {
   if (!R) throw Error('모양 없음: ' + name);
   const lip = R.h.parts.find(p => p.smile), head = R.h.bones?.findIndex(b => b[0] == 'head'); let chin = null;
   if (lip && !R.geo) { chin = 9; const q = new Uint16Array(R.b, lip.p, lip.nv * 3); for (const i of new Uint32Array(R.b, lip.smile[1], lip.smile[0])) chin = Math.min(chin, lip.lo[2] + q[i * 3 + 2] / 65535 * lip.s[2]); }
-  return R.geo ??= wall_(name, hair_(R, WEAR.dress(R, SHOES.bare(R, tint_(round_(bare(name.split('__')[0], carve(name, R.h.parts.map(p => {
+  return R.geo ??= wall_(name, SALIM.clear(name.split('__')[0], hair_(R, WEAR.dress(R, SHOES.bare(R, tint_(round_(bare(name.split('__')[0], carve(name, R.h.parts.map(p => {
     const g = new THREE.BufferGeometry(), n = p.nv, q = new Uint16Array(R.b, p.p, n * 3), P = new Float32Array(n * 3), c8 = new Uint8Array(R.b, p.c, n * 3), C = new Uint16Array(n * 3);
     for (let i = 0; i < n * 3; i++) { P[i] = p.lo[i % 3] + q[i] / 65535 * p.s[i % 3]; C[i] = LIN[c8[i]]; }
     const at = (k, a, s, nr) => g.setAttribute(k, new THREE.BufferAttribute(a, s, nr));
@@ -230,7 +231,7 @@ function geos(name) {
       g.morphAttributes.position = ['shut', 'smile'].map(k => { const a = new Float32Array(n * 3); if (p[k]) { const [m, i, d] = p[k], I = new Uint32Array(R.b, i, m), D = new Float32Array(R.b, d, m * 3); for (let j = 0; j < m; j++) a.set(D.subarray(j * 3, j * 3 + 3), I[j] * 3); } return new THREE.BufferAttribute(a, 3); });
     }
     return { g, k: p.k };
-  })))))))));
+  }))))))))));
 }
 function model(name, own = false, cut = null, key = '') {
   const o = new THREE.Group(); o.name = name; if (!own && !key && name.startsWith('i_')) key = 'prop';
@@ -389,11 +390,11 @@ class Who {
     const inv = h.bones.map(b => new THREE.Matrix4().makeTranslation(-b[1][0], -b[1][1], -b[1][2])); this.F = {};
     for (const s of ['L', 'R']) { const S = s == 'L' ? 1 : -1, J = FB(h.hk || 1), hd = h.bones[this.names.indexOf('hand.' + s)][1]; this.F[s] = J.map((j, i) => { const b = new THREE.Bone(), q = i == 1 ? J[0] : i > 5 ? J[i - 4] : [hd[0] * S, hd[1], hd[2]]; b.position.set((j[0] - q[0]) * S, j[1] - q[1], j[2] - q[2]); return b; }); this.F[s].forEach((b, i) => { (i == 1 ? this.F[s][0] : i > 5 ? this.F[s][i - 4] : this.B['hand.' + s]).add(b); bones.push(b); inv.push(new THREE.Matrix4().makeTranslation(-J[i][0] * S, -J[i][1], -J[i][2])); }); }
     const sk = new THREE.Skeleton(bones, inv);
-    this.face = [];
+    this.face = []; this.sk = sk;
     for (const { g, k } of geos('p_' + id)) {
       const m = new THREE.SkinnedMesh(g, mat(k, true)); m.bind(sk, new THREE.Matrix4()); m.frustumCulled = false;
       m.castShadow = k != 'ink' && k != 'glow' && !g.userData.thin; m.receiveShadow = k == 'lit' || k == 'plaid';
-      if (m.morphTargetInfluences) this.face.push(m);
+      if (m.morphTargetInfluences) this.face.push(m); m.userData.k = k;
       root.add(m);
     }
     this.W = {}; this.to = {}; this.cur = {}; for (const n of this.names) { this.W[n] = Q4(); this.to[n] = Q4(); this.cur[n] = Q4(); }
@@ -401,6 +402,18 @@ class Who {
     scene.add(root); PEOPLE.push(this); this.hide();
   }
   show(x, y, yaw = 0, act = 'idle', opt = {}) { Object.assign(this, { x, y, yaw, act, opt, tilt: 0, ox: 0, oy: 0, bp: null, yawTo: undefined, path: null, moving: 0, fresh: 1, on: true }); this.root.visible = true; this.z = this.zt = opt.z ?? groundZ(x, y); return this; }
+  /** 걷고 달릴 때 낮은 쪽 발바닥이 늘 땅에 닿도록 몸 높이를 맞춤 */
+  plant_(dt) {
+    this.wk = lerp(this.wk || 0, this.moving ? 1 : 0, 1 - Math.exp(-dt * 14)); if (this.wk < .02) return;
+    this.fp ??= ['foot.L', 'foot.R'].flatMap(n => { const i = this.sk.bones.indexOf(this.B[n]), I = this.sk.boneInverses[i], c = new THREE.Vector3().setFromMatrixPosition(I.clone().invert()); return [[0, .045, 0], [.03, -.075, 0], [-.03, -.075, 0], [0, -.128, .012]].map(p => [this.B[n], new THREE.Vector3(c.x + p[0], c.y + p[1], p[2]).applyMatrix4(I)]); });
+    this.root.updateMatrixWorld(true); let m = 9; for (const [b, p] of this.fp) m = Math.min(m, vA.copy(p).applyMatrix4(b.matrixWorld).z);
+    this.root.position.z += (this.z - m) * this.wk;
+  }
+  /** 겨울 겉옷을 입고 벗음. 속에 든 옷은 그리지 않음 */
+  coat_(on) {
+    if (!!this.co == !!on) return; const R = RAW['p_' + this.id]; if (on && !this.coM) { const c = R.coat && (R.coatM ??= R.coat()); this.coM = []; if (c) { for (const m of this.root.children) if (m.isSkinnedMesh) { m.userData.g0 = m.geometry; m.userData.g1 = m.geometry.userData.co ??= c.cut(m.geometry, m.userData.k); } for (const { g, k } of c.parts) { const m = new THREE.SkinnedMesh(g, mat(k, true)); m.bind(this.sk, new THREE.Matrix4()); m.frustumCulled = false; m.castShadow = m.receiveShadow = k == 'lit'; this.root.add(m); this.coM.push(m); } } }
+    this.co = on ? 1 : 0; if (!this.coM?.length) return; for (const m of this.coM) m.visible = !!on; for (const m of this.root.children) if (m.userData.g0) m.geometry = on ? m.userData.g1 : m.userData.g0;
+  }
   hide() { this.on = false; this.act = 'idle'; this.meal_(); this.root.visible = false; this.path = null; return this; }
   do(act, opt = {}) { this.act = act; this.opt = opt; return this; }
   face_(x, y) { this.yawTo = Math.atan2(x - this.x, -(y - this.y)) * 180 / Math.PI; return this; }
@@ -533,8 +546,8 @@ class Who {
     this.zt = o.z ?? groundZ(this.x, this.y);
     this.z = this.fresh ? this.zt : lerp(this.z, this.zt, 1 - Math.exp(-dt * 12));
     if (this.yawTo !== undefined) { const d = ((this.yawTo - this.yaw + 540) % 360) - 180; this.yaw += d * (1 - Math.exp(-dt * 10)); if (Math.abs(d) < 1) this.yawTo = undefined; }
-    SHOES.tick(this); bump_(this, dt); this.root.position.set(this.x + this.ox, this.y + this.oy, this.z + this.lf * this.sc);
-    E_.set(rad(o.tilt || 0), 0, rad(this.yaw), 'ZYX'); this.root.quaternion.setFromEuler(E_);
+    SHOES.tick(this); this.coat_(chilly_(this)); bump_(this, dt); this.root.position.set(this.x + this.ox, this.y + this.oy, this.z + this.lf * this.sc);
+    E_.set(rad(o.tilt || 0), 0, rad(this.yaw), 'ZYX'); this.root.quaternion.setFromEuler(E_); this.plant_(dt);
     if (this.ml?.d && this.opt.eat) {   // 손에 쥔 숟가락: 자리는 손을 따르고 방향은 그릇과 입을 향함
       this.root.updateMatrixWorld(true); const m = this.ml.sp; this.B['hand.R'].localToWorld(m.position.set(-.012, -.016, -.062)); vB.copy(this.ml.d).applyQuaternion(this.root.quaternion); vC.set(0, 0, 1).addScaledVector(vB, -vB.z).normalize(); vA.crossVectors(vB, vC); m.quaternion.setFromRotationMatrix(sM_.makeBasis(vA, vB, vC));
     }
@@ -658,11 +671,14 @@ const ACTS = {
 const HOME = (x, y) => x > 2.68 && y > -2.35 ? 'factory' : y > -1.5 && x < 2.7 && x > -9.3 ? x > -2.64 ? 'maru' : x > -6.24 ? 'an' : 'ai' : y > -2.27 && x < 2.65 && x > -9.25 ? 'porch' : 'yard';
 const region = (x, y) => era == 'gyeot' ? 'gyeot' : PLACE[era]?.box ? era : HOME(x, y);
 const groundZ = (x, y) => { const p = PLACE[era]?.sets[0]; if (p == 'gyomun') return y > .54 ? .04 : y > .26 ? .08 : 0; if (p == 'binso' || p == 'binso2') return x > .2 && x < 2.9 && y > .15 ? -.06 : 0; return ['factory', 'yard'].includes(region(x, y)) ? -.25 : 0; };   // 길턱과 보도, 빈소 현관은 한 단 낮음
+/** 겉옷을 입을 만큼 추운 자리. COLD 1 바깥에서, 2 안에서도(찾아간 곳). 비운 옛집은 안에서도 벗지 않음 */
+let COLD = 0;
+const chilly_ = w => { if (/^(sleep|cover|laid)$/.test(w.act)) return 0; if (COLD > 1 || era == 'e25' && /^(me|me_s|hj)$/.test(w.id)) return 1; return (COLD || era == 'e97' || WX.kind == 'snow' || WX.kind == 'sleet') && (PLACE[era].box ? PLACE[era].out : ['yard', 'porch'].includes(region(w.x, w.y))) ? 1 : 0; };
 const WALLS = [[-9.4, 2.72, 1.42, 1.7], [-2.70, -2.58, -1.55, -.58], [-2.70, -2.58, .28, 1.6], [-6.30, -6.18, -1.5, 1.6], [-9.35, -9.18, -2.3, 1.6], [2.58, 2.74, -1.55, -.18], [2.58, 2.74, .73, 1.8], [2.62, 2.86, -2.4, -1.5],
   [2.7, 9.2, 1.66, 1.9], [9.02, 9.3, -2.4, 1.9], [2.7, 3.95, -2.42, -2.24], [7.85, 9.2, -2.42, -2.24], [-9.3, -8.14, -1.57, -1.43], [-7.26, -4.84, -1.57, -1.43], [-3.96, -.88, -1.57, -1.43], [.88, 2.7, -1.57, -1.43],
   [-10.6, -9.95, -9, 2], [9.6, 10.2, -9, 2], [-11, 11, -8.6, -8.05], [-10.4, -9.3, -2.2, 2], [9.2, 9.8, -2.4, 2],
   [-2.95, -1.85, -4.42, -3.62], [1.0, 2.5, -3.66, -2.82], [-8.46, -6.74, -4.76, -3.64], [-5.56, -5.24, -5.36, -5.04], [.82, .98, -6.28, -6.12], [4.52, 4.68, -6.28, -6.12],
-  [-.76, .56, 1.0, 1.5], [.78, 1.40, .96, 1.5], [5.65, 7.05, .46, 1.02]];
+  [-.76, .77, 1.0, 1.5], [.78, 1.40, .96, 1.5], [5.65, 7.05, .46, 1.02]];
 const ERA = {
   e86: [[-1.24, -.26, -.38, .28], [-2.6, -2.14, .48, 1.36], [-6.2, -5.68, -.06, 1.16], [-4.86, -3.54, -.22, 1.34], [-3.3, -2.8, .74, 1.2], [-7.64, -6.66, .94, 1.5], [-7.42, -6.98, .5, .94], [-6.66, -6.28, -.6, -.02], [3.85, 4.95, .28, 1.02], [2.95, 3.72, 1.12, 1.6], [7.5, 8.8, -.02, 1.6], [2.9, 3.9, 1.3, 1.7]],
   e79: [[-4.35, -3.15, -.12, 1.4], [-6.12, -5.58, .25, 1.25], [-3.28, -2.7, .88, 1.32], [-1.2, -.3, -.5, .4], [-2.6, -2.14, .48, 1.36], [3.85, 4.95, .28, 1.02], [2.9, 3.9, 1.3, 1.7]],
@@ -810,7 +826,7 @@ function setEra(n) {
   const b = P_.box; if (b) { X0 = b[0] - .2; Y0 = b[2] - .2; NX = Math.ceil((b[1] - b[0] + .4) / CELL); NY = Math.ceil((b[3] - b[2] + .4) / CELL); } else { X0 = -10.2; Y0 = -8.4; NX = 170; NY = 88; }
   const W_ = P_.sets.flatMap(k => (WIN['w_' + k] || []).map(w => [w[0], w[1], w[2] / 2, w[3] / 2, w[4] + (P_.y || 0)])).slice(0, 8); U.win.value.forEach((v, i) => W_[i] ? v.set(...W_[i].slice(0, 4)) : v.set(0, 0, 0, 0)); W_.forEach((w, i) => { U.winY.value[i] = w[4]; });
   LAMPS.maru.position.set(...(P_.p1 || LPOS.maru)); LAMPS.an.position.set(...(P_.p2 || LPOS.an));
-  extra.clear(); rebuild(); grid_(); weather(); FAR.show(n); LEAF.show(n); PHYS.reset(); sacra_(n);
+  COLD = 0; extra.clear(); rebuild(); grid_(); weather(); FAR.show(n); SALIM.show(n); LEAF.show(n); PHYS.reset(); sacra_(n);
 }
 /** 종교마다 다른 집안 살림. w: 마루 벽에 거는 것, d: 그 아래 서랍장에 두는 것, g: 아버지 곁의 새집. [이름, x, y, z, 도는 각, 크기]. 의식 없이(4)는 두지 않음 */
 const SAC_ = [
@@ -841,9 +857,34 @@ const WK = { rain: [420, '#e9f2f6', .55, 8.5], sleet: [260, '#f2f5fa', .9, 2.6],
 /** 하늘에서 내리는 것. 집 안에는 내리지 않음 */
 function weather(k = '') {
   if (WX.kind == k) return; WX.kind = k; WX.m?.removeFromParent(); WX.m = null; if (!k) return;
-  const [n, c, o] = WK[k], g = k == 'rain' ? new THREE.BoxGeometry(.006, .006, .34) : k == 'petal' ? new THREE.CircleGeometry(.026, 5) : k == 'leaf' ? new THREE.CircleGeometry(.05, 4) : new THREE.CircleGeometry(k == 'dust' ? .008 : k == 'sleet' ? .014 : .021, 6);
-  const m = WX.m = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, side: THREE.DoubleSide, depthWrite: false }), n); m.frustumCulled = false; scene.add(m);
+  const [n, c, o] = WK[k], g = k == 'rain' ? new THREE.BoxGeometry(.006, .006, .34) : k == 'petal' ? new THREE.CircleGeometry(.026, 5) : k == 'leaf' ? new THREE.CircleGeometry(.05, 4) : new THREE.PlaneGeometry(...Array(2).fill(k == 'dust' ? .019 : k == 'sleet' ? .036 : .056)), soft = k != 'rain' && k != 'petal' && k != 'leaf';
+  const m = WX.m = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ color: c, map: soft ? flake_() : null, transparent: true, opacity: o, side: THREE.DoubleSide, depthWrite: false }), n); m.frustumCulled = false; scene.add(m);
   WX.p = Array.from({ length: n }, () => ({ x: rnd(-9, 9), y: rnd(-7, 9), z: rnd(-.2, 6), a: rnd(0, 6), s: rnd(.75, 1.25) }));
+}
+/** 가장자리가 부드러운 둥근 점(눈송이, 먼지)과 입김 한 덩이 */
+const dot_ = (key, stops) => board(key, 64, 64, x => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); stops.forEach(([p, a]) => g.addColorStop(p, `rgba(255,255,255,${a})`)); x.clearRect(0, 0, 64, 64); x.fillStyle = g; x.fillRect(0, 0, 64, 64); });
+const flake_ = () => dot_('flake', [[0, 1], [.46, 1], [.72, .55], [.9, .1], [1, 0]]);
+// 눈 오는 바깥에서 내쉬는 입김. 걸으면 잦고 달리면 더 잦아짐
+const BR = { m: null, n: 110, p: [], i: 0 };
+function breathe_(dt) {
+  const cold = WX.kind == 'snow' || WX.kind == 'sleet'; if (!cold && !BR.m?.visible) return;
+  if (!BR.m) {
+    const g = new THREE.PlaneGeometry(1, 1), mt = new THREE.MeshBasicMaterial({ map: dot_('puff', [[0, .62], [.3, .44], [.62, .15], [1, 0]]), color: '#f6f9ff', transparent: true, depthWrite: false }); BR.a = new THREE.InstancedBufferAttribute(new Float32Array(BR.n), 1); g.setAttribute('al', BR.a);
+    mt.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('void main() {', 'attribute float al; varying float vA; void main() { vA = al;'); s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying float vA; void main() {').replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.a *= vA;'); };
+    BR.m = new THREE.InstancedMesh(g, mt, BR.n); BR.m.frustumCulled = false; BR.m.renderOrder = 3; scene.add(BR.m); BR.p = Array.from({ length: BR.n }, () => ({ t: 9, L: 1, p: V3(), v: V3() }));
+  }
+  let live = 0;
+  if (cold) for (const w of Object.values(P)) {
+    if (!w?.on || !w.root.visible || !w.B?.head || !(PLACE[era].box ? PLACE[era].out : ['yard', 'porch'].includes(region(w.x, w.y)))) continue;
+    const T = w.run_ ? 1.25 : w.moving ? 2.2 : 3.3; w.br = (w.br ?? Math.random() * T) + dt; if (w.br > T) w.br -= T; if (w.br > (w.run_ ? .5 : .85)) { w.brn = 0; continue; }
+    w.brn = (w.brn || 0) + dt; if (w.brn < .055) continue; w.brn = 0;
+    const q = BR.p[BR.i = (BR.i + 1) % BR.n], a = w.B.head.localToWorld(V3(0, -.262, .010)), b = w.B.head.localToWorld(V3(0, -.60, -.05)); q.v.copy(b).sub(a).normalize().multiplyScalar(rnd(.30, .46)); q.v.x += rnd(-.04, .04); q.v.y += rnd(-.04, .04); q.p.copy(a); q.t = 0; q.L = rnd(1.1, 1.7); q.r = rnd(0, 6.28); q.k = w.sc < .8 ? .8 : 1; q.dm = lerp(.86, .42, clamp(q.v.dot(b.copy(cam.position).sub(a).normalize()) / q.v.length(), 0, 1) ** 2);
+  }
+  BR.p.forEach((q, i) => {
+    q.t += dt; const u = q.t / q.L; if (u >= 1) { BR.a.array[i] = 0; wO.scale.setScalar(0); } else { live++; q.v.multiplyScalar(Math.exp(-dt * 1.9)); q.p.addScaledVector(q.v, dt); q.p.z += dt * .075; q.p.x += dt * .05; BR.a.array[i] = Math.min(1, u * 9) * (1 - u) ** 1.3 * (q.dm ?? .8); wO.scale.setScalar(q.k * (.045 + .20 * Math.sqrt(u))); }
+    wO.position.copy(q.p); wO.quaternion.copy(cam.quaternion); wO.rotateZ(q.r || 0); wO.updateMatrix(); BR.m.setMatrixAt(i, wO.matrix);
+  });
+  BR.a.needsUpdate = true; BR.m.instanceMatrix.needsUpdate = true; BR.m.visible = cold || live > 0;
 }
 const wM = new THREE.Matrix4(), wO = new THREE.Object3D();
 function tickWeather(dt) {
@@ -853,7 +894,7 @@ function tickWeather(dt) {
     if (q.z < -.25) { if (k == 'leaf' || k == 'petal') PHYS.land(cx + ((q.x - cx + 900) % 18) - 9, cy + ((q.y - cy + 1608) % 16) - 7, k); q.z += 6; q.x = rnd(-9, 9); q.y = rnd(-7, 9); }
     const x = cx + ((q.x - cx + 900) % 18) - 9, y = cy + ((q.y - cy + 1608) % 16) - 7, out = home && k != 'dust' && house(x, y);
     if (k == 'rain') wO.rotation.set(0, .04, 0); else if (k == 'dust' || k == 'snow' || k == 'sleet') wO.quaternion.copy(cam.quaternion); else wO.rotation.set(q.a, q.a * .7, q.a * .3);
-    wO.position.set(x, y, k == 'dust' ? q.z % 2.2 : q.z); wO.scale.setScalar(out || near && cam.position.distanceTo(wO.position) < near || k == 'leaf' && cam.position.distanceTo(wO.position) < 3.6 || k == 'rain' && Math.hypot(x - cam.position.x, y - cam.position.y) < 2.2 ? 0 : 1); wO.updateMatrix(); WX.m.setMatrixAt(i, wO.matrix);
+    wO.position.set(x, y, k == 'dust' ? q.z % 2.2 : q.z); wO.scale.setScalar(out || near && cam.position.distanceTo(wO.position) < near || k == 'leaf' && cam.position.distanceTo(wO.position) < 3.6 || (k == 'rain' || k == 'snow' || k == 'sleet') && Math.hypot(x - cam.position.x, y - cam.position.y) < 2.2 ? 0 : k == 'snow' || k == 'sleet' ? q.s * q.s : 1); wO.updateMatrix(); WX.m.setMatrixAt(i, wO.matrix);
   });
   WX.m.instanceMatrix.needsUpdate = true;
 }
@@ -921,7 +962,7 @@ function step(dt) {
   sun.color.copy(a.sun); sun.intensity = a.si; ambient.color.copy(a.am).multiplyScalar(1.13); ambient.groundColor.copy(a.am).multiply(BOUNCE); ambient.intensity = a.ai; U.glow.value.copy(a.glow); U.pane.value.copy(a.glow).lerp(PANE, (1 - a.glow.r) * Math.min(1, LAMPS.maru.intensity / 14));   // 밤에 마루 불을 켜면 창살문이 따뜻하게 비침
   (L.hz ??= SKYL.uB.value.clone()).lerp(SKYL.uB.value, jump ? 1 : e); FAR.void_(scene.background.copy(a.sky).lerp(L.hz, .62)).lerp(U.paper.value, pz * .85); scene.fog.color.copy(scene.background);
   for (const k in LAMPS) { const l = LAMPS[k]; l.intensity = lerp(l.intensity, lampTo[k] || 0, 1 - Math.exp(-dt * 4)); }
-  tickWeather(dt); PHYS.step(dt);
+  tickWeather(dt); breathe_(dt); PHYS.step(dt); SALIM.tick(dt);
   // 카메라
   if (hero) { const g = camGoal(), k = 1 - Math.exp(-dt * g.k); C.p.lerp(g.p, k); C.t.lerp(g.t, k); C.fov = lerp(C.fov, g.fov, k); }
   cam.position.copy(C.p); cam.fov = C.fov; cam.updateProjectionMatrix(); cam.lookAt(C.t); if (C.shake > 0) { C.shake -= dt; const q = C.shake * .06; cam.position.x += rnd(-q, q); cam.position.z += rnd(-q, q); }

@@ -5,7 +5,7 @@ chapter({
   load: ['w_gyomun', 'w_house', 'w_yard', 'w_front', 'w_front2', 'w_summer', 'w_e86', 'w_gyeot', 'p_kid', 'p_bro', 'p_mom', 'p_dad', 'p_me', 'p_olddad', ...'umbrella umb_bad umb_y umb_r umb_g overalls bag towel calendar clock ledger radio blade plank basin stool'.split(' ').map(n => 'i_' + n)],
   words: { way: { text: '"지나가던 길이다."', from: '교문 앞에서 고개를 돌린 아버지' } },
   clues: {
-    wet: { n: '왼쪽만 젖은 작업복', m: 'overalls', year: Y91, room: '마루', where: '마루 벽', text: '왼쪽 어깨만 흠뻑 젖었다. 오른쪽은 톱밥이 그대로 말라 있다. 우산을 어느 쪽으로 기울였기에.', hot: [{ id: 'we1', at: [0, -.06, -.28], n: [0, -1, 0], t: '가슴 주머니에 접힌 종이. 아버지 글씨로 "애 우산. 토요일에."라고 적혀 있다.' }] },
+    wet: { n: '왼쪽만 젖은 작업복', m: 'overalls', year: Y91, room: '마루', where: '마루 벽', text: '왼쪽 어깨만 흠뻑 젖었다. 오른쪽은 톱밥이 그대로 말라 있다. 우산을 어느 쪽으로 기울였기에.', hot: [{ id: 'we1', at: [-.072, -.104, -.222], n: [0, -1, 0], t: '가슴 주머니에 접힌 종이. 아버지 글씨로 "애 우산. 토요일에."라고 적혀 있다.' }] },
     umb: { n: '부러진 우산', m: 'umbrella', year: Y91, room: '마루', where: '마루', text: '살 하나가 꺾인 우산. 꺾인 쪽이 아버지가 섰던 쪽이다.' },
     yellow: { n: '노란 우산', m: 'umb_y', year: Y91, room: '마당', where: '토요일의 마당', text: '손잡이가 나무다. 가게에서 산 우산의 손잡이를 빼고 아버지가 깎아 끼웠다. 안쪽에 작게 "해인"이라고 파여 있다.' },
     away: { n: '앞서 걷던 등', m: 'umb_bad', year: Y91, secret: 1, where: '숨은 기억', text: '아이들이 보이지 않을 때까지 아버지는 저만치 앞에서 걸었다. 남처럼 보이라고. 그러면서도 내가 멈추면 같이 멈췄다.' },

@@ -3,7 +3,7 @@
  *  장소가 바뀌거나 마당과 마루를 오가면 저절로 갈아 신음. 장면에서 직접 정할 때는 P.me.wear = 'sock' 처럼 적고, 되돌릴 때는 null */
 const SHOES = (() => {
   const Y0 = .080, Y1 = -.186, sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, mix = (T, u) => { let i = 0; while (i < T.length - 2 && u > T[i + 1][0]) i++; const [a, p] = T[i], [b, q] = T[i + 1]; return lerp(p, q, sm(a, b, u)); };
-  const RGB = c => new THREE.Color(c).toArray();
+  const RGB = c => Array.isArray(c) ? c : new THREE.Color(c).toArray();
   /** 여러 겉면을 모아 살과 테두리 두 덩어리로 만듦. w: 0 천, -1 가죽이나 고무(윤이 남) */
   class Kit {
     constructor() { this.P = []; this.N = []; this.C = []; this.H = []; this.I = []; this.iP = []; this.iC = []; this.iI = []; }
@@ -46,7 +46,7 @@ const SHOES = (() => {
   /** 밑창: 바닥에서 위로 올라가는 테. 층마다 [높이 비율, 밖으로 나온 정도, 색] */
   function sole(k, L, lay, w, bed) {
     for (let i = 0; i < lay.length - 1; i++) { const [a, p, col] = lay[i], [b, q] = lay[i + 1], z = f => u => L.hs(u) * f, m = lerp(p, q, .5) + .0012; k.grid([L.rim(z(a), p), L.rim(z(lerp(a, b, .2)), lerp(p, m, .7)), L.rim(z(lerp(a, b, .5)), m), L.rim(z(lerp(a, b, .8)), lerp(q, m, .7)), L.rim(z(b), q)], col, { ring: 1, w }); }
-    const cap = (f, off, col, up) => { const R = L.rim(u => L.hs(u) * f, off), n = R.length, a = [], b = [], m = []; for (let i = 0; i <= n / 2; i++) { a.push(R[i]); b.push(R[(n - i) % n]); m.push(R[i].map((x, j) => (x + R[(n - i) % n][j]) / 2)); } k.grid([a, m, b], col, { w, ink: 0, flip: !up }); };
+    const cap = (f, off, col, up) => { const R = L.rim(u => L.hs(u) * f, off), n = R.length, a = [], b = [], m = []; for (let i = 0; i <= n / 2; i++) { a.push(R[i]); b.push(R[(n - i) % n]); m.push(R[i].map((x, j) => (x + R[(n - i) % n][j]) / 2)); } k.grid([a, m, b], col, { w, ink: 0, flip: up }); };
     cap(0, lay[0][1], lay[0][2], 0); cap(1, lay[lay.length - 1][1], bed || lay[lay.length - 2][2], 1);
   }
   /** 겉면. u0(f): 어디서부터 덮는지(슬리퍼는 발등부터) */
@@ -71,6 +71,12 @@ const SHOES = (() => {
   const dark = (c, q = .7) => '#' + new THREE.Color(c).multiplyScalar(q).getHexString();
   /** 벗어 놓은 신의 속: 발목 자리에 어두운 깔창 */
   function hollow(k, z, c) { const R = r => Array.from({ length: 28 }, (_, i) => { const a = i / 28 * Math.PI * 2; return [-.004 + Math.cos(a) * .044 * r, .016 - Math.sin(a) * .050 * r, z + (r < 1 ? .0010 : 0)]; }); k.grid([R(1), R(.5), R(.02)], dark(c, .22), { ring: 1, ink: 0, flip: 1 }); }
+  const N_ = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n));
+  /** t 를 k 에 옮겨 담음. s -1 은 거울처럼 */
+  function merge_(k, t, s, M) {
+    const b = k.P.length / 3, d = k.iP.length / 3, v = V3(), put = (A, B, dir) => { for (let i = 0; i < A.length; i += 3) { v.set(s * A[i], A[i + 1], A[i + 2]); dir ? v.transformDirection(M) : v.applyMatrix4(M); B.push(v.x, v.y, v.z); } }, ix = (A, B, n) => { for (let i = 0; i < A.length; i += 3) s > 0 ? B.push(A[i] + n, A[i + 1] + n, A[i + 2] + n) : B.push(A[i + 1] + n, A[i] + n, A[i + 2] + n); };
+    put(t.P, k.P); put(t.N, k.N, 1); for (const n of ['C', 'H', 'iC']) for (const x of t[n]) k[n].push(x); put(t.iP, k.iP); ix(t.I, k.I, b); ix(t.iI, k.iI, d);
+  }
   const MAKE = {
     /** 벗어 놓은 한 켤레 */
     pair(k, { of, ...o }) { const t = new Kit(); MAKE[of](t, o); for (const s of [1, -1]) { const b = k.P.length / 3, d = k.iP.length / 3, x = v => v.map((q, i) => i % 3 ? q : s * q + s * .075); k.P.push(...x(t.P)); k.N.push(...t.N.map((q, i) => i % 3 ? q : s * q)); k.C.push(...t.C); k.H.push(...t.H); k.iP.push(...x(t.iP)); k.iC.push(...t.iC); const f = (I, n) => { for (let i = 0; i < I.length; i += 3) s > 0 ? k_(I[i] + n, I[i + 1] + n, I[i + 2] + n) : k_(I[i + 1] + n, I[i] + n, I[i + 2] + n); }; let to = k.I; const k_ = (...a) => to.push(...a); f(t.I, b); to = k.iI; f(t.iI, d); } },
@@ -104,11 +110,11 @@ const SHOES = (() => {
       collar(k, .084, .0046, dark(c, .7), { w: -1 }); if (E) hollow(k, .084, c); else sock(k, .010, q, q, { thin: .02 });
     },
     /** 여성용 낮은 구두: 발등이 드러남 */
-    flat(k, { c = '#2a2627', so = '#191617', sock: q = '#3a383d', empty: E }) {
+    flat(k, { c = '#2a2627', so = '#191617', sock: q = '#3a383d', empty: E, worn: w_ }) {
       const L = last({ y1: -.184, s: [[0, .020], [.32, .019], [.42, .010], [1, .009]], W: [[0, .038], [.35, .039], [.68, .049], [1, .045]], H: [[0, .064], [.25, .052], [.5, .066], [.68, .062], [.82, .051], [1, .046]], spring: .005, toe: 2, h0: .78 }), e = f => .66 - .60 * Math.abs(f) ** 1.7;
       sole(k, L, [[0, 0, so], [.7, .0024, so], [1, .0010, dark(c, 1.2)]], -1, '#c9b49a'); const f0 = .56;
       for (const s of [1, -1]) k.grid(Array.from({ length: 9 }, (_, j) => U_(26, 0, .76).map(u => L.S(u, s * lerp(1, f0 + (1 - f0) * 0 - .22 * sm(.52, .76, u), j / 8)))), c, { w: -1, flip: s > 0 }); upper(k, L, c, { w: -1, u0: f => .66 + .07 * Math.abs(f) });
-      line(k, L, [...arc(t => [lerp(.01, .60, t), f0 - .02 * t], 14), ...arc(t => [.60 + .09 * Math.sin(t * Math.PI), lerp(f0 - .02, -f0 + .02, t)], 14).slice(1), ...arc(t => [lerp(.60, .01, t), -f0 + .02 * (1 - t)], 14).slice(1)], .0026, dark(c, .75), { w: -1, d: .0012 }); patch(k, L, (x, y) => [lerp(.70, .745, x), (y * 2 - 1) * .24], dark(c, 1.6), { n: 4, m: 6, w: -1, d: .003 }); if (!E) sock(k, .011, q, q, { rib: 0, thin: .014 });
+      line(k, L, [...arc(t => [lerp(.01, .60, t), f0 - .02 * t], 14), ...arc(t => [.60 + .09 * Math.sin(t * Math.PI), lerp(f0 - .02, -f0 + .02, t)], 14).slice(1), ...arc(t => [lerp(.60, .01, t), -f0 + .02 * (1 - t)], 14).slice(1)], .0026, dark(c, .75), { w: -1, d: .0012 }); patch(k, L, (x, y) => [lerp(.70, .745, x), (y * 2 - 1) * .24], dark(c, 1.6), { n: 4, m: 6, w: -1, d: .003 }); if (w_) { const R = f => L.rim(u => L.hs(u) * f, .0030).slice(1, 13); k.grid([R(.02), R(.30), R(.52)], (j, i) => { const t = (1 - j / 2) * Math.sin(i / 11 * Math.PI); return RGB(so).map((x, q) => lerp(x, RGB('#a99a86')[q], t)); }, { ink: 0 }); } if (!E) sock(k, .011, q, q, { rib: 0, thin: .014 });
     },
     /** 작업화: 두꺼운 고무 밑창, 발목까지 올라온 가죽 */
     work(k, { c = '#8a5c3a', so = '#4b3b30', l = '#d8c096', sock: q = '#8d8a80', empty: E }) {
@@ -138,6 +144,52 @@ const SHOES = (() => {
       const L = last({ y0: .088, y1: -.188, s: [[0, .024], [.4, .020], [1, .016]], W: [[0, .045], [.35, .046], [.70, .057], [1, .055]], H: [[0, .06], [.44, .100], [.62, .086], [.80, .070], [1, .060]], spring: .005, toe: 2.4 });
       sole(k, L, [[0, 0, so], [1, .0020, so]], -1, dark(so, 1.25)); upper(k, L, c, { u0: f => .50 + .04 * Math.cos(f * Math.PI / 2), u1: .80, w: -1 }); for (const [e, d] of [[f => .50 + .04 * Math.cos(f * Math.PI / 2), 0], [() => .80, 0]]) line(k, L, arc(t => { const f = (t * 2 - 1) * .985; return [e(f), f]; }, 24), .0034, dark(c, .84), { d, w: -1 }); for (const u of [.62, .68, .74]) line(k, L, arc(t => [u, (t * 2 - 1) * .8], 20), .0012, dark(c, .74), { ink: 0, w: -1 }); sock(k, .018, q, dark(q, .82));
     },
+    /** 아버지의 오래된 작업화 한 짝. worn: 밑창이 한쪽만 닳음(왼발). 가죽의 색은 자리마다 달리해 까짐과 주름과 먼지를 그림 */
+    oldboot(k, { worn, c = '#7d5434' }) {
+      const h3 = (a, b, e = 0) => { const f = v => v - Math.floor(v); return f(Math.sin(a * 127.1 + b * 311.7 + e * 74.7) * 43758.5); }, ns = (x, y, e = 0) => { const a = Math.floor(x), b = Math.floor(y), s = v => v * v * (3 - 2 * v), u = s(x - a), v = s(y - b); return lerp(lerp(h3(a, b, e), h3(a + 1, b, e), u), lerp(h3(a, b + 1, e), h3(a + 1, b + 1, e), u), v); }, fb = (x, y, e = 0) => ns(x, y, e) * .6 + ns(x * 2.3, y * 2.3, e + 3) * .4, mx = (a, b, t) => a.map((x, i) => lerp(x, b[i], clamp(t, 0, 1)));
+      const sd = worn ? 5 : 1, BA = RGB(c), DK = RGB(dark(c, .52)), RAW_ = RGB('#c4a07a'), DU = RGB('#b3a283'), RUB = RGB('#4a3a2e'), RUB2 = RGB('#7a6a58'), s0 = worn ? .020 : .040;
+      const L = last({ s: worn ? [[0, .018], [.36, .020], [.46, .019], [1, .016]] : [[0, .042], [.36, .040], [.46, .034], [1, .030]], W: [[0, .045], [.35, .046], [.68, .059], [1, .057]], H: (worn ? [[0, .086], [.22, .086], [.42, .096], [.60, .072], [.80, .060], [1, .055]] : [[0, .108], [.22, .108], [.42, .116], [.60, .088], [.80, .074], [1, .068]]), spring: worn ? .016 : .010, toe: 2.7 });
+      // 밑창: 바깥 홈과 바닥 무늬. 닳은 쪽은 무늬가 거의 지워짐
+      const n = 96, hz = (u, f) => L.hs(u) * f, lay = [[0, .0002], [.10, .0044], [.60, .0052], [.72, .0036], [.78, .0062], [1, .0050]];
+      k.grid(lay.map(([f, o]) => L.rim(u => hz(u, f), o, n)), (j, i) => { const u = (1 - Math.cos(i / n * Math.PI * 2)) / 2, g = fb(u * 14, j * .8 + i * .03, sd); return j > 3 ? mx(RGB('#b08d62'), RUB, .25 + g * .5) : mx(RUB, RUB2, (g - .35) * 1.5 + (j < 2 ? .25 : 0)); }, { ring: 1, ink: .0018 });
+      const cap = (f, o, col, up) => { const R = L.rim(u => hz(u, f), o, n), rows = [0, .25, .5, .75, 1].map(t => Array.from({ length: n / 2 + 1 }, (_, i) => R[i].map((x, q) => lerp(x, R[(n - i) % n][q], t)))); k.grid(rows, col, { ink: 0, flip: up }); };
+      cap(0, .0002, (j, i) => mx(RUB, worn ? RGB('#a8977e') : RUB2, worn ? .35 + .8 * Math.exp(-(((i / 48 - .78) / .16) ** 2)) + .7 * Math.exp(-(((i / 48 - .12) / .12) ** 2)) * (j > 1 ? 1 : .4) : .15 + .3 * h3(i, j)), 0); cap(1, .0050, '#b08d62', 1);
+      if (!worn) for (let i = 1; i < 48; i += 2) { const a = Math.round(i / 48 * n), P = L.rim(u => hz(u, .07), .0050, n)[a % n], Q = L.rim(u => hz(u, .52), .0062, n)[a % n]; k.cord([P, Q], .0024, dark('#4a3a2e', .55), { ink: 0, k: 5, up: [0, 1, .3] }); }
+      const lug = (u, x0, x1, sk, h) => { const y = L.y(u), c0 = L.c(u), w = L.hw(u, 1) * .9, z = L.sp(u) * .8; k.cord([[c0 + x0 * w, y - sk, z - h * .3], [c0 + (x0 + x1) / 2 * w, y, z - h * .3], [c0 + x1 * w, y - sk, z - h * .3]], .0052, worn ? '#6d5d4c' : '#392c23', { r2: h, k: 6, up: [0, 0, 1], ink: worn ? 0 : .0008 }); };
+      for (let i = 0; i < 9; i++) { const u = [.05, .13, .21, .29, .53, .62, .71, .80, .89][i]; for (const s of [1, -1]) { if (worn && (s > 0 || i > 5 || i < 2)) continue; lug(u, s * .10, s * .92, .010, worn ? .0010 : .0042); } }
+      for (let i = 0; i < 40; i++) { const u = (1 - Math.cos((i + .5) / 40 * Math.PI * 2)) / 2; if (h3(i, 4, sd) < .16) continue; const a = Math.round((i + .5) / 40 * n) % n, W_ = L.rim(u => hz(u, 1) + .0008, .0026, n), P = W_[a], Q = W_[(a + 1) % n]; k.cord([P, Q], .0011, '#e2cfa6', { ink: 0, k: 5 }); }      // 밑창을 꿰맨 실
+      // 겉가죽
+      const cre = (u, f) => { let d = 0; for (const [c0, b, w] of [[.655, .030, .010], [.692, -.022, .009], [.622, .018, .008], [.725, .012, .007]]) d += Math.exp(-(((u - c0 - b * Math.cos(f * 2.4) - .010 * ns(f * 5, c0 * 40, sd)) / w) ** 2)); return Math.min(1, d) * (1 - sm(.62, .95, Math.abs(f))); }, lea = (u, f) => { const af = Math.abs(f), g = fb(u * 20, f * 9, sd), G2 = fb(u * 46, f * 22, sd + 9); let q = mx(BA, DK, (g - .42) * 1.1); q = mx(q, RAW_, (sm(.83, .97, u + (G2 - .5) * .16) * .85 + sm(.72, .82, G2) * .5) * (worn ? 1 : .8)); q = mx(q, DK, cre(u, f) * .85); return mx(q, DU, sm(.74, 1.0, af + (g - .5) * .22) * .62); };
+      const m = 56, nu = 84, uu = U_(nu); k.grid(Array.from({ length: m + 1 }, (_, j) => { const f = Math.sin((j / m * 2 - 1) * Math.PI / 2); return uu.map(u => L.S(u, f, -.0034 * cre(u, f) + .0016 * (fb(u * 9, f * 5, sd) - .5) * sm(0, .1, u) * (1 - sm(.95, 1, u)))); }), (j, i) => lea(uu[i], Math.sin((j / m * 2 - 1) * Math.PI / 2)), { ink: .0018 });
+      for (const e of [0, .014]) for (const [a, b] of [[.815 + e, -.055], [.215 + e, .095]]) line(k, L, arc(t => { const f = (t * 2 - 1) * .97; return [a + b * f * f, f]; }, 34), .0010, '#d9c196', { ink: 0, d: .0010 }); line(k, L, arc(t => { const f = (t * 2 - 1) * .97; return [.808 - .055 * f * f, f]; }, 34), .0017, dark(c, .55), { ink: 0, d: .0006 });
+      // 목: 앞이 트인 가죽. 한쪽으로 조금 주저앉음
+      const zb = worn ? .066 : .086, zt = worn ? .182 : .206, gp = .34, A0 = t => lerp(gp, Math.PI * 2 - gp, t), ln = worn ? .012 : -.004, H_ = 26, nA = 72;
+      const sh = (t, v, d = 0) => { const a = A0(t), wr = .0040 * Math.sin(v * 15 + 1.4 * Math.sin(a * 2 + sd)) * (1 - sm(.70, .95, v)) * sm(.05, .25, v) * (.5 + .5 * Math.cos(a)), r = 1 + d / .046, zz = lerp(zb, zt, v) - .010 * v * Math.cos(a) * -1 * .6 - .008 * v * ns(a * 1.4, 2, sd), rx = lerp(.0375, .0460, sm(0, .38, v)) + .0025 * v + wr, ry = lerp(.0500, .0540, sm(0, .5, v)) + wr; return [-.004 + Math.sin(a) * rx * r + ln * v * v, lerp(.014, .018, v) - Math.cos(a) * ry * r, zz]; };
+      const rowsO = Array.from({ length: H_ + 1 }, (_, j) => Array.from({ length: nA + 1 }, (_, i) => sh(i / nA, j / H_))), leS = (j, i) => { const v = j / H_, t = i / nA, g = fb(t * 22, v * 8, sd + 2), G2 = fb(t * 50, v * 18, sd + 4); let q = mx(BA, DK, (g - .42) * 1.15 + .25 * Math.max(0, -Math.sin(v * 15 + 1.4 * Math.sin(A0(t) * 2 + sd))) * (1 - v)); q = mx(q, RAW_, sm(.70, .84, G2) * .55 + sm(.93, 1, v) * .35); return q; };
+      k.grid(rowsO, leS, { ink: .0018 }); k.grid(rowsO.map((r, j) => r.map((_, i) => sh(i / nA, j / H_, -.0046))), (j, i) => mx(RGB('#5a4432'), RGB('#2a1f18'), 1 - j / H_), { ink: 0, flip: 1 }); for (const i of [0, 1]) k.cord(N_(H_, v => sh(i, v, -.002)), .0032, dark(c, .74), { k: 7, ink: .0010, nor: null });
+      k.cord(Array.from({ length: 50 }, (_, i) => sh(i / 49, 1, -.002)), .0074, dark(c, .60), { k: 10, ink: .0014, r2: .0085 }); for (const v of [.86, .895]) k.cord(Array.from({ length: 50 }, (_, i) => sh(i / 49, v, .0012)), .0009, '#d9c196', { ink: 0, k: 5 });
+      k.cord([sh(.5, .28, .002), sh(.5, .62, .003), sh(.5, .95, .002)], .0060, dark(c, .72), { r2: .0022, k: 8, ink: .0008, up: [0, 1, 0] }); { const p = sh(.5, .97, .0); k.cord(N_(12, t => [p[0] + .001, p[1] + .004 + .016 * Math.sin(t * Math.PI), p[2] - .012 + .040 * t - .012 * Math.sin(t * Math.PI)]), .0062, '#a48a62', { r2: .0014, up: [1, 0, 0], ink: .001 }); }      // 뒤 고리
+      // 깔창과 혀
+      k.grid([1, .55, .02].map(r => Array.from({ length: 28 }, (_, i) => { const a = i / 28 * Math.PI * 2; return [-.004 + Math.cos(a) * .036 * r, .016 - Math.sin(a) * .047 * r, zb + .002]; })), '#1f1713', { ring: 1, ink: 0, flip: 1 });
+      const tg = (x, y) => { const v = y, w = lerp(.017, .025, v), X = (x * 2 - 1), lean = worn ? .020 : .008, yy = -.0345 + ln * .2 * v - (lean + .010) * sm(.80, 1.02, v) + .013 * X * X * (1 - .6 * sm(.85, 1, v)) - .001 * Math.sin(v * 9); return [-.004 + X * w + ln * v * v * .8, yy, lerp(zb + .016, zt + .018 - (worn ? .006 : 0), v) - .008 * X * X * v]; }; k.grid(N_(16, y => N_(12, x => tg(x, y))), (j, i) => mx(RGB(dark(c, .82)), DK, fb(i * .5, j * .4, sd) * .9 - .2), { ink: .0014 }); k.grid(N_(16, y => N_(12, x => { const p = tg(x, y); return [p[0], p[1] + .004, p[2]]; })), '#4a382a', { ink: 0, flip: 1 }); k.cord([...N_(16, y => tg(0, y)), ...N_(12, x => tg(x, 1)).slice(1), ...N_(16, y => tg(1, 1 - y)).slice(1)], .0032, dark(c, .62), { k: 7, ink: .001 });
+      // 구멍쇠와 끈
+      const eye = (s, v) => { const t = s > 0 ? .030 : .970, p = sh(t, v, .0030); return p; }, lc = '#b89a66', ring = (p, nr) => k.cord(Array.from({ length: 14 }, (_, i) => { const a = i / 14 * Math.PI * 2, u = V3(0, 0, 1).cross(V3(...nr)).normalize(), v = V3(...nr).cross(u); return p.map((x, q) => x + (u.getComponent(q) * Math.cos(a) + v.getComponent(q) * Math.sin(a)) * .0042); }), .0015, '#a08a56', { close: 1, k: 6, ink: .0006 });
+      const vam = [.470, .528, .586].map(u => [L.S(u, .30, .0032), L.S(u, -.30, .0032), L.nor(u, .3), L.nor(u, -.3), L.S(u, 0, .0060)]), sha = [.34, .52, .70].concat(worn ? [] : [.86]).map(v => [eye(1, v), eye(-1, v)]); for (const [a, b, na, nb] of vam) { ring(a, na); ring(b, nb); } for (const [a, b] of sha) { ring(a, [.5, -.85, 0]); ring(b, [-.5, -.85, 0]); }
+      const HO = [...vam.slice().reverse().map(v => [v[0], v[1], v[4]]), ...sha.map(([a, b]) => [a, b, [(a[0] + b[0]) / 2, Math.min(a[1], b[1]) - .012, (a[2] + b[2]) / 2]])], lace = (a, b, md, r = .0030) => k.cord(N_(12, t => { const w = 4 * t * (1 - t); return a.map((x, q) => lerp(lerp(x, b[q], t), md[q], w * .62)); }), r, lc, { r2: .0022, k: 7, ink: .0008 });
+      lace(HO[0][0], HO[0][1], HO[0][2]); for (let i = 0; i < HO.length - 1; i++) { const md = [0, 1, 2].map(q => (HO[i][2][q] + HO[i + 1][2][q]) / 2); lace(HO[i][0], HO[i + 1][1], md); lace(HO[i][1], HO[i + 1][0], md.map((x, q) => q == 1 ? x - .0022 : x)); }
+      for (const s of [0, 1]) { const p = HO[HO.length - 1][s], q = s ? -1 : 1, fl = -.0 + s0 * .1 + .004; k.cord(new THREE.CatmullRomCurve3([p, [p[0] + q * .012, p[1] - .020, p[2] - .006], [p[0] + q * .030, p[1] - .030, p[2] - .050], [p[0] + q * .040, p[1] - .034, lerp(p[2], fl, .72)], [p[0] + q * .050, p[1] - .052, fl], [p[0] + q * .062, p[1] - .078, fl]].map(v => V3(...v))).getPoints(40).map(v => v.toArray()), .0029, lc, { r2: .0022, k: 7, ink: .0008 }); }
+      // 톱밥
+      for (let i = 0; i < 16; i++) { const u = .60 + .34 * h3(i, 1, sd), f = (h3(i, 2, sd) * 2 - 1) * .55, r = .0022 + .0026 * h3(i, 3, sd); patch(k, L, (x, y) => [u + (x - .5) * r * 9, f + (y - .5) * r * 14], i % 3 ? '#e0bf88' : '#cda66a', { n: 2, m: 2, d: .0020, ed: 0, ink: 0 }); }
+    },
+    /** 왼쪽 밑창만 닳은 한 켤레 */
+    oldpair(k) { for (const s of [1, -1]) { const t = new Kit(); MAKE.oldboot(t, { worn: s > 0 }); merge_(k, t, s, new THREE.Matrix4().makeTranslation(s * .076, (s > 0 ? .030 : .046), 0).multiply(new THREE.Matrix4().makeRotationZ(s > 0 ? .13 : -.05))); } },
+    /** 겨울 털신: 검은 고무 밑창에 발목까지 털을 두름 */
+    tul(k, { c = '#4b3d44', f = '#d8c9ab', so = '#2b2628', sock: q = '#d9c0bd', empty: E }) {
+      const L = last({ s: [[0, .026], [.4, .022], [1, .019]], W: [[0, .043], [.35, .044], [.68, .056], [1, .053]], H: [[0, .088], [.22, .082], [.42, .096], [.62, .080], [.80, .066], [1, .061]], spring: .009, toe: 2.4 }), F = RGB(f), h = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5; return v - Math.floor(v); };
+      sole(k, L, [[0, 0, so], [.6, .0040, so], [1.35, .0026, so]], -1); upper(k, L, c); line(k, L, arc(t => [.70 + .10 * Math.sin(t * Math.PI), -.97 + 1.94 * t], 24), .0016, dark(c, .6), { ink: 0 });
+      for (const [z, r, o] of [[.090, .0135, 0], [.106, .0125, 3]]) { const n = 40, m = 10; k.grid(Array.from({ length: n + 1 }, (_, i) => { const a = i % n / n * Math.PI * 2; return Array.from({ length: m }, (_, j) => { const w = j / m * Math.PI * 2, g = r + .0045 * h(i % n + o, j), R = 1 + Math.cos(w) * g / .048; return [-.004 + Math.cos(a) * .046 * R, .016 - Math.sin(a) * .052 * R, z + Math.sin(w) * g]; }); }), (i, j) => F.map(x => x * (.74 + .4 * h(i % n + o, j + 7))), { ring: 1, ink: .0012 }); }
+      if (E) hollow(k, .094, f); else sock(k, .012, q, q, { thin: .02 });
+    },
     /** 고무신 */
     gomu(k, { c = '#a9adb0', sock: q = '#a7a9aa' }) { MAKE.flat(k, { c, so: dark(c, .8), sock: q }); },
   };
@@ -154,7 +206,7 @@ const SHOES = (() => {
   function pick(w) {
     const q = WHO[w.id] || { o: DR, s: BK }, black = /^(jrye|binso|binso2|hwajang|gobyeol|sugol|bongan|ipgwan|lobby|anjok)$/.test(era), s = { sock: q.s }, P_ = PLACE[era]; if (w.wear) { const v = w.wear; return Array.isArray(v) ? [v[0], { ...s, ...v[1] }] : v == 'sock' ? ['sock', s] : v == 'out' ? [(q.w || q.o)[0], { ...s, ...(q.w || q.o)[1] }] : [v, s]; }
     const home = !P_.box && era != 'gyeot', hall = /^binso/.test(era), out = home ? w.zt < -.2 || !w.moving && w.act == 'idle' && groundZ(w.x, w.y) < -.2 : hall ? groundZ(w.x, w.y) < -.03 : !!(P_.out || P_.hard || /^(yeong|seong)$/.test(era));
-    if (out) { const v = !home && q.w || q.o; return [v[0], { ...s, ...v[1] }]; }
+    if (out) { const v = w.co && q.o[0] == 'slide' ? ['tul', w.id == 'oldmom' ? { c: '#5a4d63' } : {}] : !home && q.w || q.o; return [v[0], { ...s, ...v[1] }]; }
     if (/^(gyeot|final|bam)$/.test(era) && q.i && !FLOOR.test(w.act)) return [q.i[0], { ...s, ...q.i[1] }];
     return ['sock', s];
   }
@@ -166,10 +218,10 @@ const SHOES = (() => {
   }
   /** 인물마다 매 순간: 신을 것이 바뀌었으면 갈아 신김 */
   function tick(w) {
-    const key = [era, w.id, w.wear, w.act, w.zt < -.2, w.moving ? 1 : 0, era[0] == 'b' ? groundZ(w.x, w.y) : 0].join(); if (w.shK == key) return; w.shK = key; const [kind, o] = pick(w), k2 = kind + JSON.stringify(o); if (w.shoe == k2) return; w.shoe = k2; w.shM?.forEach(m => m.removeFromParent()); w.shM = [];
+    const key = [era, w.id, w.co, w.wear, w.act, w.zt < -.2, w.moving ? 1 : 0, era[0] == 'b' ? groundZ(w.x, w.y) : 0].join(); if (w.shK == key) return; w.shK = key; const [kind, o] = pick(w), k2 = kind + JSON.stringify(o); if (w.shoe == k2) return; w.shoe = k2; w.shM?.forEach(m => m.removeFromParent()); w.shM = [];
     for (const [s, q] of [['L', 1], ['R', -1]]) { const hd = w.rest.find(b => b[0] == 'foot.' + s)[1]; for (const { g, k } of get(kind, o, q)) { const m = new THREE.Mesh(g, mat(k, true)); m.position.set(q * .112 - hd[0], -hd[1], -hd[2]); m.castShadow = m.receiveShadow = k == 'lit'; m.frustumCulled = false; w.B['foot.' + s].add(m); w.shM.push(m); } }
   }
   /** 벗어 놓은 신발. i_shoe0~3 은 이 모양으로 바꿈 */
-  const ITEM = { i_velcro: ['pair', { of: 'sneaker', c: '#7b8087', a: '#5d6168', so: '#f3efe6', strap: '#4c5059', wide: 1.06, empty: 1 }], i_shoe0: ['dress', { empty: 1 }], i_shoe1: ['dress', { c: '#6d4a33', plain: 1, empty: 1 }], i_shoe2: SN('#b9bfc6', '#7b8794', 0, { empty: 1 }), i_shoe3: ['flat', { c: '#7a4460', empty: 1 }] };
+  const ITEM = { i_velcro: ['pair', { of: 'sneaker', c: '#7b8087', a: '#5d6168', so: '#f3efe6', strap: '#4c5059', wide: 1.06, empty: 1 }], i_shoe0: ['dress', { empty: 1 }], i_shoe1: ['dress', { c: '#6d4a33', plain: 1, empty: 1 }], i_shoe2: SN('#b9bfc6', '#7b8794', 0, { empty: 1 }), i_shoe3: ['flat', { c: '#7a4460', empty: 1 }], i_shoes: ['oldpair', {}], i_shoes__mom: ['pair', { of: 'flat', c: '#5e4a56', empty: 1, worn: 1 }] };
   return { tick, bare, get, pick, MAKE, WHO, ITEM, Kit };
 })();
