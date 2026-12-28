@@ -3,7 +3,7 @@ const CREDIT = `제작
 Dragon Choi
 
 이야기, 그림, 프로그램: Dragon Choi
-글꼴: 마루 부리(네이버), 나눔손글씨 할머니의 나눔(네이버), 나눔손글씨 가람연꽃(네이버)
+글꼴: 마루 부리(네이버), 나눔손글씨 할머니의 나눔(네이버), 나눔손글씨 가람연꽃(네이버), Jua, Do Hyeon, Yeon Sung, Black Han Sans (SIL OFL 1.1)
 3D: three.js (MIT)
 인트로 효과음: Joseph SARDIN - BigSoundBank.com
 인트로 피아노: VSCO 2 CE - Versilian Studios, Ivy Audio
@@ -35,7 +35,7 @@ const PARTS = [
   { t: '돌아가시기 전', s: '태어나서 자라고, 부모님의 하루를 알아 갑니다', chs: [0, 1, 2, 3, 4, 5, 6] },
   { t: '장례 절차', s: '새벽의 전화부터 사망신고까지, 미리 겪어 봅니다', chs: [7] },
   { t: '추억하기', s: '돌아가신 뒤, 보고 싶은 사람을 골라 만납니다', mem: [
-    ['어머니와의 추억', ['2.0', '8.0', '8.1', '8.2', '8.3', '9.9', '9.10']], ['아버지와의 추억', ['1.1', '1.3', '3.1', '3.3', '4.3', '5.2', '6.2', '6.3', '6.4', '6.5', '8.4', '8.5', '8.6', '9.0', '9.1', '9.2', '9.4', '9.5', '9.6', '9.7', '9.8', '10.0']], ['부부의 추억', ['2.5', '6.0', '6.1', '8.7', '9.3', '10.1']], ['내 마음', ['10.2', '10.3', '10.4']]] },
+    ['어머니와의 추억', ['2.0', '8.0', '8.1', '8.2', '8.3', '8.7', '9.9', '9.10', '9.11']], ['아버지와의 추억', ['1.1', '1.3', '3.1', '3.3', '4.3', '5.2', '6.2', '6.3', '6.4', '6.5', '8.4', '8.5', '8.6', '9.0', '9.1', '9.2', '9.4', '9.5', '9.6', '9.7', '9.8', '10.0']], ['부부의 추억', ['2.5', '6.0', '6.1', '8.8', '9.3', '10.1']], ['내 마음', ['10.2', '10.3', '10.4']]] },
 ];
 let part_ = 0;
 function contents(top) {
@@ -51,15 +51,16 @@ function contents(top) {
 async function start(i, fresh, seq) { initAudio(); if (fresh && !FAST.on) await intro(); if (!FAST.on && (fresh || !opt.help)) await help('시작하기'); if (fresh) { S = NEW(); playTime = 0; } await play(i, seq); }
 function titleScreen() {
   const old = read(KEY); if (old && (old.v || 1) < 3) { for (const k of ['part', 'top']) { let n = old[k]; if (!old.v && n > 38) n++; old[k] = n + (n > 0) + (n > 41) + (n > 45) + 3 * (n > 50); } old.v = 3; }   // 장면이 늘기 전의 저장(7장 하나, 그다음 여는 장, 8장, 9장)
-  if (old?.at) { for (const k of ['part', 'top']) { const n = FLOW().findIndex(p => p.ci + p.t == old.at[k]); if (n >= 0) old[k] = n; } } else if (old) for (const k of ['part', 'top']) { const n = old[k]; old[k] = n + (n > 5) + (n > 17) + (n > 21) + (n > 24) + 4 * (n > 27) + 3 * (n > 53); }   // 장면이 늘어도 하던 자리에서 이어짐
+  if (old?.at) { for (const k of ['part', 'top']) { const n = FLOW().findIndex(p => p.ci + p.t == old.at[k]); if (n >= 0) old[k] = n; } } else if (old) for (const k of ['part', 'top']) { const n = old[k]; let m = n + (n > 5) + (n > 17) + (n > 21) + (n > 24) + 4 * (n > 27) + 3 * (n > 53); m += m > 55; m += m > 67; old[k] = m; }   // 장면이 늘어도 하던 자리에서 이어짐
   if (old?.clues) { S = { ...NEW(), ...old }; playTime = S.time || 0; } const L_ = FLOW(), m = $('#title .m'); m.replaceChildren();
   const mk = (t, f, c = '') => { const b = el('button', 'btn ' + c, t); b.onclick = f; m.append(b); return b }, on = old && !old.done && old.part !== undefined;
   if (on) mk(trf('이어서 하기: {0} {1}', L_[S.part].c.no, L_[S.part].t), () => start(S.part), 'main');
   mk('처음부터', () => { if (!on) return start(0, 1); sheet('처음부터 할까요', d => d.append(el('p', '', '지금까지 모은 기억과 사진, 고른 것이 모두 지워집니다.')), [['그만두기'], ['처음부터', c => { c(); start(0, 1) }, 1]]) }, on ? '' : 'main');
   if (OPEN_ALL || old?.top > 0) mk('차례', () => contents(old?.top || 0));
   if (S.clues.length) mk('기억 상자', () => { initAudio(); memory() });
-  mk('설정', () => { initAudio(); sheet('설정', options, [['닫기', null, 1]]) }); mk('업적', awards); mk('제작기', making); mk('만든이와 알림', () => sheet('만든이와 알림', d => d.append(el('p', 'credit', CREDIT)), [['닫기', null, 1]]));
+  mk('설정', () => { initAudio(); sheet('설정', options, [['닫기', null, 1]]) }); if (OPEN_ALL) mk('설문', survey); mk('업적', awards); mk('제작기', making); mk('만든이와 알림', () => sheet('만든이와 알림', d => d.append(el('p', 'credit', CREDIT)), [['닫기', null, 1]]));
   const lb = mk('', async () => { const k = await pickLang(); if (k != LANG) { try { localStorage.setItem('dany_lang', k) } catch { } location.reload(); } }, 'lng'); lb.innerHTML = flag(LANG) + `<span data-raw>${LANGS[LANG][0]}</span>`; lb.setAttribute('aria-label', 'Language'); $('#title').append(lb); if (window.steam?.quit) mk('게임 끝내기', () => steam.quit()); fitTitle(); document.fonts.ready.then(fitTitle);
+  if (OPEN_ALL && old?.done && !opt.srv) { opt.srv = 1; write(OPT, opt); survey(); }
   let go; try { go = JSON.parse(sessionStorage.getItem('dany_go')); sessionStorage.removeItem('dany_go') } catch { } if (go?.length && on) start(go[0], 0, go.at(-1) == L_.length - 1 && go.length == L_.length - go[0] ? null : go);
 }
 (async () => {

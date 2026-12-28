@@ -7,7 +7,7 @@ chapter({
   clues: {
     box: { n: '돌려주지 않은 반찬통', m: 'banchan', year: Y06, where: '자취방 냉장고 위', text: '씻어서 쌓아 둔 빈 통. 갖다드린다고 한 지 반년이 지났다.', hot: [{ id: 'bx1', at: [0, 0, .20], n: [0, 0, 1], t: '뚜껑에 종이 자국. "해인. 콩자반. 빨리 먹을 것."' }] },
     miss: { n: '부재중 전화 열한 통', m: 'phone06', doc: 'miss', year: Y06, where: '자취방 전화기', text: '모두 저녁 아홉 시쯤. 설거지를 끝내고 상을 치운 뒤의 시간이다.' },
-    drawing: { n: '귤 그림', m: 'form2', year: Y06, secret: 1, where: '숨은 기억', text: '책 사이에 끼어 있던 연필 그림. 껍질이 반쯤 까진 귤이다. 언제 그렸는지 모르겠다. 버리지는 않았다.' },
+    drawing: { n: '귤 그림', m: 'form2__gyul', year: Y06, secret: 1, where: '숨은 기억', text: '책 사이에 끼어 있던 연필 그림. 껍질이 반쯤 까진 귤이다. 언제 그렸는지 모르겠다. 버리지는 않았다.' },
     knot: { n: '두 번 묶은 보자기', m: 'bundle', year: Y06, where: '자취방 문 앞', text: '매듭이 두 번. 어머니는 한 번만 묶는다. 매듭 사이에 톱밥이 끼어 있다. 그때는 먼지인 줄 알았다.' },
     twenty: { n: '스무 개 넘는 통', m: 'box1', year: Y06, room: '마루', where: '어머니의 부엌', text: '선반에도, 바닥에도, 싱크대 밑에도 빈 통이 있다. 통이 모자란 적은 한 번도 없었다.' },
   },
@@ -23,7 +23,7 @@ async function five0() {
   scene_('jachwi', 'night', { p1: 1.5, p2: 2.2 }); as(P.me27); P.me27.show(-.95, .55, 180); put('b1', 'box1', .24, 1.24, .84); put('b2', 'box1', .24, 1.24, .911, 20); put('b3', 'box1', .46, 1.22, .84, -10); put('ph', 'phone06', -.2, .3, .002, 25); camJump(); C.zoom = .92; tmp.push(() => C.zoom = 1);
   M().took = 0; const op = await title('5장', '나중에', '2006년 봄, 스물일곱의 자취방'); amb({ city: .6 }); mus('busy', .7); await op(); await lines('마감이 내일이다. 어제도 내일이었다.'); let fix = 0;
   acts([
-    { id: 'pc', n: '화면', p: [-.95, 1.2, .85], to: [-.95, .72], when: () => fix < 3, do: async () => { hero.do('reach', { h: .82, both: 1 }); for (let i = 0; i < 4; i++) { sfx('click', .35); await wait(320); } await lines(['고친 것을 다시 고친다. 이름이 "최종_진짜최종"인 파일이 여섯 개다.', '선 하나를 왼쪽으로 옮겼다가, 도로 오른쪽으로 옮겼다.', '눈을 감았다 떴는데 한 시간이 지났다.'][fix]); fix++; } },
+    { id: 'pc', n: '화면', p: [-.95, 1.2, .85], to: [-.95, .72], when: () => fix < 3, do: async () => { hero.do('reach', { h: .82, both: 1, type: 1 }); for (let i = 0; i < 4; i++) { sfx('click', .35); await wait(320); } await lines(['고친 것을 다시 고친다. 이름이 "최종_진짜최종"인 파일이 여섯 개다.', '선 하나를 왼쪽으로 옮겼다가, 도로 오른쪽으로 옮겼다.', '눈을 감았다 떴는데 한 시간이 지났다.'][fix]); fix++; } },
     see('cal', '달력', [.78, 1.45, 1.35], [.84, .6], '다음 주에 동그라미. 어머니 생신.\n그 위에 빨간 글씨로 마감.'),
     { id: 'book', n: '책 선반', p: [1.5, 1.4, 1.3], to: [1.0, .9], r: 1.2, do: async () => { if (has('drawing')) return lines('미술 책 사이에 도로 끼워 두었다.'); await grab(1.2); await lines('미술 책 사이에 종이 한 장이 끼어 있다.'); await inspectClue('drawing', { take: '기억하기' }); clue('drawing'); } },
     { id: 'fr', n: '냉장고', p: [.35, 1.1, .5], to: [.28, .6], do: async () => { sfx('open', .5); await grab(.6); await lines('물, 간장, 그리고 어머니 반찬. 콩자반에 곰팡이가 피었다.', '해인: 아. ……버려야지. 나중에.'); F().fr = 1; } },
@@ -41,7 +41,7 @@ async function five0() {
   await call(2, () => lines('어머니: 별일 없지?', '해인: 없어. 왜?', '어머니: 없으면 됐지. 끊어, 끊어.')); mood('dawn'); goal('전화기 보기', '바닥에 두었다'); await did(() => has('miss')); goal(''); await lines('왜 하필 아홉 시였을까. 왜 늘 통이었을까.'); await join('tong'); await dark(1);
 }
 async function five1() {
-  scene_('e06', 'night', { maru: 8, an: 2 }); const m = P.oldmom; as(m); m.show(-.1, .78, 180, 'cook'); put('clock', 'clock', 1.95, 1.46, 1.7); put('tel', 'homephone', -2.35, .92, .582, -60); put('t1', 'banchan', -.95, -.02, .302); put('t2', 'banchan', -.55, .06, .302, 20); put('pc', 'pencil', -.75, -.22, .305, 40); camJump();
+  scene_('e06', 'night', { maru: 8, an: 2 }); const m = P.oldmom; as(m); m.show(-.1, .78, 180, 'cook'); put('clock', 'clock', 1.95, 1.46, 1.7); put('tel', 'homephone', -2.34, .92, .580, 58); put('t1', 'banchan', -.95, -.02, .302); put('t2', 'banchan', -.55, .06, .302, 20); put('pc', 'pencil', -.75, -.22, .305, 40); camJump();
   const op = await title('뒷면', '저녁 아홉 시', '2006년 봄, 옛집 마루'); amb({ fridge: .5, clock: .5, far: .1 }); mus('back', .6); await op(); await lines('설거지를 끝내고 손을 닦는다. 여덟 시 반.\n아홉 시가 되려면 아직 할 일이 있다.'); const L_ = [], N = ['멸치', '무말랭이', '콩자반'];
   acts([
     { id: 'shelf', n: '선반', p: [-.14, 1.4, 1.4], to: [-.14, .8], do: async () => { hero.do('reach', { h: 1.25 }); await wait(700); await lines('빈 반찬통이 선반에도 있다. 바닥에도, 싱크대 밑에도 있다.\n세어 보면 스무 개도 넘는다.'); if (!has('twenty')) clue('twenty'); } },
@@ -66,7 +66,7 @@ async function five2() {
 
 /** 어머니 생신. 문 앞에서 두드리지 않고 돌아간 사람 */
 async function five3() {
-  scene_('e06', 'dawn', { maru: 9 }); const d = P.olddad, m = P.oldmom; as(d); d.old = 0; d.smile = 0; d.show(-.6, .3, 180); m.show(-4.18, -.17, 0, 'sleep'); put('clock', 'clock', 1.95, 1.46, 1.7); put('tel', 'homephone', -2.35, .92, .582, -60); camJump(); const op = await title('뒷면', '문 앞의 보자기', '2006년 봄, 어머니 생신날 새벽'); amb({ fridge: .4, clock: .4 }); mus('sit', .5); await op();
+  scene_('e06', 'dawn', { maru: 9 }); const d = P.olddad, m = P.oldmom; as(d); d.old = 0; d.smile = 0; d.show(-.6, .3, 180); m.show(-4.18, -.26, 0, 'sleep'); put('clock', 'clock', 1.95, 1.46, 1.7); put('tel', 'homephone', -2.34, .92, .580, 58); camJump(); const op = await title('뒷면', '문 앞의 보자기', '2006년 봄, 어머니 생신날 새벽'); amb({ fridge: .4, clock: .4 }); mus('sit', .5); await op();
   await lines('오늘은 애 엄마 생일이다. 달력에 동그라미가 없어서 알았다.\n식구들 생일에는 다 치면서 자기 생일에는 안 치는 사람이다.', '미역국을 끓인다. 삼십 년 동안 얻어먹기만 했다.'); const G = {}; const st = (id, f) => async () => { hero.keep = 1; await f(); G[id] = 1; hero.do('idle'); hero.keep = 0; };
   acts([
     { id: 'miyeok', n: '물에 담근 미역', p: [.25, 1.05, .95], to: [.25, .72], r: .9, when: () => !G.mi, do: st('mi', async () => { hero.do('cook'); await lines('한 줌만 담갔는데 솥으로 하나가 됐다.\n나무는 물을 먹어도 이만큼은 안 는다.'); }) },

@@ -103,7 +103,7 @@ const VIEW = (() => {
     sc = new THREE.Scene(); cm = new THREE.PerspectiveCamera(24, 1, .01, 20); key = new THREE.DirectionalLight('#fff3df', 2.5); key.position.set(-1.2, -3, 2.6); sc.add(key, new THREE.AmbientLight('#d8c8d0', 1.9));
   }
   const MM = {}; const own = k => MM[k] ??= k == 'ink' ? new THREE.MeshBasicMaterial({ color: '#4a3428' }) : k == 'glow' ? new THREE.MeshBasicMaterial({ vertexColors: true }) : new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: RAMP });
-  function make(m) { const o = new THREE.Group(), b = new THREE.Box3(); for (const { g: q, k } of geos('i_' + m)) { const x = new THREE.Mesh(q, own(k)); o.add(x); q.computeBoundingBox(); b.union(q.boundingBox); } const c = b.getCenter(V3()), s = b.getSize(V3()); dress(o, 'i_' + m); o.children.forEach(x => x.position.sub(c)); const w = new THREE.Group(); w.add(o); w.R = s.length() / 2; w.c = c; w.flat = s.z < .06; return w; }
+  function make(m) { const o = new THREE.Group(), b = new THREE.Box3(); for (const { g: q, k } of geos('i_' + m)) { const x = new THREE.Mesh(q, own(k)); o.add(x); q.computeBoundingBox(); b.union(q.boundingBox); } const c = b.getCenter(V3()), s = b.getSize(V3()); dress(o, 'i_' + m); o.children.forEach(x => x.position.sub(c)); const w = new THREE.Group(); w.add(o); w.R = s.length() / 2; w.c = c; w.flat = s.z < .06 && m != 'glasses'; return w; }
   function draw(o, w, h) { g.setSize(w, h, false); cm.aspect = w / h; const d = o.R / Math.sin(rad(12)) * (w < h ? h / w : 1) * 1.18; cm.position.set(0, -d, 0); cm.lookAt(0, 0, 0); cm.updateProjectionMatrix(); g.render(sc, cm); }
   return {
     make, spin,
@@ -151,7 +151,7 @@ function sheet_(c, o, p, host, txt, row, dots, tip, fin) {
 }
 
 // ---------- 다가가서 하는 일 ----------
-let ACT = []; const tags = $('#tags');
+let ACT = [], stageNo = 0; /* 무대를 새로 차릴 때마다 하나씩 늘어남 */ const tags = $('#tags');
 /** 자리마다 할 수 있는 일. a: {id, n, p:[x,y,z], to:[x,y], r, when, do | acts, once} */
 function acts(list) { ACT = list.map(a => ({ r: 1.0, ...a })); tags.replaceChildren(); for (const a of ACT) { const b = a.b = el('button', 'tag'); b.append(el('i'), el('em', '', a.n)); b.onclick = e => { e.stopPropagation(); goAct(a) }; tags.append(b); } }
 const pos = a => typeof a.p == 'function' ? a.p() : a.p;
@@ -191,19 +191,19 @@ every.push(dt => {           // 서 있는 자리가 상대와 너무 가까우�
   const [x, y] = roomy(hero.x, hero.y); if (Math.hypot(x - hero.x, y - hero.y) > .08) hero.step(x, y);
 });
 async function goAct(a) {
-  if (busy || !usable(a)) return; const p = pos(a);
+  if (busy || !usable(a)) return; const p = pos(a), no = stageNo;
   if (a.to || Math.hypot(p[0] - hero.x, p[1] - hero.y) > a.r) { let t = a.go ? a.go() : a.to || p; if (!a.go) t = !a.to && others().some(w => Math.hypot(w.x - p[0], w.y - p[1]) < .3) ? roomy(lerp(p[0], hero.x, .5 / Math.max(.5, Math.hypot(p[0] - hero.x, p[1] - hero.y))), lerp(p[1], hero.y, .5 / Math.max(.5, Math.hypot(p[0] - hero.x, p[1] - hero.y)))) : roomy(t[0], t[1]); if (Math.hypot(t[0] - hero.x, t[1] - hero.y) > .22) { const ok = await hero.go(t[0], t[1], !hero.slow && Math.hypot(t[0] - hero.x, t[1] - hero.y) > 3); if (!ok && Math.hypot(p[0] - hero.x, p[1] - hero.y) > a.r + .4) return; } }
-  if (busy || !usable(a)) return;
+  if (busy || no != stageNo || !usable(a)) return;   // 걷는 사이 무대가 바뀌었으면 앞 무대의 일은 하지 않음
   doAct(a);
 }
 async function doAct(a) {
-  if (busy) return; busy++; hero.stop(); const p = pos(a); hero.face_(p[0], p[1]); $('#hint').hidden = true; coached();
+  if (busy) return; busy++; const no = stageNo; hero.stop(); const p = pos(a); hero.face_(p[0], p[1]); $('#hint').hidden = true; coached();
   try {
     let f = a.do;
     if (a.acts) { const A = typeof a.acts == 'function' ? a.acts() : a.acts, k = Object.keys(A), i = k.length > 1 ? await choose([...k, '그만두기'], { ask: a.n }) : 0; f = A[k[i]]; if (!f) return; }
     a.seen = 1; await f(); if (a.color !== 0 && U.all.to == 0 && !a.bl) { a.bl = 1; bloom(p[0], p[1], p[2] - .2, a.big || 1.7); }
     if (a.once) a.gone = 1;
-  } finally { busy--; if (hero.on && hero.act != 'idle' && !hero.keep) hero.do('idle'); S.time = playTime; }
+  } finally { busy--; if (hero.on && hero.act != 'idle' && !hero.keep && !(no != stageNo && hero.lock)) hero.do('idle'); S.time = playTime; }
 }
 /** 주머니에서 골라 보여 줌 */
 async function showTo(react) { if (!S.pocket.length) return lines('주머니가 비어 있다.'); const i = await choose([...S.pocket.map(id => THINGS[id].n), '그만두기'], { ask: '무엇을 보여 줄까' }), id = S.pocket[i]; if (id) await (react[id] || react.other)(); }

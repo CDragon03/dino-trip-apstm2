@@ -7,3 +7,11 @@
 글꼴의 지적 재산권은 네이버와 네이버문화재단에 있습니다.
 2026년 12월 25일 눈누에 적힌 조건: 상업 이용과 프로그램에 함께 넣어 파는 것은 가능, 글꼴만 따로 파는 것은 금지.
 라이선스 전문: https://help.naver.com/support/contents/contents.nhn?serviceNo=1074&categoryNo=3497
+
+간판 글꼴 (SIL Open Font License 1.1, 전문은 OFL.txt)
+주아 (Jua.woff2)                  Copyright 2018 The Jua Project Authors
+도현 (DoHyeon.woff2)              Copyright 2018 The Do Hyeon Project Authors
+연성 (YeonSung.woff2)             Copyright 2018 The BM YEONSUNG Project Authors
+검은고딕 (BlackHanSans.woff2)     Copyright 2015 The Black Han Sans Project Authors (https://github.com/zesstype/Black-Han-Sans)
+받은 곳: https://github.com/google/fonts 의 ofl 폴더. 크기를 줄이려고 woff2로 바꿔 담음.
+조건: 상업 이용과 프로그램에 함께 넣어 파는 것은 가능, 글꼴만 따로 파는 것은 금지. 저작권 표기와 전문을 함께 둠.

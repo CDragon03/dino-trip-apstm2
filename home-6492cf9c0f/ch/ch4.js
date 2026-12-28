@@ -58,7 +58,7 @@ async function four1() {
     see('bench', '작업대', [6.35, .75, .4], [6.35, .2], '그 겨울에 이 위에는 아무것도 없었을 것이다.\n그런데 톱밥이 한 겹 새로 앉아 있다. 나중에라도 무언가를 만드셨나.'),
   ]);
   async function read() {
-    if (F().read) return lines('같은 줄을 한 번 더 읽는다. 시계는 찾지 말라 함.'); hero.keep = 1; hero.x = -7.9; hero.y = -.3; hero.yaw = 0; hero.yawTo = undefined; hero.do('floor', { down: 14 }); hero.hold(model('i_ledger_open', true), 'both', [0, -.36, -.08], [40, 0, 0]); close(hero, 3.3, .3); C.fix.t.z -= .3; await wait(600); await lines('1997년. 십이월. 숫자가 점점 작아진다.');
+    if (F().read) return lines('같은 줄을 한 번 더 읽는다. 시계는 찾지 말라 함.'); hero.keep = 1; hero.x = -7.9; hero.y = -.3; hero.yaw = 0; hero.yawTo = undefined; hero.do('floor', { down: 14 }); hero.hold(model('i_ledger_open', true), 'both', [0, -.36, -.08], [-22, 0, 0]); close(hero, 3.3, .3); C.fix.t.z -= .3; await wait(600); await lines('1997년. 십이월. 숫자가 점점 작아진다.');
     await pages({ '12월 3일': '12월 3일. 텔레비전에서 온종일 돈 얘기. 외상값 받으러 갔더니 그 집도 문 닫음.', '12월 8일': '12월 8일. 애 아버지 공장 문 닫음. 마지막 날도 청소하고 옴. 애들한테는 말하지 말라 함.', '12월 22일': ['12월 22일. 해인이 원서 냄. 원서비는 애 아버지가 줌. 시계는 찾지 말라 함.', '아침마다 나가서 어디로 가는지, 나도 안 물음.'] }, '12월 22일', '원서를 낸 날은 언제였을까', { '12월 3일': '온 나라가 그랬다고, 나는 나중에 책에서 읽었다.', '12월 8일': '문을 닫고 있었다. 내가 문을 닫던 밤에는 이미.' });
     await lines('원서비를 달라고 했을 때, 아버지는 하루만 기다리라고 했다.\n그 하루에 어디를 다녀오신 것인지 이제 안다.'); hero.keep = 0; hero.drop(); follow(); F().read = 1; }
   HINTS = [[() => F().coat, '아버지 외투? 자개장 제일 안쪽에 있을걸. 안주머니까지 봐.'], [() => F().read, '엄마 가계부. 그해 십이월.'], [() => 0, '마루 오른쪽 벽. 거기 귀 대면 공장 소리 다 들렸잖아.']];
