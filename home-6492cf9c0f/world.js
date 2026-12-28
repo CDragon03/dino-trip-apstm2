@@ -479,6 +479,19 @@ const HUG = {
   old: { t: { spine: [28.7, 0, 0], chest: [-12.3, 0, 0], neck: [2, 0, 0], head: [-15.3, -22.9, -13.2] }, R: [[.169, .149, .141], [-.0471, -.504, .176], [-.9, .2, -.35], [-.2, -1, -.2]], L: [[-.236, -.02, -.10], [.6, .3, -1], [.45, .85, .12], [1, -.45, 0]] },
   me: { t: { spine: [31.3, 0, 0], chest: [-2.6, 0, 0], neck: [2, 0, 0], head: [-10.9, -21.4, -18.9] }, R: [[.189, .145, .0823], [-1.63, -.128, -.411], [-.9, .25, -.3], [-.25, -1, 0]], L: [[-.246, .005, -.03], [.797, 1.16, -.116], [.45, .85, .15], [1, -.45, 0]] }
 };
+/** 발목이 놓일 자리에서 거꾸로 구한 다리. key 이름, L: {L|R: [발목 자리, 무릎이 향하는 쪽, 발끝이 향하는 쪽, 발등이 보는 쪽]} */
+const legs_ = (w, key, L) => {
+  const C = w.legs ??= {}; if (C[key]) return C[key]; const at = n => new THREE.Vector3(...w.rest.find(b => b[0] == n)[1]), v = a => new THREE.Vector3(...a), t = {};
+  const frame = (d, f) => { const y = d.clone().normalize(), z = f.clone().addScaledVector(y, -f.dot(y)).normalize(); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(y, z), y, z)); };
+  const turn = (d0, f0, d1, f1) => frame(d1, f1).multiply(frame(d0, f0).invert()), deg = q => { const e = new THREE.Euler().setFromQuaternion(q, 'ZYX'); return [e.x, e.y, e.z].map(r => r * 180 / Math.PI); }, F = v([0, -1, 0]);
+  for (const s in L) {
+    const [g, pole, toe, top] = L[s].map(v), H = at('thigh.' + s), K = at('shin.' + s), A = at('foot.' + s), a = H.distanceTo(K), b = K.distanceTo(A), u = g.clone().sub(H), l = Math.min(u.length(), a + b - .004); u.normalize();
+    const c = (a * a - b * b + l * l) / (2 * l), p = pole.addScaledVector(u, -pole.dot(u)).normalize(), N = H.clone().addScaledVector(u, c).addScaledVector(p, Math.sqrt(Math.max(0, a * a - c * c))), G = H.clone().addScaledVector(u, l);
+    const q1 = turn(K.clone().sub(H), F, N.clone().sub(H), p), q2 = turn(A.clone().sub(K), F, G.sub(N), p), q3 = turn(F, v([0, 0, 1]), toe, top);
+    t['thigh.' + s] = deg(q1); t['shin.' + s] = deg(q2.clone().multiply(q1.clone().invert())); t['foot.' + s] = deg(q3.multiply(q2.clone().invert()));
+  }
+  return C[key] = t;
+};
 /** 양반다리. 사람마다 다리뼈 길이로 무릎 자리를 구함: 발목은 가랑이 앞 가운데에서 엇갈리고(왼발이 앞), 무릎은 옆으로 벌어져 골반보다 조금 높고, 발은 옆날을 바닥에 대고 눕음 */
 const cross_ = w => {
   if (w.cross) return w.cross; const at = n => new THREE.Vector3(...w.rest.find(b => b[0] == n)[1]), t = {};
@@ -493,7 +506,7 @@ const cross_ = w => {
   }
   return w.cross = t;
 };
-const sit_ = (o, w, s) => { const c = (s?.seat ?? .367) - (s?.fg || 0) - .281 * w.sc, g = c > 0 && c < .15, h = g ? 84 - (c < .11 ? Math.min(12, c * 240) : Math.min(20, 12 + (c - .11) * 250)) : 84, f = g ? Math.asin(clamp((c - .24 * w.sc * (Math.cos(rad(h)) - .1045)) / (.13 * w.sc), 0, .45)) * 180 / Math.PI : 0; return { 'thigh.L': [-h, 0, 0], 'thigh.R': [-h, 0, 0], 'shin.L': [h, 0, 0], 'shin.R': [h, 0, 0], 'foot.L': [f, 0, 0], 'foot.R': [f, 0, 0], ...o }; };
+const sit_ = (o, w, s) => { const c = (s?.seat ?? .367) - (s?.fg || 0) - .281 * w.sc, g = c > 0 && c < .17, h = g ? 84 - (c < .11 ? Math.min(12, c * 240) : Math.min(20, 12 + (c - .11) * 250)) : 84, f = g ? Math.asin(clamp((c - .24 * w.sc * (Math.cos(rad(h)) - .1045)) / (.13 * w.sc), 0, .45)) * 180 / Math.PI : 0; return { 'thigh.L': [-h, 0, 0], 'thigh.R': [-h, 0, 0], 'shin.L': [h, 0, 0], 'shin.R': [h, 0, 0], 'foot.L': [f, 0, 0], 'foot.R': [f, 0, 0], ...o }; };
 /** 동작: {t: 뼈 각도, hands: 손목 자리(인물 안쪽), lift, z, tilt, shut} */
 /** 걸터앉았을 때 무릎에 얹은 손. 허벅지 뼈에서 본 자리라 의자 높이가 달라도 무릎에 닿음. 손바닥은 무릎 위, 손끝은 무릎 앞으로 굽어 내려감 */
 const LAP_ = (d = .165) => ({ L: [.022, -.098, -d, [-.10, .30, -.95], 0, [-.10, 1, .30], 'knee', 'thigh.L'], R: [-.022, -.098, -d, [.10, .30, -.95], 0, [.10, 1, .30], 'knee', 'thigh.R'] });
@@ -522,13 +535,19 @@ const ACTS = {
       hands: o.cov ? { L: [.205, .05, .70, [.05, -.10, -1], V3(.8, .5, 0), [-.3, 1, 0], 'soft'], R: [-.205, .05, .70, [-.05, -.10, -1], V3(-.8, .5, 0), [.3, 1, 0], 'soft'] }
         : { L: [.105, y, .765, [-.96, -.06, -.20], V3(.75, .75, -.2), [0, 1, 0], 'soft'], R: [-.095, y - .034, .785, [.96, .02, -.20], V3(-.75, .75, -.2), [0, 1, 0], 'soft'] } };
   },
+  /** 넘어져 바닥에 앉음: 다리는 앞으로 풀리고 두 손은 바닥을 짚음 */
+  fell(w, t) { const b = Math.sin(t * 1.3); return { k: 6, z: groundZ(w.x, w.y) - .45 * w.sc, t: { ...legs_(w, 'fell', { L: [[.15, -.455, .518], [.2, 0, 1], [.25, -.45, 1], [0, 1, .4]], R: [[-.16, -.30, .530], [-.35, -.2, 1], [-.25, -1, 0], [0, 0, 1]] }), spine: [-9 + b, 0, 4], chest: [6, 0, 0], neck: [10, 0, 0], head: [14, 0, -5] }, hands: { L: [.30, .10, .500, [.25, -.30, -1], V3(.5, .8, 0), [0, .2, -1], 'flat'], R: [-.30, .06, .500, [-.25, -.30, -1], V3(-.5, .8, 0), [0, .2, -1], 'flat'] } }; },
+  /** 무릎을 꿇고 앞의 의자를 짚음 */
+  prop(w, t) { return { k: 4, lift: -.262, t: { ...legs_(w, 'prop', { L: [[.105, .225, .340], [0, -1, -.6], [0, 1, -.50], [0, -.15, -1]], R: [[-.11, -.225, .342], [-.15, -1, .5], [0, -1, 0], [0, 0, 1]] }), spine: [18, 0, 0], chest: [6, 0, 0], neck: [4, 0, 0], head: [6, 0, 0] }, hands: both2(.13, -.40, .700, [-.05, -1, -.25], [0, .1, -1], 'flat') }; },
+  /** 보행기를 두 손으로 잡음 */
+  walker(w, t, o) { return { ...(w.moving ? ACTS.walk(w, t, o) : { t: { spine: [12, 0, 0], chest: [4, 0, 0], neck: [2, 0, 0], head: [2, 0, 0] } }), hands: { L: [.265, -.20, .865, [0, -1, -.10], V3(.5, .8, 0), [0, 0, -1], 'ring'], R: [-.265, -.20, .865, [0, -1, -.10], V3(-.5, .8, 0), [0, 0, -1], 'ring'] } }; },
   cook(w, t) { const s = Math.sin(t * 4.2); return { t: { spine: [7, 0, s * 1.5], neck: [6, 0, 0], head: [9, 0, Math.sin(t * .5) * 4] }, hands: ((H, d) => { H.R[0] += d; H.R[2] += Math.abs(d) * .4; return H; })(both2(.12, -.33, .83, [-.32, -.94, .06], [-.88, .20, -.42], 'ring'), s * .05) }; },
   plane(w, t) { const s = Math.sin(t * 2.6); return { t: { spine: [17 + s * 6, 0, 0], chest: [5, 0, s * 4], neck: [4, 0, 0], head: [6, 0, 0], 'thigh.L': [-14 - s * 5, 0, 0], 'shin.L': [14, 0, 0], 'thigh.R': [10, 0, 0] }, hands: ((H) => { H.L[1] -= .05; return H; })(both2(.075, -.35 - s * .10, .735, [-.22, -.90, -.42], [0, .35, -1], 'cup')) }; },
   phone(w, t) { return { t: { spine: [4, 0, 0], neck: [4, 0, 0], head: [6, -6, Math.sin(t * .8) * 3] }, hands: { L: [.245, .024, .0, [-.10, -.75, .65], V3(.62, -.12, -.78), [-1, -.12, 0], /handset/.test(w.tel?.name) ? 'ring' : 'cup', 'head'], R: [-.24, -.10, .62] } }; },
   read(w, t) { return { t: { spine: [6, 0, 0], neck: [12, 0, 0], head: [14, 0, Math.sin(t * .6) * 2] }, hands: { R: [-.06, -.30, .86, , , , 'ring'], L: [.06, -.29, .85, , , , 'ring'] } }; },
   listen(w, t) { return { t: { spine: [6, 0, 0], neck: [2, 0, 22], head: [4, -4, 34] }, shut: 1, hands: ((H) => { H.L[2] -= .14; return H; })(both2(.21, -.27, 1.08, [.08, -.10, 1], [0, -1, -.05], 'flat')) }; },
   wash(w, t) { const s = Math.sin(t * 6); return { lift: -.348, t: { 'thigh.L': [-104, 0, 14], 'thigh.R': [-104, 0, -14], 'shin.L': [118, 0, 0], 'shin.R': [118, 0, 0], 'foot.L': [-14, 0, 0], 'foot.R': [-14, 0, 0], spine: [24, 0, 0], chest: [6, 0, 0], neck: [-2, 0, 0], head: [6, 0, 0] }, hands: ((H) => { H.R[1] += s * .028; H.R[2] += Math.abs(s) * .012; return H; })(both2(.075, -.47, .60, [-.40, -.80, -.45], [-.25, .30, -.90], 'fist')) }; },
-  cover(w, t, o = {}) { return { k: 6, lift: -.481 + (o.bed || 0) / w.sc, t: { 'thigh.L': [-70, 0, 7], 'thigh.R': [-70, 0, -7], 'shin.L': [153, 0, 0], 'shin.R': [153, 0, 0], 'foot.L': [50, 0, 0], 'foot.R': [50, 0, 0], spine: [27, 0, 0], chest: [8, 0, 0], neck: [2, 0, 0], head: [4, 0, 0] }, hands: both2(.13, -.50, .80, [-.12, -.90, -.35], [-.20, .30, -.90], 'ring') }; },
+  cover(w, t, o = {}) { return { k: 6, lift: -.432 + (o.bed || 0) / w.sc, t: { 'thigh.L': [-70, 0, 7], 'thigh.R': [-70, 0, -7], 'shin.L': [153, 0, 0], 'shin.R': [153, 0, 0], 'foot.L': [50, 0, 0], 'foot.R': [50, 0, 0], spine: [27, 0, 0], chest: [8, 0, 0], neck: [2, 0, 0], head: [4, 0, 0] }, hands: both2(.13, -.50, .751, [-.12, -.90, -.35], [-.20, .30, -.90], 'ring') }; },
   cheer(w, t) { const s = Math.sin(t * 9); return { lift: Math.abs(s) * .05, t: { neck: [-12, 0, s * 4] }, hands: ((H) => { H.R[2] += s * .03; H.L[2] -= s * .03; return H; })(both2(.33, -.08, 1.40, [.22, -.10, 1], [-.25, -1, 0], 'soft')) }; },
   tall(w, t) { return { t: { head: [-2, 0, 0], 'uparm.L': [0, 8, 0], 'uparm.R': [0, -8, 0], chest: [-3, 0, 0] } }; },
   lean(w, t, o) { return { t: { spine: [o.a ?? 48, 0, 0], chest: [10, 0, 0], neck: [6, 0, 0], head: [8, 0, Math.sin(t) * 3] }, hands: both2(.14, -.50, .54, [-.10, -.62, -.78], [-.65, .45, -.50], 'soft') }; },
@@ -594,6 +613,7 @@ const PLACE = {
   jrye: { sets: ['jrye'], box: [-4.6, 4.6, -1.7, 1.45], b: [[2.72, 4.38, -.12, .45], [-2.32, -.38, -.75, .05], [-2.8, -2.3, 1.15, 1.6], [0, .5, 1.15, 1.6]], cam: [6.4, 22, -3.0, 3.0, .3], p1: [-1.6, 0, 2.2], p2: [2.6, 0, 2.2], hard: 1 },
   hwajang: { sets: ['hwajang'], box: [-5.2, 5.2, -1.7, 1.5], b: [[-5.22, -2.08, .66, 1.25], [-.17, 1.37, -1.03, -.42], [-4.17, -3.13, -.03, .43], [2.8, 5.2, 1.26, 1.6], [2.07, 2.77, 1.12, 1.6], [-2.5, -2.06, 1.14, 1.6], [-.64, -.2, 1.14, 1.6], [.28, 1.62, 1.44, 1.6]], cam: [6.8, 22, -3.5, 3.5, .3], p1: [-2.6, 0, 2.3], p2: [1.8, 0, 2.3], hard: 1 },
   jeol: { sets: ['jeol'], box: [-3.5, 3.5, -3.0, .85], b: [], cam: [6.6, 24, -1.2, 1.2, .2], p1: [-1.9, -.6, 2.3], p2: [1.9, -.6, 2.3] },
+  bam: { sets: ['bam'], box: [-4.2, 3.7, -1.6, 1.3], b: [[-3.72, -2.64, -.56, 1.5], [-1.28, -1.12, .36, 1.5], [1.42, 1.58, .36, 1.5], [2.15, 2.72, .72, 1.5], [3.2, 3.7, .95, 1.5]], cam: [7.0, 21, -2.6, 2.2, .2], p1: [.15, -.3, 2.2], p2: [2.7, -.1, 2.2] },
   gobyeol: { sets: ['gobyeol'], box: [-3.0, 3.0, -1.7, 1.5], b: [[1.45, 2.65, 1.06, 1.6], [-3.07, -2.03, 1.07, 1.6], [-.42, .42, -1.15, 1.15]], cam: [6.4, 23, -1.0, 1.0, .3], p1: [0, -.3, 2.3], p2: [0, 3.0, 2.3], hard: 1 },
   sugol: { sets: ['sugol'], box: [-2.4, 2.4, -1.7, 1.28], b: [[-2.42, -1.95, -.3, 1.0], [1.95, 2.42, -.3, 1.0], [-1.88, -1.42, 1.13, 1.6], [1.42, 1.88, 1.13, 1.6]], cam: [6.0, 23, -.8, .8, .3], p1: [0, -.2, 2.2], hard: 1 },
   bongan: { sets: ['bongan'], box: [-3.5, 3.5, -1.6, 1.22], b: [[-3.44, -2.76, -.27, .87], [2.62, 3.3, -.3, .9]], cam: [6.2, 20, -1.8, 1.8, .4], p1: [0, 0, 2.2], hard: 1 },
