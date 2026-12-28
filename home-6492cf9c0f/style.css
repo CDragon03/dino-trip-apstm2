@@ -12,7 +12,7 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%;background:#1c1618;overflow:hidden}
-body{display:grid;place-items:center;font-family:"MaruBuri","AppleMyungjo","Batang",serif;color:var(--ink);-webkit-user-select:none;user-select:none;word-break:keep-all}
+body{display:grid;place-items:center;font-family:"MaruBuri","AppleMyungjo","Batang","Noto Thai",serif;color:var(--ink);-webkit-user-select:none;user-select:none;word-break:keep-all}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
 button:focus-visible,input:focus-visible{outline:.2cqw solid var(--gam);outline-offset:.2cqw}
 #box{position:absolute;left:12%;right:12%;bottom:4.2%;min-height:6.6em;text-align:left;background:#f8f2e4f2;border:.12cqw solid var(--ink);border-radius:.6cqw;padding:1.05em 2.6em 1em 1.6em;line-height:1.72;box-shadow:0 .4cqw 1.4cqw #1c161855}
@@ -349,8 +349,9 @@ kbd{display:inline-block;min-width:1.7em;text-align:center;font:inherit;font-siz
 #lang button{display:grid;justify-items:center;gap:.7em;padding:1em 1.1em .8em;width:9.6em;background:#fffaf0;border:.12cqw solid var(--line);border-radius:.6cqw;font-size:1.08em;white-space:nowrap}
 #lang button:hover,#lang button:focus-visible,#lang .me{border-color:var(--gam);color:var(--gam)}
 #lang button:focus-visible{outline:.25cqw solid var(--gam);outline-offset:.2cqw}
-#lang svg{width:6em;border:.08cqw solid #0003;border-radius:.25cqw;display:block}
-.btn.lng{position:absolute;right:1.6cqw;top:1.6cqw;width:auto;white-space:nowrap;background:var(--paper);display:inline-flex;align-items:center;gap:.55em}.lng svg{width:1.7em;border:.06cqw solid #0004;border-radius:.15cqw}
+svg.thw{height:1.2em;vertical-align:-.3em;fill:currentColor;overflow:visible}
+#lang svg:not(.thw){width:6em;border:.08cqw solid #0003;border-radius:.25cqw;display:block}
+.btn.lng{position:absolute;right:1.6cqw;top:1.6cqw;width:auto;white-space:nowrap;background:var(--paper);display:inline-flex;align-items:center;gap:.55em}.lng svg:not(.thw){width:1.7em;border:.06cqw solid #0004;border-radius:.15cqw}
 /* 차례 */
 .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:.6em}
 .making .tabs{grid-template-columns:repeat(2,1fr)}

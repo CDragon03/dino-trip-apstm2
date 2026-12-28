@@ -516,6 +516,7 @@ TR = {
 "닫기": "Close",
 "소리 없음": "Muted",
 "어머니의 가계부": "Mother's Household Ledger",
+"대사": "Dialogue",
 "그리로 걸어가기": "Walk there",
 "숨은 기억: {0}": "Hidden memory: {0}",
 "기억 상자: {0}": "Memory Box: {0}",
