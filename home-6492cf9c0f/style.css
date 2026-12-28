@@ -15,6 +15,7 @@ html,body{margin:0;height:100%;background:#1c1618;overflow:hidden}
 body{display:grid;place-items:center;font-family:"MaruBuri","AppleMyungjo","Batang","Noto Thai",serif;color:var(--ink);-webkit-user-select:none;user-select:none;word-break:keep-all}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
 button:focus-visible,input:focus-visible{outline:.2cqw solid var(--gam);outline-offset:.2cqw}
+#box:focus-visible{outline:none}   /* 말풍선도 단추라 스페이스로 넘기면 네모 테두리가 생겼음 */
 #box{position:absolute;left:12%;right:12%;bottom:4.2%;min-height:6.6em;text-align:left;background:#f8f2e4f2;border:.12cqw solid var(--ink);border-radius:.6cqw;padding:1.05em 2.6em 1em 1.6em;line-height:1.72;box-shadow:0 .4cqw 1.4cqw #1c161855}
 #box b{display:block;font-size:.86em;color:var(--gam);margin-bottom:.1em}
 #box b:empty{display:none}

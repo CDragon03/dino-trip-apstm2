@@ -435,7 +435,7 @@ class Who {
     this.tel_(!this.moving && !this.opt?.book && /^(phone|read)$/.test(this.act) ? this.act : '');
     this.t += dt;
     this.follow(dt);
-    const A = ACTS[this.moving ? 'walk' : this.act] || ACTS.idle, o = A(this, this.t, this.moving ? {} : this.opt) || {};
+    const A = ACTS[this.moving && this.act != 'walker' ? 'walk' : this.act] || ACTS.idle, o = A(this, this.t, this.moving ? {} : this.opt) || {};
     const T = { ...STAND, ...o.t };
     if (this.arm) o.hands = { ...o.hands, ...this.arm };
     if (this.heldBoth && this.gs) o.hands = this.gs;   // 두 손은 든 물건의 너비에 맞춤
