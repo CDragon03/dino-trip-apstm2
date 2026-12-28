@@ -6,8 +6,38 @@
 <meta name="author" content="Dragon Choi"><meta name="robots" content="noindex, nofollow, noarchive">
 <title>다녀왔습니다</title>
 <meta name="description" content="태어나서, 보내 드리고, 다시 곁에 앉기까지. 부모님의 하루하루로 돌아가는 이야기 게임.">
-<meta name="theme-color" content="#1c1618"><link rel="icon" href="icon.png?v=ad7f9501"><link rel="apple-touch-icon" href="icon.png?v=ad7f9501">
-<link rel="stylesheet" href="style.css?v=ad7f9501">
+<meta name="theme-color" content="#1c1618"><link rel="icon" href="icon.png?v=329baf75"><link rel="apple-touch-icon" href="icon.png?v=329baf75">
+<script>
+// 시작을 지키는 코드. 다른 파일이 하나도 오지 않아도 돌아가야 해서 여기에 바로 적음. 글도 언어 파일이 못 올 수 있어 여섯 언어를 함께 둠
+const nap_ = ms => new Promise(r => setTimeout(r, ms));
+/** 코드 파일 받기. 못 받으면 짧게 쉬었다가 네 번까지 다시 */
+async function js_(u, n = 4) {
+  for (let i = 1; ; i++) {
+    try { return await new Promise((ok, no) => { const s = document.createElement('script'); s.src = u + (i > 1 ? (u.includes('?') ? '&' : '?') + 'r=' + i : ''); s.onload = ok; s.onerror = () => { s.remove(); no(Object.assign(Error('파일을 받지 못함: ' + u), { net: 1 })); }; document.head.append(s); }); }
+    catch (e) { console.error(`[다녀왔습니다] ${u} 받기 ${i}번째 실패`); if (i >= n) throw e; await nap_(400 * 2 ** i); }
+  }
+}
+function css_(l, i = 1) { console.error(`[다녀왔습니다] ${l.href} 받기 ${i}번째 실패`); if (i > 3) return; setTimeout(() => { const k = document.createElement('link'); k.rel = 'stylesheet'; k.href = l.href + (l.href.includes('?') ? '&' : '?') + 'r=' + i; k.onerror = () => css_(k, i + 1); l.replaceWith(k); }, 400 * 2 ** i); }
+const FAIL = {
+  ko: ['게임을 불러오지 못했습니다. 인터넷 연결이 잠시 불안정할 수 있습니다. 잠시 뒤 다시 시도해 주세요.', '이 브라우저에서는 3D 화면을 열 수 없습니다. 크롬이나 엣지, 사파리의 최신판으로 열어 주세요. 최신판인데도 열리지 않으면 브라우저 설정에서 하드웨어 가속을 켜 주세요.', '다시 시도', '언어 다시 선택'],
+  en: ['The game could not be loaded. Your connection may be unstable for the moment. Please try again shortly.', 'This browser cannot show 3D graphics. Please use the latest Chrome, Edge or Safari. If it is already up to date, turn on hardware acceleration in the browser settings.', 'Try again', 'Change language'],
+  ja: ['ゲームを読み込めませんでした。通信が一時的に不安定なのかもしれません。少し待ってから、もう一度お試しください。', 'このブラウザーでは3D画面を表示できません。最新のChrome、Edge、Safariで開いてください。最新版でも開けない場合は、ブラウザーの設定でハードウェアアクセラレーションをオンにしてください。', 'もう一度試す', '言語を選び直す'],
+  tw: ['無法載入遊戲。網路連線可能暫時不穩定，請稍後再試一次。', '這個瀏覽器無法顯示3D畫面。請使用最新版的Chrome、Edge或Safari。如果已是最新版仍無法開啟，請在瀏覽器設定中開啟硬體加速。', '再試一次', '重新選擇語言'],
+  hk: ['無法載入遊戲。網絡連線可能暫時不穩定，請稍後再試一次。', '這個瀏覽器無法顯示3D畫面。請使用最新版的Chrome、Edge或Safari。如果已是最新版仍無法開啟，請在瀏覽器設定中開啟硬件加速。', '再試一次', '重新選擇語言'],
+  th: ['โหลดเกมไม่สำเร็จ อินเทอร์เน็ตอาจไม่เสถียรชั่วคราว โปรดรอสักครู่แล้วลองอีกครั้ง', 'เบราว์เซอร์นี้แสดงภาพ 3 มิติไม่ได้ โปรดใช้ Chrome, Edge หรือ Safari เวอร์ชันล่าสุด หากเป็นเวอร์ชันล่าสุดแล้วยังเปิดไม่ได้ โปรดเปิดการเร่งด้วยฮาร์ดแวร์ในการตั้งค่าเบราว์เซอร์', 'ลองอีกครั้ง', 'เลือกภาษาใหม่'] };
+const can3d_ = () => { try { const c = document.createElement('canvas'), g = c.getContext('webgl2') || c.getContext('webgl'); g?.getExtension('WEBGL_lose_context')?.loseContext(); return !!g; } catch { return false } };
+/** 시작하지 못했을 때의 화면. 까닭을 가려 알리고, 다시 시도하거나 언어를 바꿀 수 있게 함 */
+function fail_(e) {
+  console.error('[다녀왔습니다] 시작하지 못함:', e); const file = location.protocol == 'file:', no3d = !can3d_() || !file && typeof DecompressionStream == 'undefined';
+  let k; try { k = localStorage.getItem('dany_lang') } catch { } const nl = navigator.language || '', F = FAIL[k] || FAIL[/^ko/i.test(nl) ? 'ko' : /^ja/i.test(nl) ? 'ja' : /^th/i.test(nl) ? 'th' : /HK|MO/i.test(nl) ? 'hk' : /^zh/i.test(nl) ? 'tw' : 'en'], $q = s => document.querySelector(s), m = $q('#title .m'); if (!m) return;
+  let t = F[+no3d]; if (!no3d && file) { t = '파일을 불러오지 못했습니다. 게임 폴더가 온전한지 확인해 주세요.'; if (typeof tr == 'function') t = tr(t); }
+  $q('#lang')?.remove(); const net = $q('#net'); if (net) net.hidden = true; $q('#title').hidden = false; $q('#title').classList.add('fail'); $q('#title h1').classList.add('on');
+  const p = document.createElement('p'); p.id = 'ld'; p.setAttribute('role', 'alert'); p.textContent = t;
+  const b = (t, f, c = '') => { const b = document.createElement('button'); b.className = 'btn ' + c; b.textContent = t; b.onclick = f; return b; }, again = b(F[2], () => location.reload(), 'main');
+  m.dataset.raw = ''; m.replaceChildren(p, again, b(F[3], () => { try { localStorage.removeItem('dany_lang') } catch { } location.reload(); })); again.focus({ preventScroll: true });
+}
+</script>
+<link rel="stylesheet" href="style.css?v=329baf75" onerror="css_(this)">
 </head>
 <body>
 <div id="stage">
@@ -15,9 +45,9 @@
   <div id="tags"></div>
   <div id="goal" hidden></div>
   <div id="steps" hidden></div>
-  <div id="bar" hidden><button id="bHelp">도움말</button><button id="bHint">해준에게 묻기</button><button id="bBox">기억 상자</button><button id="bMenu">멈춤</button></div>
+  <div id="bar" hidden><button id="bHelp" aria-label="도움말">도움말</button><button id="bHint" aria-label="해준에게 묻기">해준에게 묻기</button><button id="bBox" aria-label="기억 상자">기억 상자</button><button id="bMenu" aria-label="멈춤">멈춤</button></div>
   <div id="bag" hidden></div>
-  <button id="way" hidden></button>
+  <button id="way" aria-label="그리로 걸어가기" hidden></button>
   <div id="hint" hidden></div>
   <div id="flash"></div>
   <div id="dark"></div>
@@ -31,40 +61,10 @@
   <div id="card" class="off" hidden><small></small><h2></h2><p></p></div>
   <div id="title"><div class="in"><small>태어나서, 보내 드리고, 다시 곁에 앉기까지</small><h1>다녀왔습니다</h1><p>알아듣지 못한 말들을 주워 담아<br>부모님의 하루하루로 돌아갑니다</p><div class="m"><span id="ld">불러오는 중</span></div></div><div class="foot"><b>제작 Dragon Choi</b><br>부모님의 노년과 죽음, 장례를 다룹니다. 소리를 켜고 천천히 하시기를 권합니다.</div></div>
 </div>
-<script src="lib/three.min.js?v=ad7f9501"></script>
-<script src="i18n.js?v=ad7f9501"></script>
-<script src="hit.js?v=ad7f9501"></script>
-<script src="world.js?v=ad7f9501"></script>
-<script src="view.js?v=ad7f9501"></script><script src="sign.js?v=ad7f9501"></script>
-<script src="goods.js?v=ad7f9501"></script>
-<script src="dust.js?v=ad7f9501"></script>
-<script src="leaf.js?v=ad7f9501"></script>
-<script src="far.js?v=ad7f9501"></script>
-<script src="phys.js?v=ad7f9501"></script>
-<script src="post.js?v=ad7f9501"></script>
-<script src="game.js?v=ad7f9501"></script>
-<script src="steam.js?v=ad7f9501"></script>
-<script src="common.js?v=ad7f9501"></script>
-<script src="photos.js?v=ad7f9501"></script>
-<script src="papers.js?v=ad7f9501"></script>
-<script src="guide.js?v=ad7f9501"></script>
-<script src="making.js?v=ad7f9501"></script>
-<script src="web.js?v=ad7f9501"></script>
-<script src="ch/ch0.js?v=ad7f9501"></script>
-<script src="ch/ch1.js?v=ad7f9501"></script>
-<script src="ch/ch2.js?v=ad7f9501"></script>
-<script src="ch/ch3.js?v=ad7f9501"></script>
-<script src="ch/ch4.js?v=ad7f9501"></script>
-<script src="ch/ch5.js?v=ad7f9501"></script>
-<script src="ch/ch6.js?v=ad7f9501"></script>
-<script src="ch/ch7.js?v=ad7f9501"></script>
-<script src="ch/ch8.js?v=ad7f9501"></script>
-<script src="ch/ch9.js?v=ad7f9501"></script>
-<script src="ch/ch10.js?v=ad7f9501"></script>
-<script src="survey.js?v=ad7f9501"></script>
-<script src="intro.js?v=ad7f9501"></script>
-<script src="hand.js?v=ad7f9501"></script>
-<script src="main.js?v=ad7f9501"></script>
 <div id="turn"><b>휴대전화를 옆으로 눕혀 주세요</b><span>화면 돌림 잠금이 켜져 있으면 풀어 주세요</span></div>
+<script>
+(async () => { const L = ["lib/three.min.js?v=329baf75","i18n.js?v=329baf75","hit.js?v=329baf75","world.js?v=329baf75","view.js?v=329baf75","sign.js?v=329baf75","goods.js?v=329baf75","dust.js?v=329baf75","leaf.js?v=329baf75","far.js?v=329baf75","phys.js?v=329baf75","post.js?v=329baf75","game.js?v=329baf75","steam.js?v=329baf75","common.js?v=329baf75","photos.js?v=329baf75","papers.js?v=329baf75","guide.js?v=329baf75","making.js?v=329baf75","web.js?v=329baf75","ch/ch0.js?v=329baf75","ch/ch1.js?v=329baf75","ch/ch2.js?v=329baf75","ch/ch3.js?v=329baf75","ch/ch4.js?v=329baf75","ch/ch5.js?v=329baf75","ch/ch6.js?v=329baf75","ch/ch7.js?v=329baf75","ch/ch8.js?v=329baf75","ch/ch9.js?v=329baf75","ch/ch10.js?v=329baf75","survey.js?v=329baf75","intro.js?v=329baf75","hand.js?v=329baf75","main.js?v=329baf75"], pre = i => { if (L[i]) document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'script', href: L[i] })); };
+  for (let i = 0; i < 6; i++) pre(i); for (let i = 0; i < L.length; i++) { pre(i + 6); await js_(L[i]); } })().catch(fail_);
+</script>
 </body>
 </html>

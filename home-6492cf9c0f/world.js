@@ -178,7 +178,7 @@ const texOf = (key, src) => TEX[key] ??= (() => { const t = new THREE.Texture(sr
 const board = (key, W, H, draw) => TEX[key] || texOf(key, (() => { const c = document.createElement('canvas'); c.width = W; c.height = H; WF_ = BFONT[key] || ''; const x = c.getContext('2d'); draw(x, W, H); WF_ = ''; BAFTER[key]?.(x, W, H); return c; })());
 /** 안내판마다 쓰는 간판 글꼴과, 다 그린 뒤에 더하는 테두리와 빛 (sign.js) */
 let WF_ = ''; const BFONT = Object.fromEntries('floors way minwon hush rooms burn fl7 ward price gate pole'.split(' ').map(k => [k, '"DoHyeon",'])), BAFTER = { floors: (x, W, H) => PRT.panel(x, W, H), way: (x, W, H) => PRT.panel(x, W, H), minwon: (x, W, H) => PRT.panel(x, W, H, H * .05), hush: (x, W, H) => PRT.panel(x, W, H), price: (x, W, H) => PRT.panel(x, W, H, 14) };
-const SANS = '"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Hiragino Sans","PingFang TC","Microsoft JhengHei","Thonburi","Leelawadee UI",sans-serif';
+const SANS = '"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Hiragino Sans","PingFang TC","Microsoft JhengHei","Thonburi","Leelawadee UI","Noto Thai",sans-serif';
 /** 칸에 맞게 글자를 줄여서 씀 */
 function word_(x, t, X, Y, w, size, col, al = 'center', wt = 500, ff = WF_) { t = tr(t); if (/DoHyeon|Jua|YeonSung|BlackHan/.test(ff)) wt = 400; x.fillStyle = col; x.textAlign = al; x.textBaseline = 'middle'; let k = size; do x.font = `${wt} ${k}px ${ff}${SANS}`; while (x.measureText(t).width > w && (k -= 2) > 8); x.fillText(t, X, Y); }
 const plate_ = (k, t, W, H, bg = '#46536b', col = '#fff') => board('pl_' + k, W, H, x => PRT.plate(x, t, W, H, bg, col));

@@ -1,10 +1,16 @@
 // 웹에서만 쓰는 코드: 눌러 담은 파일 받기, 손가락 조작, 소리 멈춤과 이어짐
-const VER = 'ad7f9501', LOOPS = {"a_argue":21.9,"a_birds":27.9,"a_boiler":21.9,"a_city":27.9,"a_clock":11.52,"a_crowd":27.9,"a_factory":27.9,"a_far":27.9,"a_fridge":21.9,"a_heart":8.85,"a_night":27.9,"a_radio":17.9,"a_rain":27.9,"a_tube":17.9,"a_wind":27.9,"m_alone":91.9,"m_baby":81.61,"m_back":99.35,"m_busy":76.97,"m_child":64,"m_door":87.29,"m_end":151.19,"m_gam":132.31,"m_hall":86.39,"m_now":91.21,"m_rain":85.2,"m_sit":100.29,"m_title":151.41,"m_walk":98.41,"s_answer":0,"s_ask":0,"s_bow":0,"s_breath":0,"s_chair":0,"s_click":0,"s_coo":0,"s_cry":0,"s_dish":0,"s_door":0,"s_fridgeoff":0,"s_humwrong":0,"s_knob":0,"s_line":0,"s_link":0,"s_no":0,"s_open":0,"s_page":0,"s_peel":0,"s_pick":0,"s_ring":0,"s_sigh":0,"s_slow":0,"s_soft":0,"s_step":0,"s_tape":0,"s_ui":0,"s_umbrella":0,"s_vibe":0,"s_wood":0,"s_write":0};
-/** 받을 때까지 다시 해 봄 */
-async function get(url) {
+const VER = '329baf75', LOOPS = {"a_argue":21.9,"a_birds":27.9,"a_boiler":21.9,"a_city":27.9,"a_clock":11.52,"a_crowd":27.9,"a_factory":27.9,"a_far":27.9,"a_fridge":21.9,"a_heart":8.85,"a_night":27.9,"a_radio":17.9,"a_rain":27.9,"a_tube":17.9,"a_wind":27.9,"m_alone":91.9,"m_baby":81.61,"m_back":99.35,"m_busy":76.97,"m_child":64,"m_door":87.29,"m_end":151.19,"m_gam":132.31,"m_hall":86.39,"m_now":91.21,"m_rain":85.2,"m_sit":100.29,"m_title":151.41,"m_walk":98.41,"s_answer":0,"s_ask":0,"s_bow":0,"s_breath":0,"s_chair":0,"s_click":0,"s_coo":0,"s_cry":0,"s_dish":0,"s_door":0,"s_fridgeoff":0,"s_humwrong":0,"s_knob":0,"s_line":0,"s_link":0,"s_no":0,"s_open":0,"s_page":0,"s_peel":0,"s_pick":0,"s_ring":0,"s_sigh":0,"s_slow":0,"s_soft":0,"s_step":0,"s_tape":0,"s_ui":0,"s_umbrella":0,"s_vibe":0,"s_wood":0,"s_write":0};
+// 한꺼번에 많이 달라고 하면 서버가 503 으로 거절하므로 여섯 개씩만 받음
+let going_ = 0; const queue_ = [];
+const enter_ = async () => { if (going_ < 6) going_++; else await new Promise(r => queue_.push(r)); }, leave_ = () => { const n = queue_.shift(); n ? n() : going_--; };
+/** 받을 때까지 다시 해 봄. must 인 것은 첫 화면이 뜨기 전이면 다섯 번에서 그치고 오류 화면으로 넘김 */
+async function get(url, must) {
   for (let i = 0; ; i++) {
-    try { const r = await fetch(`${url}?v=${VER}`); if (!r.ok) throw Error(r.status); const b = await r.arrayBuffer(); if (i > 1) $('#net').hidden = true; return b; }
-    catch (e) { if (i == 1) $('#net').hidden = false; await new Promise(r => setTimeout(r, Math.min(6000, 700 * 2 ** i))); }
+    await enter_();
+    try { const r = await fetch(`${url}?v=${VER}`); if (!r.ok) throw Error('응답 ' + r.status); const b = await r.arrayBuffer(); if (i > 1) $('#net').hidden = true; return b; }
+    catch (e) { console.error(`[다녀왔습니다] ${url} 받기 ${i + 1}번째 실패: ${e.message}`); if (must && !window.ready && i >= 4) throw Object.assign(Error('파일을 받지 못함: ' + url), { net: 1 }); }
+    finally { leave_(); }
+    if (i == 1) $('#net').hidden = false; await nap_(Math.min(6000, 700 * 2 ** i));
   }
 }
 stage.append(Object.assign(el('div', '', '인터넷이 잠시 끊긴 것 같습니다. 다시 받는 중입니다.'), { id: 'net', hidden: true }));
@@ -16,10 +22,10 @@ const coming = {};
 load = async (names, tick) => {
   await FONTS_; let n = 0; names = [...new Set(names.map(f => f.split('__')[0]))].filter(f => !RAW[f]);      // world.js 의 load 와 같게
   return Promise.all(names.map(f => (coming[f] ??= (async () => {
-    const z = await get(`data/${f}.bin`), all = await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), k = new DataView(all).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(all, 4, k))), b = new Uint8Array(all.slice(4 + k));
+    const z = await get(`data/${f}.bin`, 1), all = await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), k = new DataView(all).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(all, 4, k))), b = new Uint8Array(all.slice(4 + k));
     for (const p of h.parts) { unpack(b, p.p, p.nv * 3, 2, 3); unpack(b, p.n, p.nv * 3, 1, 3); unpack(b, p.c, p.nv * 3, 1, 3); unpack(b, p.t, p.nt, 4, 1); }
     RAW[h.name] = { h, b: b.buffer };
-  })()).then(() => tick?.(++n / names.length))));
+  })().catch(e => { delete coming[f]; throw e; })).then(() => tick?.(++n / names.length))));
 };
 sound = n => (waits[n] ??= { p: get(`snd/${n}.m4a`).then(b => ac.decodeAudioData(b)).then(buf => bufs[n] = { buf, loop: LOOPS[n] }).catch(e => console.error('소리 없음', n, e)) }).p;
 

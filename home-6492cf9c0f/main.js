@@ -3,7 +3,7 @@ const CREDIT = `제작
 Dragon Choi
 
 이야기, 그림, 프로그램: Dragon Choi
-글꼴: 마루 부리(네이버), 나눔손글씨 할머니의 나눔(네이버), 나눔손글씨 가람연꽃(네이버), Jua, Do Hyeon, Yeon Sung, Black Han Sans (SIL OFL 1.1)
+글꼴: 마루 부리(네이버), 나눔손글씨 할머니의 나눔(네이버), 나눔손글씨 가람연꽃(네이버), Jua, Do Hyeon, Yeon Sung, Black Han Sans, Noto Serif Thai, Noto Serif TC (SIL OFL 1.1)
 3D: three.js (MIT)
 인트로 효과음: Joseph SARDIN - BigSoundBank.com
 인트로 피아노: VSCO 2 CE - Versilian Studios, Ivy Audio
@@ -73,4 +73,4 @@ function titleScreen() {
     if (ac.state != 'running') { $('#title .m').replaceChildren(el('button', 'btn main', '화면을 눌러 주세요')); await new Promise(r => { for (const k of ['click', 'keydown']) addEventListener(k, r, { once: true }) }); ac.resume(); }
   }
   titleScreen(); window.ready = 1;
-})().catch(e => { $('#ld').textContent = '파일을 불러오지 못했습니다. 게임 폴더가 온전한지 확인해 주세요.'; console.error(e) });
+})().catch(fail_);

@@ -30,7 +30,7 @@ function trNode(n) {
 }
 async function setLang(k) {
   LANG = k; try { localStorage.setItem('dany_lang', k) } catch { } document.documentElement.lang = LANGS[k][1]; if (k == 'ko') return;
-  await new Promise((ok, no) => { const s = document.createElement('script'); s.src = `lang/${k}.js` + (typeof VER == 'undefined' ? '' : '?v=' + VER); s.onload = ok; s.onerror = () => no(Error('언어 파일 없음: ' + k)); document.head.append(s); });
+  await js_(`lang/${k}.js` + (typeof VER == 'undefined' ? '' : '?v=' + VER)); if (k == 'th') document.fonts.load('40px "Noto Thai"', 'ก').catch(() => { });
   TRP = Object.keys(TR).filter(s => s.includes('{0}')).map(s => [RegExp('^' + s.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{\d\}/g, '([\\s\\S]+?)') + '$'), TR[s]]);
   document.title = tr(document.title); trNode(document.getElementById('stage')); const t = document.getElementById('turn'); if (t) trNode(t);
   new MutationObserver(ms => { for (const m of ms) if (m.type == 'childList') m.addedNodes.forEach(trNode); else trNode(m.target); }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['aria-label', 'data-ask', 'placeholder'] });

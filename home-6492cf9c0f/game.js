@@ -42,11 +42,13 @@ const box = $('#box'); let advance = null, busy = 0;
 // 말하는 이름 -> 지금 나와 있는 인물
 const NAMES = { 해인: ['me_s', 'me', 'me27', 'me18', 'kid', 'tod'], 어머니: ['oldmom', 'mom'], 아버지: ['olddad', 'dad'], 해준: ['hj', 'bro'], 의사: ['dr'], 간호사: ['nu'], 지도사: ['dj'], 경찰: ['po'], 당숙: ['ds'], 할머니: ['js'], 직원: ['staff', 'nu', 'dj'] };
 const speaker = n => (NAMES[n] || []).map(k => P[k]).find(w => w?.on);
+/** 말풍선 꼬리를 말하는 사람 쪽으로. 화면에 없으면(전화, 문밖) 꼬리도 없음 */
+function tail(w) { const v = w?.on && new THREE.Vector3(w.x, w.y, 1).project(cam); box.style.setProperty('--tx', v && v.z < 1 && Math.abs(v.x) < 1.02 ? Math.max(22, Math.min(94, ((v.x + 1) * 50 - 12) / .76)) + '%' : '-99em'); }
 let talkQ = Promise.resolve();      // 말은 언제나 한 마디씩 차례로
 function talk(...a) { const p = talkQ.then(() => say(...a)); talkQ = p.catch(() => { }); return p; }
 /** 말이 아닌 글이 누구의 생각인지. "~습니다"로 끝나면 안내, 따옴표로 시작하면 읽거나 들은 글이라 이름을 붙이지 않음 */
 function mind(t) {
-  if (t[0] == '"') return ['nar', '']; const e = t.match(/(.)니다\.?$/); if (e && (e[1].charCodeAt() - 0xAC00) % 28 == 17) return ['nar tell', '안내'];   // 앞 글자에 ㅂ 받침이 있을 때만. "아니다"는 생각
+  if (t[0] == '"') return ['nar', '']; const e = t.match(/(.)니다\.?( \[[^\]]+\])?$/); if (e && (e[1].charCodeAt() - 0xAC00) % 28 == 17) return ['nar tell', '안내'];   // 앞 글자에 ㅂ 받침이 있을 때만. "아니다"는 생각
   const n = hero?.on && Object.keys(NAMES).find(k => NAMES[k].some(q => P[q] == hero));
   if (S.part == 4 || /^(old)?(dad|mom)$/.test(Object.keys(P).find(k => P[k] == hero)) && /아버지|어머니|아이[가는도를]|두 사람은|둘이 앉아|서로를 위해|부르는 소리가 하나/.test(t)) return ['nar', ''];   // 갓난아기 때, 그리고 부모님을 자식의 눈으로 부르는 글은 그분의 생각이 아님
   return n && !new RegExp(`(^|[^가-힣])${n}(이가|은|는|가|께서) `).test(t) ? ['nar mind', trf('{0}의 생각', n)] : ['nar', ''];
@@ -56,7 +58,7 @@ const nextKey = () => touch_() ? tr('화면을 누르면 다음') : document.doc
 async function say(who, text, cls = '') {
   if (who && typeof TEL != 'undefined') TEL.say(who); if (cls == 'nar') [cls, who] = mind(text); text = tr(text); $('#next').innerHTML = nextKey();
   $('#choices').hidden = true; box.hidden = false; box.className = cls; $('#who').textContent = tr(who || '');
-  const sp = speaker(who), e = $('#line'); e.textContent = '';
+  const sp = speaker(who), e = $('#line'); e.textContent = ''; box.setAttribute('aria-label', (who ? tr(who) + ': ' : '') + text.replace(/\n/g, ' ')); box.dataset.w = cls.includes('mind') ? Object.keys(NAMES).find(k => NAMES[k].some(q => P[q] == hero)) || '' : who || ''; box.classList.toggle('dk', +getComputedStyle($('#dark')).opacity > .5); tail(sp);
   const ch = (LANG == 'th' ? [...new Intl.Segmenter('th', { granularity: 'word' }).segment(text)].map(q => q.segment) : [...text]).map(c => { if (c == '\n') return el('br'); const s = el('span', '', c); return s }); e.append(...ch);
   if (sp?.on) sp.talk = Math.min(2.4, text.length * .05);
   if (sp && hero && sp != hero && sp.on && hero.on && !['sleep', 'floor', 'sit', 'listen'].includes(hero.act) && !hero.moving && !hero.keep && !hero.lock) hero.face_(sp.x, sp.y);

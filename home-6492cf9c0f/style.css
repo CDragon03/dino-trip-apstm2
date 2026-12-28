@@ -5,6 +5,8 @@
 @font-face{font-display:swap;font-family:"DoHyeon";src:url(font/DoHyeon.woff2)}
 @font-face{font-display:swap;font-family:"YeonSung";src:url(font/YeonSung.woff2)}
 @font-face{font-display:swap;font-family:"BlackHanSans";src:url(font/BlackHanSans.woff2)}
+@font-face{font-display:swap;font-family:"Noto Thai";font-weight:400 700;src:url(font/NotoSerifThai.woff2);unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-display:swap;font-family:"Lang Han";src:url(font/NotoSerifTC-lang.woff2)}
 @font-face{font-display:swap;font-family:"Garam";src:url(font/Garam.woff)}
 :root{--paper:#f6efe0;--ink:#3f2c22;--soft:#7d6555;--gam:#c4581c;--line:#cdb994;--night:#241c22}
 *{box-sizing:border-box}
@@ -179,7 +181,7 @@ button:focus-visible,input:focus-visible{outline:.2cqw solid var(--gam);outline-
 #title p{color:var(--soft);line-height:1.8;margin:.4em 0 1.6em;font-size:1.08em}
 #title .m{display:flex;flex-direction:column;align-items:flex-start;gap:.7em}
 #title .m .btn{min-width:12em;text-align:left;font-size:1.1em}
-@media (prefers-reduced-motion:reduce){.tag.near i,.dot::before,#next{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.tag.near i,.dot::before,#next,#next::after{animation:none!important}}
 #stage .btn{padding:.42em 1.3em;border:.1cqw solid var(--ink);border-radius:.4cqw;line-height:1.5}
 #stage .btn.main{border-color:var(--gam)}
 #card .row{margin-top:1.6em;justify-content:center}
@@ -341,7 +343,7 @@ kbd{display:inline-block;min-width:1.7em;text-align:center;font:inherit;font-siz
 #stage:has(#steps:not([hidden])) #toast{top:16.5%}.touch #stage:has(#steps:not([hidden])) #toast{top:20.5%}
 #steps:not([hidden])~#bar #bHelp{min-width:2.6cqw}
 /* 언어 고르기 */
-#lang{position:absolute;inset:0;z-index:60;display:grid;place-content:center;justify-items:center;gap:1.6em;background:#efe4cd;font-family:"MaruBuri","Hiragino Mincho ProN","Yu Mincho","Songti TC","PMingLiU",serif}
+#lang{position:absolute;inset:0;z-index:60;display:grid;place-content:center;justify-items:center;gap:1.6em;background:#efe4cd;font-family:"MaruBuri","Lang Han","Noto Thai","Hiragino Mincho ProN","Yu Mincho","Songti TC","PMingLiU",serif}
 #lang p{margin:0;font-size:1.25em;color:var(--soft)}
 #lang>div{display:flex;flex-wrap:wrap;justify-content:center;gap:1.1em;max-width:44em}
 #lang button{display:grid;justify-items:center;gap:.7em;padding:1em 1.1em .8em;width:9.6em;background:#fffaf0;border:.12cqw solid var(--line);border-radius:.6cqw;font-size:1.08em;white-space:nowrap}
@@ -366,7 +368,7 @@ kbd{display:inline-block;min-width:1.7em;text-align:center;font:inherit;font-siz
 /* 다른 나라 글자 */
 :lang(ja) body{font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif CJK JP","Noto Serif JP",serif;word-break:normal;line-break:strict}
 :lang(zh-TW) body{font-family:"Songti TC","PMingLiU","Noto Serif CJK TC","Noto Serif TC",serif;word-break:normal;line-break:strict}
-:lang(th) body{font-family:"Thonburi","Noto Serif Thai","Noto Sans Thai","Leelawadee UI","Leelawadee",sans-serif;word-break:normal;line-break:auto;line-height:1.6}
+:lang(th) body{font-family:"Thonburi","Noto Serif Thai","Noto Sans Thai","Leelawadee UI","Leelawadee","Noto Thai",sans-serif;word-break:normal;line-break:auto;line-height:1.6}
 :lang(th) :is(p,b,span,small,button,li,td,th,h1,h2,h3){letter-spacing:0}
 :lang(zh-HK) body{font-family:"Songti TC","MingLiU_HKSCS","PMingLiU","Noto Serif CJK HK","Noto Serif HK",serif;word-break:normal;line-break:strict}
 html:not(:lang(ko)) :is(#box.led,#box.led b,.album figure,#ask input,.led2,.led2 .row,.roll figcaption,.roll .letter){font-family:inherit}
@@ -712,19 +714,27 @@ html:not(:lang(ko)) .pb .big{font-size:2.6em}
 #intro .btn{position:absolute;right:2%;top:3%;z-index:1;background:#f6efe0d9}
 
 /* 말, 생각, 안내의 구분과 넘기는 방법 */
-#box:not(.nar,.led){border-radius:1.2cqw}
-#box:not(.nar,.led)::before{content:"";position:absolute;left:3.2em;top:-.84em;width:1.5em;height:.86em;background:var(--ink);clip-path:polygon(0 100%,18% 0,100% 100%)}
-#box:not(.nar,.led)::after{content:"";position:absolute;left:3.42em;top:-.5em;width:1.05em;height:.62em;background:#f8f2e4;clip-path:polygon(0 100%,16% 0,100% 100%)}
-#box:not(.nar,.led) b{font-weight:500}
-#box.mind{border-radius:3.4em}
-#box.mind::before,#box.mind::after{content:"";position:absolute;border-radius:50%;background:#2a2024e6}
-#box.mind::before{left:3.6em;top:-1.05em;width:.8em;height:.8em}
-#box.mind::after{left:2.9em;top:-1.7em;width:.46em;height:.46em}
-#box.nar b{color:#e9b48c;font-size:.8em;margin-bottom:.25em}
-#box.nar:has(b:not(:empty)){align-content:center;padding:.8em 2.6em 1.1em}
-#box.tell{border-radius:.3cqw;border-left:.5cqw solid var(--gam)}
-#next{right:1.4em;bottom:-1em;width:auto;height:auto;transform:none;border:.1cqw solid var(--ink);border-radius:2em;background:#fffaf0;color:var(--ink);padding:.12em 1em;font:400 .76em/1.75 "MaruBuri",serif;-webkit-text-stroke:0;white-space:nowrap}
-#next::after{content:"";display:inline-block;width:.42em;height:.42em;margin:0 .1em .22em .6em;border:solid var(--gam);border-width:0 .15em .15em 0;transform:rotate(45deg)}
+#box:not(.led){background:none;border:0;border-radius:0;box-shadow:none;color:var(--ink);font-size:1.2em;line-height:1.56;padding:1.25em 2.8em 1.05em 2.4em;animation:boxin .24s ease-out}
+#box:not(.led)::before{content:"";position:absolute;inset:0;z-index:-1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 200' preserveAspectRatio='none'%3E%3Cpath d='M30 10 L402 5 L700 9 L966 4 Q991 6 992 34 L995 112 L990 166 Q987 190 962 190 L640 194 L330 189 L36 193 Q9 191 8 164 L4 92 L8 36 Q10 12 30 10Z' transform='translate(3 5)' fill='%23d9c39a'/%3E%3Cpath d='M30 10 L402 5 L700 9 L966 4 Q991 6 992 34 L995 112 L990 166 Q987 190 962 190 L640 194 L330 189 L36 193 Q9 191 8 164 L4 92 L8 36 Q10 12 30 10Z' fill='%23fbf4e2' stroke='%233f2c22' stroke-width='1.6' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;filter:drop-shadow(0 .35cqw .7cqw #1c161850)}
+#box:not(.nar,.led)::after{content:"";position:absolute;left:var(--tx,-99em);top:-1.02em;width:1.7em;height:1.36em;margin-left:-.85em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 40' preserveAspectRatio='none'%3E%3Cpath d='M4 40 Q17 25 21 3 Q33 24 47 40' fill='%23fbf4e2' stroke='%233f2c22' stroke-width='1.6' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
+/* 이름표: 옷감에 박음질. 색은 그 사람이 늘 입는 옷에서 */
+#box:not(.led) b:not(:empty){--c:#6b5a4c;position:absolute;left:2.4em;top:-.95em;margin:0;padding:.1em 1.05em .14em;font-weight:700;font-size:.8em;line-height:1.7;color:#fff6e4;background:var(--c);border-radius:.32em;outline:.09em dashed #fff6e49e;outline-offset:-.24em;box-shadow:0 .14em .3em #1c161859;transform:rotate(-1.2deg);white-space:nowrap}
+#box[data-w="어머니"] b{--c:#7d3a55!important}#box[data-w="아버지"] b{--c:#b1500f!important}#box[data-w="해인"] b{--c:#2f4a78!important}#box[data-w="해준"] b{--c:#46423f!important}
+#box.nar{text-align:center;padding:1.1em 3em 1.05em}
+#box.nar::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 200' preserveAspectRatio='none'%3E%3Cpath d='M70 9 Q300 1 520 6 Q760 2 930 10 Q990 22 994 94 Q994 172 934 187 Q700 196 480 190 Q240 196 68 188 Q8 174 5 104 Q6 22 70 9Z' transform='translate(3 5)' fill='%23cdb99490'/%3E%3Cpath d='M70 9 Q300 1 520 6 Q760 2 930 10 Q990 22 994 94 Q994 172 934 187 Q700 196 480 190 Q240 196 68 188 Q8 174 5 104 Q6 22 70 9Z' fill='%23f7efdcf0' stroke='%238d7560' stroke-width='1.6' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")}
+#box.mind{padding-top:1.3em}
+#box.mind b::after{content:"";position:absolute;left:calc(100% + .35em);top:-.75em;width:1.5em;height:1.3em;background:radial-gradient(circle at 26% 74%,#f7efdc 0 .29em,#8d7560 .31em .36em,#0000 .39em),radial-gradient(circle at 78% 26%,#f7efdc 0 .16em,#8d7560 .18em .23em,#0000 .26em)}
+#box.tell::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 200' preserveAspectRatio='none'%3E%3Cpath d='M8 8 L500 5 L992 9 L995 100 L991 191 L480 194 L7 190 L5 96Z' transform='translate(3 5)' fill='%23c3c4a0'/%3E%3Cpath d='M8 8 L500 5 L992 9 L995 100 L991 191 L480 194 L7 190 L5 96Z' fill='%23f3efdf' stroke='%236f7a55' stroke-width='1.6' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")}
+#box.tell b{--c:#6a7548!important}
+/* 화면이 까말 때는 눈이 부시지 않게 어두운 종이 */
+#box.nar.dk{color:#f1e6d3}
+#box.nar.dk::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 200' preserveAspectRatio='none'%3E%3Cpath d='M70 9 Q300 1 520 6 Q760 2 930 10 Q990 22 994 94 Q994 172 934 187 Q700 196 480 190 Q240 196 68 188 Q8 174 5 104 Q6 22 70 9Z' transform='translate(3 5)' fill='%231d161a'/%3E%3Cpath d='M70 9 Q300 1 520 6 Q760 2 930 10 Q990 22 994 94 Q994 172 934 187 Q700 196 480 190 Q240 196 68 188 Q8 174 5 104 Q6 22 70 9Z' fill='%232d2328' stroke='%235b4a4a' stroke-width='1.6' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")}
+#box.nar.dk b::after{filter:brightness(.42)}
+@keyframes boxin{from{opacity:0;transform:translateY(.5em) scale(.985)}}
+@media (prefers-reduced-motion:reduce){#box:not(.led){animation:none}}
+#next{right:1.8em;bottom:-.72em;width:auto;height:auto;transform:none;border:.1cqw solid var(--ink);border-radius:.5em;background:#fffaf0;color:var(--ink);padding:.12em .7em .12em 1em;font:400 .66em/1.75 "MaruBuri",serif;-webkit-text-stroke:0;white-space:nowrap}
+#next::after{content:"";display:inline-block;width:1.35em;height:1.35em;margin:-.3em 0 -.3em .5em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 11C31 8 38 15 37 23 36 32 29 37 20 37S4 32 3 23C2 15 9 8 20 11Z' fill='%23e8772e' stroke='%233f2c22' stroke-width='2'/%3E%3Cpath d='M20 12L11 8 17 7 20 2 23 7 30 8Z' fill='%236f7f45' stroke='%233f2c22' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M9 21q1-5 5-6' fill='none' stroke='%23ffd9a8' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") 50%/contain no-repeat;animation:gambob 1.3s ease-in-out infinite}
+@keyframes gambob{50%{transform:translateY(-.16em) rotate(-5deg)}}
 #next kbd{font-size:.86em;line-height:1.35;margin:0 .4em 0 .3em}
 #box.led #next{font-size:.475em}html:not(:lang(ko)) #box.led #next{font-size:.66em}
 #box.done #next{animation:nextin .3s}
@@ -753,6 +763,11 @@ html:not(:lang(ko)) .pb .big{font-size:2.6em}
 
 .pp .to{text-align:center;margin:.8em 0 0;font-size:1.35em;font-weight:600;letter-spacing:.06em}
 html:lang(ko) .pp .hw{-webkit-text-stroke:.035em currentColor}
+
+/* 시작하지 못했을 때 */
+#title.fail .m{grid-template-columns:repeat(2,auto);width:auto}#title.fail .m .btn.main{grid-column:auto}
+#title.fail .m p{grid-column:1/-1;margin:0 0 .4em;max-width:27em;line-height:1.65;color:var(--ink);font-size:1.05em}
+#title.fail h1{animation:none;opacity:1}
 
 /* 웹에서만 */
 #stage{width:min(100vw,177.78dvh)}
