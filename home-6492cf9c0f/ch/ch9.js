@@ -17,14 +17,14 @@ chapter({
     { t: '긴 의자', f: nine2, gain: ['step'], lit: ['slow'] },
     { t: '뒷면, 한나절', f: nine3, quiet: 1 },
     { t: '네 발짝', f: nine4, told: ['slow', -1], quiet: 1 },
+    { t: '두 송이', f: nine5, quiet: 1, load: [...'bongan sup jandi bada myo'.split(' ').map(n => 'w_' + n), ...'carn corsage urn wp stone pic0 pic1 pic2 nameplate buoy mound'.split(' ').map(n => 'i_' + n)] },
     { t: '흰 선', f: nine8, load: ['i_note', 'i_towel', 'i_umb_y', 'i_pills', 'p_kid', 'w_e06'] },
     { t: '톱밥이 모이는 쪽', f: nine9, quiet: 1, load: ['p_kid', 'i_block', 'i_blade', 'i_plank', 'i_mobile'] },
-    { t: '맑은 십 분', f: nine10, quiet: 1, load: ['i_note', 'i_mug', 'i_smart'] },
-    { t: '두 송이', f: nine5, quiet: 1, load: [...'bongan sup jandi bada myo'.split(' ').map(n => 'w_' + n), ...'carn corsage urn wp stone pic0 pic1 pic2 nameplate buoy mound'.split(' ').map(n => 'i_' + n)] },
     { t: '주인이 바뀐 번호', f: nine6, quiet: 1, load: ['i_smart'] },
     { t: '몇 시에 깨심', f: nineD, quiet: 1, load: ['w_bam', 'i_note', ...'dtable dchair bathdoor commode pads cover walker nlight blanket'.split(' ').map(n => 'i_' + n)] },
     { t: '수첩에 적은 것', f: nineE, quiet: 1, load: ['w_jinryo', 'p_dr', 'i_note'] },
-    { t: '집에 가자', f: nineF, quiet: 1, load: ['w_bam', 'i_note', 'i_smart', ...'dtable dchair bathdoor commode pads cover walker soup mug coat'.split(' ').map(n => 'i_' + n)] },
+    { t: '집에 가자', f: nineF, quiet: 1, load: ['w_bam', 'i_note', 'i_smart', ...'dtable dchair bathdoor commode pads cover walker soup mug coat spoon chops'.split(' ').map(n => 'i_' + n)] },
+    { t: '맑은 십 분', f: nine10, quiet: 1, load: ['i_note', 'i_mug', 'i_smart'] },
     { t: '새벽 세 시', f: nineG, quiet: 1, gain: ['diaper'], load: ['w_bam', 'i_note', 'i_ledger', ...'dtable dchair bathdoor commode pads cover walker wet basin'.split(' ').map(n => 'i_' + n)] },
     { t: '나 잘하고 있어?', f: nineH, quiet: 1, load: ['i_note', 'i_rack', 'i_rack0', 'i_pants'] },
     { t: '보자기 밑', f: nineC, quiet: 1, get load() { const R = J().rite; return [...R == 3 ? ['w_seong', 'p_js', 'p_sb'] : R == 1 ? ['w_jeol', 'p_js', 'p_su'] : [], 'p_hj', ...('songp songbad songcover dough chasang gido memo ledger portrait portrait_f portrait_p ' + ['candle hyangno jan namul gwail jegi', 'candle hyangno chat namul gwail jeoldal', 'kkot chansong paper', 'candle cross hyangno', 'banchan gam', 'kkot hyangno ilwon gyojeon'][R]).split(' ').map(n => 'i_' + n)]; } },
@@ -32,18 +32,18 @@ chapter({
   ],
 });
 async function nine0() {
-  scene_('gyeot', 'spring', {}); as(P.me); P.olddad.show(-.22, 40.95, 0, 'sit', SOFA); P.olddad.smile = .3; P.me.show(1.6, 39.2, -90); put('bk', 'phonebook', -.28, 39.93, .313, 20); put('sh', 'shoes', 1.35, 39.75, 0, 90); put('c1', 'chair_new', .75, 40.95, 0, -10); put('c2', 'chairx', 1.32, 40.7, 0, -26); put('cane', 'cane', 1.72, 40.88, -.028).rotation.x = -.27; camJump(); amb({ clock: .25, birds: .3 });
+  scene_('gyeot', 'spring', {}); as(P.me); P.olddad.show(-.22, 40.95, 0, 'sit', SOFA); P.olddad.wear = 'sock'; P.olddad.smile = .3; P.me.show(1.6, 39.2, -90); put('bk', 'phonebook', -.28, 39.93, .313, 20); put('sh', 'velcro', 1.35, 39.75, 0, 90); put('c1', 'chair_new', .75, 40.95, 0, -10); put('c2', 'chairx', 1.32, 40.7, 0, -26); put('cane', 'cane', 1.72, 40.88, -.028).rotation.x = -.27; camJump(); amb({ clock: .25, birds: .3 });
   const op = await title('9장', '기다리는 속도', '2026년 4월, 일요일 아침'); mus('walk', .5); await op(); await lines('해인: 다녀왔습니다.'); P.olddad.look = { x: 1.2, y: 39.4, h: 1.2 }; await lines('아버지: ……어디 갔다 이제 와.', '오늘은 대답이 빠르다.'); P.olddad.look = null; let ask = 0, sh = 0;
   acts([
     { id: 'book', n: '전화번호부', p: [-.45, 39.95, .35], to: [-.55, 39.4], do: async () => { if (has('book')) return lines('"땡감 색시" 번호는 지우지 않았다.\n아버지가 가끔 그 장을 펴 놓으신다.'); await keep('book', .5)(); if (has('book')) await lines('어머니가 아버지 보시라고 만든 것이다. 글씨가 해마다 커졌을 것이다.', '해인: ……두 분이 참.'); } },
     { id: 'dad', n: '아버지', p: [-.22, 40.8, 1.1], to: [.6, 39.42], r: 1.6, pri: .2, do: async () => { if (ask) return lines(sh ? '아버지가 현관 쪽을 보신다. 준비가 되셨다.' : '아버지: ……신발.', ...(sh ? [] : ['신발은 현관 쪽에 있다.'])); nowCam.dad(); lookAt9(); await lines('해인: 아버지, 꽃 폈대요. 나가실래요?', async () => wait(1500), '아버지: ……꽃은 거기서 피지.', '해인: 그러니까 우리가 가야지요.', '아버지: …….', '아버지: 신발.'); P.olddad.look = null; ask = 1; follow(); } },
     { id: 'win', n: '창밖', p: [.05, 41.6, 1.4], to: [.35, 39.42], do: () => lines('바람이 부드럽다. 이런 날은 며칠 안 된다.') },
     { id: 'chairs', n: '두 의자', p: [1.15, 40.95, .5], to: [1.3, 39.42], do: () => lines('겨울에 가져온 의자. 하나는 아직 가로대가 없다.\n아버지는 아침마다 그 홈을 만져 보신다.') },
-    { id: 'shoe', n: '아버지 신발', p: [1.35, 39.75, .1], to: [1.2, 39.4], pri: .1, when: () => ask && !sh, do: async () => { hero.do('crouch'); await wait(700); take('sh'); hold2(hero, 'shoes', [0, -.33, -.14], .9); hero.do('idle'); await hero.go(.45, 39.75); await dark(1, 400); hero.keep = 1; hero.show(.46, 40.22, -100, 'crouch', { busy: 1 }); hero.drop(); put('sh', 'shoes', -.22, 40.30, .009, 0); shot([.45, 37.8, 2.15], [.08, 40.35, .42], 27); cut(); lookDown9(); await dark(0, 500); await wait(600); await lines('끈이 없는 신발이다. 그래도 쉽지 않다.\n발이 신발 앞에서 멈춘다.'); const T = ['발을 잡아 넣어 드리기', '기다리기'];
+    { id: 'shoe', n: '아버지 신발', p: [1.35, 39.75, .1], to: [1.2, 39.4], pri: .1, when: () => ask && !sh, do: async () => { hero.do('crouch'); await wait(700); take('sh'); hold2(hero, 'velcro', [0, -.33, -.14], .9); hero.do('idle'); await hero.go(.45, 39.75); await dark(1, 400); hero.keep = 1; hero.show(.46, 40.22, -100, 'crouch', { busy: 1 }); hero.drop(); put('sh', 'velcro', -.22, 40.30, .009, 0); shot([.45, 37.8, 2.15], [.08, 40.35, .42], 27); cut(); lookDown9(); await dark(0, 500); await wait(600); await lines('끈이 없는 신발이다. 그래도 쉽지 않다.\n발이 신발 앞에서 멈춘다.'); const T = ['발을 잡아 넣어 드리기', '기다리기'];
         for (let k = 0; k < 3;) { const i = await choose(T, { warm: 1 }); if (!i) { M().shoe = (M().shoe || 0) + 1; sfx('soft', .5); await lines(M().shoe > 1 ? '아버지: ……내가 해.' : '발가락이 꼭 오므라든다. 들어가지 않는다.\n서두르면 발이 먼저 안다.'); if (M().shoe > 1) T.shift(); if (T.length == 1) T.unshift('손 떼고 있기'); continue; } sfx('slow', .7); await wait(1500); await lines(['발끝이 들어갔다. 숨을 한 번 쉬신다.', '뒤꿈치가 걸렸다. 손가락으로 천천히 당기신다.\n그 손가락이 못을 줍던 손가락이다.', '다 됐다. 한 발에 칠 분 남짓 걸렸다. 두 발이니까 십오 분.'][k]); k++; }
-        await lines('아버지: ……됐다.', '내가 어릴 때는 아버지가 신을 신겨 주셨을 것이다.\n그때 얼마나 걸렸는지는 아무도 적어 두지 않았다.'); sh = 1; P.olddad.look = null; hero.keep = 0; hero.show(.6, 39.6, -120); follow(); } },
+        await lines('아버지: ……됐다.', '내가 어릴 때는 아버지가 신을 신겨 주셨을 것이다.\n그때 얼마나 걸렸는지는 아무도 적어 두지 않았다.'); sh = 1; take('sh'); P.olddad.wear = 'out'; P.olddad.look = null; hero.keep = 0; hero.show(.6, 39.6, -120); follow(); } },
   ].map(a => ({ r: 1.7, ...a })));
-  HINTS = [[() => ask, '날 좋으면 모시고 나가 봐. 물어보고.'], [() => sh, '신발은 형이 갖다드려. 신는 건 아버지가 하시게 두고.'], [() => 0, '엄마가 만든 전화번호부, 탁자에 있어.']]; await todo('꽃 폈대요', [[() => ask, '아버지께 여쭙기'], [() => sh, '신발 신기'], [() => has('book'), '탁자 위의 전화번호부']]); acts([]); await dark(1);
+  HINTS = [[() => ask, '날 좋으면 모시고 나가 봐. 물어보고.'], [() => sh, '신발은 형이 갖다드려. 신는 건 아버지가 하시게 두고.'], [() => 0, '엄마가 만든 전화번호부, 탁자에 있어.']]; await todo('꽃 폈대요', [[() => ask, '아버지께 여쭙기'], [() => sh, '신발 신기'], [() => has('book'), '탁자 위의 전화번호부']]); acts([]); await dark(1); P.olddad.wear = null;
 }
 const lookDown9 = () => { P.olddad.look = { x: -.2, y: 40.1, h: .2 }; };
 const lookAt9 = () => { P.olddad.look = { x: hero.x, y: hero.y, h: 1.4 }; };
@@ -257,8 +257,8 @@ async function nine9() {
 }
 /** 하루 가운데 잠깐 맑아지는 시간. 물어볼 것은 넷, 시간은 셋만큼 */
 async function nine10() {
-  scene_('gyeot', 'dawn', { gyeot: 3 }); const d = P.olddad, me = P.me; as(me); me.smile = d.smile = 0; d.show(-.22, 40.95, 0, 'sit', SOFA); me.show(1.35, 39.55, 130); put('nt', 'note', -.16, 40.05, .313, 15); put('mug', 'mug', -.45, 39.95, .31); hero.lock = 1; d.look = { x: -1.6, y: 39.5, h: 1.0 }; shot([.9, 35.7, 1.5], [.45, 40.2, .85], 28); cut(); const op = await title('9장', '맑은 십 분', '2026년 7월, 아침'); amb({ clock: .35, city: .15 }); mus('now', .45); await op();
-  await lines('아버지는 하루에도 몇 번씩 멀리 갔다가 돌아오신다.', '언제 오시는지 알고 싶어서,\n어머니 수첩 뒤쪽에 이어 적기 시작했다.'); await talk('약 수첩, 해인의 글씨', '맑은 시간. 아침 약 드시고 두 시간 반쯤 뒤, 아홉 시 반. 길면 십 분. 못 오시는 날도 있음.', 'led'); box.hidden = true; await lines('아홉 시 이십팔 분.', async () => { sfx('ring', .3); await wait(1500); }, '휴대전화가 울린다. 회사다.');
+  scene_('gyeot', 'dawn', { gyeot: 3 }); const d = P.olddad, me = P.me; as(me); me.smile = d.smile = 0; d.show(-.22, 40.95, 0, 'sit', SOFA); me.show(1.35, 39.55, 130); put('nt', 'note', -.16, 40.05, .313, 15); put('mug', 'mug', -.45, 39.95, .31); hero.lock = 1; d.look = { x: -1.6, y: 39.5, h: 1.0 }; shot([.9, 35.7, 1.5], [.45, 40.2, .85], 28); cut(); const op = await title('9장', '맑은 십 분', '2026년 9월 초, 아침'); amb({ clock: .35, city: .15 }); mus('now', .45); await op();
+  await lines('열이 내린 뒤에도 아버지는 하루에 몇 번씩\n멀리 갔다가 돌아오신다.', '언제 오시는지 알고 싶어서,\n맑은 시간도 수첩에 적기 시작했다.'); await talk('약 수첩, 해인의 글씨', '맑은 시간. 아침 약 드시고 두 시간 반쯤 뒤, 아홉 시 반. 길면 십 분. 못 오시는 날도 있음.', 'led'); box.hidden = true; await lines('아홉 시 이십팔 분.', async () => { sfx('ring', .3); await wait(1500); }, '휴대전화가 울린다. 회사다.');
   if (!await choose(['전화 받기', '전화 꺼 두기'])) {
     me.do('phone'); me.yawTo = 60; await lines('해인: 네, 부장님. 아니요, 말씀하세요.'); await wait(700); mood('day', 1); lamps({ gyeot: 6 }); d.look = { x: me.x, y: me.y, h: 1.4 }; d.smile = .5; await lines('아버지: 해인아.', '들었다. 손가락을 하나 들어 보였다.\n잠깐만요, 아버지. 금방 끝나요.', async () => { sfx('slow', .4); await wait(1600); }, '해인: 네. 네, 오후까지 보내겠습니다.'); mood('dawn', 1); lamps({ gyeot: 3 }); d.look = { x: -1.6, y: 39.5, h: 1.0 }; d.smile = 0; await wait(900); me.do('idle'); me.yawTo = 130; await lines('해인: 아버지, 부르셨어요?', async () => wait(1700), '아버지: ……누구신가.', '사 분이었다.', '그날은 더 오지 않으셨다.'); await dark(1, 1300); await wait(500); await dark(0, 1000); await lines('다음 날, 아홉 시 이십팔 분.', async () => { sfx('ring', .3); await wait(1400); }); await choose(['전화 꺼 두기'], { warm: 1 });
   }
@@ -285,7 +285,7 @@ const memo9 = async t => { await talk('약 수첩, 해인의 글씨', t, 'led');
 /** 밤마다 깨시는 아버지. 일으키는 차례, 보행기, 넘어지신 뒤에 할 일 */
 async function nineD() {
   let [d, me] = home9('night', { maru: 1.4 }); d.show(-3.18, -.34, 0, 'sleep', { bed: .42, cov: 1 }); me.show(-.55, -.55, -60); shot([-.6, -6.2, 1.8], [-1.6, .1, .8], 30); cut(); const op = await title('9장', '몇 시에 깨심', '2026년 8월, 한밤'); amb({ clock: .4, night: .25 }); mus('alone', .3); await op();
-  await lines('아버지와 같이 산 뒤로 잠귀가 밝아졌다.\n이불 스치는 소리만 나도 눈이 먼저 떠진다.'); await memo9('밤에 깨신 시간. 열한 시 사십 분, 한 시 이십 분, 세 시 오 분.'); await lines('소변이 급해서, 몸이 굳어 돌아눕지 못해서, 약 기운이 떨어져서.\n밤마다 까닭이 달랐다.');
+  await lines('아버지와 같이 산 뒤로 잠귀가 밝아졌다.\n이불 스치는 소리만 나도 눈이 먼저 떠진다.', '몇 시에 깨시는지 알고 싶어서,\n어머니 수첩 뒤쪽에 이어 적기 시작했다.'); await memo9('밤에 깨신 시간. 열한 시 사십 분, 한 시 이십 분, 세 시 오 분.'); await lines('소변이 급해서, 몸이 굳어 돌아눕지 못해서, 약 기운이 떨어져서.\n밤마다 까닭이 달랐다.');
   await dark(1, 500); take('cov'); d.show(-2.62, .30, 90, 'sit', BED); me.show(-1.75, -.55, -60); lamps({ maru: 3.5 }); put('bl', 'blanket', -3.24, .14, .42); shot([-2.0, -4.3, 1.5], [-2.2, .1, .8], 30); cut(); sfx('soft', .5); await dark(0, 600); d.look = { x: -1.75, y: -.55, h: 1.4 }; await lines('열한 시 사십 분.', '아버지: 화장실.');
   if (!await choose(['바로 일으켜 드리기', '잠깐 앉아 계시게 하기'], { warm: 1 })) { await dark(1, 260); d.show(-2.25, .02, 90, 'lean', { a: 16 }); sfx('breath', .5); await dark(0, 260); await lines('벌떡 일어서신 아버지가 휘청한다.', '아버지: ……어지러워.', '얼른 도로 앉혀 드렸다.'); await dark(1, 260); d.show(-2.62, .30, 90, 'sit', BED); await dark(0, 260); }
   await palm('hold', { n: 6, p: [-2.5, -.05, .95], ask: '잠깐 앉아 계시게 한다', say: [[.3, '누웠다가, 앉았다가, 그다음에 선다.'], [.7, '갑자기 일어서면 혈압이 뚝 떨어진다고 했다.']] }); await lines('해인: 이제 천천히요. 이거 잡으시고.'); await dark(1, 450); take('wk'); d.look = null; d.show(-2.05, -.88, 90, 'walker'); d.carry(model('i_walker', true), [0, -.24, 0]); me.show(-2.75, -1.12, 80); shot([-1.2, -4.9, 1.5], [-1.4, -.4, .8], 32); cut(); busy++; d.speed = me.speed = .30; dark(0, 500); me.go(-1.85, -1.12); await d.go(-1.15, -.88); d.yawTo = 90; busy--; d.speed = me.speed = .9; await lines('보행기를 잡으시면 걸음이 한결 낫다.\n그런데 잡아 드려야 잡으신다.'); await wait(600);
@@ -301,16 +301,16 @@ async function nineD() {
 }
 /** 진료실. 수첩에 적은 것을 하나씩 말함 */
 async function nineE() {
-  scene_('jinryo', 'hall', { p1: 2.2, p2: 2.2 }); const d = P.olddad, me = P.me, Z = { gz: 0, seat: .385 }; as(me); hero.lock = 1; me.smile = d.smile = 0; d.show(-.05, -.30, 62, 'sit', Z); me.show(-.78, -.12, 48, 'sit', Z); P.dr.show(1.45, -.20, -78, 'sit', Z); shot([.3, -4.9, 1.6], [.33, .1, .86], 27); cut(); const op = await title('9장', '수첩에 적은 것', '2026년 8월, 진료실'); amb({ tube: .3 }); mus('hall', .35); await op();
+  scene_('jinryo', 'hall', { p1: 2.2, p2: 2.2 }); const d = P.olddad, me = P.me, Z = { gz: 0, seat: .385 }; as(me); hero.lock = 1; me.smile = d.smile = 0; d.show(-.05, -.30, 62, 'sit', Z); me.show(-.78, -.12, 48, 'sit', Z); P.dr.show(1.45, -.20, -78, 'sit', Z); const all = () => shot([.3, -4.9, 1.6], [.33, .1, .86], 27, 2.6), doc = async () => shot([.70, -2.95, 1.34], [1.50, -.1, .96], 25, 2.6), fam = async () => shot([.75, -2.9, 1.30], [-.38, -.15, .96], 27, 2.6); all(); cut(); const op = await title('9장', '수첩에 적은 것', '2026년 8월, 진료실'); amb({ tube: .3 }); mus('hall', .35); await op();
   await lines('의사: 그동안 어떠셨어요?', '별일 없었다고 하려다가, 수첩을 폈다.'); sfx('page', .5); const Q = [
-    ['밤에 자꾸 넘어지세요', ['의사: 넘어질 뻔하신 것까지 다 말씀해 주세요. 중요합니다.', '의사: 보행기는 어떤 걸 쓰세요?', '해인: 접는 거요. 바퀴 없는 거.', '의사: 들었다 놓을 때 휘청하는 분들이 계세요. 물리치료사가 걸음을 보고, 맞는 것으로 같이 고르시지요.']],
+    ['밤에 자꾸 넘어지세요', ['의사: 넘어질 뻔하신 것까지 다 말씀해 주세요. 중요합니다.', '의사: 보행기는 어떤 걸 쓰세요?', fam, '해인: 접는 거요. 바퀴 없는 거.', doc, '의사: 들었다 놓을 때 휘청하는 분들이 계세요. 물리치료사가 걸음을 보고, 맞는 것으로 같이 고르시지요.']],
     ['일어서면 어지러워하세요', ['의사: 누워서 한 번, 서서 한 번 혈압을 재 보겠습니다.', '의사: 병 때문일 수도 있고, 약 때문일 수도 있어요.\n약은 마음대로 줄이지 마시고 저하고 상의하세요.']],
     ['물을 드시다가 사레가 드세요', ['의사: 삼키는 힘이 약해지신 겁니다. 폐렴이 될 수 있어서 검사를 해 봐야 해요.', '의사: 바로 앉아서, 조금씩, 천천히. 드실 때는 텔레비전을 끄시고요.']],
-    ['화장실을 며칠씩 못 가세요', ['의사: 변비도 이 병의 증상이에요. 손이 떨리기 몇 해 전부터 있기도 합니다.', '어머니 수첩이 떠올랐다. 고구마, 하루 하나.\n그게 그 말이었다.']],
+    ['화장실을 며칠씩 못 가세요', ['의사: 변비도 이 병의 증상이에요. 손이 떨리기 몇 해 전부터 있기도 합니다.', fam, '어머니 수첩이 떠올랐다. 고구마, 하루 하나.\n그게 그 말이었다.']],
     ['저녁이면 집을 낯설어하세요', ['의사: 파킨슨병이 오래되면 치매가 같이 오기도 합니다. 맑은 날과 흐린 날이 섞여 와요.', '의사: 일부러 그러시는 게 아닙니다. 따지지 마시고, 먼저 안심시켜 드리세요.', '의사: 다만 하루 이틀 사이에 갑자기 나빠지시면, 그건 치매가 아니라 다른 병이 겹친 것일 수 있어요. 기다리지 말고 오세요.']],
-  ]; let n = 0; while (Q.length) { const i = await choose(Q.map(q => q[0]), { warm: 1, ask: n++ ? '' : '수첩에 적은 것' }); await lines(...Q[i][1]); Q.splice(i, 1); sfx('write', .3); }
-  mus('sit', .4); P.dr.look = { x: me.x, y: me.y, h: 1.1 }; await lines('의사: 보호자분은요. 좀 주무세요?', async () => wait(1300), '수첩에 그 칸은 없었다.', '해인: ……네. 자요.'); d.look = { x: me.x, y: me.y, h: 1.1 }; await wait(1600); await lines('아버지: 얘가 잠을 못 자요.', async () => wait(1700), '알고 계셨다.'); me.look = { x: d.x, y: d.y, h: 1.0 };
-  await lines('의사: 장기요양 등급은 신청하셨어요?', '해인: 아직요. 제가 하면 되니까요.', '의사: 건강보험공단에 신청하시면 집으로 와서 봐 드려요. 낮에 도와주실 분이 오실 수 있고요.', '의사: 오래 하셔야 하는 일이에요. 혼자 다 하지 마세요.'); await choose(['신청하기'], { warm: 1 }); await memo9('장기요양 신청함. 공단에서 집으로 온다고 함. 삼킴 검사, 혈압 두 번. 보행기 다시 고르기.'); await lines('맨 밑에 한 줄이 비어 있었다.\n해인, 잠. 거기까지 쓰고 말았다.'); d.look = P.dr.look = me.look = null; await dark(1, 1300);
+  ]; let n = 0; while (Q.length) { const i = await choose(Q.map(q => q[0]), { warm: 1, ask: n++ ? '' : '수첩에 적은 것' }); doc(); await lines(...Q[i][1]); Q.splice(i, 1); sfx('write', .3); all(); }
+  mus('sit', .4); P.dr.look = { x: me.x, y: me.y, h: 1.1 }; doc(); await lines('의사: 보호자분은요. 좀 주무세요?', async () => { fam(); await wait(1500); }, '수첩에 그 칸은 없었다.', '해인: ……네. 자요.'); d.look = { x: me.x, y: me.y, h: 1.1 }; shot([.30, -2.35, 1.22], [-.12, -.22, 1.00], 25, 1.5); await wait(1600); await lines('아버지: 얘가 잠을 못 자요.', async () => { await wait(900); shot([.62, -2.75, 1.24], [-.42, -.15, 1.00], 26, 1.5); await wait(1100); }, '알고 계셨다.'); me.look = { x: d.x, y: d.y, h: 1.0 };
+  doc(); await lines('의사: 장기요양 등급은 신청하셨어요?', '해인: 아직요. 제가 하면 되니까요.', '의사: 건강보험공단에 신청하시면 집으로 와서 봐 드려요. 낮에 도와주실 분이 오실 수 있고요.', '의사: 오래 하셔야 하는 일이에요. 혼자 다 하지 마세요.'); all(); await choose(['신청하기'], { warm: 1 }); await memo9('장기요양 신청함. 공단에서 집으로 온다고 함. 삼킴 검사, 혈압 두 번. 보행기 다시 고르기.'); await lines('맨 밑에 한 줄이 비어 있었다.\n해인, 잠. 거기까지 쓰고 말았다.'); d.look = P.dr.look = me.look = null; await dark(1, 1300);
 }
 /** 저녁이 되면 집에 가자고 하심. 그리고 갑자기 나빠지신 아침 */
 async function nineF() {
@@ -318,7 +318,7 @@ async function nineF() {
   await lines('해가 지면 아버지가 겉옷을 찾으신다.', '아버지: 가야지. 어두워지기 전에.', '해인: 어디를요?', '아버지: 집에.'); if (!await choose(['여기도 집이에요', '어떤 집인데요?'], { warm: 1 })) { await lines('해인: 여기도 집이에요, 아버지.', '아버지: 아니야. 남의 집에 오래 있으면 못써.', '맞는 말을 할수록 아버지 목소리가 급해진다.'); await choose(['어떤 집인데요?'], { warm: 1 }); }
   d.look = { x: me.x, y: me.y, h: 1.4 }; await lines('해인: 어떤 집인데요?', async () => wait(1300), '아버지: 감나무 있는 집.', '해인: 좋은 집이네요. 저도 같이 가요.'); d.look = null; d.speed = me.speed = .45; busy++; d.yawTo = -90; await wait(700); d.go(-.75, -.75); await me.go(-1.0, -1.25); await d.go(.30, -.75); await me.go(-.45, -1.15); busy--; d.speed = me.speed = .9; await lines('복도를 두 번 오갔다. 문 잠그셨냐고 묻고, 불 끄셨냐고 물었다.', '아버지: 다 껐지. 내가 두 번 봤어.', '걸음이 조금 느려지셨다.', '해인: 저녁 드시고 갈까요?', async () => wait(1200), '아버지: ……그럴까.');
   await dark(1, 700); mood('night'); lamps({ maru: 3 }); take('dc'); put('dc', 'dchair', -.42, .92, 0, 90); put('d2', 'dchair', 1.12, .92, 0, -90); put('s1', 'soup', .08, .90, .718); put('mu', 'mug', .30, 1.05, .718); put('ct', 'coat', .36, 1.40, 1.66); d.show(-.35, .92, 90, 'sit', CH9); me.show(1.05, .92, -90, 'sit', CH9); shot([.35, -3.3, 1.5], [.35, .8, .85], 30); cut(); await dark(0, 700); d.look = { x: .36, y: 1.40, h: 1.40 }; await lines('아버지: 저 사람은 왜 저기 서 있나.', '벽에 걸어 둔 내 겉옷이었다.\n어두우면 옷이 사람이 된다.'); await choose(['불 켜기'], { warm: 1 }); sfx('click', .5); lamps({ maru: 11 }); await wait(700); d.look = null; await lines('아버지: 갔네.', '해인: 네. 갔어요.');
-  await palm('tap', { n: 6, p: [.08, .80, .95], ask: '한 숟갈씩, 삼키실 때까지 기다린다', say: [[.3, '바로 앉으시게 하고, 조금씩.'], [.6, '목이 한 번 움직이는 것을 보고, 다음 숟갈.'], [.95, '사십 분 걸렸다. 사레는 한 번도 안 드셨다.']] }); await lines('아버지: 이 집 밥이 맛있네.', '해인: 그렇죠. 자주 오세요.'); d.smile = me.smile = .6; await wait(1000); await photo('감나무 있는 집');
+  d.do('sit', { ...CH9, eat: 1, bowl: [.08, .90], top: .718 }); me.look = { x: d.x, y: d.y, h: 1.1 }; await palm('tap', { n: 6, p: [.08, .80, .95], ask: '한 숟갈씩, 삼키실 때까지 기다린다', say: [[.3, '바로 앉으시게 하고, 조금씩.'], [.6, '목이 한 번 움직이는 것을 보고, 다음 숟갈.'], [.95, '사십 분 걸렸다. 사레는 한 번도 안 드셨다.']] }); d.do('sit', { ...CH9, meal: 1, bowl: [.08, .90], top: .718 }); me.look = null; await lines('아버지: 이 집 밥이 맛있네.', '해인: 그렇죠. 자주 오세요.'); d.smile = me.smile = .6; await wait(1000); await photo('감나무 있는 집');
   // 갑자기 나빠지신 아침
   await dark(1, 1300); [d, me] = home9('dawn', { maru: 3 }, { bd: 88 }); d.show(-3.18, -.34, 0, 'sleep', { bed: .42, cov: 1 }); me.show(-2.35, -.45, -70, 'crouch'); shot([-2.4, -4.4, 1.7], [-2.7, .2, .6], 32); cut(); mus('alone', .4); await dark(0, 900); await lines('이튿날 아침은 달랐다.', '불러도 눈을 잘 못 뜨시고, 말이 하나도 이어지지 않았다.\n손이 자꾸 없는 것을 집었다.', '어제저녁에는 밥을 다 드신 분이었다.');
   if (!await choose(['오늘은 푹 주무시게 두기', '병원에 전화하기'], { warm: 1 })) { await lines('흐린 날인가 보다. 하루만 더 보자.\n그러다가 수첩에 눈이 갔다.'); await memo9('하루 이틀 사이에 갑자기 나빠지시면 기다리지 말 것.'); await choose(['병원에 전화하기'], { warm: 1 }); } me.do('phone', { who: '병원' }); await lines('해인: 어제부터 갑자기요. 네. 지금 모시고 갈게요.'); await dark(1, 1000); me.do('idle');
@@ -334,9 +334,21 @@ async function nineG() {
   await lines('열두 장.\n나는 오늘 세 번이었다.', async () => wait(1000), '아버지가 아이가 되어 가신다고 생각한 밤이 많았다.', '하지만 아이는 미안하다고 하지 않는다.\n미안해하시는 분은, 내 아버지다.'); await memo9('새벽 세 시. 소변. 큰 소리 냄. 내가.'); await photo('열두 장'); await dark(1, 1500);
 }
 /** 빨래를 널며 어머니에게 묻는 새벽. 대답은 여기에 없음 */
+/** 빨래를 두 손으로 들어 털고 줄에 거는 손. next 는 한 장, end 는 손을 내림 */
+function hang_(w) {
+  const geo = new THREE.PlaneGeometry(.32, .36, 14, 12), P = geo.attributes.position, base = P.array.slice(), M = ['#f1ead9', '#8fa9bd', '#e9e2d2', '#c9d3da'].map(c => new THREE.MeshToonMaterial({ color: c, gradientMap: SOFT, side: THREE.DoubleSide })), c = new THREE.Mesh(geo, M[0]); c.name = 'wash'; c.castShadow = true; let ph = 0, n = 0, on = 1;
+  w.hold(c, 'both', [0, -.36, 0], [90, 0, 0]); w.look = { x: 1.0, y: 39.75, h: .98 };
+  const off = during(dt => {
+    ph = Math.min(1, ph + dt * timeK * 1.1); const s = Math.sin(ph * Math.PI), z = .055 + .185 * s, y = -.30 - .03 * s, fl = s * .05;
+    for (let i = 0; i < P.count; i++) { const x = base[i * 3], v = .18 - base[i * 3 + 1]; P.setZ(i, Math.sin(x * 34 + v * 4) * .010 * (.3 + v * 3) + Math.sin(v * 16 - ph * 9) * fl * v * 3.3); } P.needsUpdate = true; geo.computeVertexNormals();
+    c.position.set(0, y - .035, z - .16); for (const [k, q] of [['L', 1], ['R', -1]]) w.gs[k] = [q * .145, y + .035, z + .035, [-q * .12, -1, -.18], 0, [-q, 0, -.25], 'pinch', 1];
+  });
+  const bye = () => { if (!on) return; on = 0; off(); w.drop(); w.look = null; geo.dispose(); M.forEach(m => m.dispose()); }; tmp.push(bye);
+  return { next() { ph = 0; c.material = M[++n % 4]; }, async end() { await wait(500); bye(); await wait(300); } };
+}
 async function nineH() {
   scene_('gyeot', 'dawn', { gyeot: 2.4 }); const me = P.me; as(me); me.smile = 0; hero.lock = 1; put('rk', 'rack0', 1.0, 39.75, 0, 66); put('pt', 'pants', .15, 39.35, 0, 20); me.show(.28, 39.62, 90); shot([.5, 35.5, 1.45], [.5, 39.7, .85], 27); cut(); const op = await title('9장', '나 잘하고 있어?', '같은 새벽'); amb({ clock: .3, birds: .1 }); mus('sit', .4); await op();
-  await palm('tap', { n: 8, p: [.75, 39.5, 1.05], ask: '빨래를 넌다', tick: v => { if (v > .5 && PROPS.rk.name != 'i_rack') { take('rk'); put('rk', 'rack', 1.0, 39.75, 0, 66); take('pt'); } sfx('soft', .3); }, say: [[.25, '요, 바지, 양말 두 켤레.'], [.55, '탁탁 털어서 널어야 주름이 안 간다.\n누가 가르쳐 줬는지는 안다.'], [.9, '창밖이 파랗게 밝아 온다.']] }); if (PROPS.rk.name != 'i_rack') { take('rk'); put('rk', 'rack', 1.0, 39.75, 0, 66); }
-  await lines('어머니도 이 시간에 빨래를 너셨을 것이다.\n아무한테도 말하지 않고.'); await wait(1200); shot([.75, 36.7, 1.4], [.50, 39.7, 1.02], 24, 2.4); await wait(1200); await lines('해인: 엄마.'); await wait(2200); await choose(['나 잘하고 있어?'], { warm: 1 }); amb({}); mus(null, 0, 2); await lines('해인: 나 잘하고 있어?'); await wait(4200); await lines('빨래에서 물이 한 방울 떨어졌다.'); await wait(1800); amb({ clock: .3, birds: .25 }); await lines('방에서 아버지 기침 소리가 났다.', '해인: 네, 가요.');
+  me.yaw = me.yawTo = 48; const wash = hang_(me); await palm('tap', { n: 8, p: [1.25, 39.5, .42], ask: '빨래를 넌다', tick: v => { wash.next(); if (v > .5 && PROPS.rk.name != 'i_rack') { take('rk'); put('rk', 'rack', 1.0, 39.75, 0, 66); take('pt'); } sfx('soft', .3); }, say: [[.25, '요, 바지, 양말 두 켤레.'], [.55, '탁탁 털어서 널어야 주름이 안 간다.\n누가 가르쳐 줬는지는 안다.'], [.9, '창밖이 파랗게 밝아 온다.']] }); if (PROPS.rk.name != 'i_rack') { take('rk'); put('rk', 'rack', 1.0, 39.75, 0, 66); }
+  await wash.end(); me.yawTo = 90; await lines('어머니도 이 시간에 빨래를 너셨을 것이다.\n아무한테도 말하지 않고.'); await wait(1200); shot([.75, 36.7, 1.4], [.50, 39.7, 1.02], 24, 2.4); await wait(1200); await lines('해인: 엄마.'); await wait(2200); await choose(['나 잘하고 있어?'], { warm: 1 }); amb({}); mus(null, 0, 2); await lines('해인: 나 잘하고 있어?'); await wait(4200); await lines('빨래에서 물이 한 방울 떨어졌다.'); await wait(1800); amb({ clock: .3, birds: .25 }); await lines('방에서 아버지 기침 소리가 났다.', '해인: 네, 가요.');
   me.yawTo = -90; await wait(600); mus('now', .4); mood('day', 2); await wait(1500); await photo('새벽 빨래'); await lines('그날 낮에 공단에서 전화가 왔다. 등급이 나왔다고 했다.\n다음 주부터 낮에는 요양보호사가 오신다.', '수첩에 비워 둔 칸을 마저 채웠다.'); await memo9('해인, 잠. 네 시간. 오늘은 한 시간 더 잘 것.'); hero.lock = 0; await dark(1, 1500);
 }

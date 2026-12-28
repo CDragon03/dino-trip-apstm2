@@ -174,6 +174,7 @@ const PRT = (() => {
   window.lens_ = s => { const P = [], U = [], I = [], n = 40; for (let j = 0; j < 5; j++) for (let k = 0; k <= n; k++) { const f = j / 4, [X, , Z] = RIM(s, k / n * Math.PI * 2), x = s * .034 + (X - s * .034) * f, z = .024 + (Z - .024) * f; P.push(x, .0008 - .0022 * (1 - f * f), z); U.push((x - s * .034) / .054 + .5, (z - .024) / .044 + .5); if (j && k) { const a = (j - 1) * (n + 1) + k, b = j * (n + 1) + k; I.push(a - 1, b - 1, b, a - 1, b, a); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); return new THREE.Mesh(g, mats['lens' + s] ??= new THREE.MeshBasicMaterial({ map: lensPic(s), transparent: true, side: THREE.DoubleSide, depthWrite: false })); };
   window.bare = (name, parts) => {
     if (name == 'i_glasses') return specs();
+    if (name == 'i_baby') return baby_();
     const L = BARE[name]; if (!L) return parts; const Q = L.map(s => { const [c, z] = s.split(':'), q = new THREE.Color(c); q.z = z ? +z : null; return q; });
     for (const p of parts) if (p.k == 'glow' || p.k == 'lit' && /calendar|gido/.test(name)) { const C = p.g.attributes.color, Pz = p.g.attributes.position, I = p.g.index.array, out = []; for (let i = 0; i < I.length; i += 3) if (!Q.some(q => near(C, I[i], q) && (q.z === null || Pz.getZ(I[i]) > q.z - .002 && Math.abs(Pz.getY(I[i])) < .05))) out.push(I[i], I[i + 1], I[i + 2]); p.g.setIndex(out); }
     return parts;

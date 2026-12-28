@@ -2,7 +2,8 @@
 const FAR = (() => {
   // ---------- 모양을 하나로 모으는 작은 연장통 ----------
   const kit = () => ({ leaf: [], lit: [[], [], [], []], ink: [[], [], [], []] });      // 자리, 면 방향, 색, 차례
-  const col_ = new THREE.Color(), INK = '#4a3428';
+  const col_ = new THREE.Color(), INK = '#5d4638', line_ = c => { const q = LINE_(col_.set(c || INK).toArray()); return '#' + col_.setRGB(...q).getHexString(); };
+  const deep_ = c => '#' + col_.set(c).multiplyScalar(.70).getHexString();      // 잎 사이로 보이는 그늘
   function push(b, g, col, flip) {
     const [P, N, K, I] = b, n0 = P.length / 3, p = g.attributes.position.array, n = g.attributes.normal.array, ix = g.index?.array; col_.set(col);
     for (let i = 0; i < p.length; i++) { P.push(p[i]); N.push(n[i]); } for (let i = 0; i < p.length / 3; i++) K.push(col_.r, col_.g, col_.b);
@@ -11,14 +12,14 @@ const FAR = (() => {
   }
   const place = (g, x, y, z, r = 0) => { if (r) g.rotateZ(r); return g.translate(x, y, z); };
   /** 네모. 자리는 바닥 가운데 */
-  function box(k, x, y, z, w, d, h, c, line = .018, r = 0) { push(k.lit, place(new THREE.BoxGeometry(w, d, h), x, y, z + h / 2, r), c); if (line) push(k.ink, place(new THREE.BoxGeometry(w + line * 2, d + line * 2, h + line * 2), x, y, z + h / 2, r), INK, 1); }
-  function cyl(k, x, y, z, r, h, c, line = .014, r2 = r, seg = 12) { const f = q => new THREE.CylinderGeometry(r2 + q, r + q, h + q * 2, seg).rotateX(Math.PI / 2); push(k.lit, place(f(0), x, y, z + h / 2), c); if (line) push(k.ink, place(f(line), x, y, z + h / 2), INK, 1); }
-  function blob(k, x, y, z, rx, ry, rz, c, line = .02) { const f = q => new THREE.IcosahedronGeometry(1, 3).scale(rx + q, ry + q, rz + q); push(k.lit, place(smooth(f(0)), x, y, z), c); if (line) push(k.ink, place(f(line), x, y, z), INK, 1); }
+  function box(k, x, y, z, w, d, h, c, line = .018, r = 0) { push(k.lit, place(new THREE.BoxGeometry(w, d, h), x, y, z + h / 2, r), c); if (line) push(k.ink, place(new THREE.BoxGeometry(w + line * 2, d + line * 2, h + line * 2), x, y, z + h / 2, r), line_(c), 1); }
+  function cyl(k, x, y, z, r, h, c, line = .014, r2 = r, seg = 12) { const f = q => new THREE.CylinderGeometry(r2 + q, r + q, h + q * 2, seg).rotateX(Math.PI / 2); push(k.lit, place(f(0), x, y, z + h / 2), c); if (line) push(k.ink, place(f(line), x, y, z + h / 2), line_(c), 1); }
+  function blob(k, x, y, z, rx, ry, rz, c, line = .02) { const f = q => new THREE.IcosahedronGeometry(1, 3).scale(rx + q, ry + q, rz + q); push(k.lit, place(smooth(f(0)), x, y, z), c); if (line) push(k.ink, place(f(line), x, y, z), line_(c), 1); }
   const smooth = g => { const p = g.attributes.position.array, n = g.attributes.normal.array; let b = g.boundingBox || (g.computeBoundingBox(), g.boundingBox); const s = [b.max.x, b.max.y, b.max.z]; for (let i = 0; i < p.length; i += 3) { const v = [0, 1, 2].map(j => p[i + j] / (s[j] * s[j])), l = Math.hypot(...v); for (let j = 0; j < 3; j++) n[i + j] = v[j] / l; } return g; };
   /** 용마루가 동서로 놓인 맞배지붕 */
   function gable(k, x, y, z, w, d, h, c, snow) {
     const f = q => { const a = w / 2 + q, b = d / 2 + q * 1.6, t = h + q * 1.4, o = -q; const v = [[-a, -b, o], [a, -b, o], [a, 0, t], [-a, 0, t], [-a, b, o], [a, b, o]], F = [[0, 1, 2], [0, 2, 3], [5, 4, 3], [5, 3, 2], [4, 0, 3], [1, 5, 2], [4, 5, 1], [4, 1, 0]], g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(F.flatMap(t_ => t_.flatMap(i => v[i])), 3)); g.computeVertexNormals(); return g; };
-    push(k.lit, place(f(0), x, y, z), snow ? '#f4f6fa' : c); push(k.ink, place(f(.02), x, y, z), INK, 1);
+    push(k.lit, place(f(0), x, y, z), snow ? '#f4f6fa' : c); push(k.ink, place(f(.02), x, y, z), line_(c), 1);
     const a = Math.atan2(h, d / 2), L = Math.hypot(h, d / 2), n = Math.round(w / .42); col_.set(c).multiplyScalar(.86); const dark = '#' + col_.getHexString();
     for (const s of [-1, 1]) for (let i = 0; i <= n; i++) { if (snow && i % 3) continue; const g = new THREE.BoxGeometry(.05, L, .05); g.rotateX(-s * a); push(k.lit, place(g, x - w / 2 + w * i / n, y + s * d / 4, z + h / 2 + .02), snow ? '#dfe5ee' : dark); }       // 기와 골
     box(k, x, y, z + h - .05, w + .1, .16, .14, snow ? '#ffffff' : dark, .016);
@@ -48,7 +49,7 @@ const FAR = (() => {
     const r = i => { const v = Math.sin(seed * 12.9 + i * 78.2) * 43758.5; return v - Math.floor(v); }; cyl(k, x, y, -.3, .13 * s, 1.7 * s, '#7a5a42', .014, .08 * s, 9);
     if (bare) { for (let i = 0; i < 7; i++) { const a = i * 2.4 + r(i), g = new THREE.CylinderGeometry(.012 * s, .045 * s, 1.1 * s, 6); g.translate(0, .55 * s, 0); g.rotateX(Math.PI / 2); g.rotateY(.35 + r(i + 9) * .5); g.rotateZ(a); push(k.lit, place(g, x, y, (1.0 + r(i + 4) * .4) * s), '#7a5a42'); } return; }
     for (let i = 0; i < 6; i++) k.leaf.push([x + (r(i) - .5) * 1.3 * s, y + (r(i + 7) - .5) * .8 * s, (1.75 + r(i + 3) * .85) * s, (.55 + r(i + 5) * .2) * s, .5 * s, (.42 + r(i + 6) * .14) * s, c[i % c.length]]);
-    for (let i = 0; i < 6; i++) blob(k, x + (r(i) - .5) * 1.3 * s, y + (r(i + 7) - .5) * .8 * s, (1.75 + r(i + 3) * .85) * s, (.55 + r(i + 5) * .2) * s, .5 * s, (.42 + r(i + 6) * .14) * s, c[i % c.length], .018);
+    for (let i = 0; i < 6; i++) blob(k, x + (r(i) - .5) * 1.3 * s, y + (r(i + 7) - .5) * .8 * s, (1.75 + r(i + 3) * .85) * s, (.55 + r(i + 5) * .2) * s, .5 * s, (.42 + r(i + 6) * .14) * s, deep_(c[i % c.length]), 0);
   }
   /** 아파트 앞면: 층마다 베란다 창과 난간, 가운데 계단실, 옆면의 동 번호 자리 */
   function flat_(k, x, y, w, d, n, fh, c, z = -.4) {

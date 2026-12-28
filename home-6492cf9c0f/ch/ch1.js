@@ -64,7 +64,7 @@ async function one1() {
   await lines(['엄지를 잡았다.', '검지를 잡았다.', '중지를 잡았다.', '약지를 잡았다.', '새끼손가락을 잡았다.'][i], '손은 움직이지 않는다. 숨도 쉬지 않는 것 같다.', '아버지: …….', async () => { box.hidden = true; await palm('hold', { n: 5, p: [bx, by + .12, .56], ask: '꼭 쥐고 있기', say: [[.3, '굳은살이 까칠하다. 따뜻하다.'], [.7, '손이 조금 떨린다. 어느 쪽 손인지 모르겠다.']] }); }, '아버지: 여보. 얘가 안 놔.', '어머니: 그럼 그러고 있어요. 나 좀 자게.'); await photo('안 놓음'); clue('finger'); await dark(1, 1800); blur(0);
 }
 async function one2() {
-  scene_('e79', 'night', { an: 5.5 }); cast('mom', 'dad'); as(P.dad); P.dad.show(-5.1, -.7, 180); P.dad.slow = 1; P.dad.speed = .85; P.dad.hold(model('i_baby', true), 'both', [0, -.30, .02], [0, 0, 0]); P.mom.show(-3.75, -.20, 0, 'sleep', { cov: 1 }); put('cv', 'cover', -3.75, -.20, .12); put('clock', 'clock', 1.95, 1.46, 1.7); put('mob', 'mobile', -4.9, 1.3, 1.6); camJump();
+  scene_('e79', 'night', { an: 5.5 }); cast('mom', 'dad'); as(P.dad); P.dad.show(-5.1, -.7, 180); P.dad.slow = 1; P.dad.speed = .85; P.dad.cradle(model('i_baby', true)); P.mom.show(-3.75, -.20, 0, 'sleep', { cov: 1 }); put('cv', 'cover', -3.75, -.20, .12); put('clock', 'clock', 1.95, 1.46, 1.7); put('mob', 'mobile', -4.9, 1.3, 1.6); camJump();
   const op = await title('뒷면', '밤 세 시', tr(V79) + ', ' + tr('안방')); amb({ clock: .7, night: .2 }); mus('back', .6); await op(); sfx('cry', .6);
   await lines('이번에는 내가 안고 있는 쪽이다.', '삼 킬로그램이 조금 넘는 아기가 내 팔 안에서 운다.\n아내는 이제 막 잠들었다.', '걸으면 울음이 잦아들고, 멈추면 다시 운다.\n그래서 방 안을 한 방향으로 계속 돈다.');
   const Q = [[-5.1, -.7], [-4.3, -1.1], [-3.4, -.75], [-4.3, -.38]]; let k = 0, cry = 1, idle = 0, bad = 0, left = 0;
@@ -79,7 +79,7 @@ async function one2() {
   });
   HINTS = [[() => 0, '형 그때 진짜 별났대. 아빠가 한쪽으로만 돌아야 잤다던데?']]; goal('아기 재우기', '멈추지 않고, 왼쪽으로 돌기'); await lap(1);
   await mute([['무섭다', () => lines('아버지: ……거 참. 목청도 좋다.')], ['내가 잘할 수 있을까', () => lines('아버지: 어허. 그래그래.')]]); await lap(1);
-  await lines('시계가 네 시를 가리킨다. 왼쪽으로 돌면 덜 운다는 것을 알았다.'); close(hero, 2.4, .2); await palm('tap', { n: 7, p: () => [hero.x + Math.sin(rad(hero.yaw)) * .30, hero.y - Math.cos(rad(hero.yaw)) * .30, .98], ask: '등을 천천히 토닥인다', say: [[.3, '손바닥 하나가 등을 다 덮는다.'], [.65, '숨이 조금씩 고르게 된다.\n나도 같이 숨을 고른다.']] }); await mute([['사랑한다', () => lines('아버지: …….', '아버지: 자라. 좀 자.')]]); await photo('안 눕힘'); follow(); await lap(1); goal('');
+  await lines('시계가 네 시를 가리킨다. 왼쪽으로 돌면 덜 운다는 것을 알았다.'); hero.stop(); hero.yawTo = 28; shot([hero.x + .25, hero.y - 2.7, 1.42], [hero.x + .12, hero.y, .92], 28); hero.pat = 1; await palm('tap', { n: 7, p: () => [hero.x + .58, hero.y - .1, 1.22], ask: '등을 천천히 토닥인다', say: [[.3, '손바닥 하나가 등을 다 덮는다.'], [.65, '숨이 조금씩 고르게 된다.\n나도 같이 숨을 고른다.']] }); await mute([['사랑한다', () => lines('아버지: …….', '아버지: 자라. 좀 자.')]]); hero.pat = 0; await photo('안 눕힘'); follow(); await lap(1); goal('');
   mood('dawn'); await lines('여섯 시. 창이 조금 파래진다. 아기가 잔다.', '눕히면 깰 것이다. 그래서 눕히지 않는다.\n왼발이 안쪽, 오른발이 바깥쪽. 같은 자리를 또 한 바퀴.', '한 시간 뒤면 벽 너머에서 톱이 돌기 시작한다.'); await dark(1, 1800);
 }
 async function one3() {

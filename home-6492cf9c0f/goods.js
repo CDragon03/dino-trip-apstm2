@@ -108,7 +108,7 @@ gl_FragColor=vec4(c*uGlow,1.);}` }));
     const o = new THREE.Group(), T = at.map(([x, y, z, d = 0]) => new THREE.Matrix4().makeRotationZ(rad(d)).setPosition(x, y, z));
     for (const { g, k } of geos(name)) {
       const n = g.attributes.position.count, P = new Float32Array(n * 3 * T.length), N = new Float32Array(P.length), C = new g.attributes.color.array.constructor(P.length), I = new Uint32Array(g.index.count * T.length), v = new THREE.Vector3();
-      T.forEach((m, t) => { for (let i = 0; i < n; i++) { v.fromBufferAttribute(g.attributes.position, i).applyMatrix4(m).toArray(P, (t * n + i) * 3); v.fromBufferAttribute(g.attributes.normal, i).transformDirection(m).toArray(N, (t * n + i) * 3); } C.set(g.attributes.color.array, t * n * 3); for (let i = 0; i < g.index.count; i++) I[t * g.index.count + i] = g.index.array[i] + t * n; });
+      T.forEach((m, t) => { for (let i = 0; i < n; i++) { v.fromBufferAttribute(g.attributes.position, i).applyMatrix4(m).toArray(P, (t * n + i) * 3); if (g.attributes.normal) v.fromBufferAttribute(g.attributes.normal, i).transformDirection(m).toArray(N, (t * n + i) * 3); } C.set(g.attributes.color.array, t * n * 3); for (let i = 0; i < g.index.count; i++) I[t * g.index.count + i] = g.index.array[i] + t * n; });
       const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.BufferAttribute(P, 3)); q.setAttribute('normal', new THREE.BufferAttribute(N, 3)); q.setAttribute('color', new THREE.BufferAttribute(C, 3, true)); q.setIndex(new THREE.BufferAttribute(I, 1));
       const e = new THREE.Mesh(q, mat(k)); e.receiveShadow = k != 'ink' && k != 'glow'; o.add(e);
     }

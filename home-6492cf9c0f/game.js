@@ -104,7 +104,7 @@ const VIEW = (() => {
     if (g) return; g = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); g.setPixelRatio(Math.min(2, devicePixelRatio));
     sc = new THREE.Scene(); cm = new THREE.PerspectiveCamera(24, 1, .01, 20); key = new THREE.DirectionalLight('#fff3df', 2.5); key.position.set(-1.2, -3, 2.6); sc.add(key, new THREE.AmbientLight('#d8c8d0', 1.9));
   }
-  const MM = {}; const own = k => MM[k] ??= k == 'ink' ? new THREE.MeshBasicMaterial({ color: '#4a3428' }) : k == 'glow' ? new THREE.MeshBasicMaterial({ vertexColors: true }) : new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: RAMP });
+  const MM = {}; const own = k => MM[k] ??= k == 'ink' ? new THREE.MeshBasicMaterial({ vertexColors: true }) : k == 'glow' ? new THREE.MeshBasicMaterial({ vertexColors: true }) : new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: RAMP });
   function make(m) { const o = new THREE.Group(), b = new THREE.Box3(); for (const { g: q, k } of geos('i_' + m)) { const x = new THREE.Mesh(q, own(k)); o.add(x); q.computeBoundingBox(); b.union(q.boundingBox); } const c = b.getCenter(V3()), s = b.getSize(V3()); dress(o, 'i_' + m); o.children.forEach(x => x.position.sub(c)); const w = new THREE.Group(); w.add(o); w.R = s.length() / 2; w.c = c; w.flat = s.z < .06 && m != 'glasses'; return w; }
   function draw(o, w, h) { g.setSize(w, h, false); cm.aspect = w / h; const d = o.R / Math.sin(rad(12)) * (w < h ? h / w : 1) * 1.18; cm.position.set(0, -d, 0); cm.lookAt(0, 0, 0); cm.updateProjectionMatrix(); g.render(sc, cm); }
   return {
