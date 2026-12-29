@@ -178,7 +178,7 @@ async function two1() {
   }
   for (const a of ACT) if (typeof a.to == 'function') delete a.to;
   HINTS = [[() => F().wash, '엄마가 손 씻으라고 했잖아. 마당 수돗가.'], [() => F().ask, '엄마한테 말 걸어 봐. 부엌에 계시지.'], [() => F().tried, '보자기는 빨랫줄에 있었어. 마당 앞쪽.'], [() => F().st, '밟고 올라갈 거? 공장에 아버지 상자 있었는데. 문 쪽에.'], [() => F().cloth, '상자 들고 빨랫줄 밑으로 가.'], [() => 0, '보자기 엄마 드려야지.']];
-  await dark(0); await lines('1986년 가을. 일곱 살.', '해인: 다녀왔습니다!', '어머니: 왔어? 손 씻고!');
+  await dark(0); await lines('1986년 가을. 일곱 살.', '해인: 다녀왔습니다!', '어머니: 왔어? 손 씻고!'); sfx('humwrong', .5); await wait(1500); await lines('벽 너머에서 아버지 콧노래가 들린다. 음이 조금 틀린다.\n아버지는 대답 대신 콧노래를 한다.');
   goal('손 씻기', '마당 수돗가'); await did(() => F().wash);
   goal('어머니께 가기', '부엌'); await did(() => F().ask);
   goal('빨랫줄의 보자기 걷기', '마당 오른쪽'); await did(() => F().tried || F().cloth);

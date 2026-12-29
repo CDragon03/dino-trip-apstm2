@@ -16,7 +16,7 @@ async function open0() {
   P.olddad.show(-.22, 40.95, 0, 'sit', SOFA); P.olddad.smile = 0; P.olddad.hold(model('i_block', true), 'both', [0, -.30, -.06]); P.me.show(1.6, 39.2, -90); P.olddad.look = { x: -.2, y: 40.2, h: .3 }; P.olddad.opt.down = 20; nowCam.first(); cut(); $('#bar').classList.add('calm'); ambFn = null; amb({ clock: .35, city: .15 });
   const op = await title('여는 장', '곁', '2025년 늦가을'); mus('now', .6); await op();
   await wait(1400); sfx('ask', .7); await lines('해인: 다녀왔습니다.'); await wait(700); { const d = P.olddad; let k = 0; const up = during(dt => { k = Math.min(1, k + dt / 2.1); const q = k * k * (3 - 2 * k); d.opt.down = 20 - 18 * q; d.look = { x: lerp(-.2, .9, q), y: lerp(40.2, 38.6, q), h: lerp(.3, 1.25, q) }; }); await wait(2900); up(); }   /* 고개를 드실 때까지 말도 이름표도 없이 아버지만 보임 */
-  await lines('아버지가 고개를 든다. 대답은 날마다 다르다.\n오늘은 한참 걸린다.', async () => wait(1400), '아버지: ……밥은.', '해인: 먹었어요. 아버지는요?', '아버지: …….'); P.olddad.look = null;
+  await lines('아버지가 고개를 든다. 대답은 날마다 다르다.\n콧노래로 답하시는 날도 있다. 오늘은 한참 걸린다.', async () => wait(1400), '아버지: ……밥은.', '해인: 먹었어요. 아버지는요?', '아버지: …….'); P.olddad.look = null;
   await lines('장례를 치르고, 아버지를 우리 집으로 모셨다.\n옛집은 어머니가 돌아가신 지 사십구 일이 되는 날 비워 주기로 했다.'); follow(); $('#bar').classList.remove('calm'); await wait(1300);
   acts([
     { id: 'dad', n: '아버지', p: [-.22, 40.8, 1.1], lb: [.16, 40.8, .80], to: [.6, 39.42], r: 1.6, pri: .2, acts: () => S.words.some(w => w.id == 'block') ? { '한 번 더 보기': () => lines('두 엄지가 나무 모서리를 천천히 민다.\n대패질하는 손과 같은 손이다.') } : {

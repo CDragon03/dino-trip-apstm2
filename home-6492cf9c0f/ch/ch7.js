@@ -68,7 +68,7 @@ chapter({
   load: [...'minwon byeong sangdam binso binso2 ipgwan lobby jrye hwajang gobyeol sugol anjok bongan sup jandi bada myo house yard front front2 autumn e06'.split(' ').map(n => 'w_' + n), ...'me me_s hj ds gu nu dr dj staff po oldmom olddad'.split(' ').map(n => 'p_' + n), ...'jeop jari yuk spoon chops bap blanket cover curtain buoy key pills paper card portrait pic0 pic1 pic2 envelope guest mum incense shoe0 shoe1 shoe2 shoe3 urn urnbox eco shovel hole filled nameplate petals shoes coffin coffin_open wrapped quilt scarf glasses smart bankbook homephone hand_mom hand_me bill check soil mound calendar clock form2 wipae moktak cross ilwon portrait_f portrait_p slide cart bier coffin_c wp myeong stone cup chosang'.split(' ').map(n => 'i_' + n)],
   words: { last: { text: '"그거 거기 뒀다."', from: '어머니의 마지막 음성 메시지' } },
   clues: {
-    env: { n: '낯선 이름의 봉투', m: 'envelope', year: Y7, doc: 'env', where: '장례식장', text: '박정순. 아무도 모르는 이름. 뒷면에 작은 글씨로 "그때 반찬 잘 먹었습니다."라고 적혀 있다.' },
+    env: { n: '낯선 이름의 봉투', m: 'envelope', year: Y7, doc: 'env', where: '장례식장', text: '박정순. 아무도 모르는 이름. 뒷면에 작은 글씨로 "늘 반찬 잘 먹었습니다."라고 적혀 있다.' },
     pic7: { n: '영정 사진', m: 'portrait', year: Y7, where: '장례식장', text: () => ['볼이 올라간 사진. 찍지 말라고 손을 내젓다가 찍힌 것이다.', '주민등록증을 새로 만들 때 찍은 사진. 어머니는 이 사진을 싫어하셨다.', '자주색 목도리. 해준이 첫 월급으로 사 드린 것이다.'][J().photo] },
     bill: { n: '계산서', m: 'bill', year: Y7, doc: 'bill', where: '장례식장', text: '국화, 음식, 수의, 차, 도우미. 작별은 항목에 없다.' },
     scarf7: { n: '자주색 목도리', m: 'scarf', year: Y7, secret: 1, where: '숨은 기억', text: '함께 보내 드리지 못한 목도리. 어머니 냄새가 난다. 옷장에 걸어 두기로 했다.' },
@@ -744,10 +744,10 @@ async function sent7() {
 
 // ---------- 사망신고 하는 날 ----------
 async function seven11() {
-  const j = J(), f = F(); scene_('minwon', 'day', { p1: 2.4, p2: 2.4 }); step7(8); as(P.me); P.me.show(-2.3, -.3, 60); P.hj.show(-3.3, -.15, 60); P.nu.show(-.1, 1.15, 0); camJump(); amb({ tube: .3, crowd: .08 }); mus('hall', .3); await dark(0);
+  const j = J(), f = F(); scene_('minwon', 'day', { p1: 2.4, p2: 2.4 }); callNo('28'); step7(8); as(P.me); P.me.show(-2.3, -.3, 60); P.hj.show(-3.3, -.15, 60); P.nu.show(-.1, 1.15, 0); camJump(); amb({ tube: .3, crowd: .08 }); mus('hall', .3); await dark(0);
   await lines('11월 14일, 금요일. 주민센터.', '해준: 한 달 안에만 하면 된대. 다음 주면 끝나.', '한 달 동안 미룬 것은 바빠서가 아니었다.');
   acts([
-    { id: 'num', n: '번호표', p: [-1.45, 1.2, 1.1], to: [-1.55, .75], do: async () => { if (f.num) return lines('27번. 앞에 두 사람이 있다.'); hero.do('reach', { h: 1.0 }); await wait(700); sfx('soft', .6); hero.do('idle'); f.num = 1; await doc_('번호표', 'num', '27번. 앞에 두 사람이 있다.'); } },
+    { id: 'num', n: '번호표', p: [-1.45, 1.2, 1.1], to: [-1.55, .75], do: async () => { if (f.num) return lines('31번. 앞에 두 사람이 있다.'); hero.do('reach', { h: 1.0 }); await wait(700); sfx('soft', .6); hero.do('idle'); f.num = 1; await doc_('번호표', 'num', '31번. 앞에 두 사람이 있다.'); } },
     { id: 'form', n: '사망신고서', p: [-2.55, .95, 1.0], to: [-2.55, .3], do: async () => { if (f.form) return lines('신고서를 접지 않고 두 손으로 들고 있다.'); await inspect({ n: '사망신고서', doc: 'report', text: '고인의 이름과 등록기준지, 돌아가신 날과 시각, 장소. 신고하는 사람의 이름과 고인과의 관계.' }); await lines('관계를 적는 칸에 "아들"이라고 썼다.', '어머니가 보호자 칸에 쓰시던 글씨가 생각났다.\n이제 내가 쓰는 쪽이 되었다.', '해준: 진단서 챙겼어. 신분증도.'); f.form = 1; } },
     { id: 'desk', n: '민원 창구', p: [-.1, .7, 1.1], to: [-.62, -.35], r: 1.3, do: async () => { if (f.done) return lines('직원: 더 궁금하신 것이 있으면 언제든 전화 주세요.'); if (!f.num || !f.form) return lines(!f.num ? '번호표를 먼저 뽑아야 한다.' : '신고서를 먼저 써야 한다. 왼쪽 탁자에 있다.'); await report7(); f.done = 1; } },
     { id: 'thx', n: '감사 인사 보내기', p: [-2.45, -.95, .6], to: [-2.45, -.45], do: async () => { if (f.thx) return lines('답장이 하나씩 온다. 짧은 것이 많다.\n짧아서 고마웠다.'); await thanks7(); f.thx = 1; } },
@@ -760,8 +760,8 @@ async function seven11() {
   await lines('해준: 밥 먹고 가자. 형 또 굶었지.', '해인: ……너, 말투가.', '해준: 알아. 나도 방금 들었어.'); if (M().bag7) { await wait(900); hero.do('read'); await wait(900); await lines('휴대전화에 글자가 떠 있었다.\n"내일 06:30 엄마한테 전화"', '네 번 울렸고, 네 번 다 끄지 않았다.'); hero.do('idle'); await wait(900); await lines('이번에도 지우지 않았다.'); } stage_(null); await dark(1, 1600);
 }
 async function report7() {
-  busy++; await hero.go(-.62, -.35); await P.hj.go(-1.15, -.4); busy--; hero.yawTo = 165; P.hj.yawTo = 160; shot([1.6, -3.9, 1.8], [-.45, .35, .95], 27); sfx('ask', .4);
-  await lines('직원: 27번 고객님.', '직원: 사망신고시군요. 상심이 크시겠습니다.\n신고서와 진단서, 신분증 주시겠어요.', '직원이 진단서를 읽는 동안 우리는 직원의 손만 보았다.', '직원: 안심상속 원스톱서비스도 같이 신청하시겠어요?\n어머님 앞으로 된 재산과 빚을 한 번에 알아봐 드리는 겁니다.');
+  busy++; await hero.go(-.62, -.35); await P.hj.go(-1.15, -.4); busy--; hero.yawTo = 165; P.hj.yawTo = 160; shot([1.6, -3.9, 1.8], [-.45, .35, 1.13], 27); sfx('ask', .4);
+  callNo('31'); await lines('직원: 31번 고객님.', '직원: 사망신고시군요. 상심이 크시겠습니다.\n신고서와 진단서, 신분증 주시겠어요.', '직원이 진단서를 읽는 동안 우리는 직원의 손만 보았다.', '직원: 안심상속 원스톱서비스도 같이 신청하시겠어요?\n어머님 앞으로 된 재산과 빚을 한 번에 알아봐 드리는 겁니다.');
   const a = await weigh('안심상속 원스톱서비스', [
     { n: '지금 같이 신청한다', m: 'check', t: '사망신고와 함께 이 창구에서 신청합니다. 은행마다 따로 다니지 않아도 됩니다.', info: [['예시', '필요한 것은 신청서와 신분증입니다. 돈은 들지 않습니다. 자녀와 배우자 같은 상속인이 신청합니다.'], ['예시', '알아봐 주는 것. 예금과 대출, 보험, 증권, 세금, 국민연금, 토지, 건축물, 자동차. 받을 것과 갚을 것이 함께 나옵니다.'], ['예시', '신청하면 고인의 계좌가 멈춥니다. 자동으로 나가던 돈이 있는지 먼저 봅니다.'], ['예시', '개인끼리 빌린 돈과 전월세 보증금은 나오지 않습니다. 수첩과 문자, 계약서도 따로 살펴봅니다.'], ['예시', '결과는 이레에서 스무날 사이에 옵니다. 문자나 우편으로 받거나 누리집에서 봅니다.']] },
     { n: '집에서 정부24로 한다', m: 'smart', t: '사망신고를 마친 뒤 인터넷으로 신청합니다.', info: [['예시', '본인 확인이 필요합니다. 자녀, 부모, 배우자 같은 앞 순위 상속인이 할 수 있습니다.'], ['예시', '사망신고가 처리된 뒤에 됩니다. 알아봐 주는 내용은 같습니다.']] },

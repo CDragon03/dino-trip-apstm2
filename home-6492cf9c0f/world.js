@@ -259,6 +259,9 @@ function model(name, own = false, cut = null, key = '') {
 const TEX = {};
 const texOf = (key, src) => TEX[key] ??= (() => { const t = new THREE.Texture(src); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true; return t; })();
 /** 글씨를 그린 그림. draw(x, W, H): 2D 붓과 크기 */
+/** 민원실 창구의 번호판. 부르면 바뀜 */
+const numb_ = (x, t, c) => { x.fillStyle = '#20262c'; x.fillRect(0, 0, 310, 150); word_(x, t, 155, 80, 290, 116, c, 'center', 700); };
+const callNo = t => { const T = TEX.num1; if (!T) return; numb_(T.image.getContext('2d'), t, '#ffb45a'); T.needsUpdate = true; };
 const board = (key, W, H, draw) => TEX[key] || texOf(key, (() => { const c = document.createElement('canvas'); c.width = W; c.height = H; WF_ = BFONT[key] || ''; const x = c.getContext('2d'); draw(x, W, H); WF_ = ''; BAFTER[key]?.(x, W, H); return c; })());
 /** 안내판마다 쓰는 간판 글꼴과, 다 그린 뒤에 더하는 테두리와 빛 (sign.js) */
 let WF_ = ''; const BFONT = Object.fromEntries('floors way minwon hush rooms burn fl7 ward price gate pole'.split(' ').map(k => [k, '"DoHyeon",'])), BAFTER = { floors: (x, W, H) => PRT.panel(x, W, H), way: (x, W, H) => PRT.panel(x, W, H), minwon: (x, W, H) => PRT.panel(x, W, H, H * .05), hush: (x, W, H) => PRT.panel(x, W, H), price: (x, W, H) => PRT.panel(x, W, H, 14) };
@@ -297,8 +300,8 @@ const SIGN = {
   w_binso2: () => SIGN.w_binso(1),
   w_minwon: () => {
     const post = (k, c, t, ...L) => board('post' + k, 340, 460, x => { x.fillStyle = c; x.fillRect(0, 0, 340, 460); x.fillStyle = '#5f8a70'; x.fillRect(0, 0, 340, 14); word_(x, t, 170, 74, 300, 56, '#1f2b24', 'center', 400, '"DoHyeon",'); L.forEach((q, i) => { x.fillStyle = '#5f8a7033'; x.fillRect(22, 132 + i * 76, 296, 60); x.fillStyle = '#4f7a60'; x.fillRect(22, 132 + i * 76, 8, 60); word_(x, q, 174, 165 + i * 76, 270, 38, '#1f1510', 'center', 400, '"DoHyeon",'); }); });
-    const num = (k, t, c) => board('num' + k, 310, 150, x => { x.fillStyle = '#20262c'; x.fillRect(0, 0, 310, 150); word_(x, t, 155, 80, 290, 116, c, 'center', 700); });
-    return [[-.1, 1.533, 1.82, .60, .28, num(1, '27', '#ffb45a'), 1], [1.95, 1.533, 1.82, .60, .28, num(2, '26', '#8fd0a0'), 1], [.9, 1.563, 2.14, 1.98, .19, board('minwon', 1584, 152, x => { x.fillStyle = '#5f8a70'; x.fillRect(0, 0, 1584, 152); word_(x, '가족관계 신고 · 민원', 792, 80, 1500, 92, '#fff', 'center', 600); })],
+    const num = (k, t, c) => board('num' + k, 310, 150, x => numb_(x, t, c));
+    return [[-.1, 1.533, 1.82, .60, .28, num(1, '28', '#ffb45a'), 1], [1.95, 1.533, 1.82, .60, .28, num(2, '27', '#8fd0a0'), 1], [.9, 1.563, 2.14, 1.98, .19, board('minwon', 1584, 152, x => { x.fillStyle = '#5f8a70'; x.fillRect(0, 0, 1584, 152); word_(x, '가족관계 신고 · 민원', 792, 80, 1500, 92, '#fff', 'center', 600); })],
       [-2.85, 1.559, 1.70, .33, .45, post(1, '#fbfaf4', '출생신고', '한 달 안에', '출생증명서', '신분증')], [-2.42, 1.559, 1.66, .35, .51, post(2, '#dfeadf', '사망신고', '한 달 안에', '사망진단서', '신분증')], [-2.02, 1.559, 1.72, .27, .39, post(3, '#f6e3c0', '안심상속', '사망신고와 함께', '한 번에 조회')]];
   },
   w_byeong: () => [[1.55, 1.562, 1.95, 1.84, .23, plate_('ward', '7층 간호사실', 1472, 184), 1], [3.80, 1.516, 2.08, .26, .07, board('fl7', 208, 56, x => { x.fillStyle = '#20242c'; x.fillRect(0, 0, 208, 56); word_(x, '7', 104, 31, 190, 46, '#ffb45a', 'center', 700); }), 1]],
