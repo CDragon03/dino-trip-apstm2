@@ -4758,6 +4758,8 @@ TR = {
 "초제는 빈소를 차리고 처음 올리는 제사, 성복제는 입관 뒤 상복을 갖추고 올리는 제사, 상식은 아침저녁으로 올리는 밥상입니다.": "Choje is the first rite after the mourning hall is set. Seongbokje is held after encoffining, once mourning dress is on. Sangsik is the meal offered each morning and evening.",
 "상주님, 정산은 나가시기 전에 하시면 됩니다. 전날 미리 하시는 곳도 많습니다.": "You can settle the bill before you leave, sir. Many families do it the day before.",
 "화질": "Graphics",
+"뒤 흐리기": "Background blur",
+"진하게": "Strong",
 "자동": "Auto",
 "높음": "High",
 "보통": "Medium",
@@ -4795,6 +4797,7 @@ TR = {
 "햇살 문방구": "Sunlight Stationery",
 "학용품 · 완구 · 과자": "Supplies · toys · sweets",
 "풍년 쌀집": "Good Harvest Rice",
+"한마음 약국": "Hanmaeum Pharmacy",
 "쌀 · 보리 · 연탄 배달": "Rice · barley · coal delivery",
 "햅쌀 들어왔습니다": "New rice is in",
 "찹쌀 · 보리쌀 · 콩": "Sticky rice · barley · beans",
@@ -6028,5 +6031,8 @@ TR = {
 "신너": "Thinner",
 "뇌와 신경": "Brain and Nerves",
 "안전 손잡이 당겨": "the grab bar",
-"다친 데부터": "whether he is hurt"
+"다친 데부터": "whether he is hurt",
+"뉴스": "News",
+"저녁 뉴스": "Evening News",
+"내일은 전국이 맑겠습니다": "Clear skies nationwide tomorrow"
 };

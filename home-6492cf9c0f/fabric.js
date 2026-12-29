@@ -28,6 +28,42 @@ const FABRIC = (() => {
   const stitch = (g, L, c, d = .0045) => { const P = L.map(([x, z]) => [x, z, d]); for (let i = 0; i < P.length - 1; i += 2) g.run([P[i], P[i + 1]], .0009, c, { k: 5 }); };
 
   const MAKE = {
+    /** 종이 상자. 너비 s, 깊이와 높이 .8s, 바닥이 z 0. 윗날개 두 장이 가운데(x 방향)에서 만나고 테이프가 그 이음매를 덮으며 옆면으로 접혀 내려감.
+     *  tape 0 일자, 1 십자(앞뒤는 바닥까지), 2 H형(양 끝 모서리까지). e 씨앗, mark 취급 표시 */
+    carton(k, { s = .42, tape = 0, e = 1, mark = 1, c = '#c4955f' } = {}) {
+      const X = s / 2, Y = s * .4, H = s * .8, R = .007, B = RGB(c), tw = clamp(s * .068, .021, .028), Q = N(4, t => t * Math.PI / 2);
+      const kraft = (u, v, q = 1) => mul(B, q * (.95 + .05 * fb(u * 22, v * 22, e) + .035 * h3(Math.round(u * 260), 3, e)));
+      const ring = (z, d) => { const L = []; for (const [sx, sy, a0] of [[1, -1, -Math.PI / 2], [1, 1, 0], [-1, 1, Math.PI / 2], [-1, -1, Math.PI]]) { for (const a of Q) L.push([sx * (X - R) + Math.cos(a0 + a) * (R - d), sy * (Y - R) + Math.sin(a0 + a) * (R - d), z]); const nx = sx > 0 ? (sy < 0 ? 0 : -2 * (X - R)) : (sy > 0 ? 0 : 2 * (X - R)), ny = sx > 0 ? (sy < 0 ? 2 * (Y - R) : 0) : (sy > 0 ? -2 * (Y - R) : 0), p = L[L.length - 1]; for (let i = 1; i < 10; i++) L.push([p[0] + nx * i / 10, p[1] + ny * i / 10, z]); } return L; };
+      const zs = [[0, .002], [.003, 0], ...N(12, t => [lerp(.012, H - R - .004, t), 0]), ...Q.map(a => [H - R + Math.sin(a) * R, R * (1 - Math.cos(a)) * .98])], G = zs.map(([z, d]) => ring(z, d));
+      k.grid(G, (j, i) => { const p = G[j][i], ed = Math.min(X - Math.abs(p[0]) + Y - Math.abs(p[1]), .02) / .02; return mx(kraft(p[0] + p[1] * 1.7, p[2], .90 + .10 * sm(0, .10, p[2]) - (j == 14 ? .10 : 0)), RGB('#dcb27c'), (1 - ed) * .28 + (j > 15 ? .25 : 0)); }, { ring: 1, ink: .0022 });
+      for (const sy of [1, -1]) {      // 윗날개: 이음매 쪽이 아주 조금 뜸
+        const T = N(10, t => N(20, x => { const y = lerp(Y - R, .0012, t), xx = lerp(-(X - R), X - R, x); return [xx, sy * y, H + .0012 * sm(.55, 1, t) * (.4 + .6 * ns(x * 3, sy, e))]; })); k.grid(T, (j, i) => j == 10 ? mul(B, .42) : kraft(T[j][i][0], T[j][i][1], 1.03 - (j == 9 ? .10 : 0)), { ink: 0, flip: sy > 0 });
+      }
+      const TP = RGB('#e6cfa3'), GL = RGB('#f6e8c8');
+      /** 띠: 점 P 를 따라 n 쪽으로 뜨고 w 쪽으로 벌어짐. rag 끝을 톱니로 뜯은 자국 */
+      const strip = (P, w, hw, lift, o = {}) => {
+        const U = [-1, -.93, -.6, -.2, 0, .2, .6, .93, 1], m = P.length - 1, G = P.map(([p, n], j) => U.map((u, i) => { const f = i == 0 || i == 8 ? .0003 : lift + .0005 * ns(j * .8, i * .9, e + 5), g = j && j < m ? 0 : ((i % 2) * .0045 + .003 * h3(i, j, e)), d = j ? P[m][0].map((x, q) => (x - P[m - 1][0][q])) : P[0][0].map((x, q) => (x - P[1][0][q])), l = Math.hypot(...d) || 1; return p.map((x, q) => x + n[q] * (j && j < m ? f : .0006) + w[q] * u * hw * (o.wd ? o.wd(j / m) : 1) - d[q] / l * g); }));
+        const a = V3(...P[1][0]).sub(V3(...P[0][0])), fl = a.cross(V3(...w)).dot(V3(...P[0][1])) > 0;
+        k.grid(G, (j, i) => { const ee = i == 0 || i == 8 || j == 0 || j == m; let q = mx(mul(B, 1.05), TP, .74 + .12 * ns(j * .5, i, e)); q = mx(q, GL, .55 * sm(.60, .85, ns(j * .33 + i * .25, i * .2, e + 9))); if (o.seam && i == 4) q = mul(q, .90); return ee ? mul(q, .66) : q; }, { ink: 0, flip: fl });
+      };
+      /** 옆면 → 윗면 → 옆면으로 감기는 길. ax 0 이면 x 방향, 1 이면 y 방향. dn 옆면으로 내려온 길이 */
+      const over = (ax, at, a, b) => { const L = ax ? Y : X, P = [], p = (u, z, nu, nz) => P.push([ax ? [at, u, z] : [u, at, z], ax ? [0, nu, nz] : [nu, 0, nz]]); const n1 = Math.max(3, Math.round(a / .03)), n2 = Math.max(3, Math.round(b / .03)); for (let i = 0; i < n1; i++) p(-L, H - R - a * (1 - i / n1), -1, 0); for (const t of Q) p(-L + R - R * Math.cos(t), H - R + R * Math.sin(t), -Math.cos(t), Math.sin(t)); for (let i = 1; i < 16; i++) p(lerp(-L + R, L - R, i / 16), H + .0010, 0, 1); for (const t of Q) p(L - R + R * Math.sin(t), H - R + R * Math.cos(t), Math.sin(t), Math.cos(t)); for (let i = 1; i <= n2; i++) p(L, H - R - b * i / n2, 1, 0); return P; };
+      const v = q => .9 + .25 * h3(q, 7, e), dn = clamp(H * .24, .05, .09); strip(over(0, .003 * (h3(1, 2, e) - .5), dn * v(1), dn * v(2)), [0, 1, 0], tw, .0022, { seam: 1 });
+      for (const sx of [1, -1]) strip(N(4, t => [[sx * X, 0, lerp(dn * .75 * v(3 + sx), .0015, t)], [sx, 0, 0]]), [0, 1, 0], tw, .0020);      // 밑에서 올라온 테이프
+      if (tape == 1) { const at = X * .10 * (h3(4, 4, e) - .5); strip(over(1, at, H - R - .003, H - R - .003), [1, 0, 0], tw, .0036); }
+      if (tape == 2) for (const sx of [1, -1]) {      // 양 끝 모서리: 반은 윗면, 반은 옆면. 끝은 앞뒤 면으로 돌려 붙임
+        const h = tw * .95, f = Y + tw * 1.1, prof = [[-h, 0, 0, 1], [-h * .5, 0, 0, 1], ...Q.map(t => [-R + R * Math.sin(t), -R + R * Math.cos(t), Math.sin(t), Math.cos(t)]), [0, -h * .6, 1, 0], [0, -h, 1, 0]];
+        for (const [z0, up] of [[H, 1], [0, -1]]) {
+          const pf = up > 0 ? prof : [[0, h, 1, 0], [0, h * .5, 1, 0], [0, .002, 1, 0]], M = N(14, t => pf.map(([x, z, nx, nz], i) => { const o = i == 0 || i == pf.length - 1 && up > 0 ? .0004 : .0038; return [sx * (X + x + nx * o), lerp(-(Y - .001), Y - .001, t), z0 + z + nz * o + (up > 0 ? .0008 : 0)]; }));
+          k.grid(M, (j, i) => mul(mx(mul(B, 1.05), TP, .76 + .14 * ns(j * .7, i, e + 2)), i == 0 || (up > 0 && i == pf.length - 1) ? .66 : 1), { ink: 0, flip: sx < 0 });
+          for (const sy of [1, -1]) { const a = N(4, t => [[sx * (X - .002 - tw * 1.15 * t), sy * Y, up > 0 ? H - .003 - h * .5 : h * .5 + .002], [0, sy, 0]]); strip(a, [0, 0, 1], h * .5, .0030); }
+        }
+      }
+      if (mark) {      // 위쪽 화살표 둘과 유리잔
+        const y = -Y - .0009, z = H * .70, u = s * .052, x0 = X * .56, ik = '#6e4a2c', L = P => k.cord(P.map(([a, b]) => [x0 + a * u, y, z + b * u]), .0013, ik, { ink: 0, k: 5, r2: .0005, up: [0, -1, 0] });
+        for (const a of [-1.15, -.45]) { L([[a, -.7], [a, .7]]); L([[a - .28, .30], [a, .75], [a + .28, .30]]); } L([[-1.5, -.95], [-.1, -.95]]); L([[.45, .75], [.50, .15], [.80, -.10], [1.10, .15], [1.15, .75], [.45, .75]]); L([[.80, -.10], [.80, -.80]]); L([[.50, -.85], [1.10, -.85]]);
+      }
+    },
     /** 아버지가 겨울마다 입으시던 모직 외투. 소매 끝과 주머니 언저리가 닳아 반질반질함 */
     coat(k) {
       const c = '#5f4f42', B = RGB(c), SH = RGB('#a08a72'), PILL = RGB('#7b6a5b'); peg(k);
@@ -134,5 +170,25 @@ const FABRIC = (() => {
   }
   for (const n in MAKE) { SHOES.MAKE['g_' + n] = MAKE[n]; SHOES.ITEM['i_' + n] = ['g_' + n, {}]; }
   SHOES.ITEM.i_bundle__two = ['g_bundle', { two: 1 }]; SHOES.ITEM.i_mound__snow = ['g_mound', { snow: 1 }];
-  return { MAKE };
+  SHOES.ITEM.i_suitcase = ['g_carton', { s: .42, tape: 0, e: 4, mark: 0 }]; SHOES.ITEM.i_suitcase__cross = ['g_carton', { s: .42, tape: 1, e: 5 }]; SHOES.ITEM.i_suitcase__h = ['g_carton', { s: .42, tape: 2, e: 6 }];
+  // ---------- 방에 구워져 있던 상자를 새 상자로 ----------
+  /** [x, y, 크기, 돌림(라디안), 바닥 높이, 테이프] */
+  const BOXES = {
+    w_e25: [[-1.75, .85, .46, .2, 0, 0], [-1.25, 1.05, .36, -.3, 0, 2], [-1.72, .85, .32, .5, .37, 1], [-4.9, .8, .44, .1, 0, 1], [-4.35, .95, .36, -.4, 0, 0], [-7.2, .95, .40, .3, 0, 0]],
+    w_e06: [[-8.6, 1.1, .4, .2, 0, 2], [-8.15, 1.15, .34, -.2, 0, 0]],
+    w_jachwi: [[-2.05, .30, .36, .1, 0, 0], [-2.05, .30, .32, -.1, .29, 1]],
+  };
+  function boxes(name, parts) {
+    const L = BOXES[name]; if (!L) return parts;
+    for (const { g } of parts) {
+      const p = g.attributes.position.array, I = g.index.array, K = [], hit = new Int8Array(p.length / 3).fill(-1);
+      for (let i = 0; i < hit.length; i++) L.some(([x, y, s, a, z], n) => { const X = p[i * 3] - x, Y = p[i * 3 + 1] - y, h = p[i * 3 + 2] - z, C = Math.cos(a), D = Math.sin(a), e = .010; if (Math.abs(X * C + Y * D) < s / 2 + e && Math.abs(Y * C - X * D) < s * .4 + e && h > -.008 && h < s * .8 + .012) { hit[i] = n; return 1; } });
+      for (let t = 0; t < I.length; t += 3) { const [a, b, c] = [I[t], I[t + 1], I[t + 2]], n = hit[a], z = n < 0 ? 0 : L[n][4]; if (n >= 0 && hit[b] >= 0 && hit[c] >= 0 && Math.max(p[a * 3 + 2], p[b * 3 + 2], p[c * 3 + 2]) > z + .004) continue; K.push(a, b, c); }      // 바닥은 남김
+      if (K.length < I.length) g.setIndex(new THREE.BufferAttribute(new Uint32Array(K), 1));
+    }
+    const k = new SHOES.Kit();
+    L.forEach(([x, y, s, a, z, tape], n) => { const b = k.P.length, d = k.iP.length, C = Math.cos(a), D = Math.sin(a); MAKE.carton(k, { s, tape, e: n * 3 + x, mark: n % 2 == 0, c: ['#c4955f', '#bd8d58', '#cb9d68'][n % 3] }); for (const [A, f, m] of [[k.P, b, 1], [k.iP, d, 1], [k.N, b, 0]]) for (let i = f; i < A.length; i += 3) { const u = A[i], v = A[i + 1]; A[i] = u * C - v * D + m * x; A[i + 1] = u * D + v * C + m * y; A[i + 2] += m * z; } });
+    return [...parts, ...k.done(1)];
+  }
+  return { MAKE, boxes };
 })();

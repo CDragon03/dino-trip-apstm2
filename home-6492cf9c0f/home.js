@@ -161,7 +161,7 @@ const SALIM = (() => {
   }
   // ---------- 지울 것과 켜기 ----------
   const GONE = { w_house: [[-.80, .64, 1.015, 1.4975, .004, 1.02]], w_yard: [[-3.02, -1.78, -4.50, -3.50, -.40, .80]], w_e25: [[-.56, -.14, -2.14, -1.70, -.004, .24], [-1.05, -.79, 1.490, 1.504, 1.26, 1.64], [-5.43, -4.97, 1.490, 1.504, 1.44, 1.80]] };
-  function clear(name, parts) {
+  function clear(name, parts) { parts = FABRIC.boxes(name, parts);
     const B = GONE[name]; if (!B) return parts;
     for (const { g } of parts) { const p = g.attributes.position.array, I = g.index.array, K = [], e = .012, inn = i => B.some(b => p[i * 3] > b[0] - e && p[i * 3] < b[1] + e && p[i * 3 + 1] > b[2] - e && p[i * 3 + 1] < b[3] && p[i * 3 + 2] > b[4] && p[i * 3 + 2] < b[5]); for (let t = 0; t < I.length; t += 3) if (!(inn(I[t]) && inn(I[t + 1]) && inn(I[t + 2]))) K.push(I[t], I[t + 1], I[t + 2]); if (K.length < I.length) g.setIndex(new THREE.BufferAttribute(new Uint32Array(K), 1)); }
     return parts;
@@ -175,5 +175,5 @@ const SALIM = (() => {
   /** 덜 잠긴 수도에서 한 방울씩 */
   function tick(dt) { if (on?.boots) on.boots.visible = CHS_NOW() < 8;   // 8장에서는 정리할 유품으로 따로 놓임
     if (!drop || !on?.visible || drop.parent != on) return; dt0 = (dt0 + dt) % 2.9; const t = dt0, q = Math.max(0, t - 2.35), z = .862 - 4.9 * q * q; drop.visible = t > 1.2 && z > .565; drop.position.set(.515, 1.293, t < 2.35 ? .862 : z); drop.scale.setScalar(t < 2.35 ? clamp((t - 1.2) / 1.1, .01, 1) : 1); }
-  return { show, clear, tick, AGE };
+  return { show, clear, tick, AGE, box, rev, tube };
 })();

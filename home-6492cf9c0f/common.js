@@ -122,7 +122,7 @@ const loads = q => [...(q.c.load || []), ...(q.load || [])];
 async function play(i, seq) {
   initAudio(); await dark(1, 700); $('#title').hidden = true; $('#bar').hidden = false; busy = 0; const L_ = FLOW();
   const from = { part: S.part, done: S.done }; for (const list = seq || L_.map((_, k) => k).slice(i); list.length;) {
-    i = list.shift(); goOn = list; S = jump(i); (S.back ??= {})[keyOf(i)] = structuredClone({ M: S.M, pocket: S.pocket, words: S.words, lit: S.lit }); save(); const nm = loads(L_[i]); await need([...nm, ...SACRA(), ...S.pocket.map(t => 'i_' + THINGS[t].m)]); bag(); cast(...nm.filter(n => n.startsWith('p_')).map(n => n.slice(2))); const nx = L_[i + 1]; if (nx) setTimeout(() => load(loads(nx)).catch(() => { }), 4000);
+    i = list.shift(); goOn = list; S = jump(i); (S.back ??= {})[keyOf(i)] = structuredClone({ M: S.M, pocket: S.pocket, words: S.words, lit: S.lit }); save(); const nm = loads(L_[i]); await need([...nm, 'i_clock', ...SACRA(), ...S.pocket.map(t => 'i_' + THINGS[t].m)]); bag(); cast(...nm.filter(n => n.startsWith('p_')).map(n => n.slice(2))); const nx = L_[i + 1]; if (nx) setTimeout(() => load(loads(nx)).catch(() => { }), 4000);
     $('#bHint').hidden = !!L_[i].quiet; await L_[i].f(); acts([]); /* 다음 장면을 여는 사이에 앞 장면의 일이 눌리지 않게 */ box.hidden = true; $('#choices').hidden = true; if (L_[i].told) await told(...L_[i].told);
     if (L_[i + 1]?.ci != L_[i].ci) award('CH' + L_[i].ci); awardCount();
     if (window.STOP_AT === i) { window.ended = 1; return; }

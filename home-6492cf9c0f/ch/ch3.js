@@ -2,7 +2,7 @@
 const Y91 = '1991년 여름';
 chapter({
   no: '3장', t: '창피한 우산', sub: '1991년 여름',
-  load: ['w_gyomun', 'w_house', 'w_yard', 'w_front', 'w_front2', 'w_summer', 'w_e86', 'w_gyeot', 'p_kid', 'p_bro', 'p_mom', 'p_dad', 'p_me', 'p_olddad', ...'umbrella umb_bad umb_y umb_r umb_g overalls bag towel calendar clock ledger radio blade plank basin stool'.split(' ').map(n => 'i_' + n)],
+  load: ['i_plane', 'w_gyomun', 'w_house', 'w_yard', 'w_front', 'w_front2', 'w_summer', 'w_e86', 'w_gyeot', 'p_kid', 'p_bro', 'p_mom', 'p_dad', 'p_me', 'p_olddad', ...'umbrella umb_bad umb_y umb_r umb_g overalls bag towel calendar clock ledger radio blade plank basin stool'.split(' ').map(n => 'i_' + n)],
   words: { way: { text: '"지나가던 길이다."', from: '교문 앞에서 고개를 돌린 아버지' } },
   clues: {
     wet: { n: '왼쪽만 젖은 작업복', m: 'overalls', year: Y91, room: '마루', where: '마루 벽', text: '왼쪽 어깨만 흠뻑 젖었다. 오른쪽은 톱밥이 그대로 말라 있다. 우산을 어느 쪽으로 기울였기에.', hot: [{ id: 'we1', at: [-.072, -.104, -.222], n: [0, -1, 0], t: '가슴 주머니에 접힌 종이. 아버지 글씨로 "애 우산. 토요일에."라고 적혀 있다.' }] },
@@ -91,17 +91,17 @@ async function three3() {
 
 /** 새 우산을 샀는데 비가 오지 않음. 이번에는 아이가 우산을 기울임 */
 async function three4() {
-  scene_('e91', 'day', {}); as(P.kid); big(); const d = P.dad, m = P.mom, k = P.kid; d.smile = .2; k.show(-3.4, -6.7, 60); d.show(.2, -5.6, 0, 'read'); m.show(-1.75, -4.75, -20, 'wash'); put('ny', 'umb_y', .85, -5.35, .28, 20); put('ba', 'basin', -1.7, -5.2, -.25); camJump();
+  scene_('e91', 'day', {}); CLOCK.at(13, 20); as(P.kid); big(); const d = P.dad, m = P.mom, k = P.kid; d.smile = .2; k.show(-3.4, -6.7, 60); d.show(.2, -5.6, 0, 'read'); m.show(-1.75, -4.75, -20, 'wash'); { const o = put('ny', 'umb_y', 1.12, -5.28, .28, 20); o.rotation.order = 'ZXY'; o.rotation.x = 1.160; o.updateMatrixWorld(true); o.position.z -= new THREE.Box3().setFromObject(o, true).min.z + .25; } put('ba', 'basin', -1.95, -5.29, -.25); camJump();
   const op = await title('3장', '비가 오지 않는 토요일', '1991년 여름, 토요일 낮'); amb({ birds: .5, far: .3 }); mus('walk', .6); await op(); let see_ = 0, spin = 0, tap = 0;
   await lines('토요일은 학교가 일찍 끝난다.\n마당에 노란 것이 있다. 멀리서도 새것이다.');
   acts([
-    { id: 'ny', n: '노란 우산', p: [.85, -5.35, .5], to: [1.25, -6.0], r: 1, when: () => !see_, do: async () => { await grab(.5); await inspectClue('yellow', { take: '기억하기' }); clue('yellow'); await lines('해인: ……이거 내 거야?', '아버지: 지나가던 길에 있더라.', '문방구 앞을 지나가려면 공장에서 이십 분을 걸어야 한다.\n그건 나중에 알았다.'); see_ = 1; } },
+    { id: 'ny', n: '노란 우산', p: [1.12, -5.45, .2], to: [1.25, -6.0], r: 1, when: () => !see_, do: async () => { await grab(.5); await inspectClue('yellow', { take: '기억하기' }); clue('yellow'); await lines('해인: ……이거 내 거야?', '아버지: 지나가던 길에 있더라.', '문방구 앞을 지나가려면 공장에서 이십 분을 걸어야 한다.\n그건 나중에 알았다.'); see_ = 1; } },
     { id: 'dad', n: '아버지', p: () => [d.x, d.y, 1.1], to: [-.15, -6.35], r: 1.1, do: () => chat(d, ...(see_ ? ['아버지: 살이 여덟 개다. 하나씩 다 만져 봤다.', '아버지: 꺾일 데는 없더라.'] : ['아버지가 턱으로 옆을 가리키신다.'])) },
     { id: 'mom', n: '어머니', p: () => [m.x, m.y, .8], to: [-2.3, -5.6], r: 1.1, do: () => chat(m, '어머니: 품삯 받은 날 제일 먼저 간 데가 거기란다.', '어머니: 쌀집 아니고. 문방구.', '목소리는 화가 났는데, 손은 콧노래라도 부르듯 가볍다.') },
     { id: 'sky', n: '하늘', p: [3.4, -6.4, 1.9], to: [2.7, -6.7], r: 1, when: () => see_, do: async () => { spin++; hero.do('up'); await wait(700); await lines(spin > 1 ? '아무리 봐도 구름은 하나다. 그것도 작다.' : '구름이 하나도 없다. 하필.'); hero.do('idle'); } },
   ]);
   HINTS = [[() => see_, '형 그 노란 우산 기억나? 손잡이가 나무였잖아.'], [() => spin, '그 주에 비가 한 번도 안 왔어. 형이 맨날 하늘만 봤지.'], [() => 0, '수돗가에 가 봐.']]; goal('마당의 노란 것', '아버지 옆'); await did(() => see_); goal('비가 오나', '하늘 보기'); await did(() => spin); goal(''); acts([]);
-  await dark(1, 700); await lines('월요일. 맑음. 화요일. 맑음.\n우산을 들고 갔다가, 그대로 들고 왔다.', '수요일에는 친구들이 웃었다. 목요일에는 나도 웃지 않았다.\n일기 예보를 끝까지 보기는 처음이었다.'); mood('dusk'); k.show(-1.0, -6.75, 90); take('ny'); brolly(k, 'umb_y', 0); d.show(1.9, -5.0, -90); d.do('idle'); d.smile = 0; m.show(-.1, .78, 180, 'cook'); shot([-.1, -10.4, 1.6], [-.2, -5.9, .6], 27); cut(); await dark(0, 800);
+  await dark(1, 700); await lines('월요일. 맑음. 화요일. 맑음.\n우산을 들고 갔다가, 그대로 들고 왔다.', '수요일에는 친구들이 웃었다. 목요일에는 나도 웃지 않았다.\n일기 예보를 끝까지 보기는 처음이었다.'); mood('dusk'); CLOCK.at(18, 30); k.show(-1.0, -6.75, 90); take('ny'); brolly(k, 'umb_y', 0); d.show(1.9, -5.0, -90); d.do('idle'); d.smile = 0; m.show(-.1, .78, 180, 'cook'); shot([-.1, -10.4, 1.6], [-.2, -5.9, .6], 27); cut(); await dark(0, 800);
   await lines('또 토요일이다. 해가 진다.\n마른 마당에서 우산을 쓰고 혼자 서 있었다.', '아버지가 공장에서 나오다 나를 본다.\n하늘을 본다. 다시 나를 본다.', '아버지: …….', '아무 말 없이 수돗가로 가신다.'); d.keep = 1; busy++; await d.go(-1.55, -5.75); d.yawTo = 150; d.do('crouch', { busy: 1 }); sfx('soft', .6); await wait(900); busy--; await lines('바가지에 물을 뜬다.'); take('ba'); d.do('idle'); d.hold(model('i_basin', true), 'both', [0, -.34, -.05]); d.yawTo = 100; k.yawTo = 90; await d.go(-1.75, -6.55); d.yawTo = 90; k.look = { x: d.x, y: d.y, h: 1.4 }; await wait(400); await lines('아버지: 똑바로 들어라.');
   const rain = n => { sfx('umbrella', .35); PHYS.splash({ x: k.x, y: k.y, z: k.z }); weather('rain'); clearTimeout(rain.t); rain.t = setTimeout(() => weather(), 900); }; tmp.push(() => clearTimeout(rain.t));
   d.do('up'); await palm('tap', { n: 6, p: () => [k.x, k.y - .1, 1.75], ask: '우산으로 물을 받는다', tick: v => { rain(v); tap = v; }, say: [[.16, '후두둑. 비다.'], [.5, '우산 안에서 들으면 물소리가 동그랗다.'], [.99, '한 방울도 새지 않는다. 살 여덟 개가 다 버틴다.']] }); weather(); k.smile = 1; await lines('해인: 비 온다! 엄마, 비 와!', '어머니: 아이고, 저 양반이 물을 다 버리네! 아주 그냥!'); m.stop(); m.do('idle'); d.do('idle');

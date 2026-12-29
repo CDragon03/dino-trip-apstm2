@@ -111,7 +111,7 @@ const PHYS = (() => {
   function splash(w) { if (RP && open_(w.x, w.y)) for (let i = 0; i < 2; i++) { const q = RP.p[RP.i++ % 90]; q.t = i * .2; q.big = 1; q.x = w.x + rnd(-.04, .04); q.y = w.y + rnd(-.04, .04); q.s = .2 - i * .07; } }
 
   // ---------- 향 연기와 국의 김 ----------
-  let SM = null; const RISE = { i_incense: [0, 0, .16, 1], i_soup: [0, 0, .08, .75] };
+  let SM = null; const RISE = { i_incense: [0, 0, .16, 1], i_soup: [0, 0, .08, .75], i_bap: [0, 0, .06, .6] };
   function smoke(dt) {
     const E = []; for (const k in PROPS) { const o = PROPS[k], r = RISE[o.name]; if (r) E.push([o.position.x + r[0], o.position.y + r[1], o.position.z + r[2] * o.scale.z, r[3]]); } if (era.startsWith('binso') && J().rite != 2) E.push([-2.1, .8, .52, 1]);
     if (!E.length) { if (SM) SM.m.visible = false; return; }

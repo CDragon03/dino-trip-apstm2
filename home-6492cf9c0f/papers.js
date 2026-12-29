@@ -95,7 +95,7 @@ const DOC = {
   names(a) { return h_('pp memo names', h_('lbl', a.on === undefined ? hw(a.t) : el('b', '', a.t)), h_('ln2', a.L.map((t, i) => h_('r' + (i === a.on ? ' on' : ''), a.on === undefined ? hw(t) : el('span', '', t))), a.add && h_('r add', hw(a.add)))); },
   ledger(L) { return h_('pp ledg', h_('hd', '날짜', '적은 것', '나간 돈'), L.map(([a, t, n]) => h_('r', hw(a), hw(t), hw(n || '')))); },
   cal() {
-    const g = h_('days'); for (const d of ['일', '월', '화', '수', '목', '금', '토']) g.append(el('b', '', d)); for (let i = 0; i < 3; i++) g.append(el('span')); for (let d = 1; d <= 31; d++) { const c = h_({ 11: 'c x', 18: 'c x', 25: 'c o' }[d] || ((d + 2) % 7 == 0 ? 'sun' : ''), raw_(String(d))); if (d == 11) c.append(hw('돈', 'del')); g.append(c); }
+    const g = h_('days'); for (const d of ['일', '월', '화', '수', '목', '금', '토']) g.append(el('b', '', d)); for (let i = 0; i < 3; i++) g.append(el('span')); for (let d = 1; d <= 31; d++) { const c = h_({ 11: 'c x', 18: 'c x', 25: 'c o' }[d] || ((d + 2) % 7 == 0 || d == 1 || d == 3 || d == 9 ? 'sun' : ''), raw_(String(d))); if (d == 11) c.append(hw('돈', 'del')); g.append(c); }
     return h_('pp cal', h_('top', raw_('1986', 'y'), raw_('10', 'mo')), g);
   },
   phoneb() { return h_('pp pb', [['해인', '010 **** ****'], ['해준', '010 **** ****'], ['땡감 색시', '010 **** ****']].map(([a, b]) => h_('pg', hw(a, 'big'), raw_(b, 'hw')))); },

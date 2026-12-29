@@ -51,20 +51,15 @@
   add('w_house', () => [['소금', .07, .09], ['설탕', .055, .12], ['깨', .075, .06], ['고춧가루', .05, .10]].map(([t, r, h], k) => [-.445 + k * .95 / 4.2, 1.39 - r - .010, 1.335 + h / 2, r * 1.5, Math.min(.05, h * .7), B('jar' + k, 240, 120, x => { PRT.paper(x, 240, 120, '#fbf6e6', t, .3); W(x, t, 120, 64, 200, 84, '#4a3428', 'center', 400, '"Jua",'); })]));
   const hang = B2 => (x0, y0, z0, w, h) => [x0, y0, z0, w, h, B2];
   const words = () => B('gahun', 700, 500, x => { F(x, '#f7efdc', 0, 0, 700, 500); [...'家和萬事成'].forEach((c, i) => word_(x, c, 610 - i * 130, 236, 130, 116, '#2b2420', 'center', 700)); F(x, '#b9402f', 66, 380, 44, 44); });
-  const view = () => B('calpic', 400, 280, x => { const g = x.createLinearGradient(0, 0, 0, 280); g.addColorStop(0, '#bcd6dc'); g.addColorStop(1, '#f3e3c0'); x.fillStyle = g; x.fillRect(0, 0, 400, 280); for (const [c, h, o] of [['#8fb0a4', 120, 0], ['#6f947a', 80, 1.7]]) { x.fillStyle = c; x.beginPath(); x.moveTo(0, 280); for (let i = 0; i <= 40; i++) x.lineTo(i * 10, 250 - h + Math.sin(i * .28 + o) * 34); x.lineTo(400, 280); x.fill(); } x.fillStyle = '#e8793a'; x.beginPath(); x.arc(300, 62, 26, 0, 7); x.fill(); });
-  const gift = () => B('calft', 480, 56, x => { F(x, '#f7efd9', 0, 0, 480, 56); W(x, '풍년 쌀집', 240, 30, 440, 42, '#3f6b46'); });
-  /** 달력의 날짜. 어느 해에나 걸리므로 달 이름은 적지 않음 */
-  const days = () => B('caldays', 800, 556, x => { PRT.paper(x, 800, 556, '#f7efd9', 'cd'); '일월화수목금토'.split('').forEach((t, i) => PRT.pr(x, t, 82 + i * 106, 46, 34, 'center', i ? i == 6 ? '#3f5f8f' : '#5a4a3e' : '#b5402f', '"DoHyeon",')); F(x, '#8a7a60', 34, 74, 732, 3); for (let d = 1; d < 32; d++) { const p = d + 1, c = p % 7; PRT.pr(x, String(d), 82 + c * 106, 124 + (p / 7 | 0) * 94, 58, 'center', c ? c == 6 ? '#3f5f8f' : '#3a322c' : '#b5402f', '"DoHyeon",'); } });
-  const cal = (x, z, y = 1.48) => [[x, y - .0119, z - .0635, .20, .139, days()], [x, y - .0115, z + .08, .196, .136, view()], [x, y - .0075, z - .148, .20, .024, gift()]];
   const memo = L => [[.08, .95, '#f3d77c'], [.16, 1.12, '#d98a7c'], [-.02, 1.14, '#a9c4b0']].map(([dx, z, c], i) => [1.08 + dx, .9575, z, .070, .070, B('memo' + L[i], 140, 140, x => { F(x, c, 0, 0, 140, 140); const q = tr(L[i]).split(' '); q.forEach((t, k) => W(x, t, 70, 140 * (k + .55) / q.length, 128, 56, '#3a2f28', 'center', 400, '"Grandma",')); })]);
   const fr = () => [['유리들', [[-5.2, 1.4545, 1.62, .348, .248]], 3], [-5.2, 1.4565, 1.62, .348, .248, words()]];
-  add('w_e86', () => [...cal(-.92, 1.45), ...memo(['우유 두 개', '쌀 배달', '육성회비 봉투']), ...fr()]);
-  add('w_e97', () => [...cal(-.92, 1.45), ...memo(['가스 점검', '전기 요금', '도시락 두 개']), ...fr()]);
+  add('w_e86', () => [...memo(['우유 두 개', '쌀 배달', '육성회비 봉투']), ...fr()]);
+  add('w_e97', () => [...memo(['가스 점검', '전기 요금', '도시락 두 개']), ...fr()]);
   const box_ = (t, x, y, s, yaw, z = 0) => [x + Math.sin(yaw) * (s * .4 + .008), y - Math.cos(yaw) * (s * .4 + .008), z + s * .36, s * .62, s * .26, B('ct' + t, 310, 130, q => { F(q, '#f3e9d2', 0, 0, 310, 130); W(q, t, 155, 70, 280, 92, '#2f3a5a', 'center', 400, '"Grandma",'); }), 0, yaw];
-  add('w_e06', () => [...cal(-.92, 1.45), ...memo(['가스 잠그기', '병원 화요일', '해인 전화']), ...fr(), box_('겨울옷', -8.6, 1.1, .4, .2), box_('책', -8.15, 1.15, .34, -.2)]);
+  add('w_e06', () => [...memo(['가스 잠그기', '병원 화요일', '해인 전화']), ...fr(), box_('겨울옷', -8.6, 1.1, .4, .2), box_('책', -8.15, 1.15, .34, -.2)]);
   add('w_e25', () => [...memo(['가스 잠그기', '병원 화요일', '해준 전화']), box_('그릇', -1.75, .85, .46, .2), box_('반찬통', -1.25, 1.05, .36, -.3), box_('사진첩', -4.9, .8, .44, .1), box_('엄마 옷', -4.35, .95, .36, -.4), box_('이불', -7.2, .95, .40, .3)]);
-  add('w_jachwi', () => [...cal(.78, 1.62), box_('해인 책', -2.05, .30, .36, .1)]);
-  add('w_sangdam', () => [...cal(2.35, 1.5, 1.58), ...[['수의', -2.32], ['관', -1.06], ['유골함', .20]].map(([t, x]) => [x, 1.3175, .46, .36, .075, plate_('sd' + t, t, 360, 75, '#46536b')])]);
+  add('w_jachwi', () => [box_('해인 책', -2.05, .30, .36, .1)]);
+  add('w_sangdam', () => [...[['수의', -2.32], ['관', -1.06], ['유골함', .20]].map(([t, x]) => [x, 1.3175, .46, .36, .075, plate_('sd' + t, t, 360, 75, '#46536b')])]);
   add('w_byeong', () => [[.1, 1.5565, 1.55, .428, .288, B('hush', 856, 576, x => { F(x, '#dcead6', 0, 0, 856, 576); W(x, '환자의 안정을 위해', 428, 200, 780, 76, '#3f6b56'); W(x, '조용히 걸어 주세요', 428, 330, 780, 84, '#2f4a3b', 'center', 800); W(x, '면회 시간은 간호사실에', 428, 470, 760, 48, '#5a6b60'); })]]);
   add('i_fopen', () => [[.10, -.0965, .635, .12, .055, plate_('kim', '김치', 240, 110, '#fbf6e6', '#b9402f')], [.06, -.0965, .385, .12, .045, plate_('kong', '콩자반', 240, 90, '#fbf6e6', '#3a2f28')], [-.14, -.0905, .41, .052, .050, plate_('bori', '보리차', 130, 125, '#fbf6e6', '#8a5230')]]);
   // ---------- 냉장고와 자판기의 마실 것 ----------
@@ -122,6 +117,30 @@ gl_FragColor=vec4(c*uGlow,1.);}` }));
   };
   add('w_binso', b => feast(b));
   add('w_binso', () => [0, 1, 2, 3].map(k => ['여럿', 'i_shoe' + k, [[0, 1], [1, 3], [2, 0], [3, 2], [4, 1], [5, 3]].flatMap(([j, q]) => [0, 1].filter(n => (j * 3 + n * 2 + q + k) % 4 < 2).map(n => [2.70, .38 + (k + n * 4) * .155, -.024 + j * 1.49 / 7, 90]))]));
+  // ---------- 라디오, 건전지, 책가방, 톱날의 글씨와 그림. 상표는 없음 ----------
+  /** 둥근 통에 감는 그림. x 쪽으로 누운 통, a0~a1 도만 덮음 */
+  PUT.통 = (x, y, z, r, l, t, a0 = 0, a1 = 360) => { const g = new THREE.CylinderGeometry(r, r, l, 36, 1, true, rad(a0), rad(a1 - a0)), o = new THREE.Mesh(g, new THREE.MeshToonMaterial({ map: t, gradientMap: SOFT, side: THREE.DoubleSide })); o.rotation.z = -Math.PI / 2; o.position.set(x, y, z); return o; };
+  const mesh_ = () => B('grille', 660, 672, x => {       // 그물: 촘촘한 구멍과 뒤로 비치는 둥근 울림판
+    F(x, '#1c1c21', 0, 0, 660, 672); const g = x.createRadialGradient(330, 336, 20, 330, 336, 300); g.addColorStop(0, '#5a5a62'); g.addColorStop(.26, '#4a4a52'); g.addColorStop(.28, '#2a2a30'); g.addColorStop(.84, '#3a3a42'); g.addColorStop(.88, '#5f5f68'); g.addColorStop(.94, '#26262b'); g.addColorStop(1, '#1c1c21'); x.fillStyle = g; x.fillRect(0, 0, 660, 672);
+    x.fillStyle = '#0b0b0e'; for (let j = 0; j < 56; j++) for (let i = 0; i < 55; i++) { x.beginPath(); x.arc(6 + i * 12 + (j % 2) * 6, 6 + j * 12, 3.9, 0, 7); x.fill(); } x.strokeStyle = '#77777f55'; x.lineWidth = 1; for (let j = 0; j < 56; j++) { x.beginPath(); x.moveTo(0, 12 + j * 12); x.lineTo(660, 12 + j * 12); x.stroke(); }
+  });
+  const dial_ = () => B('dial', 1200, 240, x => {
+    F(x, '#fbf3dc', 0, 0, 1200, 240); F(x, '#2a2a30', 0, 116, 1200, 5); const row = (Y, n, L, X0, X1, c, up) => { W(x, n, 54, Y, 90, 46, c, 'center', 800); L.forEach((t, i) => W(x, '' + t, X0 + (X1 - X0) * i / (L.length - 1), Y, 110, 44, '#2a2a30', 'center', 700)); for (let i = 0; i <= 50; i++) F(x, c, X0 + (X1 - X0) * i / 50 - 1.5, up ? 92 : 124, 3, i % 10 ? 12 : 22); };
+    row(50, 'FM', [88, 92, 96, 100, 104, 108], 150, 1060, '#c4362c', 1); row(196, 'AM', [530, 700, 900, 1200, 1400, 1600], 160, 1050, '#2f5f8a'); W(x, 'MHz', 1150, 50, 90, 30, '#c4362c', 'center', 700); W(x, 'kHz', 1150, 196, 90, 30, '#2f5f8a', 'center', 700);
+  });
+  const redradio = () => [[-.060, -.0415, .117, .120, .024, dial_()], [.070, -.0428, .074, .104, .106, mesh_()], ['유리들', [[-.060, -.0492, .058, .104, .050]], 3],
+    [-.060, -.0406, .0305, .070, .007, plate_('ratape', '카세트 테이프', 700, 70, '#2c2c33', '#d5d8da')], ['종이', -.085, .0414, .060, .050, .032, B('raback', 500, 320, x => { F(x, '#efe6d3', 0, 0, 500, 320); W(x, '라디오 카세트', 250, 52, 460, 50, '#3a2f28', 'center', 800); W(x, '전원  직류 3V', 250, 124, 460, 36, '#5a4a3c'); W(x, '건전지 두 개', 250, 176, 460, 36, '#5a4a3c'); W(x, '물에 젖지 않게 하세요', 250, 262, 470, 32, '#a83a2e'); }), { f: 'wallb' }]];
+  add('i_radio', redradio); add('i_radio_on', redradio);
+  add('i_battery', () => [-1, 1].map(s => ['통', -.0005, s * .0085, .00525, .00530, .0415, B('aaa', 840, 1000, x => {      // 가로가 둘레, 위가 + 쪽
+    const band = (c, Y, H) => { const g = x.createLinearGradient(0, 0, 840, 0); for (let i = 0; i <= 6; i++) g.addColorStop(i / 6, c[i % 2]); x.fillStyle = g; x.fillRect(0, Y, 840, H); }; band(['#b9bfc4', '#eef1f3'], 0, 1000); band(['#dd9a26', '#f6c04a'], 0, 290); F(x, '#b9402f', 0, 290, 840, 18); F(x, '#33363c', 0, 974, 840, 26);
+    for (const a of [210, 630]) { W(x, '+', a, 84, 90, 120, '#3a2f28', 'center', 800); W(x, 'AAA', a, 206, 230, 100, '#3a2f28', 'center', 800); x.save(); x.translate(a, 620); x.rotate(-Math.PI / 2); W(x, '건전지', 0, -56, 540, 130, '#2f3a5a', 'center', 800); W(x, '1.5V  알카라인', 0, 62, 540, 58, '#5a5f66', 'center', 700); x.restore(); W(x, '-', a, 934, 90, 90, '#5a5f66', 'center', 800); }
+  })]));
+  add('i_bag', () => [[0, -.0730, .178, .150, .074, B('bagpic', 1050, 518, x => {      // 덮개의 그림: 별밤을 나는 종이비행기
+    F(x, '#2f4680', 0, 0, 1050, 518); const rr = (a, b, w, h, r) => { x.beginPath(); x.roundRect(a, b, w, h, r); }; rr(8, 8, 1034, 502, 120); x.fillStyle = '#f6d25a'; x.fill(); rr(28, 28, 994, 462, 104); x.save(); x.clip(); const g = x.createLinearGradient(0, 0, 0, 518); g.addColorStop(0, '#2b6cb0'); g.addColorStop(.7, '#7cc0e0'); g.addColorStop(1, '#fbe3a0'); x.fillStyle = g; x.fillRect(0, 0, 1050, 518);
+    const el = (c, a, b, r, q = r) => { x.fillStyle = c; x.beginPath(); x.ellipse(a, b, r, q, 0, 0, 7); x.fill(); }; el('#f3ead0', 850, 130, 62); el('#e2d3ae', 832, 112, 14); el('#e2d3ae', 870, 146, 10); for (const [a, b, r] of [[120, 90, 16], [240, 170, 10], [420, 80, 12], [620, 70, 9], [720, 200, 11], [950, 250, 10]]) { x.fillStyle = '#fff6c8'; x.beginPath(); for (let i = 0; i < 10; i++) { const q = i % 2 ? r * .42 : r, t = i * Math.PI / 5 - Math.PI / 2; x.lineTo(a + q * Math.cos(t), b + q * Math.sin(t)); } x.fill(); }
+    for (const [a, b] of [[150, 430], [880, 420], [520, 470]]) { el('#ffffff', a, b, 90, 34); el('#ffffff', a + 60, b - 20, 60, 34); el('#ffffff', a - 50, b - 12, 48, 28); } const P = (c, ...L) => { x.fillStyle = c; x.strokeStyle = '#3a2f28'; x.lineWidth = 7; x.lineJoin = 'round'; x.beginPath(); L.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.closePath(); x.fill(); x.stroke(); };
+    P('#ffffff', [330, 330], [700, 140], [470, 300]); P('#e9e4d6', [470, 300], [700, 140], [560, 370]); P('#c4473a', [330, 330], [700, 140], [430, 290]); P('#cfc7b4', [470, 300], [560, 370], [485, 385]); x.setLineDash([18, 16]); x.strokeStyle = '#ffffff'; x.lineWidth = 7; x.beginPath(); x.moveTo(90, 300); x.bezierCurveTo(160, 220, 220, 400, 320, 345); x.stroke(); x.restore(); W(x, '씩씩한 어린이', 525, 440, 700, 84, '#c4362c', 'center', 800, "Gaegu");
+  })], ['종이', 0, .0532, .150, .086, .046, B('bagname', 520, 280, x => { F(x, '#f6f1e2', 0, 0, 520, 280); W(x, '학년    반', 260, 70, 460, 52, '#4a5a7a', 'center', 700); F(x, '#4a5a7a', 40, 118, 440, 4); W(x, '이름', 90, 190, 120, 52, '#4a5a7a', 'center', 700); F(x, '#4a5a7a', 160, 226, 320, 4); }), { f: 'wallb' }]]);
   window.pieces = (o, L) => L.filter(q => { if (!PUT[q[0]]) return true; o.add(PUT[q[0]](...q.slice(1))); });
   /** 창밖. 그림과 빛은 view.js */
   PUT.밖 = (x, y, z, w, h, san = 0, side, big) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), outlook(san, x, w, h, big)); o.rotation.set(Math.PI / 2, 0, side ? Math.PI / 2 : 0, 'ZXY'); o.position.set(x, y, z); return o; };
