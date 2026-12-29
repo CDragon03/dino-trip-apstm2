@@ -82,12 +82,15 @@ const lookMe10 = () => { P.olddad.look = { x: .02, y: .1, h: 1.2 }; };
 async function ten4() {
   scene_('e23', 'dusk', { maru: 4 }, 'leaf'); as(P.oldmom); pairYard(); hero.lock = 1; P.oldmom.smile = .9; P.olddad.smile = .7; mus('end', .85); shot([-.8, -13.0, 1.9], [-.2, -5.4, .7], 29); cut(); await dark(0, 3200); yardCam(1.0); C.fix.k = .16; await wait(5000); P.oldmom.look = { x: .3, y: -6, h: .9 }; P.olddad.look = { x: -.4, y: -6, h: .9 }; await wait(3500); await dark(1, 2600);
   final10(1, 1); P.me.look = null; P.olddad.smile = .8; P.me.smile = .8; cam10(1.15); cut(); await dark(0, 2600); await lines('기억은 돌아오지 않는다.\n그래도 다시 앉을 수는 있다. 흩어지면, 또 이어 드리면 된다.', '상자의 마지막 말, "그거 거기 뒀다."는 끝내 풀지 못했다.', '그 칸은 비워 두기로 했다.'); await wait(1800); await dark(1, 2600); await roll10();
-  const c = $('#card'); c.querySelector('small').textContent = '오늘 하실 수 있다면'; c.querySelector('h2').textContent = '여기, 앉아 보세요'; c.querySelector('p').innerHTML = '부모님 곁에 한 번. 이제 곁에 안 계신다면, 마음으로 한 번.<br><br>다녀왔습니다'; c.classList.remove('off'); c.hidden = false; await wait(9000); while (await choose(['처음 화면으로', '자료와 출처'], { warm: 1, ask: ' ' })) { mk_ = 1; await new Promise(r => making('자료와 출처', r)); } S.done = 1; save(); if (!FAST.on) location.reload();
+  const c = $('#card'); c.querySelector('small').textContent = '오늘 하실 수 있다면'; c.querySelector('h2').textContent = '여기, 앉아 보세요'; c.querySelector('p').innerHTML = '부모님 곁에 한 번. 이제 곁에 안 계신다면, 마음으로 한 번.<br><br>다녀왔습니다'; c.classList.remove('off'); c.hidden = false; S.done = 1; save(); await wait(9000); while (await choose(['처음 화면으로', '자료와 출처'], { warm: 1, ask: ' ' })) { mk_ = 1; await new Promise(r => making('자료와 출처', r)); } if (!FAST.on) location.reload();
 }
 /** 지나온 날의 사진과 만든이 */
 async function roll10() {
-  document.fonts.load('1em Garam', '가'); busy++; const o = el('div', 'roll'), n = S.photos.length, L_ = S.photos.filter((_, i) => n <= 22 || Math.floor(i * 22 / n) != Math.floor((i - 1) * 22 / n)); $('#stage').append(o); let skip = 0; o.onclick = () => skip = 1; addEventListener('keydown', function k(e) { if (!o.isConnected) return removeEventListener('keydown', k); if ([' ', 'Enter'].includes(e.key) || e.code == 'KeyE') skip = 1; });
+  busy++; const o = el('div', 'roll'), n = S.photos.length, L_ = S.photos.filter((_, i) => n <= 22 || Math.floor(i * 22 / n) != Math.floor((i - 1) * 22 / n)); $('#stage').append(o); let skip = 0; o.onclick = () => skip = 1; addEventListener('keydown', function k(e) { if (!o.isConnected) return removeEventListener('keydown', k); if ([' ', 'Enter'].includes(e.key) || e.code == 'KeyE') skip = 1; });
   for (const f of L_) { skip = 0; const g = el('figure'), i = el('img'); i.src = f.src; i.alt = ''; g.append(i, el('figcaption', '', f.t)); o.replaceChildren(g); for (let t = 0; t < 34 && !skip; t++) await wait(100); }
-  for (const t of LETTER) { skip = 0; o.replaceChildren(el('p', 'letter', t), el('small', '', '누르면 넘어갑니다')); while (!skip && !FAST.on) await wait(100); }      // 저마다의 빠르기로 읽게 기다림
+  // 만든이의 편지: 음악을 거두고 검은 화면에 글만. 다 떠오르기 전의 누름은 세지 않고, 그 뒤로는 저마다의 빠르기로 읽게 기다림
+  o.classList.add('ink'); o.replaceChildren(); mus(null, 0, 3); amb({}, 3); await wait(3600); o.replaceChildren(el('p', 'by', '만든이의 편지')); await wait(4400);
+  for (const t of LETTER) { o.replaceChildren(el('p', 'letter', t), el('small', '', '누르면 넘어갑니다')); await wait(1800); skip = 0; while (!skip && !FAST.on) await wait(100); }
+  o.replaceChildren(); await wait(3000); mus('end', .4, 5);
   for (const t of [...tr(CREDIT).split('\n\n'), ...REFS]) { skip = 0; o.replaceChildren(el('p', 'credit', t)); for (let k = 0, n = Math.max(75, t.split('\n').length * 18); k < n && !skip; k++) await wait(100); } o.remove(); busy--;
 }

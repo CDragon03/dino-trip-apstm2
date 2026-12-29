@@ -113,7 +113,7 @@ const PHYS = (() => {
   // ---------- 향 연기와 국의 김 ----------
   let SM = null; const RISE = { i_incense: [0, 0, .16, 1], i_soup: [0, 0, .08, .75], i_bap: [0, 0, .06, .6] };
   function smoke(dt) {
-    const E = []; for (const k in PROPS) { const o = PROPS[k], r = RISE[o.name]; if (r) E.push([o.position.x + r[0], o.position.y + r[1], o.position.z + r[2] * o.scale.z, r[3]]); } if (era.startsWith('binso') && J().rite != 2) E.push([-2.1, .8, .52, 1]);
+    const E = []; for (const k in PROPS) { const o = PROPS[k], r = RISE[o.name]; if (r) E.push([o.position.x + r[0], o.position.y + r[1], o.position.z + r[2] * o.scale.z, r[3]]); } if (era.startsWith('binso') && !noInc(J().rite)) E.push([-2.1, .8, .52, 1]);
     if (!E.length) { if (SM) SM.m.visible = false; return; }
     const N = 72; if (!SM) { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'), g = x.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, '#fff'); g.addColorStop(1, '#fff0'); x.fillStyle = g; x.fillRect(0, 0, 32, 32); SM = { m: flat(new THREE.PlaneGeometry(2, 2), '#ffffff', .20, N), p: Array.from({ length: N }, () => ({ t: Math.random() })) }; SM.m.material.map = new THREE.CanvasTexture(c); } SM.m.visible = true; const W = walkers();
     SM.p.forEach((q, i) => { const e = E[i % E.length]; q.t += dt * .34; if (q.t > 1 || q.x === undefined || Math.abs(q.x - e[0]) > 1.5 || Math.abs(q.y - e[1]) > 1.5) { q.t = q.x === undefined ? q.t % 1 : 0; q.x = e[0]; q.y = e[1]; q.z = e[2] + q.t * .5; q.vx = q.vy = 0; }

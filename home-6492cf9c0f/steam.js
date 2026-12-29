@@ -4,7 +4,7 @@ const AWARDS = {
   CH6: ['두 의자', '6장을 마치다'], CH7: ['보내 드리는 길', '7장을 마치다'], CH8: ['얼려 둔 국', '8장을 마치다'], CH9: ['네 발짝', '9장을 마치다'], CH10: ['다녀왔습니다', '끝까지 읽다'],
   WORD1: ['알아들은 말', '어머니의 말 하나를 뜻과 잇다'], WORDS: ['다 알아들은 말', '적어 둔 말을 모두 뜻과 잇다'], SECRET1: ['숨은 기억', '숨은 기억을 하나 찾다'], THINGS50: ['가득 찬 상자', '기억을 쉰 개 모으다'], GUIDE: ['미리 알아 둔 사람', '상조, 알아 둘 것을 펴 보다'],
 };
-const AKEY = 'danyeo3d.awards';
+const AKEY = KEY + '.awards';
 let holdAward = false; const heldAwards = [];
 /** 장이 끝날 때의 업적은 다음 장 카드가 걷힌 뒤에 하나씩 알림 */
 function flushAward() { holdAward = false; const t = heldAwards.shift(); if (!t) return; toast(t); if (heldAwards.length) setTimeout(flushAward, 3600); }

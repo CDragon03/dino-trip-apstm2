@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<base href="../home-6492cf9c0f/">
+<script>window.TESTER = 1;</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Dragon Choi"><meta name="robots" content="noindex, nofollow, noarchive">
+<title>다녀왔습니다</title>
+<meta name="description" content="태어나서, 보내 드리고, 다시 곁에 앉기까지. 부모님의 하루하루로 돌아가는 이야기 게임.">
+<meta name="theme-color" content="#1c1618"><link rel="icon" href="icon.png?v=b7540c86"><link rel="apple-touch-icon" href="icon.png?v=b7540c86">
+<script>
+// 시작을 지키는 코드. 다른 파일이 하나도 오지 않아도 돌아가야 해서 여기에 바로 적음. 글도 언어 파일이 못 올 수 있어 여섯 언어를 함께 둠
+const nap_ = ms => new Promise(r => setTimeout(r, ms));
+/** 코드 파일 받기. 못 받으면 짧게 쉬었다가 네 번까지 다시 */
+async function js_(u, n = 4) {
+  for (let i = 1; ; i++) {
+    try { return await new Promise((ok, no) => { const s = document.createElement('script'); s.src = u + (i > 1 ? (u.includes('?') ? '&' : '?') + 'r=' + i : ''); s.onload = ok; s.onerror = () => { s.remove(); no(Object.assign(Error('파일을 받지 못함: ' + u), { net: 1 })); }; document.head.append(s); }); }
+    catch (e) { console.error(`[다녀왔습니다] ${u} 받기 ${i}번째 실패`); if (i >= n) throw e; await nap_(400 * 2 ** i); }
+  }
+}
+function css_(l, i = 1) { console.error(`[다녀왔습니다] ${l.href} 받기 ${i}번째 실패`); if (i > 3) return; setTimeout(() => { const k = document.createElement('link'); k.rel = 'stylesheet'; k.href = l.href + (l.href.includes('?') ? '&' : '?') + 'r=' + i; k.onerror = () => css_(k, i + 1); l.replaceWith(k); }, 400 * 2 ** i); }
+const FAIL = {
+  ko: ['게임을 불러오지 못했습니다. 인터넷 연결이 잠시 불안정할 수 있습니다. 잠시 뒤 다시 시도해 주세요.', '이 브라우저에서는 3D 화면을 열 수 없습니다. 크롬이나 엣지, 사파리의 최신판으로 열어 주세요. 최신판인데도 열리지 않으면 브라우저 설정에서 하드웨어 가속을 켜 주세요.', '다시 시도', '언어 다시 선택'],
+  en: ['The game could not be loaded. Your connection may be unstable for the moment. Please try again shortly.', 'This browser cannot show 3D graphics. Please use the latest Chrome, Edge or Safari. If it is already up to date, turn on hardware acceleration in the browser settings.', 'Try again', 'Change language'],
+  ja: ['ゲームを読み込めませんでした。通信が一時的に不安定なのかもしれません。少し待ってから、もう一度お試しください。', 'このブラウザーでは3D画面を表示できません。最新のChrome、Edge、Safariで開いてください。最新版でも開けない場合は、ブラウザーの設定でハードウェアアクセラレーションをオンにしてください。', 'もう一度試す', '言語を選び直す'],
+  tw: ['無法載入遊戲。網路連線可能暫時不穩定，請稍後再試一次。', '這個瀏覽器無法顯示3D畫面。請使用最新版的Chrome、Edge或Safari。如果已是最新版仍無法開啟，請在瀏覽器設定中開啟硬體加速。', '再試一次', '重新選擇語言'],
+  hk: ['無法載入遊戲。網絡連線可能暫時不穩定，請稍後再試一次。', '這個瀏覽器無法顯示3D畫面。請使用最新版的Chrome、Edge或Safari。如果已是最新版仍無法開啟，請在瀏覽器設定中開啟硬件加速。', '再試一次', '重新選擇語言'],
+  th: ['โหลดเกมไม่สำเร็จ อินเทอร์เน็ตอาจไม่เสถียรชั่วคราว โปรดรอสักครู่แล้วลองอีกครั้ง', 'เบราว์เซอร์นี้แสดงภาพ 3 มิติไม่ได้ โปรดใช้ Chrome, Edge หรือ Safari เวอร์ชันล่าสุด หากเป็นเวอร์ชันล่าสุดแล้วยังเปิดไม่ได้ โปรดเปิดการเร่งด้วยฮาร์ดแวร์ในการตั้งค่าเบราว์เซอร์', 'ลองอีกครั้ง', 'เลือกภาษาใหม่'] };
+/** 첫 화면 앞의 두 줄. 검은 바탕에 한 줄씩 떠오르고, 누르면 바로 넘어감. 게임 파일을 푸는 동안 화면이 몇 초 멈추므로, 두 줄이 다 뜬 뒤(shown)에 무거운 일을 시작하고 준비가 되면(ready) 걷음 */
+const PRE = { ko: ['부모님에게도', '내가 모르는 하루가 있었다.'], en: ['My parents, too,', 'had days I never knew.'], ja: ['両親にも、', '私の知らない一日があった。'], tw: ['爸媽也有', '我不知道的一天。'], hk: ['爸媽也有', '我不知道的一天。'], th: ['พ่อแม่ก็มี', 'วันที่ฉันไม่เคยรู้'] };
+let PRE_ = null; const preOk_ = {}; for (const k of ['shown', 'ready']) preOk_[k] = new Promise(r => preOk_['_' + k] = r);
+function pre_(k) {
+  return PRE_ ??= new Promise(fin => {
+    const L = PRE[k], o = document.createElement('div'); if (!L || window.NOPRE) { preOk_._shown(); return fin(); } let over = 0;
+    o.id = 'pre'; o.dataset.raw = ''; o.lang = { tw: 'zh-TW', hk: 'zh-HK' }[k] || k; o.append(...L.map(t => { const p = document.createElement('p'); p.textContent = t; return p; })); document.getElementById('title').append(o);
+    const close = () => { if (over) return; over = 1; preOk_._shown(); removeEventListener('keydown', key, true); o.classList.add('off'); fin(); setTimeout(() => o.remove(), 1300); };
+    const key = e => { if (e.repeat || e.ctrlKey || e.altKey || e.metaKey) return; if (e.key == 'Tab') return e.preventDefault(); close(); };
+    o.onclick = close; addEventListener('keydown', key, true);
+    Promise.race([document.fonts.load('1em MaruBuri', L.join('')).catch(() => 0), nap_(1500)]).then(() => { o.classList.add('on'); setTimeout(preOk_._shown, 5200); return Promise.all([Promise.race([preOk_.ready, nap_(20000)]), nap_(7400)]); }).then(close);   // 20초가 지나도 준비가 안 되면 불러오는 중 화면을 보임
+  });
+}
+const can3d_ = () => { try { const c = document.createElement('canvas'), g = c.getContext('webgl2') || c.getContext('webgl'); g?.getExtension('WEBGL_lose_context')?.loseContext(); return !!g; } catch { return false } };
+/** 시작하지 못했을 때의 화면. 까닭을 가려 알리고, 다시 시도하거나 언어를 바꿀 수 있게 함 */
+function fail_(e) {
+  console.error('[다녀왔습니다] 시작하지 못함:', e); const file = location.protocol == 'file:', no3d = !can3d_() || !file && typeof DecompressionStream == 'undefined';
+  let k; try { k = localStorage.getItem('dany_lang') } catch { } const nl = navigator.language || '', F = FAIL[k] || FAIL[/^ko/i.test(nl) ? 'ko' : /^ja/i.test(nl) ? 'ja' : /^th/i.test(nl) ? 'th' : /HK|MO/i.test(nl) ? 'hk' : /^zh/i.test(nl) ? 'tw' : 'en'], $q = s => document.querySelector(s), m = $q('#title .m'); if (!m) return;
+  let t = F[+no3d]; if (!no3d && file) { t = '파일을 불러오지 못했습니다. 게임 폴더가 온전한지 확인해 주세요.'; if (typeof tr == 'function') t = tr(t); }
+  document.documentElement.lang = { tw: 'zh-TW', hk: 'zh-HK' }[Object.keys(FAIL).find(x => FAIL[x] == F)] || Object.keys(FAIL).find(x => FAIL[x] == F); $q('#lang')?.remove(); $q('#pre')?.remove(); const net = $q('#net'); if (net) net.hidden = true; $q('#title').hidden = false; $q('#title').classList.add('fail'); $q('#title h1').classList.add('on');
+  const p = document.createElement('p'); p.id = 'ld'; p.setAttribute('role', 'alert'); p.textContent = t;
+  const b = (t, f, c = '') => { const b = document.createElement('button'); b.className = 'btn ' + c; b.textContent = t; b.onclick = f; return b; }, again = b(F[2], () => location.reload(), 'main');
+  m.dataset.raw = ''; m.replaceChildren(p, again, b(F[3], () => { try { localStorage.removeItem('dany_lang') } catch { } location.reload(); })); again.focus({ preventScroll: true });
+}
+</script>
+<link rel="stylesheet" href="style.css?v=b7540c86" onerror="css_(this)">
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv" aria-hidden="true"></canvas>
+  <div id="tags"></div>
+  <div id="goal" hidden></div>
+  <div id="steps" hidden></div>
+  <div id="bar" hidden><button id="bHelp" aria-label="도움말">도움말</button><button id="bHint" aria-label="해준에게 묻기">해준에게 묻기</button><button id="bBox" aria-label="기억 상자">기억 상자</button><button id="bMenu" aria-label="멈춤">멈춤</button></div>
+  <div id="bag" hidden></div>
+  <button id="way" aria-label="그리로 걸어가기" hidden></button>
+  <div id="hint" hidden></div>
+  <div id="flash"></div>
+  <div id="dark"></div>
+  <div id="wait" hidden></div>
+  <div id="dial" hidden></div>
+  <div id="choices" hidden></div>
+  <button id="box" aria-label="대사" hidden><b id="who"></b><span id="line"></span><i id="next"></i></button>
+  <div id="toast" role="status"></div>
+  <div id="view" hidden></div>
+  <div id="panel" hidden></div>
+  <div id="card" class="off" hidden><small></small><h2></h2><p></p></div>
+  <div id="title"><div class="in"><small>태어나서, 보내 드리고, 다시 곁에 앉기까지</small><h1>다녀왔습니다</h1><p>알아듣지 못한 말들을 주워 담아<br>부모님의 하루하루로 돌아갑니다</p><div class="m"><span id="ld">불러오는 중</span></div></div><div class="foot"><b>제작 Dragon Choi</b><br>부모님의 노년과 죽음, 장례를 다룹니다. 소리를 켜고 천천히 하시기를 권합니다.</div></div>
+</div>
+<script>{ let k; try { k = localStorage.getItem('dany_lang'); if (sessionStorage.getItem('dany_go') || sessionStorage.getItem('dany_np')) { PRE_ = Promise.resolve(); preOk_._shown(); sessionStorage.removeItem('dany_np'); k = ''; } } catch { } if (PRE[k]) pre_(k); }</script>
+<div id="turn"><b class="ph">휴대전화를 옆으로 눕혀 주세요</b><span class="ph">화면 돌림 잠금이 켜져 있으면 풀어 주세요</span><b class="pc">창을 가로로 넓혀 주세요</b><span class="pc">가로로 긴 화면에 맞춘 게임입니다</span><button class="btn" onclick="this.parentNode.classList.add('off')">이대로 하기</button></div>
+<script>
+(async () => { const L = ["lib/three.min.js?v=b7540c86","i18n.js?v=b7540c86","hit.js?v=b7540c86","world.js?v=b7540c86","view.js?v=b7540c86","shoes.js?v=b7540c86","hands.js?v=b7540c86","wear.js?v=b7540c86","fabric.js?v=b7540c86","home.js?v=b7540c86","tv.js?v=b7540c86","clock.js?v=b7540c86","baby.js?v=b7540c86","sign.js?v=b7540c86","goods.js?v=b7540c86","dust.js?v=b7540c86","leaf.js?v=b7540c86","far.js?v=b7540c86","phys.js?v=b7540c86","post.js?v=b7540c86","game.js?v=b7540c86","steam.js?v=b7540c86","common.js?v=b7540c86","photos.js?v=b7540c86","frames.js?v=b7540c86","papers.js?v=b7540c86","guide.js?v=b7540c86","making.js?v=b7540c86","web.js?v=b7540c86","ch/ch0.js?v=b7540c86","ch/ch1.js?v=b7540c86","ch/ch2.js?v=b7540c86","ch/ch3.js?v=b7540c86","ch/ch4.js?v=b7540c86","ch/ch5.js?v=b7540c86","ch/ch6.js?v=b7540c86","ch/ch7.js?v=b7540c86","ch/ch8.js?v=b7540c86","ch/ch9.js?v=b7540c86","ch/ch10.js?v=b7540c86","survey.js?v=b7540c86","intro.js?v=b7540c86","hand.js?v=b7540c86","main.js?v=b7540c86"], pre = i => { if (L[i]) document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'script', href: L[i] })); };
+  for (let i = 0; i < 6; i++) pre(i); for (let i = 0; i < L.length; i++) { pre(i + 6); await js_(L[i]); } })().catch(fail_);
+</script>
+</body>
+</html>

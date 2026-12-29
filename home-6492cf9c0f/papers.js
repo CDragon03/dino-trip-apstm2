@@ -100,7 +100,7 @@ const DOC = {
   },
   phoneb() { return h_('pp pb', [['해인', '010 **** ****'], ['해준', '010 **** ****'], ['땡감 색시', '010 **** ****']].map(([a, b]) => h_('pg', hw(a, 'big'), raw_(b, 'hw')))); },
   memo() { return h_('pp slip iou', hw('외상', 'big'), ['콩나물', '두부', '간장'].map(t => hw(t)), h_('red')); },
-  resv() { return phone_('smart', scr.note('화장 예약', [['고인', NAME7], ['날짜', ['10월 20일 아침', '10월 20일 늦은 오후', '10월 21일 아침'][J().day]], ['가져갈 것', '사망진단서, 신분증']], '예약되었습니다')); },
+  resv() { return phone_('smart', scr.note('화장 예약', [['고인', NAME7], ['날짜', ['10월 20일 아침', '10월 20일 늦은 오후', '10월 21일 아침'][J().day]], ['가져갈 것', '사망진단서나 시체검안서, 신분증']], '예약되었습니다')); },
   chat(a) { return phone_('smart', scr.chat(a.who, a.L, a.no)); },
   alim(a) { return phone_('smart', scr.note(a.t, a.R, a.f, a.who)); },
   obit(a) { return phone_('smart', scr.obit(a)); },

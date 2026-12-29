@@ -283,7 +283,11 @@ button:focus-visible,input:focus-visible{outline:.2cqw solid var(--gam);outline-
 .prt button{padding:.3em .85em;border:.1cqw solid var(--line);border-radius:.4cqw;background:#fffaf0}
 .prt button:hover,.prt button:focus-visible{border-color:var(--gam);color:var(--gam)}
 #title .foot b{color:var(--ink);font-size:1.15em}
-.roll .letter{color:#f1e8d4;font-family:"Garam","MaruBuri",cursive;white-space:pre-line;font-size:1.9em;line-height:1.75;width:62%;margin:0;animation:gin2 1.6s}
+.roll.ink{background:#000}
+.roll .letter{color:#e8e4dc;white-space:pre-line;text-align:left;font-size:1.3em;line-height:1.95;width:56%;margin:0;animation:gin2 1.8s}
+.roll .by{color:#e8e4dc;font-size:1.05em;letter-spacing:.12em;margin:0;opacity:0;animation:by 4.4s}
+@keyframes by{35%,70%{opacity:.75}}
+.roll.ink .letter+small{opacity:.28;font-size:.72em;animation:gin2 2s 4s backwards}
 .roll small{position:absolute;bottom:7%;color:#eadfc8;opacity:.45;font-size:.8em}
 
 /* 글이 창 밖으로 잘리지 않게 */
@@ -373,8 +377,8 @@ svg.thw{height:1.2em;vertical-align:-.3em;fill:currentColor;overflow:visible}
 :lang(th) body{font-family:"Thonburi","Noto Serif Thai","Noto Sans Thai","Leelawadee UI","Leelawadee","Noto Thai",sans-serif;word-break:normal;line-break:auto;line-height:1.6}
 :lang(th) :is(p,b,span,small,button,li,td,th,h1,h2,h3){letter-spacing:0}
 :lang(zh-HK) body{font-family:"Songti TC","MingLiU_HKSCS","PMingLiU","Noto Serif CJK HK","Noto Serif HK",serif;word-break:normal;line-break:strict}
-html:not(:lang(ko)) :is(#box.led,#box.led b,.album figure,#ask input,.led2,.led2 .row,.roll figcaption,.roll .letter){font-family:inherit}
-html:not(:lang(ko)) :is(#box.led,.roll .letter){font-size:1.15em}
+html:not(:lang(ko)) :is(#box.led,#box.led b,.album figure,#ask input,.led2,.led2 .row,.roll figcaption){font-family:inherit}
+html:not(:lang(ko)) #box.led{font-size:1.15em}
 /* 게임패드로 할 때의 단추 그림 */
 .pad .tag.near em::before{content:"A"}
 html.pad:not(.touch) #go::after{content:"X"}

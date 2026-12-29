@@ -37,7 +37,7 @@ const LETTER = [
   `이 세상의 모든 자녀분들께. 이 게임을 하시면서, 부모님이 어디서 어떤 삶을 사셨는지 한 번쯤 기억 상자를 열어 보시면 어떨까요?
 
 2026년 12월 Dragon`];
-const OPEN_ALL = true;      // 살펴보기용: 모든 장면을 바로 고름. 팔 때는 false
+const OPEN_ALL = !window.TESTER;      // 살펴보기용: 모든 장면을 바로 고름. 시험용 주소와 팔 때는 false
 // 차례: 큰 묶음 셋. 추억하기는 누구와의 추억인지로 다시 나눔. '장.차례' 로 적음
 const PARTS = [
   { t: '돌아가시기 전', s: '태어나서 자라고, 부모님의 하루를 알아 갑니다', chs: [0, 1, 2, 3, 4, 5, 6] },
@@ -67,9 +67,9 @@ function titleScreen() {
   mk('처음부터', () => { if (!on) return start(0, 1); sheet('처음부터 할까요', d => d.append(el('p', '', '지금까지 모은 기억과 사진, 고른 것이 모두 지워집니다.')), [['그만두기'], ['처음부터', c => { c(); start(0, 1) }, 1]]) }, on ? '' : 'main');
   if (OPEN_ALL || old?.top > 0) mk('차례', () => contents(old?.top || 0));
   if (S.clues.length) mk('기억 상자', () => { initAudio(); memory() });
-  mk('설정', () => { initAudio(); sheet('설정', options, [['닫기', null, 1]]) }); if (OPEN_ALL) mk('설문', survey); mk('업적', awards); mk('제작기', making); mk('만든이와 알림', () => sheet('만든이와 알림', d => d.append(el('p', 'credit', CREDIT)), [['닫기', null, 1]]));
+  mk('설정', () => { initAudio(); sheet('설정', options, [['닫기', null, 1]]) }); if (window.TESTER) mk('설문', survey); mk('업적', awards); mk('제작기', making); mk('만든이와 알림', () => sheet('만든이와 알림', d => d.append(el('p', 'credit', CREDIT)), [['닫기', null, 1]]));
   const lb = mk('', async () => { const k = await pickLang(); if (k != LANG) { try { localStorage.setItem('dany_lang', k); sessionStorage.setItem('dany_np', 1) } catch { } location.reload(); } }, 'lng'); lb.innerHTML = flag(LANG) + `<span data-raw>${lname(LANG)}</span>`; lb.setAttribute('aria-label', 'Language'); $('#title').append(lb); if (window.steam?.quit) mk('게임 끝내기', () => steam.quit()); fitTitle(); document.fonts.ready.then(fitTitle);
-  if (OPEN_ALL && old?.done && !opt.srv) { opt.srv = 1; write(OPT, opt); survey(); }
+  if (window.TESTER && old?.done && !opt.srv) { opt.srv = 1; write(OPT, opt); survey(); }
   let go; try { go = JSON.parse(sessionStorage.getItem('dany_go')); sessionStorage.removeItem('dany_go') } catch { } if (go?.length && on) start(go[0], 0, go.at(-1) == L_.length - 1 && go.length == L_.length - go[0] ? null : go);
 }
 (async () => {

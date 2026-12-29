@@ -4,7 +4,8 @@ const el = (t, c = '', txt = '') => { const e = document.createElement(t); if (c
 const FAST = { on: false };          // 시험할 때 글과 기다림을 빨리 넘김
 const sleep = ms => new Promise(r => setTimeout(r, FAST.on ? ms / 25 : ms));
 const until = async f => { while (!f()) await new Promise(r => setTimeout(r, 40)); };
-const KEY = 'danyeo3d', OPT = 'danyeo3d.opt', read = k => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } }, write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); window.steam?.save?.(k, JSON.stringify(v)); return true } catch { return false } };
+// 시험용 주소(TESTER)는 저장을 따로 둠. 살펴보기 주소와 같은 사이트라서 이름이 같으면 섞임
+const KEY = window.TESTER ? 'danyeo3d.t' : 'danyeo3d', OPT = KEY + '.opt', read = k => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } }, write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); window.steam?.save?.(k, JSON.stringify(v)); return true } catch { return false } };
 const opt = { mus: .7, snd: .85, fs: 1, sp: 1, calm: 0, ...read(OPT) };
 const NEW = () => ({ part: 0, clues: [], hot: [], pocket: [], words: [], lit: [], photos: [], F: {}, M: {}, got: {}, linked: {}, top: 0, time: 0, v: 3 });
 /** 직접 찾거나 이은 것. 차례로 건너뛴 장면의 것은 이야기를 잇느라 채워 두지만 여기 세지 않음 */
