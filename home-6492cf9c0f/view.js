@@ -99,12 +99,17 @@ float A=a+ci*(1.-a);gl_FragColor=vec4((l*a+.92*ci*(1.-a)),0.,0.,A);}` });
   window.outlook = (san, x, w, h, big = 1) => {
     const [a, b, c] = LAND[san] ??= land(san);
     return new THREE.ShaderMaterial({ uniforms: { ...SK, tL: { value: a }, tM: { value: b }, tN: { value: c }, tC: { value: cloudTex() }, uBig: { value: big }, uW: { value: new THREE.Vector3(w, h, (x * .377 % 1 + 1) % 1) } }, vertexShader: 'varying vec2 q;varying vec3 vW;void main(){q=uv;vW=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec2 q;varying vec3 vW;uniform vec3 uA,uB,uH,uL,uC1,uC2,uLeaf,uS,uW;uniform vec4 uP[24];uniform float uBig,uOv,uN,uAll,uSnow,uCo,uTime;uniform sampler2D tL,tM,tN,tC;
+// 새 한 마리. 가운데가 0, 날개 끝이 1
+float bird(vec2 p,float px,float f){float x=abs(p.x);if(x>1.2||abs(p.y)>1.2)return 0.;float y=x*(1.5-x)*(.20+.62*f)-.10;return smoothstep(px,-px,abs(p.y-y)-.17*(1.-x*.75))*step(x,1.);}
 void main(){vec3 d=vW-cameraPosition;vec2 sl=clamp(d.xz/max(d.y,.3),-1.,1.)*vec2(.16,.10),p=(q-.5)*uW.xy+sl;float y=p.y+uW.y*.5+.03;
 float sk=clamp(y/uW.y,0.,1.);vec3 c=mix(uB,uA,smoothstep(.12,1.05,sk));
 vec2 sp=vec2(p.x+uW.x*.5,y)-uS.xy*uW.xy;float r=length(sp);
 if(uS.z>0.){c=mix(c,vec3(1.,.96,.84)*mix(1.,.86,step(.9,uN)),smoothstep(.034,.029,r)*min(1.,uS.z*1.2));c+=vec3(.30,.20,.08)*uS.z*exp(-r*7.)*(1.-uN*.8);}
-if(uOv>0.){vec2 v=vec2(p.x*.13/uW.y+uW.z+uTime*.0004,y/uW.y);float o=texture2D(tC,v*vec2(1.,.55)+vec2(0.,.42),2.5).a*.5+texture2D(tC,v*vec2(1.7,.8)+vec2(.37,.12),2.).a*.5;c=mix(c,mix(uC2*.93,uC1,smoothstep(.1,.9,o)),uOv*smoothstep(.10,.45,sk)*.92);}
-vec4 k=texture2D(tC,vec2(p.x*.319/uW.y+uW.z+uTime*.0006,(y-.20*uW.y)/(uW.y*.98)));float ka=k.a*uCo*(1.-uOv*.72)*step(0.,y)*smoothstep(.20,.34,sk);if(k.a>.004)c=mix(c,mix(uC2,uC1,smoothstep(.22,.92,k.r/k.a))+vec3(.25,.15,.05)*uS.z*exp(-r*6.)*(1.-uN),ka);
+if(uOv>0.){vec2 v=vec2(p.x*.13/uW.y+uW.z+uTime*.003,y/uW.y);float o=texture2D(tC,v*vec2(1.,.55)+vec2(0.,.42),2.5).a*.5+texture2D(tC,v*vec2(1.7,.8)+vec2(.37,.12),2.).a*.5;c=mix(c,mix(uC2*.93,uC1,smoothstep(.1,.9,o)),uOv*smoothstep(.10,.45,sk)*.92);}
+vec4 k=texture2D(tC,vec2(p.x*.319/uW.y+uW.z+uTime*.006,(y-.20*uW.y)/(uW.y*.98)));float ka=k.a*uCo*(1.-uOv*.72)*step(0.,y)*smoothstep(.20,.34,sk);if(k.a>.004)c=mix(c,mix(uC2,uC1,smoothstep(.22,.92,k.r/k.a))+vec3(.25,.15,.05)*uS.z*exp(-r*6.)*(1.-uN),ka);
+// 가끔 새 네 마리가 지나감. 밤과 궂은 날에는 없음
+if(uN<.6&&uOv<=0.){float T=uTime/24.+uW.z*7.,n=floor(T),h=fract(sin(n*12.99+uW.z*78.2)*43758.5),s=.034*uBig,px=fwidth(p.y)/s,g=0.;if(h>.25){float e=h>.62?1.:-1.;vec2 o=vec2((-uW.x*.5-.35*uBig+fract(T)*24.*.12*uBig)*e,uW.y*(.66+.16*fract(h*17.))+.02*uBig*sin(uTime*.5));
+for(int i=0;i<4;i++){float k=float(i),a=uTime*(7.+k*.6)+k*2.1;vec2 c=o+vec2(-(k*.085+.022*sin(k*5.))*e,(mod(k,2.)*.066-.012*k)+.006*sin(uTime*.9+k*2.))*uBig;g=max(g,bird((vec2(p.x,y)-c)/(s*(1.-.09*k)),px,sin(a)*smoothstep(-.5,.3,sin(uTime*.8+k*1.7))));}c=mix(c,mix(vec3(.20,.21,.27),uH,.18),g*.88);}}
 float z=uBig;vec2 u=vec2(p.x*.40/z+uW.z,max(.004,(y-.04*z)/(.62*z)));if(u.y<1.){vec4 a=texture2D(tL,u);if(a.a>.003){vec3 m=texture2D(tM,u).rgb;vec3 o=a.rgb;
 o=mix(o,o*uLeaf*3.1,m.g);o=mix(o,vec3(.93,.95,.98),texture2D(tN,u).r*uSnow*.85);o*=uL;o=mix(o,mix(uH,uB,.35),m.b*(.95-.1*uN));o=mix(o,vec3(1.05,.74,.36),m.r*uN*(1.-m.b*.6));c=mix(c,o,a.a);}}
 float on=uAll;for(int i=0;i<24;i++){if(distance(vW,uP[i].xyz)<uP[i].w)on=1.;}
