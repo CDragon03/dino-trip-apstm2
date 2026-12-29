@@ -347,7 +347,7 @@ const BOWS = () => J().rite < 2, CHAIR7 = { gz: 0, seat: .445 };
 /** 손님이 들어오는 쪽에서 본 빈소 입구. 앞벽은 이때만 세움: 복도에서만 보이는 한쪽 면 */
 async function outside7() {
   const o = new THREE.Group(), w = (x0, x1, z0, z1, c) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), new THREE.MeshToonMaterial({ color: c, gradientMap: RAMP })); m.rotation.set(Math.PI / 2, Math.PI, 0); m.position.set((x0 + x1) / 2, -1.79, (z0 + z1) / 2); o.add(m); };
-  w(-4.8, 11.2, 0, 1.92, '#dfc597'); w(-4.8, 11.2, 1.92, 2.8, '#46506a'); scene.add(o); tmp.push(() => o.removeFromParent());
+  w(-4.8, 11.2, 0, 1.92, '#dfc597'); w(-4.8, 11.2, 1.92, 2.8, '#efe2ca'); w(-4.8, 11.2, 1.90, 1.95, '#a97c4c'); scene.add(o); tmp.push(() => o.removeFromParent());
   shot([1.95, 4.25, 1.45], [1.80, 0, 1.10], 50); cut(); await dark(0); await wait(2600); await dark(1, 500); o.removeFromParent(); follow();
 }
 async function seven4() {
@@ -760,7 +760,7 @@ async function seven11() {
   await lines('해준: 밥 먹고 가자. 형 또 굶었지.', '해인: ……너, 말투가.', '해준: 알아. 나도 방금 들었어.'); if (M().bag7) { await wait(900); hero.do('read'); await wait(900); await lines('휴대전화에 글자가 떠 있었다.\n"내일 06:30 엄마한테 전화"', '네 번 울렸고, 네 번 다 끄지 않았다.'); hero.do('idle'); await wait(900); await lines('이번에도 지우지 않았다.'); } stage_(null); await dark(1, 1600);
 }
 async function report7() {
-  busy++; await hero.go(-.62, -.35); await P.hj.go(-1.15, -.4); busy--; hero.yawTo = 165; P.hj.yawTo = 160; shot([-2.6, -3.9, 1.8], [-.45, .35, .95], 27); sfx('ask', .4);
+  busy++; await hero.go(-.62, -.35); await P.hj.go(-1.15, -.4); busy--; hero.yawTo = 165; P.hj.yawTo = 160; shot([1.6, -3.9, 1.8], [-.45, .35, .95], 27); sfx('ask', .4);
   await lines('직원: 27번 고객님.', '직원: 사망신고시군요. 상심이 크시겠습니다.\n신고서와 진단서, 신분증 주시겠어요.', '직원이 진단서를 읽는 동안 우리는 직원의 손만 보았다.', '직원: 안심상속 원스톱서비스도 같이 신청하시겠어요?\n어머님 앞으로 된 재산과 빚을 한 번에 알아봐 드리는 겁니다.');
   const a = await weigh('안심상속 원스톱서비스', [
     { n: '지금 같이 신청한다', m: 'check', t: '사망신고와 함께 이 창구에서 신청합니다. 은행마다 따로 다니지 않아도 됩니다.', info: [['예시', '필요한 것은 신청서와 신분증입니다. 돈은 들지 않습니다. 자녀와 배우자 같은 상속인이 신청합니다.'], ['예시', '알아봐 주는 것. 예금과 대출, 보험, 증권, 세금, 국민연금, 토지, 건축물, 자동차. 받을 것과 갚을 것이 함께 나옵니다.'], ['예시', '신청하면 고인의 계좌가 멈춥니다. 자동으로 나가던 돈이 있는지 먼저 봅니다.'], ['예시', '개인끼리 빌린 돈과 전월세 보증금은 나오지 않습니다. 수첩과 문자, 계약서도 따로 살펴봅니다.'], ['예시', '결과는 이레에서 스무날 사이에 옵니다. 문자나 우편으로 받거나 누리집에서 봅니다.']] },

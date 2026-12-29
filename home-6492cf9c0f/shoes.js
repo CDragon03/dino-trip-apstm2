@@ -205,7 +205,7 @@ const SHOES = (() => {
   function get(kind, o, side) { const key = kind + side + JSON.stringify(o); return C[key] ??= (() => { const k = new Kit(); MAKE[kind](k, o); return k.done(side); })(); }
   function pick(w) {
     const q = WHO[w.id] || { o: DR, s: BK }, black = /^(jrye|binso|binso2|hwajang|gobyeol|sugol|bongan|ipgwan|lobby|anjok)$/.test(era), s = { sock: q.s }, P_ = PLACE[era]; if (w.wear) { const v = w.wear; return Array.isArray(v) ? [v[0], { ...s, ...v[1] }] : v == 'sock' ? ['sock', s] : v == 'out' ? [(q.w || q.o)[0], { ...s, ...(q.w || q.o)[1] }] : [v, s]; }
-    const home = !P_.box && era != 'gyeot', hall = /^binso/.test(era), out = home ? w.zt < -.2 || !w.moving && w.act == 'idle' && groundZ(w.x, w.y) < -.2 : hall ? groundZ(w.x, w.y) < -.03 : !!(P_.out || P_.hard || /^(yeong|seong)$/.test(era));
+    const home = !P_.box && era != 'gyeot', hall = /^binso/.test(era), out = home ? (FLOOR.test(w.act) ? groundZ(w.x, w.y) : w.zt) < -.2 || !w.moving && w.act == 'idle' && groundZ(w.x, w.y) < -.2 : hall ? groundZ(w.x, w.y) < -.03 : !!(P_.out || P_.hard || /^(yeong|seong)$/.test(era));
     if (out) { const v = w.co && q.o[0] == 'slide' ? ['tul', w.id == 'oldmom' ? { c: '#5a4d63' } : {}] : !home && q.w || q.o; return [v[0], { ...s, ...v[1] }]; }
     if (/^(gyeot|final|bam)$/.test(era) && q.i && !FLOOR.test(w.act)) return [q.i[0], { ...s, ...q.i[1] }];
     return ['sock', s];
@@ -218,7 +218,7 @@ const SHOES = (() => {
   }
   /** 인물마다 매 순간: 신을 것이 바뀌었으면 갈아 신김 */
   function tick(w) {
-    const key = [era, w.id, w.co, w.wear, w.act, w.zt < -.2, w.moving ? 1 : 0, era[0] == 'b' ? groundZ(w.x, w.y) : 0].join(); if (w.shK == key) return; w.shK = key; const [kind, o] = pick(w), k2 = kind + JSON.stringify(o); if (w.shoe == k2) return; w.shoe = k2; w.shM?.forEach(m => m.removeFromParent()); w.shM = [];
+    const key = [era, w.id, w.co, w.wear, w.act, w.zt < -.2, FLOOR.test(w.act) && groundZ(w.x, w.y) < -.2, w.moving ? 1 : 0, era[0] == 'b' ? groundZ(w.x, w.y) : 0].join(); if (w.shK == key) return; w.shK = key; const [kind, o] = pick(w), k2 = kind + JSON.stringify(o); if (w.shoe == k2) return; w.shoe = k2; w.shM?.forEach(m => m.removeFromParent()); w.shM = [];
     for (const [s, q] of [['L', 1], ['R', -1]]) { const hd = w.rest.find(b => b[0] == 'foot.' + s)[1]; for (const { g, k } of get(kind, o, q)) { const m = new THREE.Mesh(g, mat(k, true)); m.position.set(q * .112 - hd[0], -hd[1], -hd[2]); m.castShadow = m.receiveShadow = k == 'lit'; m.frustumCulled = false; w.B['foot.' + s].add(m); w.shM.push(m); } }
   }
   /** 벗어 놓은 신발. i_shoe0~3 은 이 모양으로 바꿈 */

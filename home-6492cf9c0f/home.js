@@ -161,7 +161,27 @@ const SALIM = (() => {
   }
   // ---------- 지울 것과 켜기 ----------
   const GONE = { w_house: [[-.80, .64, 1.015, 1.4975, .004, 1.02]], w_yard: [[-3.02, -1.78, -4.50, -3.50, -.40, .80]], w_e25: [[-.56, -.14, -2.14, -1.70, -.004, .24], [-1.05, -.79, 1.490, 1.504, 1.26, 1.64], [-5.43, -4.97, 1.490, 1.504, 1.44, 1.80]] };
-  function clear(name, parts) { parts = FABRIC.boxes(name, parts);
+  const PUD = {};
+  /** 길 위의 물웅덩이: 블렌더의 납작한 공은 지우고 자리만 남겨 둠 */
+  function puddle(name, parts) {
+    const L = PUD[name] = [];
+    for (const { g } of parts) { const p = g.attributes.position.array, C = g.attributes.color, n = p.length / 3, K = []; if (!C) continue; const on = new Uint8Array(n), max = C.array instanceof Uint16Array ? 65535 : C.array instanceof Uint8Array ? 255 : 1;
+      for (let i = 0; i < n; i++) { if (Math.abs(p[i * 3 + 2]) > .02 || p[i * 3 + 1] > .3) continue; const q = [0, 1, 2].map(j => C.array[i * C.itemSize + j] / max); if (Math.abs(q[0] - .546) < .01 && Math.abs(q[2] - .680) < .01) on[i] = 2; else if (q[0] < .2 && q[1] / q[0] > .8) on[i] = 1; }
+      const w = []; for (let i = 0; i < n; i++) if (on[i] == 2) w.push(i); for (let s = 0; s + 86 <= w.length; s += 86) { let a = 9e9, b = -9e9, c = 9e9, d = -9e9; for (let i = s; i < s + 86; i++) { const x = p[w[i] * 3], y = p[w[i] * 3 + 1]; a = Math.min(a, x); b = Math.max(b, x); c = Math.min(c, y); d = Math.max(d, y); } L.push([(a + b) / 2, (c + d) / 2, (b - a) / 2, (d - c) / 2]); }
+      const I = g.index.array; for (let t = 0; t < I.length; t += 3) if (!(on[I[t]] && on[I[t + 1]] && on[I[t + 2]])) K.push(I[t], I[t + 1], I[t + 2]); if (K.length < I.length) g.setIndex(new THREE.BufferAttribute(new Uint32Array(K), 1)); }
+    return parts;
+  }
+  /** 오른쪽이 뚫려 바깥 하늘이 보이던 방의 벽: [x, y0, y1, 높이, 벽 색, 띠 색, 띠 높이, 띠 폭] */
+  const WALL = { byeong: [5.54, -1.9, 1.6, 2.35, '#dde2dc', '#a9c4c0', .85, .10], jinryo: [2.74, -1.7, 1.6, 2.35, '#dde3dc', '#a9c4c0', .92, .07], sangdam: [2.84, -1.7, 1.6, 2.3, '#ddd5c2'], minwon: [3.64, -1.8, 1.6, 2.35, '#dfe4dc', '#8fb09a', 1.0, .08], ipgwan: [2.64, -1.8, 1.6, 2.4, '#e6dcb0', '#8b8f92', .06, .12], bongan: [3.64, -1.8, 1.6, 2.5, '#dcd6c8'] };
+  function extra(n) {
+    const w = WALL[n], L = PUD['w_' + n]; if (!w && !L?.length) return null; const k = new Kit();
+    if (w) { const [x, a, b, h, c, s, sz, sh] = w; box(k, x, (a + b) / 2, h / 2, .08, b - a, h, c, { b: 0, ink: .003 }); if (s) box(k, x - .046, (a + b) / 2, sz, .012, b - a, sh, s, { b: 0, ink: 0 }); for (const [I, P] of [[k.I, k.P], [k.iI, k.iP]]) for (let t = 0; t < I.length; t += 3) if ([0, 1, 2].every(j => P[I[t + j] * 3] > x + .039)) I[t + 1] = I[t + 2] = I[t]; }      // 바깥면은 그리지 않음
+    L?.forEach(([x, y, rx, ry], i) => { const R = seed(911 + i * 37), f = N(5, () => R() * TAU), q = N(3, () => .5 + R()), edge = (m, z) => Array.from({ length: 56 }, (_, j) => { const t = j / 56 * TAU, d = m * (1 + .20 * q[0] * Math.sin(2 * t + f[0]) + .13 * q[1] * Math.sin(3 * t + f[1]) + .07 * q[2] * Math.sin(5 * t + f[2]) + .035 * Math.sin(9 * t + f[3])); return [x + Math.cos(t) * rx * d, y + Math.sin(t) * ry * d * 1.25, z]; });
+      const wet = '#8fa0ac', sky = '#a9bac5', O = edge(1.12, .0035), E = edge(.98, .0055), M = edge(.55, .0060); k.grid([M.map(() => [x, y, .0062]), M, E], (a, b) => new THREE.Color(sky).lerp(new THREE.Color('#bccad3'), a == 0 ? .8 : a == 1 ? .5 : 0).toArray(), { ring: 1, ink: 0, flip: FL }); k.grid([E.map(e => [e[0], e[1], .0052]), O], wet, { ring: 1, ink: 0, flip: FL }); });
+    return mesh(k, 1);
+  }
+  const FL = 1;
+  function clear(name, parts) { parts = FABRIC.boxes(name, parts); if (name == 'w_gil97' || name == 'w_gyomun') parts = puddle(name, parts);
     const B = GONE[name]; if (!B) return parts;
     for (const { g } of parts) { const p = g.attributes.position.array, I = g.index.array, K = [], e = .012, inn = i => B.some(b => p[i * 3] > b[0] - e && p[i * 3] < b[1] + e && p[i * 3 + 1] > b[2] - e && p[i * 3 + 1] < b[3] && p[i * 3 + 2] > b[4] && p[i * 3 + 2] < b[5]); for (let t = 0; t < I.length; t += 3) if (!(inn(I[t]) && inn(I[t + 1]) && inn(I[t + 2]))) K.push(I[t], I[t + 1], I[t + 2]); if (K.length < I.length) g.setIndex(new THREE.BufferAttribute(new Uint32Array(K), 1)); }
     return parts;
@@ -175,5 +195,5 @@ const SALIM = (() => {
   /** 덜 잠긴 수도에서 한 방울씩 */
   function tick(dt) { if (on?.boots) on.boots.visible = CHS_NOW() < 8;   // 8장에서는 정리할 유품으로 따로 놓임
     if (!drop || !on?.visible || drop.parent != on) return; dt0 = (dt0 + dt) % 2.9; const t = dt0, q = Math.max(0, t - 2.35), z = .862 - 4.9 * q * q; drop.visible = t > 1.2 && z > .565; drop.position.set(.515, 1.293, t < 2.35 ? .862 : z); drop.scale.setScalar(t < 2.35 ? clamp((t - 1.2) / 1.1, .01, 1) : 1); }
-  return { show, clear, tick, AGE, box, rev, tube };
+  return { show, clear, extra, tick, AGE, box, rev, tube };
 })();

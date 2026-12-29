@@ -664,8 +664,9 @@ html:not(:lang(ko)) .pb .big{font-size:2.6em}
 /* 제작기 */
 .making .row{margin-top:1em}.making .tocs{margin:.7em 0 .6em}.making .tocb{height:20.4cqw}
 .touch .making{padding-top:1em;padding-bottom:1em}.touch .making .tabs button{padding:.35em}.touch .making .tocb{height:17cqw}
+.making{display:flex;flex-direction:column}.making>*{flex:none}.making .tocb{flex:0 1 auto;min-height:5em}
 .making section{border-top:.1cqw solid var(--line);padding:.7em .4em .8em 0}
-.making h4{margin:0 0 .25em;color:var(--gam);font-size:1.12em}.making section p{margin:0;line-height:1.7}
+.making h4{margin:0 0 .25em;color:var(--gam);font-size:1.12em}.making section p{white-space:pre-line;margin:0;line-height:1.7}
 .making figure{margin:.7em 0 .1em}.making figure img{display:block;width:82%;border-radius:.4cqw}.making figcaption{color:var(--soft);font-size:.88em;margin-top:.3em}
 .making ul{margin:.45em 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:.4em}
 .making li{border:.1cqw solid var(--line);border-radius:.4cqw;padding:.3em .8em;background:#fffaf0}

@@ -44,7 +44,9 @@ async function one0() {
 }
 async function one1() {
   scene_('e79', 'night', { an: 7 }); cast('mom', 'dad'); as(P.dad); hero.on = false; const bx = -3.75, by = -.55; amb({ heart: .8, far: .25 }); mus('baby', .7);
-  const lid = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 3.4), new THREE.MeshBasicMaterial({ color: '#4a3d4c', side: THREE.DoubleSide })); lid.position.set(-4.4, 0, 2.62); scene.add(lid); tmp.push(() => lid.removeFromParent()); const mob = put('mob', 'mobile', bx - .42, by + .82, 1.45, 0, 1.1); let t = 0, puff = .3; during(dt => { t += dt; puff += (.25 - puff) * dt * .5; mob.rotation.z = Math.sin(t * .6) * puff * 2; mob.rotation.x = Math.sin(t * 1.7) * puff * .2; });
+  const lid = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 5), new THREE.MeshBasicMaterial({ color: '#4a3d4c', side: THREE.DoubleSide })); lid.position.set(-4.4, 0, 2.62); scene.add(lid); tmp.push(() => lid.removeFromParent());
+  for (const [g, c, z] of [[new THREE.CircleGeometry(.168, 48), '#ffc677', 1.812], [new THREE.CircleGeometry(.118, 48), '#ffdc9c', 1.808], [new THREE.SphereGeometry(.062, 32, 24), '#fff6dc', 1.815]]) { const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide })); m.position.set(BULB79[0], BULB79[1], z); scene.add(m); tmp.push(() => m.removeFromParent()); }      // 올려다본 전등: 불빛을 받은 갓 안쪽과 알전구
+  const mob = put('mob', 'mobile', bx - .42, by + .82, 1.45, 0, 1.1); let t = 0, puff = .3; during(dt => { t += dt; puff += (.25 - puff) * dt * .5; mob.rotation.z = Math.sin(t * .6) * puff * 2; mob.rotation.x = Math.sin(t * 1.7) * puff * .2; });
   shot([bx, by - .5, .26], [bx, by + .42, 1.3], 46); cut(); blur(16, .1); const op = await title('뒷면', '빛', V79); await op();
   await nar('둥근 빛이 있다. 빛은 따뜻하고, 이름이 없다.'); blur(7, 3); box.hidden = true;
   await touch([

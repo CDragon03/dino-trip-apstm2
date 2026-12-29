@@ -865,7 +865,7 @@ function route(x, y, tx, ty, me) {
 
 // ---------- 세상 ----------
 let era = 'e86'; const SETS = {}, CUT = { front: { value: 0, to: 0 }, front2: { value: 0, to: 0 } };
-const set_ = n => SETS[n] ??= (() => { const o = CUT[n] ? model('w_' + n, false, CUT[n], n) : model('w_' + n); scene.add(o); return o; })();
+const set_ = n => SETS[n] ??= (() => { const o = CUT[n] ? model('w_' + n, false, CUT[n], n) : model('w_' + n); const x = SALIM.extra(n); if (x) o.add(...x.children); scene.add(o); return o; })();
 /** 고른 것에 따라 글씨와 사진이 달라지는 곳을 다시 붙임 */
 function redress(n) { const o = SETS[n]; if (!o) return; for (const m of [...o.children]) if (!m.material) { m.removeFromParent(); for (const c of m.children) c.geometry.dispose(); } else if (m.material.map && m.material !== MAT.plaid0) { m.removeFromParent(); m.geometry.dispose(); } dress(o, 'w_' + n); }
 function setEra(n) {
@@ -998,7 +998,7 @@ function step(dt) {
   if (hero && U.all.value < 1) B[23].set(hero.x, hero.y, hero.z + .5, 1.05 + .06 * Math.sin(performance.now() / 700));
   // 앞벽. 화면이 바뀐 직후에는 서서히가 아니라 바로 비킴
   const jump = C.p.distanceTo(L.at ??= V3(0, 0, 99)) > 1.2; L.at.copy(C.p);
-  if (hero && !PLACE[era].box && era != 'gyeot') { const g = C.fix ? (C.fix.wall ? 'yard' : HOME(C.fix.t.x, C.fix.t.y)) : region(hero.x, hero.y); CUT.front.to = ['maru', 'an', 'ai', 'porch'].includes(g) ? 1 : 0; CUT.front2.to = g == 'factory' ? 1 : 0; }
+  if (hero && !PLACE[era].box && era != 'gyeot') { const g = C.fix ? (C.fix.wall ? 'yard' : HOME(C.fix.t.x, C.fix.t.y)) : region(hero.x, hero.y); CUT.front.to = ['maru', 'an', 'ai', 'porch'].includes(g) ? 1 : 0; CUT.front2.to = g == 'factory' || g == 'maru' && (C.fix ? C.fix.t.x : hero.x) > (CUT.front2.to ? .55 : .8) ? 1 : 0; }      // 마루 오른쪽을 볼 때는 공장 앞벽과 지붕도 걷음(화면 오른쪽을 가림)
   for (const k in CUT) { const c = CUT[k]; c.value = clamp(c.value + Math.sign(c.to - c.value) * dt * 2.6, 0, 1); if (jump || Math.abs(c.to - c.value) < .02) c.value = c.to; if (SETS[k] && !PLACE[era].box && era != 'gyeot') { SETS[k].visible = c.value < 1; for (const m of SETS[k].children) { m.cast0 ??= m.castShadow; m.castShadow = m.cast0 && !c.to; } } }
   // 빛
   const e = 1 - Math.exp(-dt * .9), a = L.cur, b = L.to;
