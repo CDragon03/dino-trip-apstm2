@@ -59,7 +59,7 @@ function as(w) { hero = w; }
 /** 새 장면: 장소, 빛, 전등, 주인공 */
 /** 늘어뜨린 모양(수건)을 개어 평평하게 눕힘. k: 접힌 길이 */
 function flat_(o, k) { o.rotation.x = Math.PI / 2; o.scale.z *= k; return o; }
-function scene_(e, m, l = {}, w) { clearStage(); setEra(e); mood(m, 1); lamps(l); paper(0); U.all.value = 1; if (w) weather(w); }
+function scene_(e, m, l = {}, w) { clearStage(); U.dry.value = w == 'snow' && ['sup', 'jandi', 'myo'].includes(e) ? 1 : 0; U.sweep.value.set(0, 0, 0, 0); U.pit.value.set(0, 0, 0, 0); setEra(e); if (e == 'myo') plot(0); mood(m, 1); lamps(l); paper(0); U.all.value = 1; if (w) weather(w); }
 /** 선만 남은 장면: 살펴본 자리부터 색이 돌아옴 */
 const faded = () => { paper(1); };
 /** 할 일을 줄로 보여 주며 다 마칠 때까지 기다림. L: [[마쳤는지, 글]..] */
@@ -93,6 +93,7 @@ const Y25 = '2025년 겨울', Y86 = '1986년 가을';
 // ---------- 지금의 집, 아버지 곁 ----------
 const SOFA = { gz: 0, seat: .34 };
 const nowCam = {
+  first: () => shot([.62, 37.95, 1.06], [-.20, 40.8, .845], 27.5),   // 여는 장: 숙인 얼굴과 쥔 손이 함께
   two: () => shot([.55, 37.0, 1.45], [-.5, 40.75, .72], 25), near: () => shot([.35, 37.6, 1.35], [-.5, 40.8, .8], 24), dad: () => shot([.55, 38.2, 1.32], [-.24, 40.9, .86], 24), hands: () => shot([-.75, 38.6, 1.45], [-.28, 40.65, .55], 24),
 };
 /** 아버지 곁에 나란히 앉음 */
@@ -124,7 +125,7 @@ async function play(i, seq) {
   const from = { part: S.part, done: S.done }; for (const list = seq || L_.map((_, k) => k).slice(i); list.length;) {
     i = list.shift(); goOn = list; S = jump(i); (S.back ??= {})[keyOf(i)] = structuredClone({ M: S.M, pocket: S.pocket, words: S.words, lit: S.lit }); save(); const nm = loads(L_[i]); await need([...nm, 'i_clock', ...SACRA(), ...S.pocket.map(t => 'i_' + THINGS[t].m)]); bag(); cast(...nm.filter(n => n.startsWith('p_')).map(n => n.slice(2))); const nx = L_[i + 1]; if (nx) setTimeout(() => load(loads(nx)).catch(() => { }), 4000);
     $('#bHint').hidden = !!L_[i].quiet; await L_[i].f(); acts([]); /* 다음 장면을 여는 사이에 앞 장면의 일이 눌리지 않게 */ box.hidden = true; $('#choices').hidden = true; if (L_[i].told) await told(...L_[i].told);
-    if (L_[i + 1]?.ci != L_[i].ci) award('CH' + L_[i].ci); awardCount();
+    const last = L_[i + 1]?.ci != L_[i].ci; holdAward = last && !!L_[i + 1] && list.length > 0; if (last) award('CH' + L_[i].ci); awardCount();
     if (window.STOP_AT === i) { window.ended = 1; return; }
   }
   if (seq) { Object.assign(S, from); save(); await dark(1); return location.reload(); }
@@ -155,7 +156,7 @@ function palm(kind, o) {
     k.onpointerup = k.onpointercancel = k.onblur = () => down = 0; k.onclick = e => e.stopPropagation();
     k.onkeydown = e => { const g = e.code == 'KeyE' || e.code == 'Space' || e.key == 'Enter', r = e.key.startsWith('Arrow'); if (!g && !r) return; e.preventDefault(); e.stopPropagation(); if (kind == 'rub') { if (r && e.key != key) { key = e.key; stroke(1); } else if (g && !e.repeat) stroke(1); } else if (g) { down = 1; if (kind == 'tap' && !e.repeat) beat(); } };
     k.onkeyup = e => { if (!e.key.startsWith('Arrow')) down = 0; };
-    const off = during(dt => { const [x, y] = project(...at()); k.style.left = clamp(x, .1, .9) * 100 + '%'; const H = d.getBoundingClientRect(), top_ = (w.getBoundingClientRect().top - H.top - k.offsetHeight * .62) / H.height; k.style.top = clamp(y, .14, Math.min(.72, top_)) * 100 + '%';   /* 글상자에 가리지 않게 */  k.classList.toggle('down', !!down); if (kind == 'hold' && down) set(v + dt * timeK / n); });
+    let low = 1; const off = during(dt => { if (kind == 'hold' || o.side) { const H = d.getBoundingClientRect(), r = w.getBoundingClientRect(); low = Math.min(low, Math.max(.055, (r.left - H.left - k.offsetWidth * .68) / H.width)); k.style.left = low * 100 + '%'; k.style.top = Math.min(.88, (r.top + r.height / 2 - H.top) / H.height) * 100 + '%'; k.classList.toggle('down', !!down); if (down && kind == 'hold') set(v + dt * timeK / n); return; }   /* 가만히 대고 있는 일은 손과 얼굴이 보이게 글 옆에 */  const [x, y] = project(...at()); k.style.left = clamp(x, .1, .9) * 100 + '%'; const H = d.getBoundingClientRect(), top_ = (w.getBoundingClientRect().top - H.top - k.offsetHeight * .62) / H.height; k.style.top = clamp(y, .14, Math.min(.72, top_)) * 100 + '%';   /* 글상자에 가리지 않게 */  k.classList.toggle('down', !!down); });
     d.set = set; d.val = () => v; k.style.setProperty('--v', 0); k.focus({ preventScroll: true });
   });
 }

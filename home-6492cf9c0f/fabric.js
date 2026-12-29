@@ -1,6 +1,11 @@
 'use strict';
 /** 천과 흙으로 된 물건: 외투, 작업복, 배냇저고리, 수건, 보자기, 꾸러미, 유골함 보, 대야, 흙, 톱밥, 봉분.
  *  블렌더의 뭉툭한 덩어리 대신 주름, 솔기, 올, 결을 하나하나 지음. 크기와 놓이는 기준점은 옛 모양과 같음 (걸이가 달린 옷은 z 0 위가 못걸이) */
+/** 봉분의 생김새. 자락이 땅으로 부드럽게 흘러내림. R 둘레의 반지름, hz 높이 */
+const MOUND = (() => {
+  const R = a => 1.10 * (1 + .016 * Math.sin(a * 3 + 1) + .010 * Math.sin(a * 7)), sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  return { R, hz: (r, a) => { const t = clamp(r / R(a), 0, 1), x = Math.cos(a) * r, y = Math.sin(a) * r; return .66 * (1 - t ** 2.3) ** (1 + .75 * sm(.5, 1, t)) + .012 * (Math.sin(x * 7 + 1) * Math.sin(y * 6 + 2) + .5 * Math.sin(x * 17 + y * 13)) * (1 - t ** 4); } };
+})();
 const FABRIC = (() => {
   const TAU = Math.PI * 2, RGB = c => Array.isArray(c) ? c : new THREE.Color(c).toArray(), N = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n, i)), sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   const h3 = (a, b, e = 0) => { const v = Math.sin(a * 127.1 + b * 311.7 + e * 74.7) * 43758.5; return v - Math.floor(v); }, ns = (x, y, e = 0) => { const a = Math.floor(x), b = Math.floor(y), s = v => v * v * (3 - 2 * v), u = s(x - a), v = s(y - b); return lerp(lerp(h3(a, b, e), h3(a + 1, b, e), u), lerp(h3(a, b + 1, e), h3(a + 1, b + 1, e), u), v); }, fb = (x, y, e = 0) => ns(x, y, e) * .6 + ns(x * 2.3, y * 2.3, e + 3) * .4;
@@ -143,10 +148,49 @@ const FABRIC = (() => {
       }
     },
     /** 떼를 입힌 봉분. snow 눈이 얇게 앉음 */
-    mound(k, { snow } = {}) {
-      const R = a => .95 * (1 + .018 * Math.sin(a * 3 + 1) + .012 * Math.sin(a * 7)), H = .655, hz = (r, a) => { const t = clamp(r / R(a), 0, 1); return H * Math.max(0, 1 - t ** 2.35) ** .82 + .022 * (fb(Math.cos(a) * r * 5 + 9, Math.sin(a) * r * 5 + 9) - .5) * (1 - t ** 6); }, n = 120, m = 40, c0 = RGB('#6f8a48'), c1 = RGB('#93a85c'), c2 = RGB('#b3a56a'), SN = RGB('#eef2f8'), sn = (x, y) => snow ? sm(.24, .50, fb(x * 6 + 3, y * 6 + 5, 2)) * .94 : 0, col = (x, y) => { let r = mx(c0, c1, fb(x * 12, y * 12) * 1.3 - .15); r = mx(r, c2, sm(.55, .8, fb(x * 4 + 7, y * 4 + 2, 3)) * (snow ? .9 : .55)); r = mul(r, .88 + .22 * h3(Math.round(x * 90), Math.round(y * 90))); return mx(r, SN, sn(x, y)); };
-      const G = [Array.from({ length: n }, (_, i) => { const a = i / n * TAU; return [Math.cos(a) * R(a), Math.sin(a) * R(a), -.05]; }), ...N(m, t => Array.from({ length: n }, (_, i) => { const a = i / n * TAU, r = R(a) * (1 - t) ** .85; return [Math.cos(a) * r, Math.sin(a) * r, hz(r, a)]; }))]; k.grid(G, (j, i) => j ? col(G[j][i][0], G[j][i][1]) : mul(c0, .6), { ring: 1, ink: .0040 });
-      for (let i = 0; i < 1500; i++) { const a = h3(i, 1) * TAU, r = R(a) * h3(i, 2) ** .5 * .995, x = Math.cos(a) * r, y = Math.sin(a) * r, z = hz(r, a) - .004, s = sn(x, y); if (s > .5 && i % 5) continue; const h = (.022 + .034 * h3(i, 3)) * (1 + .5 * sm(.9, 1, r / R(a))), b = h3(i, 4) * TAU, w = .0042, ox = Math.cos(b) * w, oy = Math.sin(b) * w, lx = (h3(i, 5) - .5) * h * 1.1 + Math.cos(a) * h * .35, ly = (h3(i, 6) - .5) * h * 1.1 + Math.sin(a) * h * .35, cc = mul(mx(c1, c2, h3(i, 7) * (snow ? 1 : .6)), .82 + .4 * h3(i, 8)), P = [[[x - ox, y - oy, z], [x + ox, y + oy, z]], [[x - ox * .6 + lx * .4, y - oy * .6 + ly * .4, z + h * .6], [x + ox * .6 + lx * .4, y + oy * .6 + ly * .4, z + h * .6]], [[x + lx, y + ly, z + h], [x + lx, y + ly, z + h]]]; const f = (j) => mul(cc, .72 + .22 * j); k.grid(P, f, { ink: 0 }); k.grid(P, f, { ink: 0, flip: 1 }); }
+    mound(k) {
+      const { R, hz } = MOUND, n = 144, m = 52, c0 = RGB('#667f42'), c1 = RGB('#8ba255'), c2 = RGB('#7d9a4c'), soil = RGB('#6b5138');
+      // 뗏장을 층층이 돌려 입힌 자국. 층마다 반 장씩 어긋나고 틈으로 흙이 비침
+      const sod = (a, t) => { const j = Math.floor(t * 6.5), q = 26 - j * 3, u = a / TAU * q + (j % 2) * .5 + .12 * Math.sin(j * 5), f = Math.min(Math.abs(u - Math.round(u)) / q * 26, Math.abs(t * 6.5 - Math.round(t * 6.5)) * .9); return [f, h3(Math.floor(u), j)]; };
+      const G = N(m, t => Array.from({ length: n }, (_, i) => { const a = i / n * TAU, r = R(a) * (1 - t) ** .9; return [Math.cos(a) * r, Math.sin(a) * r, hz(r, a) - (t ? 0 : .012)]; }));
+      k.grid(G, (j, i) => { const [x, y] = G[j][i], [f, e] = sod(i / n * TAU, 1 - j / m), r = mx(mx(c0, c1, fb(x * 9, y * 9) * 1.2 - .1), c2, e * .7); return mx(r, soil, sm(.10, .02, f) * .55 * sm(.4, .6, fb(x * 5 + 2, y * 5))); }, { ring: 1, ink: 0 });
+    },
+    /** 파 놓은 자리: 벽에 흙 층이 보이고 바닥으로 갈수록 어두움 */
+    pit(k, { X = .474, Y = 1.074, D = 1.30 } = {}) {
+      const P = []; const side = (a, b, n) => { for (let i = 0; i < n; i++) P.push([lerp(a[0], b[0], i / n), lerp(a[1], b[1], i / n)]); }; side([-X, -Y], [X, -Y], 24); side([X, -Y], [X, Y], 54); side([X, Y], [-X, Y], 24); side([-X, Y], [-X, -Y], 54);
+      const top = RGB('#5c5140'), mid = RGB('#84705a'), low = RGB('#6a5a4c'), col = (z, u, e) => { const d = -z * 1.3 / D + .05 * (ns(u * 6, 1, 3) - .5), r = d < .13 ? top : mx(mid, low, sm(.4, .8, d)); return mul(r, (.80 + .40 * fb(u * 22, z * 26, e)) * lerp(1, .22, sm(.05, 1.1, -z * 1.3 / D))); };
+      const rows = N(34, t => P.map(([x, y], i) => { const z = -D * t, b = .016 * (fb(i * .5, z * 13, 4) - .2) * sm(0, .06, t); return [x + Math.sign(x) * (Math.abs(x) > X - .001 ? b : 0), y + Math.sign(y) * (Math.abs(y) > Y - .001 ? b : 0), z + .004]; }));
+      k.grid(rows, (j, i) => col(rows[j][i][2], P[i][0] + P[i][1] * 1.3, 2), { ring: 1, ink: 0, flip: 0 });
+      k.grid(N(20, v => N(10, u => [lerp(-X - .02, X + .02, u), lerp(-Y - .02, Y + .02, v), -D + .02 * fb(u * 9, v * 18)])), mul(low, .2), { ink: 0 });
+      // 가장자리에 흘린 흙
+      const m = P.length, lip = N(4, t => P.map(([x, y], i) => { const w = .035 + .055 * fb(i * .35, 2, 6), q = t * w, nx = Math.abs(x) > X - .001 ? Math.sign(x) : 0, ny = Math.abs(y) > Y - .001 ? Math.sign(y) : 0; return [x + nx * q, y + ny * q, .003 + .014 * Math.sin(t * Math.PI) * (.5 + fb(i * .7, t * 3, 8))]; })); k.grid(lip, (j, i) => mul(mid, .72 + .4 * h3(i, j, 5)), { ring: 1, ink: 0, flip: 1 });
+    },
+    /** 파낸 흙더미와 꽂아 둔 삽 */
+    /** 유골을 묻는 작은 구덩이. 너비 50, 깊이 60센티미터(국립 수목장림 안내의 크기) */
+    pit2(k) { MAKE.pit(k, { X: .250, Y: .250, D: .60 }); },
+    dirt2(k) { MAKE.dirt(k, 1); },
+    dirt(k, bare) {
+      const c0 = RGB('#84705a'), c1 = RGB('#6a5846'), c2 = RGB('#a08c72'), n = 110, m = 46, R = a => 1 + .10 * Math.sin(a * 2 + 1) + .07 * Math.sin(a * 5) + .05 * Math.sin(a * 9 + 2), hz = (x, y, t) => { const s = 1 - t; return .50 * (1 - t ** 1.35) ** 1.15 + .10 * (fb(x * 4 + 3, y * 4 + 1, 2) - .5) * sm(0, .3, s) + .045 * (fb(x * 13, y * 13, 5) - .5) * sm(0, .12, s); };
+      const G = N(m, q => Array.from({ length: n }, (_, i) => { const a = i / n * TAU, t = 1 - q, x = Math.cos(a) * R(a) * t * .60, y = Math.sin(a) * R(a) * t * .98; return [x, y, Math.max(-.004, hz(x, y, t))]; }));
+      k.grid(G, (j, i) => { const [x, y] = G[j][i], f = fb(x * 9 + 2, y * 9 + 5, 3); return mul(mx(mx(c1, c0, f * 1.6 - .1), c2, sm(.62, .85, fb(x * 21, y * 21, 7)) * .7), .84 + .32 * h3(i, j, 2)); }, { ring: 1, ink: 0 });
+      for (let i = 0; i < 230; i++) { const a = h3(i, 1) * TAU, t = .30 + .95 * h3(i, 2) ** .6, x = Math.cos(a) * R(a) * t * .60, y = Math.sin(a) * R(a) * t * .98, r = .008 + .026 * h3(i, 3) ** 3; ball(k, [x, y, (t < 1 ? hz(x, y, t) : 0) + r * .25], r, mul(mx(c1, c2, h3(i, 4)), .85 + .3 * h3(i, 5)), i); }
+      if (bare) return; const A = [.16, -.30, .22], B = [.40, -.62, 1.16], at = t => A.map((v, i) => lerp(v, B[i], t)); k.cord([at(.12), at(.5), at(1)], .0155, '#b99a72', { k: 12, ink: .0016 }); k.cord([at(.02), at(.22)], .021, '#5f6468', { k: 12, ink: .0014 }); const e = at(1.0); k.cord([[e[0] - .055, e[1] - .035, e[2]], [e[0] + .055, e[1] + .035, e[2]]], .015, '#4c5054', { k: 10, ink: .0014 });
+      const bl = f => N(8, t => N(8, u => { const w = (u - .5) * .20 * (1 - .55 * sm(.72, 1, t)), p = at(.06 - .30 * t); return [p[0] + w * .85, p[1] + w * .53 - .012 * (1 - (u * 2 - 1) ** 2) + f * .003, p[2]]; })); for (const f of [0, 1]) k.grid(bl(f), (j, i) => mul(RGB('#7d8286'), .85 + .2 * h3(i, j)), { ink: .0014, flip: f });
+    },
+    /** 관 위에 길게 덮은 명정. 붉은 천에 흰 글씨 자리만 보임 */
+    myflat(k) {
+      const c = RGB('#a8352f'), F = (u, v) => { const x = (u - .5) * .44, y = (v - .5) * 1.72; return [x + .006 * Math.sin(v * 9), y, .006 + .007 * fb(u * 5, v * 14, 3) + .004 * Math.sin(v * 21 + u * 3)]; };
+      k.grid(N(70, v => N(18, u => F(u, v))), (j, i) => mul(c, .88 + .16 * fb(i * .3, j * .22, 5)), { ink: .0016 });
+    },
+    /** 상석: 받침돌 둘 위에 얹은 화강암 판 */
+    sangseok(k) {
+      const g0 = RGB('#a3a7a8'), g1 = RGB('#85898c'), g2 = RGB('#c3c5c4'), sp = (e) => (j, i) => { const v = h3(i, j, e); return mul(v < .16 ? g1 : v > .86 ? g2 : g0, .95 + .08 * ns(i * .3, j * .3, e)); };
+      const slab = (x, y, w, d, z0, z1, e, b = .010) => { const nx = Math.round(w / .012), ny = Math.round(d / .012), nzz = Math.max(2, Math.round((z1 - z0) / .012)), X = u => x + (u - .5) * w, Y = v => y + (v - .5) * d;
+        k.grid(N(ny, v => N(nx, u => [lerp(X(0) + b, X(1) - b, u), lerp(Y(0) + b, Y(1) - b, v), z1])), sp(e), { ink: 0 });
+        const L = []; for (let i = 0; i < nx; i++) L.push([X(i / nx), Y(0), 0, 1]); for (let i = 0; i < ny; i++) L.push([X(1), Y(i / ny), -1, 0]); for (let i = 0; i < nx; i++) L.push([X(1 - i / nx), Y(1), 0, -1]); for (let i = 0; i < ny; i++) L.push([X(0), Y(1 - i / ny), 1, 0]);
+        const cl = (p, q) => [clamp(p[0], X(0) + q, X(1) - q), clamp(p[1], Y(0) + q, Y(1) - q)];
+        k.grid([...N(nzz, t => L.map(p => [...cl(p, 0), lerp(z0, z1 - b, t)])), L.map(p => [...cl(p, b), z1])], sp(e + 3), { ring: 1, ink: .0030 }); };
+      for (const s of [-1, 1]) slab(s * .30, 0, .13, .30, -.02, .115, 7 + s); slab(0, 0, .92, .44, .112, .215, 2);
     },
   };
   function ball(k, p, r, c, e) { const m = 8; k.grid(N(5, (t) => Array.from({ length: m }, (_, i) => { const a = i / m * TAU, b = (t - .5) * Math.PI, q = r * (.78 + .44 * h3(i, Math.round(t * 5), e)) ; return [p[0] + Math.cos(a) * Math.cos(b) * q, p[1] + Math.sin(a) * Math.cos(b) * q, p[2] + Math.sin(b) * q * .8]; })), RGB(c), { ring: 1, ink: r > .003 ? .0006 : 0 }); }
@@ -169,7 +213,7 @@ const FABRIC = (() => {
     if (two) for (let i = 0; i < 16; i++) { const a = h3(i, 1) * TAU, r = .010 + .022 * h3(i, 2), b = h3(i, 3) * 3, p = [Math.cos(a) * r, Math.sin(a) * r, zt + .006 + .014 * h3(i, 4)]; k.cord([p, [p[0] + Math.cos(b) * .004, p[1] + Math.sin(b) * .004, p[2] + .001]], .0011, ['#edcb92', '#c99a5c'][i % 2], { ink: 0, k: 5 }); }      // 매듭 사이에 낀 톱밥
   }
   for (const n in MAKE) { SHOES.MAKE['g_' + n] = MAKE[n]; SHOES.ITEM['i_' + n] = ['g_' + n, {}]; }
-  SHOES.ITEM.i_bundle__two = ['g_bundle', { two: 1 }]; SHOES.ITEM.i_mound__snow = ['g_mound', { snow: 1 }];
+  SHOES.ITEM.i_bundle__two = ['g_bundle', { two: 1 }]; SHOES.ITEM.i_mound__snow = ['g_mound', {}];
   SHOES.ITEM.i_suitcase = ['g_carton', { s: .42, tape: 0, e: 4, mark: 0 }]; SHOES.ITEM.i_suitcase__cross = ['g_carton', { s: .42, tape: 1, e: 5 }]; SHOES.ITEM.i_suitcase__h = ['g_carton', { s: .42, tape: 2, e: 6 }];
   // ---------- 방에 구워져 있던 상자를 새 상자로 ----------
   /** [x, y, 크기, 돌림(라디안), 바닥 높이, 테이프] */
@@ -179,6 +223,10 @@ const FABRIC = (() => {
     w_jachwi: [[-2.05, .30, .36, .1, 0, 0], [-2.05, .30, .32, -.1, .29, 1]],
   };
   function boxes(name, parts) {
+    if (/^w_(myo|sup|jandi)$/.test(name)) for (const { g } of parts) {      // 벽처럼 서 있던 납작한 산. 먼 배경(far.js)의 산과 나무가 대신함
+      const p = g.attributes.position.array, I = g.index.array, K = [], hole = i => { const x = p[i * 3], y = p[i * 3 + 1], z = p[i * 3 + 2]; return name == 'w_myo' && z > -.5 && z < .5 && (x > -.56 && x < .56 && y > -.26 && y < 2.06 && z > -.004 && z < .06 || x > .58 && x < 2.35 && y > -.35 && y < 2.2); }; for (let t = 0; t < I.length; t += 3) if (Math.min(p[I[t] * 3 + 1], p[I[t + 1] * 3 + 1], p[I[t + 2] * 3 + 1]) < 8.6 && !(hole(I[t]) && hole(I[t + 1]) && hole(I[t + 2]))) K.push(I[t], I[t + 1], I[t + 2]);
+      if (K.length < I.length) g.setIndex(new THREE.BufferAttribute(new Uint32Array(K), 1));
+    }
     const L = BOXES[name]; if (!L) return parts;
     for (const { g } of parts) {
       const p = g.attributes.position.array, I = g.index.array, K = [], hit = new Int8Array(p.length / 3).fill(-1);
@@ -192,3 +240,15 @@ const FABRIC = (() => {
   }
   return { MAKE, boxes };
 })();
+/** 유골을 묻는 작은 자리. st 0 파 놓음, 1 메움 */
+function nook(x, y, st, dx = .62, dy = .22) {
+  for (const k of ['h', 'hd', 'fi']) take(k); U.pit.value.set(x, y, st ? 0 : .246, .246);
+  if (!st) { put('h', 'pit2', x, y, .004); put('hd', 'dirt2', x + dx, y + dy, .002, 20, .40); } else put('fi', 'dirt2', x, y, .0, 0).scale.set(.50, .31, .13);
+}
+/** 산소의 새 자리. 0 파 놓음, 1 봉분을 올림, 2 비석과 상석까지 세움 */
+function plot(st) {
+  const X = 0, Y = .9, K = 1.12; for (const k of ['pit', 'dirt', 'mo', 'st', 'ss']) { take(k); extra.delete('plot' + k); } U.pit.value.set(0, .9, st ? 0 : .468, 1.068);
+  if (!st) { put('pit', 'pit', 0, .9, 0); put('dirt', 'dirt', 2.30, 1.15, 0); }
+  else { put('mo', 'mound', X, Y, 0, 0, K); extra.set('plotmo', [-.98, .98, -.10, 2.0]); LEAF.turf(X, Y, K); if (st > 1) { put('st', 'stone', -1.34, -.66, 0, 0, 1); put('ss', 'sangseok', 0, -.60, 0); extra.set('plotss', [-.48, .48, -.84, -.30]); extra.set('plotst', [-1.60, -1.08, -.82, -.50]); } }
+  rebuild();
+}

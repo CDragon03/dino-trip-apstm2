@@ -8,7 +8,7 @@
 @font-face{font-display:swap;font-family:"Noto Thai";font-weight:400 700;src:url(font/NotoSerifThai.woff2);unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
 @font-face{font-display:swap;font-family:"Lang Han";src:url(font/NotoSerifTC-lang.woff2)}
 @font-face{font-display:swap;font-family:"Garam";src:url(font/Garam.woff)}
-:root{--paper:#f6efe0;--ink:#3f2c22;--soft:#7d6555;--gam:#c4581c;--line:#cdb994;--night:#241c22}
+:root{--paper:#f6efe0;--ink:#2f1f17;--soft:#66503f;--gam:#c4581c;--line:#cdb994;--night:#241c22}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%;background:#1c1618;overflow:hidden}
@@ -771,6 +771,28 @@ html:lang(ko) .pp .hw{-webkit-text-stroke:.035em currentColor}
 #title.fail .m p{grid-column:1/-1;margin:0 0 .4em;max-width:27em;line-height:1.65;color:var(--ink);font-size:1.05em}
 #title.fail h1{animation:none;opacity:1}
 
+/* 배율 1배 화면에서도 또렷하게: 가는 명조의 획을 조금만 두껍게 */
+#box:not(.led) #line,#goal,#bar button,#choices button,.btn,.tag em,.sheet,.mem,#toast,#hint,#title p,.palmsay p{-webkit-text-stroke:.011em currentColor}
+#goal{background:#faf5e9f5}#bar button{background:#faf5e9f5;border-color:#2f1f17a6}
+#bar{transition:opacity .6s}#bar.calm:not(:hover,:focus-within){opacity:.22}
+/* 지금 갈 곳 하나만 주황으로. 나머지는 작은 점, 가까이 가면 먹색 이름 */
+.tag:not(.aim) i{width:.62cqw;height:.62cqw;opacity:.8}
+#tags:has(.aim) .tag.near:not(.aim) i{background:#6b5a4c;width:.9cqw;height:.9cqw;animation:none}
+#tags:has(.aim) .tag.near:not(.aim) em::before{background:#6b5a4c}
+.palmsay.hold{max-width:72%}
+.nav .sum small{font-size:.92em}
+#title .m .cont{grid-column:1/-1;margin:-.15em 0 .15em;font-size:.88em;line-height:1.4}
+/* 언어 고르기는 창 전체를 씀. 세로로 긴 창에서도 읽히게 */
+#lang{position:fixed;z-index:120;font-size:calc(1.5*min(1vw,1.7778vh))}
+@media (max-aspect-ratio:1/1){#lang{font-size:min(4.3vw,2.6vh);padding:0 5vw}#lang>div{gap:.8em}#lang button{width:9em;padding:1em .3em .8em;font-size:.98em}#lang p{text-align:center;line-height:1.7}}
+
+/* 첫 화면 앞의 두 줄 */
+#pre{position:absolute;inset:0;z-index:20;display:grid;place-content:center;justify-items:center;gap:.9em;background:#0d0a0f;color:#fbf6ea;cursor:pointer;transition:opacity 1.2s}
+#title #pre p{margin:0;color:#fbf6ea;font-size:calc(2.9cqw*var(--fs,1));line-height:1.5;letter-spacing:.02em;text-align:center;text-wrap:balance;opacity:0;max-width:86cqw}
+#title #pre.on p{animation:pre_ 1.6s .7s ease-out forwards}#title #pre.on p+p{animation-delay:3.3s}
+#pre.off{opacity:0;pointer-events:none}
+@keyframes pre_{to{opacity:1}}
+
 /* 웹에서만 */
 #stage{width:min(100vw,177.78dvh)}
 html{-webkit-text-size-adjust:100%;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;overscroll-behavior:none}
@@ -793,4 +815,6 @@ html{-webkit-text-size-adjust:100%;touch-action:manipulation;-webkit-tap-highlig
  #title small{white-space:nowrap}
  #steps{left:auto;right:1.4%;top:13%;transform:none;font-size:.72em;white-space:nowrap}
 }
-@media (orientation:portrait) and (max-width:600px) and (pointer:coarse){#turn{display:grid}}
+#turn .btn{justify-self:center;margin-top:1em;font-size:1em;padding:.7em 1.6em;border:1px solid #f6efe0aa;border-radius:8px}#turn .pc{display:none}
+@media (pointer:fine){#turn .pc{display:block}#turn .ph{display:none}}
+@media (orientation:portrait) and (max-width:700px){#turn:not(.off){display:grid;padding:0 24px;line-height:1.6}}

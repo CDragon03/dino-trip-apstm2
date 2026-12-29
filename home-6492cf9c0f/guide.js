@@ -87,7 +87,7 @@ function help(ok = '알겠습니다') {
     const T = touch_(), foot = '<svg viewBox="0 0 120 60">' + [[14, 40], [36, 26], [58, 38], [80, 24]].map(([x, y]) => `<g transform="translate(${x} ${y}) rotate(80)"><ellipse rx="6" ry="9" cy="-6"/><ellipse rx="4.5" ry="4.5" cy="9"/></g>`).join('') + '<circle cx="106" cy="30" r="9" fill="none" stroke-width="3.5"/></svg>';
     const L_ = [
       [T ? '<div class="hv"><b class="tap"></b></div>' : `<div class="hv keys"><div>${key_('▲')}</div><div>${key_('◀', '▼', '▶')}</div></div>`, '걷기', T ? '갈 곳을 손가락으로 누릅니다. 누른 채로 끌면 따라 걷습니다.' : '방향 키나 W A S D. 갈 곳을 마우스로 눌러도 됩니다. Shift를 함께 누르면 빨리 걷습니다.'],
-      [`<div class="hv">${foot}</div>`, '길 찾기', T ? '주황 발자국이 다음에 갈 곳까지 이어집니다. "그리로 걸어가기"를 누르면 저절로 갑니다.' : trf('주황 발자국이 다음에 갈 곳까지 이어집니다. {0}를 누르면 저절로 걸어갑니다.', key_('F'))],
+      [`<div class="hv">${foot}</div>`, '길 찾기', T ? '주황 발자국이 다음에 갈 곳까지 이어집니다. "그리로 걸어가기"를 누르면 걸어가서 바로 살펴봅니다.' : trf('주황 발자국이 다음에 갈 곳까지 이어집니다. {0}를 누르면 걸어가서 바로 살펴봅니다.', key_('F'))],
       ['<div class="hv"><span class="lb">' + (T ? '' : '<u>E</u>') + '감나무</span><b class="dotb"></b></div>', '살펴보기', T ? '물건과 사람 곁의 주황 점이나 이름표를 누릅니다.' : trf('가까이 가면 이름표가 뜹니다. 그때 {0}나 스페이스를 누릅니다.', key_('E'))],
       ['<div class="hv"><span class="gl"><b>할 일</b>○ 왼쪽 위에 적힙니다</span></div>', '막혔을 때', T ? '왼쪽 위에 할 일이 있습니다. 모르겠으면 "해준에게 묻기", 모은 것은 "기억 상자"를 누릅니다.' : trf('왼쪽 위에 할 일이 있습니다. 모르겠으면 "해준에게 묻기", 모은 것은 기억 상자 {0}', key_('I'))],
     ];
@@ -104,7 +104,7 @@ every.push(dt => {
   if (opt.coach || FAST.on && !window.COACH || !hero?.on || busy || C.fix || hero.lock || !ACT.length || !$('#title').hidden) { if (coach.on && busy) { coach.on = 0; $('#hint').hidden = true; } return; }
   const c = coach, T = touch_(), h = $('#hint'); if (c.x !== null) c.d += Math.min(.3, Math.hypot(hero.x - c.x, hero.y - c.y)); c.x = hero.x; c.y = hero.y;
   if (c.k == 0 && c.d > .9) { c.k = 1; sfx('line', .4); } if (c.k == 1 && nearA && (nearA == AIM?.a || !AIM)) { c.k = 2; sfx('line', .4); }
-  const s = [T ? '갈 곳을 손가락으로 눌러 걸어 보세요' : document.documentElement.classList.contains('pad') ? '왼쪽 스틱을 밀어 걸어 보세요' : trf('{0} 방향 키를 눌러 걸어 보세요', key_('▲', '◀', '▼', '▶')), T ? '주황 발자국을 따라가 보세요' : trf('주황 발자국을 따라가 보세요. {0}를 누르면 저절로 걸어갑니다', key_('F')), T ? '이름표를 눌러 살펴보세요' : trf('이름표가 떴습니다. {0}를 눌러 살펴보세요', key_('E'))][c.k];
+  const s = [T ? '갈 곳을 손가락으로 눌러 걸어 보세요' : document.documentElement.classList.contains('pad') ? '왼쪽 스틱을 밀어 걸어 보세요' : trf('{0} 방향 키를 눌러 걸어 보세요', key_('▲', '◀', '▼', '▶')), T ? '주황 발자국을 따라가 보세요' : trf('주황 발자국을 따라가 보세요. {0}를 누르면 걸어가서 바로 살펴봅니다', key_('F')), T ? '이름표를 눌러 살펴보세요' : trf('이름표가 떴습니다. {0}를 눌러 살펴보세요', key_('E'))][c.k];
   if (!c.on || c.s != s) { h.innerHTML = `<b>${c.k + 1} / 3</b> ${tr(s)}`; c.s = s; } c.on = 1; h.hidden = false;
 });
 /** 살펴보기까지 해 보았으면 끝 */

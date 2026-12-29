@@ -13,23 +13,23 @@ chapter({
 });
 async function open0() {
   scene_('gyeot', 'home', { gyeot: 3 }); cast('me', 'olddad'); as(P.me);
-  P.olddad.show(-.22, 40.95, 0, 'sit', SOFA); P.olddad.smile = 0; P.olddad.hold(model('i_block', true), 'both', [0, -.30, -.06]); P.me.show(1.6, 39.2, -90); camJump(); ambFn = null; amb({ clock: .35, city: .15 });
+  P.olddad.show(-.22, 40.95, 0, 'sit', SOFA); P.olddad.smile = 0; P.olddad.hold(model('i_block', true), 'both', [0, -.30, -.06]); P.me.show(1.6, 39.2, -90); P.olddad.look = { x: -.2, y: 40.2, h: .3 }; P.olddad.opt.down = 20; nowCam.first(); cut(); $('#bar').classList.add('calm'); ambFn = null; amb({ clock: .35, city: .15 });
   const op = await title('여는 장', '곁', '2025년 늦가을'); mus('now', .6); await op();
-  sfx('ask', .7); await lines('해인: 다녀왔습니다.'); P.olddad.look = { x: 1.2, y: 39.4, h: 1.2 }; await wait(1100);
+  await wait(1400); sfx('ask', .7); await lines('해인: 다녀왔습니다.'); await wait(700); { const d = P.olddad; let k = 0; const up = during(dt => { k = Math.min(1, k + dt / 2.1); const q = k * k * (3 - 2 * k); d.opt.down = 20 - 18 * q; d.look = { x: lerp(-.2, .9, q), y: lerp(40.2, 38.6, q), h: lerp(.3, 1.25, q) }; }); await wait(2900); up(); }   /* 고개를 드실 때까지 말도 이름표도 없이 아버지만 보임 */
   await lines('아버지가 고개를 든다. 대답은 날마다 다르다.\n오늘은 한참 걸린다.', async () => wait(1400), '아버지: ……밥은.', '해인: 먹었어요. 아버지는요?', '아버지: …….'); P.olddad.look = null;
-  await lines('장례를 치르고, 아버지를 우리 집으로 모셨다.\n옛집은 어머니가 돌아가신 지 사십구 일이 되는 날 비워 주기로 했다.');
+  await lines('장례를 치르고, 아버지를 우리 집으로 모셨다.\n옛집은 어머니가 돌아가신 지 사십구 일이 되는 날 비워 주기로 했다.'); follow(); $('#bar').classList.remove('calm'); await wait(1300);
   acts([
-    { id: 'dad', n: '아버지', p: [-.22, 40.8, 1.1], to: [.6, 39.42], r: 1.6, pri: .2, acts: () => S.words.some(w => w.id == 'block') ? { '한 번 더 보기': () => lines('두 엄지가 나무 모서리를 천천히 민다.\n대패질하는 손과 같은 손이다.') } : {
+    { id: 'dad', n: '아버지', p: [-.22, 40.8, 1.1], lb: [.16, 40.8, .80], to: [.6, 39.42], r: 1.6, pri: .2, acts: () => S.words.some(w => w.id == 'block') ? { '한 번 더 보기': () => lines('두 엄지가 나무 모서리를 천천히 민다.\n대패질하는 손과 같은 손이다.') } : {
       '손에 쥔 것 보기': async () => { nowCam.hands(); await lines('무릎 위에서 두 손이 나뭇조각 하나를 쥐고 있다.\n손때가 묻어 모서리가 둥글다.'); follow(); F().saw = 1; },
       '치워 드리기': async () => { M().block = 'try'; nowCam.hands(); await lines('해인: 아버지, 이거 제가 버려 드릴까요?', '손가락이 꼭 오므라든다. 그 손에 아직 그런 힘이 있는 줄 몰랐다.', '아버지: 안 돼. ……아직 덜 됐어.'); say1('block'); follow(); },
       '그게 뭐냐고 묻기': async () => { M().block = 'let'; nowCam.dad(); await lines('해인: 그거, 뭐예요?', '아버지: 이거.', async () => wait(900), '아버지: ……아직 덜 됐어.'); say1('block'); follow(); } } },
     { id: 'ledger', n: '낡은 공책', p: [-.66, 39.98, .35], to: [-.75, 39.4], do: async () => { if (F().led) return lines('표지가 붉은 공책. 모서리가 다 닳았다.'); await grab(.5); await inspect({ n: '어머니의 가계부', m: 'ledger', text: '어머니의 가계부. 숫자뿐인 줄 알았는데 여백마다 작은 글씨가 있다.', hot: [{ id: 'led1', at: [0, .02, -.02], n: [0, 0, -1], t: '뒤표지 안쪽에 "1979년부터"라고 적혀 있다. 내가 태어난 해다.' }] }, { take: '펴 보기' }); await led('1979년 3월 5일. 해인이 낳음. 3.2킬로. 애 아버지 말 한마디 없이 손만 닦음.'); box.hidden = true; await lines('첫 줄이 나였다.\n아직 끝까지 펴 보지 못했다.'); F().led = 1; } },
-    { id: 'radio', n: '라디오', p: [1.27, 41.25, .85], to: [1.2, 39.42], r: 2, do: async () => { sfx('click'); await lines('옛집에서 가져온 라디오. 아직 소리가 난다.\n아버지는 이 라디오가 꺼지면 금방 알아차리신다.'); } },
+    { id: 'radio', n: '라디오', p: [1.27, 41.25, .85], to: [1.05, 39.95], r: 1.7, do: async () => { sfx('click'); await lines('옛집에서 가져온 라디오. 아직 소리가 난다.\n아버지는 이 라디오가 꺼지면 금방 알아차리신다.'); } },
     see('win', '창밖', [.05, 41.6, 1.4], [.35, 39.42], '해가 짧아졌다. 아버지는 해 질 무렵이면 집에 가자고 하신다.', '해인: 여기도 집이에요, 아버지.', '아버지: ……그런가.'),
     see('gam', '감', [-.24, 40.1, .4], [-.24, 39.38], '마당에서 마지막으로 딴 감. 아버지는 드시지는 않고 가끔 만져 보신다.'),
-    see('pot', '화분', [1.85, 40.55, .6], [1.6, 39.42], '물을 준 게 언제였더라. 요즘은 나도 자꾸 잊는다.'),
+    see('pot', '화분', [1.85, 40.55, .6], [1.6, 39.75], '물을 준 게 언제였더라. 요즘은 나도 자꾸 잊는다.'),
     see('jang', '자개장', [-2.0, 40.1, 1.0], [-1.45, 39.42], '옛집 자개장과 짝으로 맞춘 것이다. 문을 열면 아직 그 집 냄새가 난다.'),
-  ].map(a => ({ r: 1.7, ...a })));
+  ].map(a => ({ r: a.id == 'pot' ? .7 : 1.7, ...a })));
   HINTS = [[() => S.words.length, '아버지 손에 뭐 쥐고 계시지? 가까이 가 봐.'], [() => 0, '엄마 공책, 탁자에 있을걸.']];
   await todo('아버지 곁으로', [[() => S.words.some(w => w.id == 'block'), '아버지가 쥐고 계신 것'], [() => F().led, '탁자 위의 공책']]);
   nowCam.dad(); await lines('아직 덜 됐다. 무슨 말인지 모르겠다. 요즘은 그런 말이 많다.', '아버지의 기억은 없어지는 것이 아니라 흩어지는 것 같다.\n그렇다면 주워 올 수도 있지 않을까.', '나는 상자를 하나 마련했다. 알아듣지 못한 말을 적어 두고,\n그 말의 까닭이 될 만한 것을 모으기로 했다.');
@@ -73,8 +73,8 @@ async function open2() {
   scene_('e06', 'spring', { factory: 3 }); CAL.at(2016, 4); const d = P.olddad, m = P.oldmom; as(d); d.smile = .1; d.show(4.7, -1.2, 90); put('can', 'sinner', 6.78, .80, .35, -8); put('pl', 'plank', 6.2, .62, .38); put('pc', 'pencil', 5.85, .6, .35, 30); put('ch', 'chair_new', 4.6, -.2, -.25, 20); camJump(); const op = await title('아버지', '냄새', '2016년 봄, 문 닫은 공장'); amb({ birds: .4 }); mus('now', .45); await op();
   await lines('공장은 문을 닫았지만, 아침마다 버릇처럼 여기로 나온다.\n오늘은 의자 다리 하나만 칠하면 된다.'); let a = 0, b = 0;
   acts([
-    { id: 'can', n: '신너 통', p: [6.78, .80, .7], to: [6.75, .16], r: 1.0, do: async () => { if (a) return lines('뚜껑을 꼭 닫았다. 두 번 확인했다.'); hero.do('lean', { a: 24 }); await wait(900); await lines('뚜껑이 열려 있다. 얼굴을 가까이 대 본다.', async () => wait(1200), '아무 냄새도 나지 않는다.', '삼십 년을 맡은 냄새다.\n물인가 싶어 손가락을 담갔다. 차갑고, 금방 마른다. 물이 아니다.'); hero.do('idle'); a = 1; } },
-    { id: 'pc', n: '연필', p: [5.85, .6, .65], to: [5.8, .16], r: 1.0, do: async () => { if (b) return lines('연필은 잘못이 없다.'); hero.do('reach', { h: .8 }); await lines('나무 밑에 이름을 적어 둔다. 늘 하던 일이다.\n언제나 같은 이름을 같은 크기로 적었다.'); await names0(); hero.do('idle'); await lines('같은 크기로 썼는데, 자꾸 작아진다.', '연필을 깎아 다시 써도 작아진다.'); b = 1; } },
+    { id: 'can', n: '신너 통', p: [6.78, .80, .7], to: [6.75, .16], r: 1.0, do: async () => { if (a) return lines('뚜껑을 꼭 닫았다. 두 번 확인했다.'); hero.do('lean', { a: 24 }); shot([4.75, -.55, 1.62], [6.62, .50, .60], 29); await wait(900); await lines('뚜껑이 열려 있다. 얼굴을 가까이 대 본다.', async () => wait(1200), '아무 냄새도 나지 않는다.', '삼십 년을 맡은 냄새다.\n물인가 싶어 손가락을 담갔다. 차갑고, 금방 마른다. 물이 아니다.'); hero.do('idle'); follow(); a = 1; } },
+    { id: 'pc', n: '연필', p: [5.85, .6, .65], to: [5.8, .16], r: 1.0, do: async () => { if (b) return lines('연필은 잘못이 없다.'); hero.do('reach', { h: .8 }); shot([7.55, -.55, 1.72], [5.98, .48, .52], 29); await wait(700); await lines('나무 밑에 이름을 적어 둔다. 늘 하던 일이다.\n언제나 같은 이름을 같은 크기로 적었다.'); await names0(); await lines('같은 크기로 썼는데, 자꾸 작아진다.', '연필을 깎아 다시 써도 작아진다.'); hero.do('idle'); follow(); b = 1; } },
   ]); await todo('의자 하나 칠하기', [[() => a, '신너 통 열어 보기'], [() => b, '나무에 이름 적기']]); acts([]);
   busy++; m.show(5.4, -2.9, 180); await m.go(5.4, -1.5); m.yawTo = 180; d.yawTo = 0; busy--; await lines('어머니: 여보! 통이 열렸잖아요. 온 마당에 신너 냄새가 진동하는데 머리도 안 아파요?', '아버지: ……안 나는데.', '어머니: 뭐가 안 나요, 뭐가. 나는 눈이 다 매운데.', '아버지: …….', '어머니는 화를 내려다가 말았다.\n그리고 그날 저녁에 수첩을 하나 샀다.'); await dark(1);
 

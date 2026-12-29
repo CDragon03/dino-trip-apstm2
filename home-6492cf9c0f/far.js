@@ -93,7 +93,7 @@ const FAR = (() => {
   }
   /** 공원, 숲, 잔디, 산소의 뒤편 */
   function field(s, city) {
-    const k = kit(), H = s == 'winter' ? ['#d3dae4', '#c6cfdb', '#dfe4ec'] : s == 'autumn' ? ['#b9a98a', '#a8a58c', '#c9b994'] : ['#a9bfa0', '#98b094', '#bccdb0'];
+    const k = kit(), H = s == 'winter' ? ['#b3b4b6', '#a3a6ab', '#c4c6ca'] : s == 'autumn' ? ['#b9a98a', '#a8a58c', '#c9b994'] : ['#a9bfa0', '#98b094', '#bccdb0'];
     box(k, 0, 14, -.5, 110, 40, .1, s == 'winter' ? '#e3e8ef' : s == 'autumn' ? '#b5a67c' : '#a3b981', 0); box(k, 0, -14, -.5, 110, 20, .1, s == 'autumn' ? '#a89e72' : '#9fb872', 0);
     hill(k, -26, 24, 17, 8.5, H[0]); hill(k, -4, 29, 20, 10, H[1]); hill(k, 22, 25, 17, 7.6, H[0]); hill(k, -40, 18, 13, 7, H[2]); hill(k, 42, 20, 14, 7.4, H[2]);
     if (city) for (const [x, y, n] of [[-19, 15, 13], [-14, 16.5, 10], [15.5, 15, 12], [20.5, 16.5, 15]]) flat_(k, x, y, 3.8, 1.8, n, .72, '#dfe3e2');
@@ -116,7 +116,7 @@ const FAR = (() => {
   const SHADE = { gyeot: '#6e5443', final: '#6e5443', jachwi: '#5d4f42' }, HALL = new THREE.Color('#5a5f6b'), tone = new THREE.Color();
   return {
     kit, box, cyl, blob, done, tree, snowZ,
-    show(era) { if (on) on.visible = false; on = null; const f = WHICH[era] ? () => town(...WHICH[era]) : BUILD[era]; if (!f) return; on = MADE[era]; if (!on) { on = MADE[era] = f(); scene.add(on); } on.visible = true; },
+    show(era) { if (on) on.visible = false; on = null; const W = U.dry.value > 0 && BUILD[era], f = W ? () => field('winter') : WHICH[era] ? () => town(...WHICH[era]) : BUILD[era], q = W ? 'winter_' : era; if (!f) return; on = MADE[q]; if (!on) { on = MADE[q] = f(); scene.add(on); } on.visible = true; },
     /** 방 안이면 바깥 색을 그늘로 바꿈. l: 지금 하늘색 */
     void_(l) { if (era != 'gyeot' && !(PLACE[era].box && !PLACE[era].out)) return l; tone.copy(SHADE[era] ? tone.set(SHADE[era]) : HALL); const b = clamp(Math.max(l.r, l.g, l.b), .25, 1); return l.copy(tone.multiplyScalar(b)); },
   };

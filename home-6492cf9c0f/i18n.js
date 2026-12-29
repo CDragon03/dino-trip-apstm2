@@ -45,7 +45,7 @@ function pickLang() {
     const o = document.createElement('div'), g = document.createElement('div'); o.id = 'lang'; o.dataset.raw = ''; o.setAttribute('role', 'dialog'); const nl = navigator.language || '', me = LANG || (/^ko/i.test(nl) ? 'ko' : /^ja/i.test(nl) ? 'ja' : /^th/i.test(nl) ? 'th' : /HK|MO/i.test(nl) ? 'hk' : /^zh/i.test(nl) ? 'tw' : 'en');
     o.innerHTML = `<p>언어 · Language · 言語 · 語言 · ${thai_('ภาษา')}</p>`; o.append(g);
     for (const k in LANGS) { const b = document.createElement('button'); b.lang = LANGS[k][1]; b.innerHTML = flag(k) + `<span>${lname(k)}</span>`; if (k == me) b.className = 'me'; b.onclick = () => { o.remove(); fin(k); }; g.append(b); }
-    document.getElementById('stage').append(o); g.querySelector('.me').focus({ preventScroll: true });
+    document.body.append(o); g.querySelector('.me').focus({ preventScroll: true });
     o.onkeydown = e => { const d = /Right|Down/.test(e.key) ? 1 : /Left|Up/.test(e.key) ? -1 : 0; if (d) { const B = [...g.children]; B[(B.indexOf(document.activeElement) + d + B.length) % B.length].focus(); e.preventDefault(); } e.stopPropagation(); };
   });
 }

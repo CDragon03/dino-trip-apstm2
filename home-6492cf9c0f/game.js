@@ -6,7 +6,9 @@ const sleep = ms => new Promise(r => setTimeout(r, FAST.on ? ms / 25 : ms));
 const until = async f => { while (!f()) await new Promise(r => setTimeout(r, 40)); };
 const KEY = 'danyeo3d', OPT = 'danyeo3d.opt', read = k => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } }, write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); window.steam?.save?.(k, JSON.stringify(v)); return true } catch { return false } };
 const opt = { mus: .7, snd: .85, fs: 1, sp: 1, calm: 0, ...read(OPT) };
-const NEW = () => ({ part: 0, clues: [], hot: [], pocket: [], words: [], lit: [], photos: [], F: {}, M: {}, top: 0, time: 0, v: 3 });
+const NEW = () => ({ part: 0, clues: [], hot: [], pocket: [], words: [], lit: [], photos: [], F: {}, M: {}, got: {}, linked: {}, top: 0, time: 0, v: 3 });
+/** 직접 찾거나 이은 것. 차례로 건너뛴 장면의 것은 이야기를 잇느라 채워 두지만 여기 세지 않음 */
+const mine = id => !!S.got?.[id], linked = id => !!S.linked?.[id] && S.lit.includes(id);
 let S = NEW();
 
 // ---------- 소리 (snd/출처.md 참고) ----------
@@ -79,12 +81,12 @@ function choose(list, o = {}) {
 }
 /** 고른 말과 다른 말이 나오는 자리 */
 async function mute(list) { const i = await choose(list.map(l => l[0])); await list[i][1](); }
-function toast(t, img) { const e = $('#toast'); e.replaceChildren(); if (img) { const i = el('img'); i.src = img; e.append(i) } e.append(t); e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 3200); }
+function toast(t, img, ms = 3200) { const e = $('#toast'); e.replaceChildren(); if (img) { const i = el('img'); i.src = img; e.append(i) } e.append(t); e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), ms); }
 function goal(t, sub = '') { const g = $('#goal'), q = t && seek(), key = t + sub + (q || ''); if (g.dataset.t == key) return; g.dataset.t = key; if (goalNow.t != t) { goalNow.at = playTime; goalNow.ask = 0; } goalNow.t = t; goalNow.sub = sub.split('\n'); FEET.t = 0; g.hidden = !t; g.replaceChildren(...(q ? [el('span', 'seek', q[0]), el('span', 'seek w', q[1])] : []), el('b', '', t), ...sub.split('\n').map(x => el('small', x[0] == '*' ? 'ok' : '', x.replace('*', '')))); if (t) { const b = el('button', '', '그리로 걸어가기'); b.id = 'go'; b.onclick = goAim; b.hidden = !ACT.length; g.append(b); } g.classList.remove('in'); void g.offsetWidth; g.classList.add('in'); }
 async function dark(v, ms = 900) { busy++; try { await dim(v, ms); } finally { busy--; } }
 async function dim(v, ms) { $('#dark').style.transition = `opacity ${ms}ms`; $('#dark').style.opacity = v; await sleep(ms + 60); }
 const cardPic = (no, title) => CHS.some(c => c.no == no && c.t == title) ? `data/card${parseInt(no) || 0}.jpg` : '';
-async function card(no, title, sub) { const c = $('#card'), pic = cardPic(no, title); c.classList.remove('pic'); c.style.backgroundImage = ''; if (pic) { const i = new Image(); i.src = pic; await Promise.race([i.decode().then(() => { c.classList.add('pic'); c.style.backgroundImage = `url(${pic})`; }, () => 0), wait(2500)]); } c.querySelector('small').textContent = no; c.querySelector('h2').textContent = title; c.querySelector('p').textContent = sub; c.classList.remove('off'); c.hidden = false; await sleep(pic ? 3600 : 2600); return async () => { c.classList.add('off'); await sleep(1200); c.hidden = true; }; }
+async function card(no, title, sub) { const c = $('#card'), pic = cardPic(no, title); c.classList.remove('pic'); c.style.backgroundImage = ''; if (pic) { const i = new Image(); i.src = pic; await Promise.race([i.decode().then(() => { c.classList.add('pic'); c.style.backgroundImage = `url(${pic})`; }, () => 0), wait(2500)]); } c.querySelector('small').textContent = no; c.querySelector('h2').textContent = title; c.querySelector('p').textContent = sub; c.classList.remove('off'); c.hidden = false; await sleep(pic ? 3600 : 2600); return async () => { c.classList.add('off'); await sleep(1200); c.hidden = true; if (holdAward) setTimeout(flushAward, 2500); }; }
 
 // ---------- 물건과 단서 ----------
 const thumbs = {};
@@ -95,7 +97,7 @@ const has = id => S.clues.includes(id), got = id => S.pocket.includes(id);
 function give(id, quiet) { if (!got(id)) S.pocket.push(id); if (!quiet) { sfx('pick', .8); toast(trf('주머니: {0}', THINGS[id].n), thumb(THINGS[id].m)); } bag(); }
 function lose(id) { S.pocket = S.pocket.filter(x => x != id); bag(); }
 function bag() { const b = $('#bag'); b.hidden = !S.pocket.length; b.replaceChildren(...S.pocket.map(id => { const e = el('button'), i = el('img'); i.src = thumb(THINGS[id].m); i.alt = ''; e.append(i, el('span', '', THINGS[id].n)); e.onclick = () => { if (!busy) inspect(THINGS[id]) }; return e })); }
-function word(id, text, from) { if (S.words.some(w => w.id == id)) return; S.words.push({ id, text, from }); sfx('pick'); toast('기억 상자: 알 수 없는 말'); $('#bBox').classList.add('new'); }
+function word(id, text, from) { if (S.words.some(w => w.id == id)) return; S.words.push({ id, text, from }); sfx('pick'); if (opt.boxed) toast('기억 상자: 알 수 없는 말'); else { opt.boxed = 1; write(OPT, opt); toast(touch_() ? '알아듣지 못한 말을 기억 상자에 적었습니다. 오른쪽 위에서 다시 봅니다' : trf('알아듣지 못한 말을 기억 상자에 적었습니다. {0} 키로 다시 봅니다', 'I'), null, 6500); } $('#bBox').classList.add('new'); }
 
 // 물건만 따로 그리는 작은 화면
 const VIEW = (() => {
@@ -163,10 +165,10 @@ every.push(() => {
   nearA = null; if (!hero) return; const show = !busy && !C.fix && hero.on; let best = 1e9;
   for (const a of ACT) {
     const ok = show && usable(a); let vis = false;
-    if (ok) { const p = pos(a), d = Math.hypot(p[0] - hero.x, p[1] - hero.y), same = region(...(a.to || p)) == region(hero.x, hero.y) || d < 1.6; const [x, y, f] = project(p[0], p[1], p[2]); a.d = d; vis = f && x > .02 && x < .98 && y > .04 && y < .95 && (same && d < 4.6 || a == AIM?.a && opt.way !== 0); if (vis) { a.b.style.left = x * 100 + '%'; a.b.style.top = y * 100 + '%'; const s = a.to ? Math.hypot(a.to[0] - hero.x, a.to[1] - hero.y) : 9, q = (s < .5 ? Math.min(d, .35 + s * 3) : d) - (a.pri || 0); if ((d < a.r + .25 || s < .5) && q < best) { best = q; nearA = a; }   /* 서는 자리에 서면 그 물건이 켜짐 */  } }
+    if (ok) { const p = pos(a), d = Math.hypot(p[0] - hero.x, p[1] - hero.y), same = region(...(a.to || p)) == region(hero.x, hero.y) || d < 1.6; const l = a.lb || p, [x, y, f] = project(l[0], l[1], l[2]); a.d = d; vis = f && x > .02 && x < .98 && y > .04 && y < .95 && (same && d < 4.6 || a == AIM?.a && opt.way !== 0); if (vis) { a.b.style.left = Math.round(x * tags.clientWidth) + 'px'; a.b.style.top = Math.round(y * tags.clientHeight) + 'px'; const s = a.to ? Math.hypot(a.to[0] - hero.x, a.to[1] - hero.y) : 9, q = (s < .5 ? Math.min(d, .35 + s * 3) : d) - (a.pri || 0); if ((d < a.r + .25 || s < .5) && q < best) { best = q; nearA = a; }   /* 서는 자리에 서면 그 물건이 켜짐 */  } }
     a.b.hidden = !vis;
   }
-  for (const a of ACT) { a.b.classList.toggle('near', a == nearA); a.b.classList.toggle('done', !!a.seen); if (!a.b.hidden && (a == nearA || a.b.classList.contains('show'))) { const e = a.b.lastChild, W = tags.clientWidth, x = parseFloat(a.b.style.left) / 100 * W, w = e.offsetWidth / 2 + W * .008; e.style.transform = `translateX(${Math.round(clamp(x, w, W - w) - x)}px)`; e.classList.toggle('low', parseFloat(a.b.style.top) < 11); } }
+  for (const a of ACT) { a.b.classList.toggle('near', a == nearA); a.b.classList.toggle('done', !!a.seen); if (!a.b.hidden && (a == nearA || a.b.classList.contains('show'))) { const e = a.b.lastChild, W = tags.clientWidth, x = parseFloat(a.b.style.left), w = e.offsetWidth / 2 + W * .008; e.style.transform = `translateX(${Math.round(clamp(x, w, W - w) - x)}px)`; e.classList.toggle('low', parseFloat(a.b.style.top) < tags.clientHeight * .11); } }
   // 가까운 것을 바라보고, 식구들도 지나가면 돌아봄
   const q = show && nearA && !hero.moving ? pos(nearA) : null; hero.glance = q ? { x: q[0], y: q[1], h: q[2] - groundZ(hero.x, hero.y) } : null;
   for (const w of PEOPLE) if (w != hero && w.on) { const d = Math.hypot(w.x - hero.x, w.y - hero.y), t = (performance.now() / 1000 + w.phase * 3) % 7; w.glance = d < 2.2 && t < 2.6 && ['idle', 'cook', 'plane', 'crouch'].includes(w.act) && region(w.x, w.y) == region(hero.x, hero.y) ? { x: hero.x, y: hero.y, h: hero.sc * 1.25 } : null; }
@@ -271,7 +273,7 @@ async function memory(o = {}) {
     const TABS = { 물건: things, 말: words, 사진첩: album, '집의 시간': house };
     const open = t => { tab = t; [...nav.children].forEach(b => b.classList.toggle('sel', b.dataset.t == t)); body.className = 'body ' + { 물건: 'things', 말: 'words', 사진첩: 'album', '집의 시간': 'house' }[t]; body.replaceChildren(); TABS[t](); };
     nav.append(el('h3', '', '기억 상자')); for (const t in TABS) { const b = el('button', '', t); b.dataset.t = t; b.onclick = () => { sfx('page', .5); open(t) }; nav.append(b); }
-    const sum = el('p', 'sum', trf('모은 기억 {0}\n숨은 기억 {1}\n이어진 말 {2} / {3}', S.clues.filter(i => !CLUES[i].secret).length, S.clues.filter(i => CLUES[i].secret).length, S.lit.length, S.words.length)); nav.append(sum);
+    const sum = el('p', 'sum', trf('모은 기억 {0}\n숨은 기억 {1}\n이어진 말 {2} / {3}', S.clues.filter(i => mine(i) && !CLUES[i].secret).length, S.clues.filter(i => mine(i) && CLUES[i].secret).length, S.lit.filter(linked).length, S.words.length)); nav.append(sum); const fed = S.clues.filter(i => !mine(i)).length; if (fed) sum.append('\n', el('small', '', trf('건너뛴 장면에서 채운 기억 {0}', fed)));
     const x = el('button', 'btn', '닫기'); x.onclick = () => p.close(); if (!o.task) nav.append(x);
     function things() {
       const g = el('div', 'grid'); body.append(g);
@@ -288,7 +290,7 @@ async function memory(o = {}) {
       const slot = el('div', 'slots'), sel = []; body.append(el('h4', '', T.q), el('p', 'hintp', T.hint), slot); const g = el('div', 'grid small'), msg = el('p', 'msg'), ok = el('button', 'btn main', '이어 보기'); ok.disabled = true;
       const paint = () => { slot.replaceChildren(...T.need.map((_, i) => { const s = el('button', 'slot'), id = sel[i]; if (id) { const m = el('img'); m.src = thumb(CLUES[id].m); s.append(m, el('span', '', CLUES[id].n)); s.onclick = () => { sel.splice(i, 1); paint() }; } else s.textContent = '?'; return s })); ok.disabled = sel.length < T.need.length;[...g.children].forEach(b => b.classList.toggle('sel', sel.includes(b.id_))) };
       for (const id of [...new Set([...S.clues.filter(q => T.need.includes(q)), ...S.clues.filter(q => CLUES[q].ch == CHS_NOW()).slice(-14), ...S.clues.filter(q => T.no[q])])].sort()) { const c = CLUES[id], b = el('button', 'cl'), i = el('img'); i.src = thumb(c.m); b.append(i, el('span', '', c.n)); b.id_ = id; b.onclick = () => { sfx('ui', .4); const k = sel.indexOf(id); if (k >= 0) sel.splice(k, 1); else { if (sel.length >= T.need.length) sel.shift(); sel.push(id); } msg.textContent = note(c); paint() }; g.append(b); }
-      ok.onclick = async () => { if (T.need.every(n => sel.includes(n))) { sfx('link'); ok.disabled = true; body.replaceChildren(el('div', 'sol')); const q = body.firstChild; q.append(el('b', '', T.q), el('p', '', T.sol)); if (T.word && !S.lit.includes(T.word)) S.lit.push(T.word); save(); const b = el('button', 'btn main', '다음'); b.onclick = close; q.append(b); } else { sfx('no', .7); const bad = sel.find(n => !T.need.includes(n)); msg.textContent = T.no[bad] || '이 물건은 그 말과 조금 떨어져 있는 것 같다.'; } };
+      ok.onclick = async () => { if (T.need.every(n => sel.includes(n))) { sfx('link'); ok.disabled = true; body.replaceChildren(el('div', 'sol')); const q = body.firstChild; q.append(el('b', '', T.q), el('p', '', T.sol)); if (T.word && !S.lit.includes(T.word)) S.lit.push(T.word); if (T.word) (S.linked ??= {})[T.word] = 1; save(); const b = el('button', 'btn main', '다음'); b.onclick = close; q.append(b); } else { sfx('no', .7); const bad = sel.find(n => !T.need.includes(n)); msg.textContent = T.no[bad] || '이 물건은 그 말과 조금 떨어져 있는 것 같다.'; } };
       const r = el('div', 'row'); r.append(ok); body.append(g, msg, r); paint(); p.board = { T, g, ok };
     }
     function album() { if (!S.photos.length) return body.append(el('p', 'empty', '아직 붙인 사진이 없다.')); S.photos.forEach((f, i) => { const e = el('figure'), m = el('img'); m.src = f.src; m.alt = f.t; e.style.setProperty('--r', (i * 37 % 7 - 3) * .7 + 'deg'); e.append(m, el('figcaption', '', f.t)); body.append(e); }); }

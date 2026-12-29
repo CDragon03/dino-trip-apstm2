@@ -6,7 +6,7 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 THREE.Object3D.DEFAULT_UP.set(0, 0, 1);
 
 // ---------- 재질 ----------
-const U = { all: { value: 1 }, blobs: { value: Array.from({ length: 24 }, () => new THREE.Vector4(0, 0, 0, 0)) }, glow: { value: new THREE.Color(1, 1, 1) }, pane: { value: new THREE.Color(1, 1, 1) }, paper: { value: new THREE.Color('#f6efe0') }, tint: { value: new THREE.Color(1, 1, 1) }, fine: { value: 1 }, tile: { value: 0 }, top: { value: null }, room: { value: 0 }, win: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, winY: { value: new Float32Array(8) }, sd: { value: V3(-.3, .75, .65) }, sc: { value: new THREE.Color(0, 0, 0) }, tc: { value: V3() }, lp: { value: new THREE.Vector4(0, 0, 0, 0) }, time: { value: 0 } };
+const U = { all: { value: 1 }, dry: { value: 0 }, pit: { value: new THREE.Vector4() }, sweep: { value: new THREE.Vector4(0, 0, 0, 0) }, blobs: { value: Array.from({ length: 24 }, () => new THREE.Vector4(0, 0, 0, 0)) }, glow: { value: new THREE.Color(1, 1, 1) }, pane: { value: new THREE.Color(1, 1, 1) }, paper: { value: new THREE.Color('#f6efe0') }, tint: { value: new THREE.Color(1, 1, 1) }, fine: { value: 1 }, tile: { value: 0 }, top: { value: null }, room: { value: 0 }, win: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, winY: { value: new Float32Array(8) }, sd: { value: V3(-.3, .75, .65) }, sc: { value: new THREE.Color(0, 0, 0) }, tc: { value: V3() }, lp: { value: new THREE.Vector4(0, 0, 0, 0) }, time: { value: 0 } };
 const ramp = a => { const t = new THREE.DataTexture(new Uint8Array(a.flatMap(v => [v, v, v, 255])), a.length, 1); t.needsUpdate = true; return t; };
 /** 물건과 옷의 명암. 그늘에서 밝은 쪽으로 부드럽게 넘어가고, 넘어가는 자리에는 따뜻한 빛이 돎 */
 const RAMP = (() => { const n = 128, d = new Uint8Array(n * 4); for (let i = 0; i < n; i++) { const x = i / (n - 1), t = clamp((x - .30) / .36, 0, 1), k = t * t * (3 - 2 * t), w = Math.sin(Math.PI * k) * .11; d.set([Math.min(255, 255 * (k + w)), 255 * (k + w * .12), 255 * Math.max(0, k - w * .55), 255], i * 4); } const t = new THREE.DataTexture(d, n, 1); t.needsUpdate = true; return t; })();
@@ -44,8 +44,8 @@ function mat(kind, own, cut, key = '', gone) {
   if (key == 'prop') m.shadowSide = THREE.DoubleSide;   // 얇은 소품은 앞면으로도 그림자를 지움. 뒷면만 쓰면 벽이나 상에 닿은 만큼 그림자가 사라짐
   if (kind == 'glow' && own) m.side = THREE.DoubleSide;   // 흰자와 눈동자는 면이 안쪽을 보고 있음
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { uAll: own ? { value: 1 } : U.all, uB: U.blobs, uGlow: own ? { value: new THREE.Color('#fff6e2') } : key.startsWith('front') ? U.pane : U.glow, uPaper: U.paper, uFine: U.fine, uTile: U.tile, uTop: U.top, uRoom: U.room, uWin: U.win, uWinY: U.winY, uSd: U.sd, uSc_: U.sc, uTc: U.tc, uLp: U.lp, uTime: U.time, uCut: cut || { value: 0 }, uGo: gone?.p || NOGO.p, uGq: gone?.q || NOGO.q });
-    if (WIND[key]) s.vertexShader = 'uniform float uTime;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvec3 iw=instanceMatrix[3].xyz;float gu=sin(uTime*1.3+iw.x*.9+iw.y*.5)*.6+sin(uTime*3.1+iw.x*3.+iw.z*4.)*.4;transformed.x+=' + WIND[key] + ';');
+    Object.assign(s.uniforms, { uAll: own ? { value: 1 } : U.all, uDry: own ? { value: 0 } : U.dry, uSw: U.sweep, uPit: U.pit, uB: U.blobs, uGlow: own ? { value: new THREE.Color('#fff6e2') } : key.startsWith('front') ? U.pane : U.glow, uPaper: U.paper, uFine: U.fine, uTile: U.tile, uTop: U.top, uRoom: U.room, uWin: U.win, uWinY: U.winY, uSd: U.sd, uSc_: U.sc, uTc: U.tc, uLp: U.lp, uTime: U.time, uCut: cut || { value: 0 }, uGo: gone?.p || NOGO.p, uGq: gone?.q || NOGO.q });
+    if (WIND[key]) s.vertexShader = 'varying float vTip;uniform float uTime;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvTip=position.z*11.;vec3 iw=instanceMatrix[3].xyz;float gu=sin(uTime*1.3+iw.x*.9+iw.y*.5)*.6+sin(uTime*3.1+iw.x*3.+iw.z*4.)*.4;transformed.x+=' + WIND[key] + ';');
     const hair = own && (kind == 'lit' || kind == 'plaid'); if (hair) s.vertexShader = 'attribute vec4 hd;varying vec4 vHd;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvHd=hd;');
     s.vertexShader = 'varying vec3 vW;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n#ifdef USE_INSTANCING\nvW=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;\n#else\nvW=(modelMatrix*vec4(transformed,1.)).xyz;\n#endif');
     const wall = kind == 'lit' && !own && !WIND[key]; if (wall) s.vertexShader = 'attribute vec2 wl;varying vec2 vWl;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvWl=wl;');
@@ -54,22 +54,23 @@ function mat(kind, own, cut, key = '', gone) {
     // 방 안에서 빛이 스치기만 하는 벽과 문에는 그림자 가장자리가 톱니처럼 끊기므로 고르게 어둡게 함
     if (kind == 'lit' && !own) s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin.replace(/(directLight\.color \*= \( directLight\.visible && receiveShadow \) \? getShadow\( directionalShadowMap[^;]*;)/, 'vec3 c0_ = directLight.color; $1 directLight.color = mix( directLight.color, c0_ * .6, uRoom * ( 1. - smoothstep( .1, .3, abs( dot( normal, directLight.direction ) ) ) ) );'));
     s.fragmentShader = `#define FINE
+${WIND[key] ? 'varying float vTip;' : ''}
 ${hair ? 'varying vec4 vHd;' : ''}
 ${wall ? 'varying vec2 vWl;' : ''}uniform vec4 uWin[8];uniform float uWinY[8];uniform vec3 uSd,uSc_;
-varying vec3 vW;uniform float uAll,uCut,uFine,uTile,uRoom;uniform sampler2D uTop;uniform vec3 uTc;uniform vec4 uLp;uniform vec4 uB[24],uGq;uniform float uGo;uniform vec3 uGlow,uPaper;
+varying vec3 vW;uniform vec4 uSw;uniform vec4 uPit;uniform float uDry,uAll,uCut,uFine,uTile,uRoom;uniform sampler2D uTop;uniform vec3 uTc;uniform vec4 uLp;uniform vec4 uB[24],uGq;uniform float uGo;uniform vec3 uGlow,uPaper;
 float gone_=1.;
 /* 창으로 드는 햇살: 이 자리에서 해 쪽으로 가는 줄이 창을 지나면 빛을 받음. 가운데 창살과 옆의 가구가 가림 */
 float shine(vec3 n){float nl=dot(n,uSd);if(nl<.02)return 0.;float o=0.,T=0.;for(int i=0;i<8;i++){if(uWin[i].z<=0.)break;float t=(uWinY[i]-vW.y)/uSd.y;if(t<.02||t>7.)continue;vec3 p=vW+uSd*t;vec2 q=p.xz-uWin[i].xy,d=uWin[i].zw-.05-abs(q);float s=.008+.020*t;float a=smoothstep(-s,s,d.x)*smoothstep(-s,s,d.y)*smoothstep(-s,s,abs(q.x)-.035)*(1.-.75*smoothstep(s,-s,abs(q.y-uWin[i].w*.22)-.012));if(a>o){o=a;T=t;}}
 if(o<.01||uTc.z<=0.)return o*nl;float j=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));vec2 b=(vW.xy-uTc.xy)/14.+.5;for(int i=0;i<14;i++){float t=.05+(float(i)+j)/14.*min(T-.16,1.9);if(t>T-.14)break;vec2 k=b+uSd.xy*t/14.;if(min(k.x,k.y)<.01||max(k.x,k.y)>.99)break;float h=texture2D(uTop,k).r-(vW.z+uSd.z*t);if(h>.012&&h<1.1){o*=.72;if(o<.05)return 0.;}}return o*nl;}
 float h3(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
-` + s.fragmentShader.replace('void main() {', 'void main() {\nif(uGo>0.){gone_=clamp(dot(vW,uGq.xyz)-uGq.w,0.,1.)*.6+n3(vW*30.)*.2+n3(vW*8.)*.2-uGo;if(gone_<0.)discard;}\nif(uCut>.01&&fract(52.9829*fract(dot(floor(gl_FragCoord.xy),vec2(.06711,.00584))))<uCut)discard;')
+` + s.fragmentShader.replace('void main() {', 'void main() {\n' + (own || key == 'prop' ? '' : key == 'grass' ? 'if(uPit.z>0.&&uPit.z<.4&&abs(vW.x-uPit.x)<uPit.z+.02&&abs(vW.y-uPit.y)<uPit.w+.02&&vW.z<.4)discard;\n' : 'if(uPit.z>0.&&abs(vW.x-uPit.x)<uPit.z&&abs(vW.y-uPit.y)<uPit.w&&vW.z<.03&&vW.z>-.62)discard;\n') + 'if(uGo>0.){gone_=clamp(dot(vW,uGq.xyz)-uGq.w,0.,1.)*.6+n3(vW*30.)*.2+n3(vW*8.)*.2-uGo;if(gone_<0.)discard;}\nif(uCut>.01&&fract(52.9829*fract(dot(floor(gl_FragCoord.xy),vec2(.06711,.00584))))<uCut)discard;')
       .replace('#include <opaque_fragment>', `${kind == 'glow' ? 'outgoingLight*=uGlow;' : ''}
 float gloss=0.;${kind == 'face' ? 'outgoingLight+=diffuseColor.rgb*uGlow*vec3(.075,.028,.010);' : ''}${hair ? `if(vHd.w>.5){vec3 q=vHd.xyz;vec2 e=normalize(q.xy+1e-4);float s=n3(vec3(e*13.,q.z*7.)),s2=n3(vec3(e*34.,q.z*11.+5.));outgoingLight*=.74+.34*s+.24*s2;
 vec3 c=normalize(q);float b=c.z*.86-c.y*.30-c.x*.18+(s-.5)*.16,k=smoothstep(.42,.60,b)*smoothstep(.86,.66,b);outgoingLight+=uGlow*(diffuseColor.rgb*.55+vec3(.060,.052,.056))*k*(.35+.9*s2)*(1.-.65*max(diffuseColor.r,diffuseColor.b));}
 else if(vHd.w<-.5){vec3 v_=normalize(vViewPosition),l_=normalize((viewMatrix*vec4(-.35,-.45,.82,0.)).xyz);float s_=pow(max(dot(normal,normalize(l_+v_)),0.),38.),r_=pow(1.-max(dot(normal,v_),0.),2.);outgoingLight+=uGlow*(.34*smoothstep(.12,.75,s_)+.10*r_);}
 else if(dot(vHd.xyz,vHd.xyz)>0.){vec3 q=vHd.xyz;float f=n3(q*vec3(17.,17.,6.)+3.)*.65+n3(q*vec3(40.,40.,15.))*.35;outgoingLight*=.90+.20*f;outgoingLight*=1.+.07*(n3(q*vec3(420.,420.,300.))-.5)*smoothstep(4.5,1.5,distance(vW,cameraPosition));}
-` : ''}${kind == 'ink' ? 'outgoingLight*=mix(vec3(1.),uGlow,.6);' : `float nz=n3(vW*9.);${own ? '' : 'if(diffuseColor.g>diffuseColor.r*1.03&&diffuseColor.g>diffuseColor.b*1.3){float gv=n3(vW*vec3(.55,.8,.5))*.7+n3(vW*2.1)*.3;outgoingLight*=mix(vec3(.84,.94,.92),vec3(1.12,1.05,.86),smoothstep(.25,.78,gv));}'}${kind == 'lit' && !own && !WIND[key] ? `
+` : ''}${kind == 'ink' ? 'outgoingLight*=mix(vec3(1.),uGlow,.6);' : `float nz=n3(vW*9.);vec3 li_=outgoingLight/max(diffuseColor.rgb,vec3(.015));${own ? '' : 'if(diffuseColor.g>diffuseColor.r*1.03&&diffuseColor.g>diffuseColor.b*1.3){float gv=n3(vW*vec3(.55,.8,.5))*.7+n3(vW*2.1)*.3;outgoingLight*=mix(vec3(.84,.94,.92),vec3(1.12,1.05,.86),smoothstep(.25,.78,gv));'+(key=='leaf'?'':'outgoingLight*=mix(vec3(1.),vW.y>7.6?vec3(1.12,.98,1.10):vW.z<1.15?vec3(1.95,.98,1.15)*(.90+.18*gv):vec3(1.),uDry);')+'}'}${kind == 'lit' && !own && !WIND[key] ? `
 vec3 fn=normalize((vec4(normal,0.)*viewMatrix).xyz);float up=step(.6,abs(fn.z)),uw=smoothstep(.62,.90,abs(fn.z)),far_=smoothstep(15.,6.,distance(vW,cameraPosition));
 float mx_=max(vColor.r,max(vColor.g,vColor.b)),mn_=min(vColor.r,min(vColor.g,vColor.b)),sat=1.-mn_/max(mx_,.004);
 vec3 V_=normalize(cameraPosition-vW);if(dot(fn,V_)<0.)fn=-fn;
@@ -98,13 +99,18 @@ vec3 Ld=normalize((vec4(directionalLights[0].direction,0.)*viewMatrix).xyz),H_=n
 outgoingLight+=directionalLights[0].color*vec3(.9,.86,.78)*hl*(.10*wd*(.6+.8*gr_)+.06*smooth_)*uAll;
 #endif
 gloss=up*step(.5,fn.z)*(wd*.55*(.75+.4*gr_)+(1.-wd)*uTile);` : ''}${own && kind != 'glow' ? 'vec3 nv=normalize(vViewPosition);float fr=1.-clamp(dot(nv,normal),0.,1.),rm=pow(fr,3.);outgoingLight+=outgoingLight*uGlow*rm*.62*smoothstep(-.1,.7,normal.y);\n#if NUM_DIR_LIGHTS>0\nvec3 Lv=directionalLights[0].direction;outgoingLight+=directionalLights[0].color*(diffuseColor.rgb*.6+.05)*pow(fr,2.4)*smoothstep(-.35,.65,dot(normal,Lv))*.62;\n#endif\n' : ''}
+${kind == 'lit' && !own && key != 'leaf' ? `if(uDry>.01&&vW.z<1.7&&vW.y<7.6){float upw=${key == 'grass' ? '1.' : 'smoothstep(.42,.80,(vec4(normal,0.)*viewMatrix).z)'};
+float sq=n3(vec3(vW.xy*.85,3.))*.46+n3(vec3(vW.xy*3.1,7.))*.30+n3(vec3(vW.xy*11.,1.))*.16+n3(vec3(vW.xy*46.,5.))*.08+smoothstep(.15,.6,vW.z)*.035;
+if(uSw.w>.5){vec2 r_=normalize(uSw.xy-vec2(0.,.9)),p_=vW.xy-uSw.xy;float d_=length(vec2(dot(p_,vec2(-r_.y,r_.x))/.40,dot(p_,r_)/.24)),e_=(n3(vec3(vW.xy*9.,2.))-.5)*.5;sq+=.30*exp(-d_*d_*.5);sq-=uSw.z*smoothstep(1.15,.60,d_+e_);sq+=uSw.z*.14*smoothstep(.95,1.15,d_+e_)*smoothstep(1.5,1.2,d_+e_);}
+float sn_=smoothstep(.485,.60,sq)*upw*uDry,rim_=sn_*(1.-smoothstep(.60,.70,sq));
+outgoingLight=mix(outgoingLight,li_*mix(vec3(.80,.84,.92),vec3(.60,.67,.80),rim_*.8)*(.95+.09*n3(vec3(vW.xy*60.,4.))),sn_*${key == 'grass' ? '(.88-.80*smoothstep(.15,.85,vTip+.3*(n3(vW*40.)-.5)))' : '.96'});}` : ''}
 ${kind == 'glow' ? '' : 'if(uRoom>.01&&uSc_.r>.004)outgoingLight+=diffuseColor.rgb*uSc_*uRoom*shine(normalize((vec4(normal,0.)*viewMatrix).xyz));'}
 if(uAll<.999){float on=uAll,ed=n3(vW*4.)*.45+nz*.12;for(int i=0;i<24;i++){vec3 q=vW-uB[i].xyz;float w=max(uB[i].w-ed,0.);if(dot(q,q)<w*w){on=1.;break;}}outgoingLight=mix(uPaper*mix(vec3(1.),uGlow,.8),outgoingLight,on);}`}
 if(gone_<.05)outgoingLight=mix(vec3(.62,.36,.13)*uGlow,outgoingLight,.25+gone_*15.);
 #include <opaque_fragment>
 gl_FragColor.a=1.-gloss*uAll;`);
   };
-  m.customProgramCacheKey = () => kind + (own ? 1 : 0) + (WIND[key] ? key : ''); m.userData = { again: g => mat(kind, own, cut, key, g) };
+  m.customProgramCacheKey = () => kind + (own ? 1 : 0) + (WIND[key] || key == 'prop' ? key : ''); m.userData = { again: g => mat(kind, own, cut, key, g) };
   return gone ? m : MAT[id] = m;
 }
 
@@ -314,6 +320,7 @@ const SIGN = {
   w_sugol: () => [[0, 1.648, 2.38, .87, .16, plate_('sugol', '수골실', 870, 160)], [0, 1.692, 1.865, .90, .15, plate_('rest', '삼가 고인의 명복을 빕니다', 1080, 180, '#2f3b3a', '#e8eee8'), 1]],
   i_portrait_f: () => SIGN.i_portrait(), i_portrait_p: () => SIGN.i_portrait(),
   i_wp: () => [[0, -.0095, .083, .080, .120, board('wp' + RT_(), 320, 480, x => { x.fillStyle = '#f4f8f8'; x.fillRect(0, 0, 320, 480); vert_(x, ['故 한정임', '故 한정임 연화심', '故 집사 한정임', '故 한정임 안젤라', '故 한정임', '故 한정임 은선'][RT_()], 160, 40, 440, 74, '#2b2a30', 600); vert_(x, '1953년 태어남', 262, 70, 410, 30, '#5a5a60'); vert_(x, '2025. 10. 18.', 58, 70, 410, 30, '#5a5a60'); })]],
+  i_myflat: () => [[0, 0, .026, .41, 1.62, board('myflat', 206, 816, x => { x.fillStyle = '#a8352f'; x.fillRect(0, 0, 206, 816); [...'孺人淸州韓氏之柩'].forEach((c, i) => word_(x, c, 103, 60 + i * 99, 190, 86, '#fbf7ea', 'center', 600)); })]],
   i_nameplate: () => [[0, -.0068, 0, .094, .144, board('np' + RT_(), 376, 576, x => { x.fillStyle = '#e6d3a8'; x.fillRect(0, 0, 376, 576); vert_(x, NAME_(), 188, 70, 506, 104, '#4a3324', 600); vert_(x, '1953년 태어남', 306, 80, 496, 36, '#6b5240'); vert_(x, '2025. 10. 18.', 70, 80, 496, 36, '#6b5240'); })]],
   i_myeong: () => [[0, -.012, 1.14, .30, 1.36, board('myeong', 180, 816, x => { x.fillStyle = '#a8352f'; x.fillRect(0, 0, 180, 816); [...'孺人淸州韓氏之柩'].forEach((c, i) => word_(x, c, 90, 60 + i * 99, 170, 82, '#fbf7ea', 'center', 600)); })]],
   i_stone: () => [[0, -.0665, .55, .32, .72, board('stone' + RT_(), 320, 720, x => { x.fillStyle = '#4a4d52'; x.fillRect(0, 0, 320, 720); vert_(x, ['한정임의 묘', '한정임 연화심의 묘', '집사 한정임의 묘', '한정임 안젤라의 묘', '한정임의 묘', '한정임 은선의 묘'][RT_()], 160, 60, 660, 92, '#f1eee2', 600); vert_(x, '1953년 태어남', 262, 120, 600, 34, '#d3d0c6'); vert_(x, '2025. 10. 18.', 58, 120, 600, 34, '#d3d0c6'); })]],
@@ -649,6 +656,14 @@ const ACTS = {
   },
   reach(w, t, o) { const h = o.h ?? 1.0; return { t: { spine: [h < .6 ? 34 : 6, 0, 0], chest: [h < .6 ? 14 : 2, 0, 0], head: [h < .6 ? 10 : 0, 0, 0] }, hands: (H => o.both ? H : o.left ? { L: H.L } : { R: H.R })(o.type ? both2(.10, -.40, h, [-.08, -1, -.10], [0, .1, -1], 'soft') : both2(o.both ? .135 : .09, -.42, h, [-.10, -1, h < .6 ? -.50 : .16], [-.85, 0, -.50], o.both ? 'cup' : 'soft')) }; },
   up(w, t) { return { lift: .035, t: { spine: [-6, 0, 0], neck: [-16, 0, 0], 'foot.L': [26, 0, 0], 'foot.R': [26, 0, 0] }, hands: ((H, d) => { H.R[2] += d; H.L[2] -= .05; return H; })(both2(.27, -.14, 1.43, [.10, -.12, 1], [-.15, -1, 0], 'soft'), Math.sin(t * 9) * .015) }; },
+  /** 벽이나 유리, 나무에 오른손 바닥을 폄. gy 닿는 면의 y, h 높이 */
+  against(w, t, o) { return { t: { spine: [5, 0, 0], neck: [3, 0, 0], head: [4, 0, 0] }, hands: { R: [-.12, -(o.gy - w.y) / w.sc + .012, o.h / w.sc, [.06, -.10, 1], 0, [0, -1, -.08], 'flat', 0, 1] } }; },
+  /** 두 손으로 줄을 잡고 조금씩 풀어 내림. o.pay 풀어 낸 만큼 */
+  lower(w, t, o) { const s = Math.sin((o.pay || 0) * 9 + (o.ph || 0)), q = Math.min(1, o.pay || 0); return { lift: -.045, t: { 'thigh.L': [-26, 0, 5], 'thigh.R': [-8, 0, -5], 'shin.L': [30, 0, 0], 'shin.R': [24, 0, 0], 'foot.L': [-4, 0, 0], 'foot.R': [-16, 0, 0], spine: [9 + q * 7, 0, 0], neck: [6, 0, 0], head: [10 + q * 5, 0, 0] }, hands: { R: [-.045, -.37 - s * .035, .86 - q * .10 - s * .02, [.75, -.55, -.35], 0, [.2, .35, -1], 'fist'], L: [.045, -.30 + s * .035, .92 - q * .10 + s * .02, [-.75, -.55, -.35], 0, [-.2, .35, -1], 'fist'] } }; },
+  /** 쪼그려 앉아 손바닥으로 땅을 누름 */
+  press(w, t, o) { const c = ACTS.crouch(w, t, {}); c.t.spine = [56, 0, 0]; c.t.chest = [16, 0, 0]; c.t.head = [-14, 0, 0]; c.hands = { R: [-.06, -.45, .352, [.06, -1, -.02], 0, [0, -.04, -1], 'flat', 0, 1], L: [.17, -.27, .70, [0, -.9, -.4], 0, [0, -.2, -1], 'soft'] }; return c; },
+  /** 쪼그려 앉아 봉분을 쓸어 줌. o.sw 문지른 만큼 손이 오감 */
+  sweep(w, t, o) { const c = ACTS.crouch(w, t, {}), g = w.sw_ = (w.sw_ || 0) + ((o.sw || 0) - (w.sw_ || 0)) * .10, x = Math.sin(g) * .13; c.t.spine = [30, 0, 0]; c.t.head = [4, 0, x * 40]; c.hands = { R: [-.10 + x, -(o.far || .475), (o.h || .3) / w.sc + .348, [.10, -.72, .68], 0, [0, -.68, -.72], 'flat', 0, 1], L: [.17, -.27, .70, [0, -.9, -.4], 0, [0, -.2, -1], 'soft'] }; return c; },
   crouch(w, t, o) { return { lift: -.348, t: { 'thigh.L': [-104, 0, 12], 'thigh.R': [-104, 0, -12], 'shin.L': [118, 0, 0], 'shin.R': [118, 0, 0], 'foot.L': [-14, 0, 0], 'foot.R': [-14, 0, 0], spine: [w.heldBoth ? 14 : 22, 0, 0], chest: [6, 0, 0], neck: [w.heldBoth ? -8 : 0, 0, 0], head: [w.heldBoth ? -8 : 6, 0, Math.sin(t) * 3] }, hands: both2(.10 - (o.busy ? Math.sin(t * 7) * .035 : 0), -.43, .545, [-.14, -.62, -.78], [-.30, .70, -.60], 'soft') }; },
   sit(w, t, o) { const b = Math.sin(t * 1.5), q = o.eat ? w.scoop_() : 0, e = o.eat ? w.ml?.e || 0 : 0, sw = o.swing ? Math.sin(t * 3.4) * 14 : 0; return { z: (o.gz ?? groundZ(w.x, w.y)) + (o.seat ?? .367) - .503 * w.sc, t: sit_({ spine: [4 + b, 0, 0], head: [(o.down || 2) + (o.eat ? 7 - e * 5 : 0), 0, b * 2], ...(o.swing ? { 'shin.L': [64 + sw, 0, 0], 'shin.R': [64 - sw, 0, 0], 'foot.L': [0, 0, 0], 'foot.R': [0, 0, 0] } : {}) }, w, o), hands: o.work ? ((H, d) => { H.R[0] += d; return H; })(both2(.12, -.33, .79, [-.15, -1, -.12], [0, .1, -1], 'soft'), Math.sin(t * 5) * .08) : o.eat ? { R: q, L: both2(.16, -.34, .84, [-.40, -.92, -.10], [0, 0, -1], 'soft').L } : { ...LAP_(), ...(o.hold ? { L: both2(.44, -.25, .755, [.35, -.85, -.35], [0, .3, -1], 'soft').L } : {}), ...(o.dial ? { R: [-.13 + Math.sin(t * 2.2) * .018, -.27, .715 + Math.cos(t * 2.2) * .018, , , , 'pinch'] } : {}) } }; },
   floor(w, t, o) { const b = Math.sin(t * 1.5), q = o.eat ? w.scoop_() : 0, e = o.eat ? w.ml?.e || 0 : 0; return { z: groundZ(w.x, w.y) - .463 * w.sc, t: { ...cross_(w), spine: [(o.lean ?? 5) + b, 0, 0], neck: [o.down || 0, 0, 0], head: [(o.down || 0) + (o.eat ? 7 - e * 5 : 0), 0, 0] }, hands: o.write ? { R: [-.10 + Math.sin(t * 6) * .025, -.42, .83, , , , 'pinch'], L: [.15, -.40, .82, [-.5, -.86, -.1], 0, [0, 0, -1], 'soft'] } : o.eat ? { R: q, L: [.15, -.27, .70] } : KNEE_(w, .19, -.205, .700) }; },
@@ -754,7 +769,7 @@ const PLACE = {
   sup: { sets: ['sup'], box: [-9, 9, -3.2, 2.7], b: [...T_([[-6.2, 1.6], [-3.9, .9], [-1.7, 1.9], [.9, .8], [3.2, 1.8], [5.4, .9], [7.6, 1.9]]), [-3.75, -2.25, -.68, -.05]], cam: [7.8, 20, -7, 7, .6], out: 1 },
   jandi: { sets: ['jandi'], box: [-9, 9, -3.2, 2.7], b: [[-6.3, -4.9, .75, 1.05], [-8.2, -6.6, .4, 1.2], [2.8, 6.4, -.55, 2.95], [.88, 2.32, -.1, .46]], cam: [7.8, 21, -7, 7, .5], out: 1 },
   bada: { sets: ['bada'], box: [-4.4, 4.1, -1.2, 1.38], b: [[-4.2, -2.4, -.56, 1.26], [-2.32, -.68, .95, 1.45]], cam: [7.6, 17, -1.5, 2.6, .8], out: 1 },
-  myo: { sets: ['myo'], box: [-9, 9, -3.3, 2.7], b: [...[-7.4, -4.4, 4.4, 7.4].map(x => [x - 1.45, x + 1, -.72, 1.95]), [-.52, .52, -.22, 2.02], [.75, 2.15, -.1, 2.1]], cam: [7.8, 21, -7, 7, .5], out: 1 },
+  myo: { sets: ['myo'], box: [-9, 9, -3.3, 2.7], b: [...[-7.4, -4.4, 4.4, 7.4].map(x => [x - 1.45, x + 1, -.72, 1.95]), [-.56, .56, -.26, 2.06], [1.68, 2.92, .20, 2.12]], cam: [7.8, 21, -7, 7, .5], out: 1 },
 };
 let blocks = []; const extra = new Map();
 const CELL = .12; let X0 = -10.2, Y0 = -8.4, NX = 170, NY = 88;

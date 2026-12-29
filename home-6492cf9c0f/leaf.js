@@ -25,6 +25,7 @@ const LEAF = (() => {
       for (let t = 0; t < ix.length; t += 3) {
         at(A, ix[t]); at(B, ix[t + 1]); at(C, ix[t + 2]); const r = c.getX(ix[t]), gg = c.getY(ix[t]), b = c.getZ(ix[t]); N.crossVectors(P.subVectors(B, A), SC.subVectors(C, A)); const ar = N.length() / 2; if (ar < 1e-7) continue; N.multiplyScalar(.5 / ar);
         const zm = (A.z + B.z + C.z) / 3, green = isG(r, gg, b);
+        if (n == 'myo' && green && zm > .01 && zm < .7 && N.z > .12 && ar > .0004) { gr.push([A.toArray(), B.toArray(), C.toArray(), N.toArray(), [r, gg, b], ar * 1.6, 1]); continue; }
         if (green && N.z > .93 && zm > -.3 && zm < .3 && ar > .002) { gr.push([A.toArray(), B.toArray(), C.toArray(), N.toArray(), [r, gg, b], ar]); continue; }
         if (zm > 1 && (green || isP(r, gg, b))) { if (ar > .08 || Math.max(Math.abs(N.x), Math.abs(N.y)) > .9995) continue; let k = ar * 900; k = Math.floor(k) + (R() < k % 1 ? 1 : 0); for (let i = 0; i < k; i++) { let u = R(), v = R(); if (u + v > 1) { u = 1 - u; v = 1 - v; } leaf.push([A.x + (B.x - A.x) * u + (C.x - A.x) * v, A.y + (B.y - A.y) * u + (C.y - A.y) * v, A.z + (B.z - A.z) * u + (C.z - A.z) * v, N.x, N.y, N.z, r, gg, b, .95 + R() * 1.15]); } continue; }
         if (Math.min(A.z, B.z, C.z) > .5 || Math.max(A.z, B.z, C.z) < -.04) continue;      // 땅에 놓인 다른 것이 차지한 칸
@@ -34,7 +35,7 @@ const LEAF = (() => {
     }
     soft_(n, all);
     const tot = gr.reduce((a, q) => a + q[5], 0), den = Math.min(85, 15000 / Math.max(1, tot));
-    for (const [A, B, C, n_, c, ar] of gr) { let k = ar * den; k = Math.floor(k) + (R() < k % 1 ? 1 : 0); for (let i = 0; i < k; i++) { let u = R(), v = R(); if (u + v > 1) { u = 1 - u; v = 1 - v; } const x = A[0] + (B[0] - A[0]) * u + (C[0] - A[0]) * v, y = A[1] + (B[1] - A[1]) * u + (C[1] - A[1]) * v, z = A[2] + (B[2] - A[2]) * u + (C[2] - A[2]) * v; if (busy_.has(Math.floor(x / S_) * 10007 + Math.floor(y / S_)) || Math.abs(x) > 12) continue; grass.push([x, y, z - .004, ...n_, ...c, .75 + R() * .75]); } }
+    for (const [A, B, C, n_, c, ar, up] of gr) { let k = ar * den; k = Math.floor(k) + (R() < k % 1 ? 1 : 0); for (let i = 0; i < k; i++) { let u = R(), v = R(); if (u + v > 1) { u = 1 - u; v = 1 - v; } const x = A[0] + (B[0] - A[0]) * u + (C[0] - A[0]) * v, y = A[1] + (B[1] - A[1]) * u + (C[1] - A[1]) * v, z = A[2] + (B[2] - A[2]) * u + (C[2] - A[2]) * v; if (n == 'myo' && (Math.abs(x) < .54 && Math.abs(y - .9) < 1.14 || Math.hypot((x - 2.30) / .64, (y - 1.15) / 1.02) < 1)) continue; if (!up && busy_.has(Math.floor(x / S_) * 10007 + Math.floor(y / S_)) || Math.abs(x) > 12) continue; grass.push([x, y, z - .004, ...n_, ...c, .75 + R() * .75]); } }
     // 차례를 섞어 두면 느린 기기에서 앞쪽 일부만 그려도 고르게 성김
     const mix = L => { for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1));[L[i], L[j]] = [L[j], L[i]]; } return L; };
     return [grass.length && plant(mix(grass), BLADE, 'grass', R), leaf.length && plant(mix(leaf).slice(0, 42000), CARD, 'leaf', R)].filter(Boolean);
@@ -44,9 +45,16 @@ const LEAF = (() => {
     const R = rng(5), out = []; for (const [x, y, z, a, b, c, col] of L) { C_.set(col); const [r, g, bl] = [C_.r, C_.g, C_.b]; for (let i = 0; i < 520; i++) { const t = R() * 6.28, h = R() * 2 - 1, q = Math.sqrt(1 - h * h), X = Math.cos(t) * q, Y = Math.sin(t) * q; N.set(X / a, Y / b, h / c).normalize(); out.push([x + X * a, y + Y * b, z + h * c, N.x, N.y, N.z, r, g, bl, (1.35 + R() * 1.5) * Math.max(1, a / .6)]); } }
     return out.length ? plant(out, CARD, 'leaf', R) : null;
   }
+  /** 봉분과 그 둘레에 입힌 풀. 장면이 바뀌면 치움 */
+  function turf(X, Y, K) {
+    const R = rng(41), L = [], c = [.36, .47, .19], { R: rr, hz } = MOUND;
+    for (let i = 0; i < 5200; i++) { const a = R() * 6.2832, r = rr(a) * Math.sqrt(R()) * .995, x = Math.cos(a) * r, y = Math.sin(a) * r, z = hz(r, a), e = .02, X_ = x + e, Y_ = y + e, dx = (hz(Math.hypot(X_, y), Math.atan2(y, X_)) - z) / e, dy = (hz(Math.hypot(x, Y_), Math.atan2(Y_, x)) - z) / e; N.set(-dx * .8, -dy * .8, 1).normalize(); const v = .8 + R() * .45; L.push([X + x * K, Y + y * K, z * K - .006, N.x, N.y, N.z, c[0] * v, c[1] * v, c[2] * v, .45 + R() * .55]); }
+    for (let i = 0; i < 4000; i++) { const x = -1.75 + R() * 4.8, y = -.75 + R() * 3.2, d = Math.hypot(x - X, y - Y); if (d < rr(Math.atan2(y - Y, x - X)) * K * .97 || !(x > -.7 && x < 3.05 && y > -.45 && y < 2.3 || d < 1.5)) continue; const v = .85 + R() * .4; L.push([x, y, -.004, 0, 0, 1, c[0] * v, c[1] * v, c[2] * v, .7 + R() * .75]); }
+    const m = plant(L, BLADE, 'grass', R); m.userData.tmp = 1; on = [...on, m];
+  }
   return {
-    far,
-    show(era) { for (const m of on) m.visible = false; on = OUT[era] ? MADE[era] ??= PLACE[era].sets.flatMap(scan) : []; for (const m of on) m.visible = true; },
+    far, turf,
+    show(era) { for (const m of on) { m.visible = false; if (m.userData.tmp) { m.removeFromParent(); m.dispose(); } } on = OUT[era] ? MADE[era] ??= PLACE[era].sets.flatMap(scan) : []; for (const m of on) m.visible = true; },
     /** 느린 기기에서는 성기게 */
     thin(o) { for (const m of on) m.count = Math.floor(m.userData.n * o); },
   };

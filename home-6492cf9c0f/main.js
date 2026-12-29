@@ -48,26 +48,27 @@ function contents(top) {
     PARTS.forEach((q, k) => { const b = el('button', '', q.t); b.onclick = () => { sfx('page', .5); show(k) }; nav.append(b) }); show(part_);
   }, [['닫기', null, 1]]);
 }
-async function start(i, fresh, seq) { initAudio(); if (fresh && !FAST.on) await intro(); if (!FAST.on && (fresh || !opt.help)) await help('시작하기'); if (fresh) { S = NEW(); playTime = 0; } await play(i, seq); }
+async function start(i, fresh, seq) { initAudio(); if (fresh && !FAST.on) await intro(); if (!FAST.on && !fresh && !opt.help && i > 0) await help('시작하기');   /* 처음부터 하면 첫 방에서 하나씩 해 보며 익힘 */ if (fresh) { S = NEW(); playTime = 0; } await play(i, seq); }
 function titleScreen() {
   const old = read(KEY); if (old && (old.v || 1) < 3) { for (const k of ['part', 'top']) { let n = old[k]; if (!old.v && n > 38) n++; old[k] = n + (n > 0) + (n > 41) + (n > 45) + 3 * (n > 50); } old.v = 3; }   // 장면이 늘기 전의 저장(7장 하나, 그다음 여는 장, 8장, 9장)
   if (old?.at) { for (const k of ['part', 'top']) { const n = FLOW().findIndex(p => p.ci + p.t == old.at[k]); if (n >= 0) old[k] = n; } } else if (old) for (const k of ['part', 'top']) { const n = old[k]; let m = n + (n > 5) + (n > 17) + (n > 21) + (n > 24) + 4 * (n > 27) + 3 * (n > 53); m += m > 55; m += m > 67; m += (m > 55) + 5 * (m > 67); old[k] = { 64: 65, 65: 66, 66: 71, 67: 64, 68: 67, 69: 68, 70: 69, 71: 70 }[m] ?? m; }   // 장면이 늘어도 하던 자리에서 이어짐
+  if (old?.clues && !old.linked) { old.linked = Object.fromEntries((old.lit || []).map(w => [w, 1])); old.got = { ...Object.fromEntries(old.clues.map(c => [c, 'old'])), ...old.got }; }   // 직접 찾은 것을 따로 세기 전의 저장은 모두 직접 찾은 것으로
   if (old?.clues) { S = { ...NEW(), ...old }; playTime = S.time || 0; } const L_ = FLOW(), m = $('#title .m'); m.replaceChildren();
   const mk = (t, f, c = '') => { const b = el('button', 'btn ' + c, t); b.onclick = f; m.append(b); return b }, on = old && !old.done && old.part !== undefined;
-  if (on) mk(trf('이어서 하기: {0} {1}', L_[S.part].c.no, L_[S.part].t), () => start(S.part), 'main');
+  if (on) mk(trf('이어서 하기: {0} {1}', L_[S.part].c.no, L_[S.part].t), () => start(S.part), 'main'), m.append(el('p', 'cont', '이 장면의 처음부터 이어집니다'));
   mk('처음부터', () => { if (!on) return start(0, 1); sheet('처음부터 할까요', d => d.append(el('p', '', '지금까지 모은 기억과 사진, 고른 것이 모두 지워집니다.')), [['그만두기'], ['처음부터', c => { c(); start(0, 1) }, 1]]) }, on ? '' : 'main');
   if (OPEN_ALL || old?.top > 0) mk('차례', () => contents(old?.top || 0));
   if (S.clues.length) mk('기억 상자', () => { initAudio(); memory() });
   mk('설정', () => { initAudio(); sheet('설정', options, [['닫기', null, 1]]) }); if (OPEN_ALL) mk('설문', survey); mk('업적', awards); mk('제작기', making); mk('만든이와 알림', () => sheet('만든이와 알림', d => d.append(el('p', 'credit', CREDIT)), [['닫기', null, 1]]));
-  const lb = mk('', async () => { const k = await pickLang(); if (k != LANG) { try { localStorage.setItem('dany_lang', k) } catch { } location.reload(); } }, 'lng'); lb.innerHTML = flag(LANG) + `<span data-raw>${lname(LANG)}</span>`; lb.setAttribute('aria-label', 'Language'); $('#title').append(lb); if (window.steam?.quit) mk('게임 끝내기', () => steam.quit()); fitTitle(); document.fonts.ready.then(fitTitle);
+  const lb = mk('', async () => { const k = await pickLang(); if (k != LANG) { try { localStorage.setItem('dany_lang', k); sessionStorage.setItem('dany_np', 1) } catch { } location.reload(); } }, 'lng'); lb.innerHTML = flag(LANG) + `<span data-raw>${lname(LANG)}</span>`; lb.setAttribute('aria-label', 'Language'); $('#title').append(lb); if (window.steam?.quit) mk('게임 끝내기', () => steam.quit()); fitTitle(); document.fonts.ready.then(fitTitle);
   if (OPEN_ALL && old?.done && !opt.srv) { opt.srv = 1; write(OPT, opt); survey(); }
   let go; try { go = JSON.parse(sessionStorage.getItem('dany_go')); sessionStorage.removeItem('dany_go') } catch { } if (go?.length && on) start(go[0], 0, go.at(-1) == L_.length - 1 && go.length == L_.length - go[0] ? null : go);
 }
 (async () => {
-  if (!LANG && !window.NOLANG) LANG = await pickLang(); await setLang(LANG || 'ko');
+  if (!LANG && !window.NOLANG) LANG = await pickLang(); await setLang(LANG || 'ko'); const pre = pre_(LANG || 'ko'); await preOk_.shown;
   await Promise.all(Object.entries(FRAME).map(async ([k, u]) => { const i = FIMG[k] = new Image; i.src = u; await i.decode(); })); PIMG.push(...await Promise.all(PHOTO.map(async u => { const i = new Image; i.src = u; await i.decode(); return i; }))); look(); resize(); gfx(); await load([...new Set(CHS[0].load.concat(['w_house', 'w_front', 'w_front2', 'w_yard', 'w_autumn', 'w_e06', 'p_oldmom', 'i_chair_new']))], v => $('#ld').textContent = trf('불러오는 중 {0}%', Math.round(v * 100)));
   cast('olddad', 'oldmom'); setEra('e23'); mood('dusk', 1); lamps({ maru: 5 }); weather('leaf'); put('c1', 'chair_new', -4.0, -6.05, -.25, 8); put('c2', 'chair_new', -3.3, -6.05, -.25, -8); P.oldmom.show(-4.0, -6.05, 8, 'sit', { gz: -.25 }); P.olddad.show(-3.3, -6.05, -8, 'sit', { gz: -.25 }); P.oldmom.smile = .9; as(P.oldmom); hero.lock = 1; shot([-6.4, -12.6, 1.7], [-5.0, -5.6, .75], 30, .5); cut();
-  requestAnimationFrame(frame); handTitle(sessionStorage.getItem('dany_go'));
+  requestAnimationFrame(frame); setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(preOk_._ready)), 60); { const g = sessionStorage.getItem('dany_go'); pre.then(() => handTitle(g)); }
   if (!sessionStorage.getItem('dany_go')) {      // 브라우저가 소리를 막고 있으면 한 번 누르게 한 뒤 음악과 함께 메뉴를 보임
     initAudio(); mus('title', .6); await Promise.race([ac.resume(), new Promise(r => setTimeout(r, 400))]);
     if (ac.state != 'running') { $('#title .m').replaceChildren(el('button', 'btn main', '화면을 눌러 주세요')); await new Promise(r => { for (const k of ['click', 'keydown']) addEventListener(k, r, { once: true }) }); ac.resume(); }

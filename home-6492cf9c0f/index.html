@@ -6,7 +6,7 @@
 <meta name="author" content="Dragon Choi"><meta name="robots" content="noindex, nofollow, noarchive">
 <title>다녀왔습니다</title>
 <meta name="description" content="태어나서, 보내 드리고, 다시 곁에 앉기까지. 부모님의 하루하루로 돌아가는 이야기 게임.">
-<meta name="theme-color" content="#1c1618"><link rel="icon" href="icon.png?v=441c86d4"><link rel="apple-touch-icon" href="icon.png?v=441c86d4">
+<meta name="theme-color" content="#1c1618"><link rel="icon" href="icon.png?v=a6146bb3"><link rel="apple-touch-icon" href="icon.png?v=a6146bb3">
 <script>
 // 시작을 지키는 코드. 다른 파일이 하나도 오지 않아도 돌아가야 해서 여기에 바로 적음. 글도 언어 파일이 못 올 수 있어 여섯 언어를 함께 둠
 const nap_ = ms => new Promise(r => setTimeout(r, ms));
@@ -25,19 +25,32 @@ const FAIL = {
   tw: ['無法載入遊戲。網路連線可能暫時不穩定，請稍後再試一次。', '這個瀏覽器無法顯示3D畫面。請使用最新版的Chrome、Edge或Safari。如果已是最新版仍無法開啟，請在瀏覽器設定中開啟硬體加速。', '再試一次', '重新選擇語言'],
   hk: ['無法載入遊戲。網絡連線可能暫時不穩定，請稍後再試一次。', '這個瀏覽器無法顯示3D畫面。請使用最新版的Chrome、Edge或Safari。如果已是最新版仍無法開啟，請在瀏覽器設定中開啟硬件加速。', '再試一次', '重新選擇語言'],
   th: ['โหลดเกมไม่สำเร็จ อินเทอร์เน็ตอาจไม่เสถียรชั่วคราว โปรดรอสักครู่แล้วลองอีกครั้ง', 'เบราว์เซอร์นี้แสดงภาพ 3 มิติไม่ได้ โปรดใช้ Chrome, Edge หรือ Safari เวอร์ชันล่าสุด หากเป็นเวอร์ชันล่าสุดแล้วยังเปิดไม่ได้ โปรดเปิดการเร่งด้วยฮาร์ดแวร์ในการตั้งค่าเบราว์เซอร์', 'ลองอีกครั้ง', 'เลือกภาษาใหม่'] };
+/** 첫 화면 앞의 두 줄. 검은 바탕에 한 줄씩 떠오르고, 누르면 바로 넘어감. 게임 파일을 푸는 동안 화면이 몇 초 멈추므로, 두 줄이 다 뜬 뒤(shown)에 무거운 일을 시작하고 준비가 되면(ready) 걷음 */
+const PRE = { ko: ['부모님에게도', '내가 모르는 하루가 있었다.'], en: ['My parents, too,', 'had days I never knew.'], ja: ['両親にも、', '私の知らない一日があった。'], tw: ['爸媽也有', '我不知道的一天。'], hk: ['爸媽也有', '我不知道的一天。'], th: ['พ่อแม่ก็มี', 'วันที่ฉันไม่เคยรู้'] };
+let PRE_ = null; const preOk_ = {}; for (const k of ['shown', 'ready']) preOk_[k] = new Promise(r => preOk_['_' + k] = r);
+function pre_(k) {
+  return PRE_ ??= new Promise(fin => {
+    const L = PRE[k], o = document.createElement('div'); if (!L || window.NOPRE) { preOk_._shown(); return fin(); } let over = 0;
+    o.id = 'pre'; o.dataset.raw = ''; o.lang = { tw: 'zh-TW', hk: 'zh-HK' }[k] || k; o.append(...L.map(t => { const p = document.createElement('p'); p.textContent = t; return p; })); document.getElementById('title').append(o);
+    const close = () => { if (over) return; over = 1; preOk_._shown(); removeEventListener('keydown', key, true); o.classList.add('off'); fin(); setTimeout(() => o.remove(), 1300); };
+    const key = e => { if (e.repeat || e.ctrlKey || e.altKey || e.metaKey) return; if (e.key == 'Tab') return e.preventDefault(); close(); };
+    o.onclick = close; addEventListener('keydown', key, true);
+    Promise.race([document.fonts.load('1em MaruBuri', L.join('')).catch(() => 0), nap_(1500)]).then(() => { o.classList.add('on'); setTimeout(preOk_._shown, 5200); return Promise.all([Promise.race([preOk_.ready, nap_(20000)]), nap_(7400)]); }).then(close);   // 20초가 지나도 준비가 안 되면 불러오는 중 화면을 보임
+  });
+}
 const can3d_ = () => { try { const c = document.createElement('canvas'), g = c.getContext('webgl2') || c.getContext('webgl'); g?.getExtension('WEBGL_lose_context')?.loseContext(); return !!g; } catch { return false } };
 /** 시작하지 못했을 때의 화면. 까닭을 가려 알리고, 다시 시도하거나 언어를 바꿀 수 있게 함 */
 function fail_(e) {
   console.error('[다녀왔습니다] 시작하지 못함:', e); const file = location.protocol == 'file:', no3d = !can3d_() || !file && typeof DecompressionStream == 'undefined';
   let k; try { k = localStorage.getItem('dany_lang') } catch { } const nl = navigator.language || '', F = FAIL[k] || FAIL[/^ko/i.test(nl) ? 'ko' : /^ja/i.test(nl) ? 'ja' : /^th/i.test(nl) ? 'th' : /HK|MO/i.test(nl) ? 'hk' : /^zh/i.test(nl) ? 'tw' : 'en'], $q = s => document.querySelector(s), m = $q('#title .m'); if (!m) return;
   let t = F[+no3d]; if (!no3d && file) { t = '파일을 불러오지 못했습니다. 게임 폴더가 온전한지 확인해 주세요.'; if (typeof tr == 'function') t = tr(t); }
-  document.documentElement.lang = { tw: 'zh-TW', hk: 'zh-HK' }[Object.keys(FAIL).find(x => FAIL[x] == F)] || Object.keys(FAIL).find(x => FAIL[x] == F); $q('#lang')?.remove(); const net = $q('#net'); if (net) net.hidden = true; $q('#title').hidden = false; $q('#title').classList.add('fail'); $q('#title h1').classList.add('on');
+  document.documentElement.lang = { tw: 'zh-TW', hk: 'zh-HK' }[Object.keys(FAIL).find(x => FAIL[x] == F)] || Object.keys(FAIL).find(x => FAIL[x] == F); $q('#lang')?.remove(); $q('#pre')?.remove(); const net = $q('#net'); if (net) net.hidden = true; $q('#title').hidden = false; $q('#title').classList.add('fail'); $q('#title h1').classList.add('on');
   const p = document.createElement('p'); p.id = 'ld'; p.setAttribute('role', 'alert'); p.textContent = t;
   const b = (t, f, c = '') => { const b = document.createElement('button'); b.className = 'btn ' + c; b.textContent = t; b.onclick = f; return b; }, again = b(F[2], () => location.reload(), 'main');
   m.dataset.raw = ''; m.replaceChildren(p, again, b(F[3], () => { try { localStorage.removeItem('dany_lang') } catch { } location.reload(); })); again.focus({ preventScroll: true });
 }
 </script>
-<link rel="stylesheet" href="style.css?v=441c86d4" onerror="css_(this)">
+<link rel="stylesheet" href="style.css?v=a6146bb3" onerror="css_(this)">
 </head>
 <body>
 <div id="stage">
@@ -61,9 +74,10 @@ function fail_(e) {
   <div id="card" class="off" hidden><small></small><h2></h2><p></p></div>
   <div id="title"><div class="in"><small>태어나서, 보내 드리고, 다시 곁에 앉기까지</small><h1>다녀왔습니다</h1><p>알아듣지 못한 말들을 주워 담아<br>부모님의 하루하루로 돌아갑니다</p><div class="m"><span id="ld">불러오는 중</span></div></div><div class="foot"><b>제작 Dragon Choi</b><br>부모님의 노년과 죽음, 장례를 다룹니다. 소리를 켜고 천천히 하시기를 권합니다.</div></div>
 </div>
-<div id="turn"><b>휴대전화를 옆으로 눕혀 주세요</b><span>화면 돌림 잠금이 켜져 있으면 풀어 주세요</span></div>
+<script>{ let k; try { k = localStorage.getItem('dany_lang'); if (sessionStorage.getItem('dany_go') || sessionStorage.getItem('dany_np')) { PRE_ = Promise.resolve(); preOk_._shown(); sessionStorage.removeItem('dany_np'); k = ''; } } catch { } if (PRE[k]) pre_(k); }</script>
+<div id="turn"><b class="ph">휴대전화를 옆으로 눕혀 주세요</b><span class="ph">화면 돌림 잠금이 켜져 있으면 풀어 주세요</span><b class="pc">창을 가로로 넓혀 주세요</b><span class="pc">가로로 긴 화면에 맞춘 게임입니다</span><button class="btn" onclick="this.parentNode.classList.add('off')">이대로 하기</button></div>
 <script>
-(async () => { const L = ["lib/three.min.js?v=441c86d4","i18n.js?v=441c86d4","hit.js?v=441c86d4","world.js?v=441c86d4","view.js?v=441c86d4","shoes.js?v=441c86d4","hands.js?v=441c86d4","wear.js?v=441c86d4","fabric.js?v=441c86d4","home.js?v=441c86d4","tv.js?v=441c86d4","clock.js?v=441c86d4","baby.js?v=441c86d4","sign.js?v=441c86d4","goods.js?v=441c86d4","dust.js?v=441c86d4","leaf.js?v=441c86d4","far.js?v=441c86d4","phys.js?v=441c86d4","post.js?v=441c86d4","game.js?v=441c86d4","steam.js?v=441c86d4","common.js?v=441c86d4","photos.js?v=441c86d4","frames.js?v=441c86d4","papers.js?v=441c86d4","guide.js?v=441c86d4","making.js?v=441c86d4","web.js?v=441c86d4","ch/ch0.js?v=441c86d4","ch/ch1.js?v=441c86d4","ch/ch2.js?v=441c86d4","ch/ch3.js?v=441c86d4","ch/ch4.js?v=441c86d4","ch/ch5.js?v=441c86d4","ch/ch6.js?v=441c86d4","ch/ch7.js?v=441c86d4","ch/ch8.js?v=441c86d4","ch/ch9.js?v=441c86d4","ch/ch10.js?v=441c86d4","survey.js?v=441c86d4","intro.js?v=441c86d4","hand.js?v=441c86d4","main.js?v=441c86d4"], pre = i => { if (L[i]) document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'script', href: L[i] })); };
+(async () => { const L = ["lib/three.min.js?v=a6146bb3","i18n.js?v=a6146bb3","hit.js?v=a6146bb3","world.js?v=a6146bb3","view.js?v=a6146bb3","shoes.js?v=a6146bb3","hands.js?v=a6146bb3","wear.js?v=a6146bb3","fabric.js?v=a6146bb3","home.js?v=a6146bb3","tv.js?v=a6146bb3","clock.js?v=a6146bb3","baby.js?v=a6146bb3","sign.js?v=a6146bb3","goods.js?v=a6146bb3","dust.js?v=a6146bb3","leaf.js?v=a6146bb3","far.js?v=a6146bb3","phys.js?v=a6146bb3","post.js?v=a6146bb3","game.js?v=a6146bb3","steam.js?v=a6146bb3","common.js?v=a6146bb3","photos.js?v=a6146bb3","frames.js?v=a6146bb3","papers.js?v=a6146bb3","guide.js?v=a6146bb3","making.js?v=a6146bb3","web.js?v=a6146bb3","ch/ch0.js?v=a6146bb3","ch/ch1.js?v=a6146bb3","ch/ch2.js?v=a6146bb3","ch/ch3.js?v=a6146bb3","ch/ch4.js?v=a6146bb3","ch/ch5.js?v=a6146bb3","ch/ch6.js?v=a6146bb3","ch/ch7.js?v=a6146bb3","ch/ch8.js?v=a6146bb3","ch/ch9.js?v=a6146bb3","ch/ch10.js?v=a6146bb3","survey.js?v=a6146bb3","intro.js?v=a6146bb3","hand.js?v=a6146bb3","main.js?v=a6146bb3"], pre = i => { if (L[i]) document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'script', href: L[i] })); };
   for (let i = 0; i < 6; i++) pre(i); for (let i = 0; i < L.length; i++) { pre(i + 6); await js_(L[i]); } })().catch(fail_);
 </script>
 </body>
