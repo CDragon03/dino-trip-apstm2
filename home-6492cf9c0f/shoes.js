@@ -219,7 +219,7 @@ const SHOES = (() => {
   /** 인물마다 매 순간: 신을 것이 바뀌었으면 갈아 신김 */
   function tick(w) {
     const key = [era, w.id, w.co, w.wear, w.act, w.zt < -.2, FLOOR.test(w.act) && groundZ(w.x, w.y) < -.2, w.moving ? 1 : 0, era[0] == 'b' ? groundZ(w.x, w.y) : 0].join(); if (w.shK == key) return; w.shK = key; const [kind, o] = pick(w), k2 = kind + JSON.stringify(o); if (w.shoe == k2) return; w.shoe = k2; w.shM?.forEach(m => m.removeFromParent()); w.shM = [];
-    for (const [s, q] of [['L', 1], ['R', -1]]) { const hd = w.rest.find(b => b[0] == 'foot.' + s)[1]; for (const { g, k } of get(kind, o, q)) { const m = new THREE.Mesh(g, mat(k, true)); m.position.set(q * .112 - hd[0], -hd[1], -hd[2]); m.castShadow = m.receiveShadow = k == 'lit'; m.frustumCulled = false; w.B['foot.' + s].add(m); w.shM.push(m); } }
+    w.fp = null; for (const [s, q] of [['L', 1], ['R', -1]]) { const hd = w.rest.find(b => b[0] == 'foot.' + s)[1]; for (const { g, k } of get(kind, o, q)) { const m = new THREE.Mesh(g, mat(k, true)); m.position.set(q * .112 - hd[0], -hd[1], -hd[2]); m.castShadow = m.receiveShadow = k == 'lit'; m.frustumCulled = false; w.B['foot.' + s].add(m); w.shM.push(m); } }
   }
   /** 벗어 놓은 신발. i_shoe0~3 은 이 모양으로 바꿈 */
   const ITEM = { i_velcro: ['pair', { of: 'sneaker', c: '#7b8087', a: '#5d6168', so: '#f3efe6', strap: '#4c5059', wide: 1.06, empty: 1 }], i_shoe0: ['dress', { empty: 1 }], i_shoe1: ['dress', { c: '#6d4a33', plain: 1, empty: 1 }], i_shoe2: SN('#b9bfc6', '#7b8794', 0, { empty: 1 }), i_shoe3: ['flat', { c: '#7a4460', empty: 1 }], i_shoes: ['oldpair', {}], i_shoes__mom: ['pair', { of: 'flat', c: '#5e4a56', empty: 1, worn: 1 }] };
