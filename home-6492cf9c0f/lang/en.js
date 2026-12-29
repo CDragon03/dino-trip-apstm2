@@ -837,7 +837,7 @@ TR = {
 "2016년 봄, 문 닫은 공장": "Spring 2016, the closed workshop",
 "공장은 문을 닫았지만, 아침마다 버릇처럼 여기로 나온다.\n오늘은 의자 다리 하나만 칠하면 된다.": "The workshop has closed, but every morning I come out here anyway, out of habit.\nJust one chair leg to paint.",
 "신너 통": "Thinner can",
-"뚜껑을 꼭 닫았다. 두 번 확인했다.": "I shut the lid tight. I checked it twice.",
+"뚜껑은 열려 있다. 그런데도 아무 냄새가 안 난다.": "The lid is open. And still, no smell at all.",
 "뚜껑이 열려 있다. 얼굴을 가까이 대 본다.": "The lid is open. I bring my face close.",
 "아무 냄새도 나지 않는다.": "I smell nothing at all.",
 "삼십 년을 맡은 냄새다.\n물인가 싶어 손가락을 담갔다. 차갑고, 금방 마른다. 물이 아니다.": "I've breathed this smell for thirty years.\nThinking it might be water, I dip a finger in. Cold, and dry in a moment. It isn't water.",
