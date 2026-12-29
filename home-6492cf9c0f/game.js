@@ -99,6 +99,9 @@ function lose(id) { S.pocket = S.pocket.filter(x => x != id); bag(); }
 function bag() { const b = $('#bag'); b.hidden = !S.pocket.length; b.replaceChildren(...S.pocket.map(id => { const e = el('button'), i = el('img'); i.src = thumb(THINGS[id].m); i.alt = ''; e.append(i, el('span', '', THINGS[id].n)); e.onclick = () => { if (!busy) inspect(THINGS[id]) }; return e })); }
 function word(id, text, from) { if (S.words.some(w => w.id == id)) return; S.words.push({ id, text, from }); sfx('pick'); if (opt.boxed) toast('기억 상자: 알 수 없는 말'); else { opt.boxed = 1; write(OPT, opt); toast(touch_() ? '알아듣지 못한 말을 기억 상자에 적었습니다. 오른쪽 위에서 다시 봅니다' : trf('알아듣지 못한 말을 기억 상자에 적었습니다. {0} 키로 다시 봅니다', 'I'), null, 6500); } $('#bBox').classList.add('new'); }
 
+// 자료 창(making.js)이 겹쳐 열려 있으면 글쇠는 그 창이 먼저 받음. 다른 창의 글쇠보다 먼저 등록해 둠
+let SRCKEY = null; addEventListener('keydown', e => SRCKEY?.(e), true);
+
 // 물건만 따로 그리는 작은 화면
 const VIEW = (() => {
   let g, sc, cm, ob, key, busyDraw = 0; const spin = { x: 0, z: 0, vx: 0, vz: 0 };
@@ -151,6 +154,7 @@ function sheet_(c, o, p, host, txt, row, dots, tip, fin) {
   const end = v => { removeEventListener('keydown', kd, true); p.hidden = true; p.replaceChildren(); busy--; sfx('soft', .5); fin(v); };
   const mk = (t, v, m) => { const b = el('button', 'btn' + (m ? ' main' : ''), t); b.onclick = () => end(v); row.append(b); };
   if (!ph) { zb = el('button', 'btn', '크게 보기'); zb.onclick = () => { ox = 50; oy = 0; org(); zoom(); }; row.append(zb); }
+  const sb = srcBtn(SRC.d[c.doc]); if (sb) row.append(sb);
   if (o.take) mk(o.take, 1, 1); mk(o.close || '내려놓기', 0, !o.take); p.hot = hot; p.end = end; if (!txt.textContent) txt.hidden = true;
 }
 
@@ -361,7 +365,7 @@ function weigh(title, list, o = {}) {
     const ok = el('button', 'btn main', o.ok || '이것으로'); ok.onclick = () => done(sel); const see = el('button', 'btn', o.see || '미리 가 보기'); see.onclick = () => done({ see: sel });
     const paint = () => { [...L_.querySelectorAll('button')].forEach((b, i) => { b.classList.toggle('sel', i == sel); b.setAttribute('aria-pressed', i == sel) }); I.replaceChildren(); ok.disabled = sel < 0 && !o.ok; see.hidden = sel < 0 || !list[sel].see; if (sel < 0) return I.append(el('p', 'empty2', o.empty || '왼쪽에서 하나를 누르면 자세한 내용이 보입니다.')); const c = list[sel]; I.append(el('h4', '', c.n), el('p', 'wt', c.t)); for (const [k, t] of c.info || []) { const q = el('p', 'wi'); q.append(el('b', 'k' + k, k), t); I.append(q) } };
     if (o.top) L_.append(o.top); list.forEach((c, i) => { const b = el('button'); if (c.m) { const im = el('img'); im.src = thumb(c.m); im.alt = ''; b.append(im) } b.append(el('span', '', c.n)); if (c.v) b.append(el('em', '', c.v)); b.onclick = () => { sel = i; sfx('ui', .4); paint() }; L_.append(b) });
-    if (o.talk) { const b = el('button', 'btn', '해준과 의논하기'); b.onclick = () => done('talk'); r.append(b) } r.append(see, ok); paint(); p.weigh = { list, done, set: i => { sel = i; paint() } }; if (PICK) setTimeout(() => done(PICK(list.map(c => c.n), { weigh: title })), 60);
+    if (o.talk) { const b = el('button', 'btn', '해준과 의논하기'); b.onclick = () => done('talk'); r.append(b) } r.append(see, ok); const sb = srcBtn(SRC.w[title]); if (sb) r.prepend(sb); paint(); p.weigh = { list, done, set: i => { sel = i; paint() } }; if (PICK) setTimeout(() => done(PICK(list.map(c => c.n), { weigh: title })), 60);
   });
 }
 /** 지금 어디쯤인지 늘 보이는 줄 */

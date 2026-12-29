@@ -287,7 +287,7 @@ const SIGN = {
   i_wipae: () => [[0, -.0205, .20, .072, .235, board('wipae', 96, 312, x => { x.fillStyle = '#fbf7ea'; x.fillRect(0, 0, 96, 312); [...'顯妣孺人淸州韓氏神位'].forEach((c, i) => word_(x, c, 48, 22 + i * 29.6, 90, 27, '#2b2420')); })]],      // 자식이 어머니를 모실 때 쓰는 말. 이름은 쓰지 않음
   w_sangdam: () => [[1.38, 1.572, 1.45, 1.13, .83, board('price', 904, 664, x => {
     x.fillStyle = '#fbfaf4'; x.fillRect(0, 0, 904, 664); x.fillStyle = '#46536b'; x.fillRect(0, 0, 904, 96); word_(x, '장례식장 가격표', 452, 50, 840, 50, '#fff');
-    PRICE.map(q => [q[0], q[2]]).forEach(([n, v], i) => { const y = 146 + i * 75; word_(x, n, 40, y, 520, 40, '#3f2c22', 'left'); word_(x, v.toLocaleString('en-US'), 864, y, 300, 40, '#8a4a3c', 'right'); x.fillStyle = '#d9d2c0'; x.fillRect(30, y + 36, 844, 2); });
+    PRICE.map(q => [q[0], q[2]]).forEach(([n, v], i) => { const y = 121 + i * 43; word_(x, n, 40, y, 520, 33, '#3f2c22', 'left'); word_(x, v.toLocaleString('en-US'), 864, y, 300, 33, '#8a4a3c', 'right'); x.fillStyle = '#d9d2c0'; x.fillRect(30, y + 21, 844, 2); });
   })]],
   w_binso: (big = 0) => { const j = J(), out = j.how ? '20일 08:00' : ['20일 05:00', '20일 12:00', '21일 07:00'][j.day || 0]; const rb = 'ribbon'; return [
     [3.10, 1.902, 1.40, .78, .4875, board('room' + (j.photo ?? 0) + out, 960, 600, x => {
