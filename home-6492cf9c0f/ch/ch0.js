@@ -19,7 +19,7 @@ async function open0() {
   await lines('아버지가 고개를 든다. 대답은 날마다 다르다.\n콧노래로 답하시는 날도 있다. 오늘은 한참 걸린다.', async () => wait(1400), '아버지: ……밥은.', '해인: 먹었어요. 아버지는요?', '아버지: …….'); P.olddad.look = null;
   await lines('장례를 치르고, 아버지를 우리 집으로 모셨다.\n옛집은 어머니가 돌아가신 지 사십구 일이 되는 날 비워 주기로 했다.'); follow(); $('#bar').classList.remove('calm'); await wait(1300);
   acts([
-    { id: 'dad', n: '아버지', p: [-.22, 40.8, 1.1], lb: [.16, 40.8, .80], to: [.6, 39.42], r: 1.6, pri: .2, acts: () => S.words.some(w => w.id == 'block') ? { '한 번 더 보기': () => lines('두 엄지가 나무 모서리를 천천히 민다.\n대패질하는 손과 같은 손이다.') } : {
+    { id: 'dad', n: '아버지', p: [-.22, 40.8, 1.1], lb: [.16, 40.8, .80], to: [1.05, 39.75], r: 1.6, pri: .2, acts: () => S.words.some(w => w.id == 'block') ? { '한 번 더 보기': () => lines('두 엄지가 나무 모서리를 천천히 민다.\n대패질하는 손과 같은 손이다.') } : {
       '손에 쥔 것 보기': async () => { nowCam.hands(); await lines('무릎 위에서 두 손이 나뭇조각 하나를 쥐고 있다.\n손때가 묻어 모서리가 둥글다.'); follow(); F().saw = 1; },
       '치워 드리기': async () => { M().block = 'try'; nowCam.hands(); await lines('해인: 아버지, 이거 제가 버려 드릴까요?', '손가락이 꼭 오므라든다. 그 손에 아직 그런 힘이 있는 줄 몰랐다.', '아버지: 안 돼. ……아직 덜 됐어.'); say1('block'); follow(); },
       '그게 뭐냐고 묻기': async () => { M().block = 'let'; nowCam.dad(); await lines('해인: 그거, 뭐예요?', '아버지: 이거.', async () => wait(900), '아버지: ……아직 덜 됐어.'); say1('block'); follow(); } } },

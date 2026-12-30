@@ -612,7 +612,8 @@ class Who {
     }
     this.blink -= dt; if (this.blink < -.13) this.blink = rnd(1.8, 5);
     this.talk = Math.max(0, this.talk - dt);
-    const sh = o.shut ?? (this.blink < 0 ? 1 : this.shut), sm = this.smile + (this.talk ? .45 * Math.sin(this.t * 17) : 0);
+    const pd = (T.spine?.[0] || 0) + (T.chest?.[0] || 0) + (T.neck?.[0] || 0) + (T.head?.[0] || 0);      // 고개를 깊이 숙이면 눈꺼풀도 내려와 손을 내려다봄
+    const sh = o.shut ?? (this.blink < 0 ? 1 : Math.max(this.shut, .35 * clamp((pd - 20) / 12, 0, 1))), sm = this.smile + (this.talk ? .45 * Math.sin(this.t * 17) : 0);
     for (const m of this.face) { m.morphTargetInfluences[0] = lerp(m.morphTargetInfluences[0], sh, .5); m.morphTargetInfluences[1] = lerp(m.morphTargetInfluences[1], sm, .3); }
     this.fresh = 0;
   }

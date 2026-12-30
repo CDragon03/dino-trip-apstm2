@@ -351,7 +351,7 @@ function menu() {
 function fit(d) {
   d.style.fontSize = ''; const r0 = parseFloat(getComputedStyle(d).fontSize) / parseFloat(getComputedStyle(d.parentElement).fontSize), st = $('#stage').getBoundingClientRect(), L = [d, ...d.querySelectorAll('.winfo,.wlist,.body')].filter(e => !e.matches('.wide,.things,.album,.words:not(:has(.slots)):not(:has(.sol))'));
   const over = () => { const b = d.getBoundingClientRect(), m = st.height * .02; return b.top < st.top + m || b.bottom > st.bottom - m || L.some(e => /auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 1) };
-  for (let k = 1; k > .5 && over(); k -= .04) d.style.fontSize = r0 * k + 'em';
+  for (let k = 1, m = d.matches('.sheet:has(.credit,[data-k])') ? .86 : .5; k > m && over(); k -= .04) d.style.fontSize = r0 * k + 'em';   // 설정과 만든이는 덜 줄이고 넘겨 봄
 }
 new MutationObserver(ms => { const s = new Set; for (const m of ms) { const r = (m.target.closest ? m.target : m.target.parentElement)?.closest('#panel,#view,.over,#choices') || [...m.addedNodes].find(n => n.matches?.('.over')); if (r && !r.hidden) for (const d of r.id == 'choices' ? [r] : r.querySelectorAll('.weigh,.mem,.sheet,.led2,.info')) s.add(d) } s.forEach(fit) }).observe($('#stage'), { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden'] });
 

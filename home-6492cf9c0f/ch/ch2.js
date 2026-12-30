@@ -354,7 +354,7 @@ async function summer87() {
     await aah(K, '해인: 아아아아아.'); await lines('해준: 나도. 나도 할래.'); await aah(B, '해준: 아아아아아.'); K.look = { x: B.x, y: B.y, h: .8 }; await lines('해인: 너는 왜 침이 나와.'); await wait(500); F().fan = 1; back();
   };
   const btn = async () => {
-    await both(.72, -1.10, 70, .40, -.30, 110); K.do('grip', { low: .92, sp: 30, R: () => FN.o.localToWorld(V3(.054, -.085, .135)), F: [.1, -.5, -1], g: 'soft' }); shot([2.95, -2.75, 1.0], [.74, -.66, .46], 27); await wait(900); let n = 0;
+    await both(.72, -1.10, 70, -.10, -1.02, 88); K.do('grip', { low: .92, sp: 30, R: () => FN.o.localToWorld(V3(.054, -.085, .135)), F: [.1, -.5, -1], g: 'soft' }); shot([2.95, -2.75, 1.0], [.74, -.66, .46], 27); await wait(900); let n = 0;
     await palm('tap', { n: 3, p: [1.13, -.76, .10], ask: '회전 단추를 누른다', tick() { sfx('click'); if (n++ < 3) { FN.to = 7; setTimeout(() => FN.to = 0, 260); } } }); await wait(900); await lines('회전 단추가 고장 났다. 바람은 한 사람한테만 온다.'); FN.to = 24; K.do('squatfan'); await wait(700); B.look = { x: K.x, y: K.y, h: .9 }; await lines('해준: 형아만 시원해!'); K.look = { x: B.x, y: B.y, h: .7 }; await lines('해인: 네가 이쪽으로 와.', '해준: 거긴 형아 자리잖아!');
     M_.look = { x: .6, y: -.8, h: .7 }; M_.do('idle'); M_.yawTo = 35; shot([1.9, -3.2, 1.45], [.30, .10, .72], 27); await wait(400); await lines('어머니: 둘 다 끈다!'); K.look = B.look = null; quietKids(); amb({ fan: .95, cicada: .25 }); await wait(3000); M_.look = null; M_.yawTo = 180; M_.do('cook'); air(); F().fan = 1; K.smile = B.smile = .25; back();
   };

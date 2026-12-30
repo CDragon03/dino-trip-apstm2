@@ -359,7 +359,7 @@ svg.thw{height:1.2em;vertical-align:-.3em;fill:currentColor;overflow:visible}
 .btn.lng{position:absolute;right:1.6cqw;top:1.6cqw;width:auto;white-space:nowrap;background:var(--paper);display:inline-flex;align-items:center;gap:.55em}.lng svg:not(.thw){width:1.7em;border:.06cqw solid #0004;border-radius:.15cqw}
 /* 차례 */
 .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:.6em}
-.making .tabs{grid-template-columns:repeat(2,1fr)}
+.making .tabs{grid-template-columns:repeat(4,1fr)}.making .tabs button{padding:.45em .3em;font-size:.94em;line-height:1.25;text-wrap:balance;word-break:auto-phrase}
 .tabs button{padding:.6em;font-size:1.12em;border:.12cqw solid var(--line);border-radius:.5cqw;background:#fffaf0}
 .tabs button.sel{background:var(--gam);border-color:var(--gam);color:#fff}
 .tabs button:focus-visible{outline:.25cqw solid var(--gam);outline-offset:.2cqw}
@@ -674,9 +674,9 @@ html:not(:lang(ko)) .pb .big{font-size:2.6em}
 .palmsay{pointer-events:none;position:absolute;left:50%;bottom:6%;translate:-50%;display:grid;justify-items:center;gap:.5em;width:max-content;max-width:88%}
 .palmsay small{background:#2a2024b3;color:#f4ead8;padding:.2em 1em;border-radius:2em;font-size:.82em;text-align:center}
 /* 제작기 */
-.making .row{margin-top:1em}.making .tocs{margin:.7em 0 .6em}.making .tocb{height:20.4cqw}
-.touch .making{padding-top:1em;padding-bottom:1em}.touch .making .tabs button{padding:.35em}.touch .making .tocb{height:17cqw}
-.making{display:flex;flex-direction:column}.making>*{flex:none}.making .tocb{flex:0 1 auto;min-height:5em}
+.making .row{margin-top:1em}.making .tocs{margin:.6em 0 .5em}.making .tocb{height:33cqw}
+.touch .making{padding-top:1em;padding-bottom:1em}.touch .making .tabs button{padding:.35em}.touch .making .tocb{height:33cqw}
+.making{display:flex;flex-direction:column}.making>*{flex:none}.making .tocb{flex:0 1 auto;min-height:5em}.toc{display:flex;flex-direction:column}.toc>*{flex:none}.toc .tocb{flex:0 1 auto;min-height:5em}
 .making section{border-top:.1cqw solid var(--line);padding:.7em .4em .8em 0}
 .making h4{margin:0 0 .25em;color:var(--gam);font-size:1.12em}.making section p{white-space:pre-line;margin:0;line-height:1.7}
 .making figure{margin:.7em 0 .1em}.making figure img{display:block;width:82%;border-radius:.4cqw}.making figcaption{color:var(--soft);font-size:.88em;margin-top:.3em}
@@ -706,6 +706,7 @@ html:not(:lang(ko)) .pb .big{font-size:2.6em}
 /* 장 제목이 떠 있을 때도 멈춤 창이 위에 */
 #stage:has(#card:not([hidden])) #panel{z-index:14}
 .sheet>.row{margin-top:.9em}
+.sheet:has(.credit,[data-k]){width:74%;padding-bottom:0}.sheet:has(.credit,[data-k])>.row{position:sticky;bottom:0;margin-top:.4em;padding:.7em 0 .9em;background:var(--paper);box-shadow:0 -.5em .7em var(--paper)}
 
 /* 큰 목표: 화면 왼쪽 위의 찾는 말, 장 끝의 카드 */
 #goal .seek{color:var(--gam);font-size:.8em;margin-right:.5em}
@@ -807,6 +808,8 @@ html:lang(ko) .pp .hw{-webkit-text-stroke:.035em currentColor}
 @keyframes pre_{to{opacity:1}}
 .btn.srcb{background:none;border-style:dashed}.weigh .row .srcb{margin-right:auto}
 #src{z-index:32}#src .tocb{height:auto;max-height:30cqw}.touch #src .tocb{max-height:28cqw}.info:has(.srcb) .row{gap:.45em}.info:has(.srcb) .row .btn{padding-left:.62em;padding-right:.62em;font-size:.95em}#src .sheet h3{margin-bottom:.1em}
+/* 종이 물건의 작은 그림이 종이색 바탕에 묻히지 않게 가는 윤곽 */
+#toast img,.wlist img,#bag img,.things img{filter:drop-shadow(0 0 .05em #4a3624cc) drop-shadow(0 .08em .12em #4a362466)}
 
 /* 웹에서만 */
 #stage{width:min(100vw,177.78dvh)}
