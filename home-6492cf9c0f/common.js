@@ -5,6 +5,7 @@ const CLUES = {}, THINGS = {}, BOARD = {}, WORDS = {}, CHS = [];
 function chapter(c) { const i = CHS.push(c) - 1; c.load = [...new Set([...c.load, ...[...Object.values(c.clues || {}), ...Object.values(c.things || {})].map(q => 'i_' + q.m)])]; for (const k in c.clues) CLUES[k] = { ...c.clues[k], ch: i }; Object.assign(THINGS, c.things); Object.assign(WORDS, c.words); Object.assign(BOARD, c.board); }
 const FLOW = () => CHS.flatMap((c, ci) => c.parts.map((p, pi) => ({ ...p, ci, pi, c })));
 const CHS_NOW = () => FLOW()[S.part]?.ci ?? 0, reached = () => FLOW()[Math.max(S.top || 0, S.part)]?.ci ?? 0;
+const DAD_ = {};      // 야위기 전의 아버지. 2026년 가을 장면(thin)에서만 P.olddad 를 바꿔 끼움
 const wait = ms => sleep(ms), kid = () => P.kid;
 const did = f => until(() => f() && !busy);
 /** 필요한 모양을 불러옴 */
@@ -51,7 +52,7 @@ const halt = w => { w.life = null; w.stop(); };
 async function chat(w, ...a) { w.stop(); const y = w.yaw, ac = w.act, o = w.opt; if (!['floor', 'sit', 'sleep', 'kneel', 'beside'].includes(ac)) { w.do('idle'); w.face_(hero.x, hero.y); } w.look = { x: hero.x, y: hero.y, h: hero.sc * 1.25 }; await wait(250); await lines(...a); w.look = null; if (w.on) { w.do(ac, o); w.yawTo = y; } }
 /** 다이얼을 돌리는 동안 시간도 흐르게 함 */
 async function turn(o) { const t = setInterval(() => $('#dial').set?.($('#dial').val()), 150); const v = await dial(o); clearInterval(t); return v; }
-function clearStage() { stageNo++; for (const p of PEOPLE) { p.life = null; p.wear = null; p.keep = 0; p.look = null; p.lock = 0; p.arm = null; p.drop(); p.stop(); p.hide(); p.smile = mien(); p.slow = 0; p.shut = 0; p.old = p.id == 'olddad'; p.speed = 1.5; if (p.sc0) p.size(p.sc0); } clearProps(); acts([]); follow(); goal(''); ambFn = null; stage_(null); weather(); cv.style.filter = ''; C.shake = 0; $('#hint').hidden = true; for (const f of tmp) f(); tmp = []; }
+function clearStage() { stageNo++; for (const p of PEOPLE) { p.life = null; p.wear = null; p.outer = undefined; p.keep = 0; p.look = null; p.lock = 0; p.arm = null; p.drop(); p.stop(); p.hide(); p.smile = mien(); p.slow = 0; p.shut = 0; p.old = p.id == 'olddad'; p.speed = 1.5; if (p.sc0) p.size(p.sc0); } clearProps(); acts([]); follow(); goal(''); ambFn = null; stage_(null); weather(); cv.style.filter = ''; C.shake = 0; $('#hint').hidden = true; for (const f of tmp) f(); tmp = []; }
 let tmp = [];       // 장면이 끝날 때 치울 것
 /** 장면 동안만 도는 일 */
 function during(f) { every.push(f); const off = () => every = every.filter(x => x != f); tmp.push(off); return off; }
@@ -123,7 +124,7 @@ const loads = q => [...(q.c.load || []), ...(q.load || [])];
 async function play(i, seq) {
   initAudio(); await dark(1, 700); $('#title').hidden = true; $('#bar').hidden = false; busy = 0; const L_ = FLOW();
   const from = { part: S.part, done: S.done }; for (const list = seq || L_.map((_, k) => k).slice(i); list.length;) {
-    i = list.shift(); goOn = list; S = jump(i); (S.back ??= {})[keyOf(i)] = structuredClone({ M: S.M, pocket: S.pocket, words: S.words, lit: S.lit }); save(); const nm = loads(L_[i]); await need([...nm, 'i_clock', ...SACRA(), ...S.pocket.map(t => 'i_' + THINGS[t].m)]); bag(); cast(...nm.filter(n => n.startsWith('p_')).map(n => n.slice(2))); const nx = L_[i + 1]; if (nx) setTimeout(() => load(loads(nx)).catch(() => { }), 4000);
+    i = list.shift(); goOn = list; S = jump(i); (S.back ??= {})[keyOf(i)] = structuredClone({ M: S.M, pocket: S.pocket, words: S.words, lit: S.lit }); save(); const nm = loads(L_[i]); await need([...nm, 'i_clock', ...SACRA(), ...S.pocket.map(t => 'i_' + THINGS[t].m)]); bag(); cast(...nm.filter(n => n.startsWith('p_')).map(n => n.slice(2))); if (P.olddad) P.olddad = L_[i].thin ? extra_('dadthin', 'dadthin') : DAD_.p ??= P.olddad; const nx = L_[i + 1]; if (nx) setTimeout(() => load(loads(nx)).catch(() => { }), 4000);
     $('#bHint').hidden = !!L_[i].quiet; await L_[i].f(); acts([]); /* 다음 장면을 여는 사이에 앞 장면의 일이 눌리지 않게 */ box.hidden = true; $('#choices').hidden = true; if (L_[i].told) await told(...L_[i].told);
     const last = L_[i + 1]?.ci != L_[i].ci; holdAward = last && !!L_[i + 1] && list.length > 0; if (last) award('CH' + L_[i].ci); awardCount();
     if (window.STOP_AT === i) { window.ended = 1; return; }

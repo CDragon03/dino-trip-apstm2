@@ -80,6 +80,14 @@ const SHOES = (() => {
   const MAKE = {
     /** 벗어 놓은 한 켤레 */
     pair(k, { of, ...o }) { const t = new Kit(); MAKE[of](t, o); for (const s of [1, -1]) { const b = k.P.length / 3, d = k.iP.length / 3, x = v => v.map((q, i) => i % 3 ? q : s * q + s * .075); k.P.push(...x(t.P)); k.N.push(...t.N.map((q, i) => i % 3 ? q : s * q)); k.C.push(...t.C); k.H.push(...t.H); k.iP.push(...x(t.iP)); k.iC.push(...t.iC); const f = (I, n) => { for (let i = 0; i < I.length; i += 3) s > 0 ? k_(I[i] + n, I[i + 1] + n, I[i + 2] + n) : k_(I[i + 1] + n, I[i] + n, I[i + 2] + n); }; let to = k.I; const k_ = (...a) => to.push(...a); f(t.I, b); to = k.iI; f(t.iI, d); } },
+    /** 맨발. 엄지발가락이 안쪽(-x) */
+    bare(k, { c = '#f3c9a5' }) {
+      const L = last({ y0: .068, y1: -.142, s: [[0, .001], [1, .001]], W: [[0, .032], [.35, .033], [.72, .046], [1, .040]], H: [[0, .066], [.30, .096], [.46, .072], [.74, .044], [1, .026]], spring: .002, t0: .84, box: .90, h0: .80 }), S = RGB(c), pink = [S[0], S[1] * .80, S[2] * .76], mx = (t) => S.map((x, i) => lerp(x, pink[i], t));
+      k.grid(Array.from({ length: 25 }, (_, j) => { const f = Math.sin((j / 24 * 2 - 1) * Math.PI / 2); return U_(40).map(t => L.S(t, f)); }), (j, i) => mx(i < 7 ? .5 : 0)); const R = L.rim(() => .001, -.002, 40), a = [], b = []; for (let i = 0; i <= 20; i++) { a.push(R[i]); b.push(R[(40 - i) % 40]); } k.grid([a, b], c, { ink: 0, flip: 1 });
+      const egg = (x, y, z, rx, ry, rz, col, ink) => k.grid(Array.from({ length: 11 }, (_, j) => { const p = j / 10 * Math.PI; return Array.from({ length: 16 }, (_, i) => { const q = i / 16 * Math.PI * 2; return [x + Math.sin(p) * Math.cos(q) * rx, y - Math.cos(p) * ry, z + Math.sin(p) * Math.sin(q) * rz]; }); }), col, { ring: 1, ink, flip: 1 });
+      for (const [x, y, r, l] of [[-.0290, -.140, .0150, .029], [-.0045, -.143, .0105, .022], [.0130, -.137, .0100, .021], [.0285, -.128, .0094, .019], [.0410, -.115, .0088, .017]]) { egg(x, y, r * .94, r, l, r * .90, mx(.38), .0016); egg(x, y - l * .52, r * 1.52, r * .58, l * .30, r * .26, [S[0], S[1] * .92, S[2] * .90], .0005); }
+      const rows = []; for (let j = 0; j <= 14; j++) { const q = j / 14; rows.push(Array.from({ length: 40 }, (_, i) => { const w = i / 40 * Math.PI * 2, b_ = .0035 * Math.max(0, Math.abs(Math.cos(w)) - .75) * 4 * Math.exp(-(((q - .35) / .2) ** 2)); return [-.006 + Math.cos(w) * (lerp(.036, .0335, q) + b_), .018 + Math.sin(w) * lerp(.043, .037, q), lerp(.046, .118, q)]; })); } k.grid(rows, c, { ring: 1, ink: .0016 });
+    },
     sock(k, { sock: c = '#d9d5ca', toe }) { sock(k, 0, c, toe || dark(c, .78)); },
     /** 운동화. c 몸, a 덧댐, l 끈, so 밑창, strap 찍찍이 */
     sneaker(k, { c = '#eceae4', a = '#5b7391', l = '#fbfaf6', so = '#fbf8f0', line: ln = '#8b94a0', strap, sock: q = '#d9d5ca', wide = 1, empty: E }) {
@@ -110,9 +118,9 @@ const SHOES = (() => {
       collar(k, .084, .0046, dark(c, .7), { w: -1 }); if (E) hollow(k, .084, c); else sock(k, .010, q, q, { thin: .02 });
     },
     /** 여성용 낮은 구두: 발등이 드러남 */
-    flat(k, { c = '#2a2627', so = '#191617', sock: q = '#3a383d', empty: E, worn: w_ }) {
+    flat(k, { c = '#2a2627', so = '#191617', sock: q = '#3a383d', empty: E, worn: w_, hl }) {
       const L = last({ y1: -.184, s: [[0, .020], [.32, .019], [.42, .010], [1, .009]], W: [[0, .038], [.35, .039], [.68, .049], [1, .045]], H: [[0, .064], [.25, .052], [.5, .066], [.68, .062], [.82, .051], [1, .046]], spring: .005, toe: 2, h0: .78 }), e = f => .66 - .60 * Math.abs(f) ** 1.7;
-      sole(k, L, [[0, 0, so], [.7, .0024, so], [1, .0010, dark(c, 1.2)]], -1, '#c9b49a'); const f0 = .56;
+      sole(k, L, [[0, 0, so], [.7, .0024, so], [1, .0010, dark(c, 1.2)]], -1, '#c9b49a'); const f0 = .56; if (hl) { const R = L.rim(() => 0, -.0015), q_ = [...R.slice(-11), ...R.slice(0, 12)], g = p => -(p[1] - L.y(.74)) * Math.tan(hl * Math.PI / 180), a = q_.map(p => [p[0], p[1], .004]), b = q_.map(p => { const v = [p[0] * .84 - .0006, L.y(.10) + (p[1] - L.y(.10)) * .84, 0]; v[2] = g(v); return v; }); k.grid([a, b, b.map(() => { const v = [0, L.y(.12), 0]; v[2] = g(v); return v; })], so, { ring: 1, w: -1 }); }
       for (const s of [1, -1]) k.grid(Array.from({ length: 9 }, (_, j) => U_(26, 0, .76).map(u => L.S(u, s * lerp(1, f0 + (1 - f0) * 0 - .22 * sm(.52, .76, u), j / 8)))), c, { w: -1, flip: s > 0 }); upper(k, L, c, { w: -1, u0: f => .66 + .07 * Math.abs(f) });
       line(k, L, [...arc(t => [lerp(.01, .60, t), f0 - .02 * t], 14), ...arc(t => [.60 + .09 * Math.sin(t * Math.PI), lerp(f0 - .02, -f0 + .02, t)], 14).slice(1), ...arc(t => [lerp(.60, .01, t), -f0 + .02 * (1 - t)], 14).slice(1)], .0026, dark(c, .75), { w: -1, d: .0012 }); patch(k, L, (x, y) => [lerp(.70, .745, x), (y * 2 - 1) * .24], dark(c, 1.6), { n: 4, m: 6, w: -1, d: .003 }); if (w_) { const R = f => L.rim(u => L.hs(u) * f, .0030).slice(1, 13); k.grid([R(.02), R(.30), R(.52)], (j, i) => { const t = (1 - j / 2) * Math.sin(i / 11 * Math.PI); return RGB(so).map((x, q) => lerp(x, RGB('#a99a86')[q], t)); }, { ink: 0 }); } if (!E) sock(k, .011, q, q, { rib: 0, thin: .014 });
     },
@@ -201,14 +209,15 @@ const SHOES = (() => {
     hj: { o: DR, s: BK }, ds: { o: DR, s: BK }, dj: { o: ['dress', { plain: 1 }], s: BK }, mk: { o: DR, s: BK }, bg: { o: ['dress', { c: '#4a3428', plain: 1 }], s: BK }, sb: { o: DR, s: BK }, po: { o: ['work', { c: '#2b2c31', so: '#1c1c20', l: '#2b2c31' }], s: BK }, gu: { o: FL, s: BK }, ng: { o: FL, s: BK }, yg: { o: FL, s: BK }, js: { o: FL, s: BK }, gm: { o: FL, s: '#efece4' }, staff: { o: ['flat', { c: '#3a3f4c' }], s: '#55586a' },
     dr: { o: ['clog', { c: '#eef0ee' }], s: '#7d8796' }, nu: { o: ['clog', { c: '#e9f1ef' }], s: '#f4f4f0' }, su: { o: ['gomu', {}], s: '#a7a9aa' },
   };
-  const C = {}, FLOOR = /^(sleep|floor|kneel|bow|cover|laid)$/;
+  const C = {}, FLOOR = /^(sleep|floor|fanning|kneel|bow|cover|laid)$/;
   function get(kind, o, side) { const key = kind + side + JSON.stringify(o); return C[key] ??= (() => { const k = new Kit(); MAKE[kind](k, o); return k.done(side); })(); }
+  const skin_ = w => '#' + new THREE.Color(...RAW[w.raw].palm.skin).getHexString();
   function pick(w) {
-    const q = WHO[w.id] || { o: DR, s: BK }, black = /^(jrye|binso|binso2|hwajang|gobyeol|sugol|bongan|ipgwan|lobby|anjok)$/.test(era), s = { sock: q.s }, P_ = PLACE[era]; if (w.wear) { const v = w.wear; return Array.isArray(v) ? [v[0], { ...s, ...v[1] }] : v == 'sock' ? ['sock', s] : v == 'out' ? [(q.w || q.o)[0], { ...s, ...(q.w || q.o)[1] }] : [v, s]; }
+    const q = WHO[w.id] || { o: DR, s: BK }, black = /^(jrye|binso|binso2|hwajang|gobyeol|sugol|bongan|ipgwan|lobby|anjok)$/.test(era), s = { sock: q.s }, P_ = PLACE[era]; if (w.wear) { const v = w.wear; return Array.isArray(v) ? [v[0], { ...s, ...v[1] }] : v == 'bare' ? ['bare', { c: skin_(w) }] : v == 'sock' ? ['sock', s] : v == 'out' ? [(q.w || q.o)[0], { ...s, ...(q.w || q.o)[1] }] : [v, s]; }
     const home = !P_.box && era != 'gyeot', hall = /^binso/.test(era), out = home ? (FLOOR.test(w.act) ? groundZ(w.x, w.y) : w.zt) < -.2 || !w.moving && w.act == 'idle' && groundZ(w.x, w.y) < -.2 : hall ? groundZ(w.x, w.y) < -.03 : !!(P_.out || P_.hard || /^(yeong|seong)$/.test(era));
     if (out) { const v = w.co && q.o[0] == 'slide' ? ['tul', w.id == 'oldmom' ? { c: '#5a4d63' } : {}] : !home && q.w || q.o; return [v[0], { ...s, ...v[1] }]; }
     if (/^(gyeot|final|bam)$/.test(era) && q.i && !FLOOR.test(w.act)) return [q.i[0], { ...s, ...q.i[1] }];
-    return ['sock', s];
+    return era == 'e87' && w.B ? ['bare', { c: skin_(w) }] : ['sock', s];      // 여름날에는 집에서 맨발
   }
   /** 블렌더의 발을 지우고 바짓단을 조금 올림 */
   function bare(R, parts) {
@@ -219,7 +228,7 @@ const SHOES = (() => {
   /** 인물마다 매 순간: 신을 것이 바뀌었으면 갈아 신김 */
   function tick(w) {
     const key = [era, w.id, w.co, w.wear, w.act, w.zt < -.2, FLOOR.test(w.act) && groundZ(w.x, w.y) < -.2, w.moving ? 1 : 0, era[0] == 'b' ? groundZ(w.x, w.y) : 0].join(); if (w.shK == key) return; w.shK = key; const [kind, o] = pick(w), k2 = kind + JSON.stringify(o); if (w.shoe == k2) return; w.shoe = k2; w.shM?.forEach(m => m.removeFromParent()); w.shM = [];
-    w.fp = null; for (const [s, q] of [['L', 1], ['R', -1]]) { const hd = w.rest.find(b => b[0] == 'foot.' + s)[1]; for (const { g, k } of get(kind, o, q)) { const m = new THREE.Mesh(g, mat(k, true)); m.position.set(q * .112 - hd[0], -hd[1], -hd[2]); m.castShadow = m.receiveShadow = k == 'lit'; m.frustumCulled = false; w.B['foot.' + s].add(m); w.shM.push(m); } }
+    w.fp = null; for (const [s, q] of [['L', 1], ['R', -1]]) { const hd = w.rest.find(b => b[0] == 'foot.' + s)[1]; for (const { g, k } of get(kind, q < 0 && o?.odd ? { ...o, ...o.odd } : o, q)) { const m = new THREE.Mesh(g, mat(k, true)); m.position.set(q * .112 - hd[0], -hd[1], -hd[2]); m.castShadow = m.receiveShadow = k == 'lit'; m.frustumCulled = false; w.B['foot.' + s].add(m); w.shM.push(m); } }
   }
   /** 벗어 놓은 신발. i_shoe0~3 은 이 모양으로 바꿈 */
   const ITEM = { i_velcro: ['pair', { of: 'sneaker', c: '#7b8087', a: '#5d6168', so: '#f3efe6', strap: '#4c5059', wide: 1.06, empty: 1 }], i_shoe0: ['dress', { empty: 1 }], i_shoe1: ['dress', { c: '#6d4a33', plain: 1, empty: 1 }], i_shoe2: SN('#b9bfc6', '#7b8794', 0, { empty: 1 }), i_shoe3: ['flat', { c: '#7a4460', empty: 1 }], i_shoes: ['oldpair', {}], i_shoes__mom: ['pair', { of: 'flat', c: '#5e4a56', empty: 1, worn: 1 }] };

@@ -67,7 +67,7 @@ const hold2 = (w, m, p = [0, -.34, -.10], k = 1) => w.hold(model('i_' + m, true)
 
 chapter({
   no: '7장', t: '작별은 항목에 없다', sub: '2025년 가을',
-  load: [...'minwon byeong sangdam binso binso2 ipgwan lobby jrye hwajang gobyeol sugol anjok bongan sup jandi bada myo house yard front front2 autumn e06'.split(' ').map(n => 'w_' + n), ...'me me_s hj ds gu nu dr dj staff po oldmom olddad'.split(' ').map(n => 'p_' + n), ...'jeop jari yuk spoon chops bap blanket cover curtain buoy key pills paper card portrait pic0 pic1 pic2 envelope guest mum incense shoe0 shoe1 shoe2 shoe3 urn urnbox eco shovel hole filled nameplate petals shoes coffin coffin_open wrapped quilt scarf glasses smart bankbook homephone hand_mom hand_me bill check soil mound calendar clock form2 wipae moktak cross ilwon portrait_f portrait_p slide cart bier coffin_c wp myeong stone cup chosang'.split(' ').map(n => 'i_' + n)],
+  load: [...'minwon byeong sangdam binso binso2 ipgwan lobby jrye hwajang gobyeol sugol anjok bongan sup jandi bada myo house yard front front2 autumn e06'.split(' ').map(n => 'w_' + n), ...'me me_s hj ds gu nu dr dj staff po oldmom olddad'.split(' ').map(n => 'p_' + n), ...'jeop jari yuk spoon chops bap blanket cover curtain buoy key pills paper card portrait pic0 pic1 pic2 envelope guest mum incense shoe0 shoe1 shoe2 shoe3 urn urnbox eco shovel hole filled nameplate petals shoes coffin coffin_open wrapped quilt scarf glasses smart bankbook homephone hand_mom hand_me bill check soil mound calendar clock form2 wipae moktak cross ilwon portrait_f portrait_p slide cart bier coffin_c wp myeong stone cup chosang stool memo'.split(' ').map(n => 'i_' + n)],
   words: { last: { text: '"그거 거기 뒀다."', from: '어머니의 마지막 음성 메시지' } },
   clues: {
     env: { n: '낯선 이름의 봉투', m: 'envelope', year: Y7, doc: 'env', where: '장례식장', text: '박정순. 아무도 모르는 이름. 뒷면에 작은 글씨로 "늘 반찬 잘 먹었습니다."라고 적혀 있다.' },
@@ -203,45 +203,74 @@ async function arrive7() {
 }
 /** 입원하던 날. 의향서가 있는 것을 의사의 물음으로 처음 앎. 법: 연명의료결정법 제16조, 제17조, 제19조 */
 async function er7() {
-  scene_('byeong', 'hallnight', { p1: 2.4, p2: 1.2 }); step7(0); as(P.me); P.me.show(-.55, -.8, -90); P.dr.show(-1.6, -.8, 90); hero.lock = 1; put('cur', 'curtain', -3.35, -.75, 0); shot([-1.1, -4.3, 1.4], [-1.1, -.7, 1.12], 23); cut(); amb({ tube: .5, crowd: .06 }); mus('hall', .3); await dark(0);
+  scene_('byeong', 'hallnight', { p1: 2.4, p2: 1.2 }); step7(0); as(P.me); P.me.show(-.55, -.8, -90); const DR = extra_('dricu', 'dricu'); DR.show(-1.6, -.8, 90); GEAR.on(DR, { tag: 1 }); hero.lock = 1; put('cur', 'curtain', -3.35, -.75, 0); shot([-1.1, -4.3, 1.4], [-1.1, -.7, 1.12], 23); cut(); amb({ tube: .5, crowd: .06 }); mus('hall', .3); await dark(0);
   await lines('사흘 전, 수요일 밤. 응급실이었다.\n숨이 차다고 하셔서 어머니를 모시고 왔다.', '의사: 보호자분 되시지요. 하나만 확인하겠습니다.', '의사: 어머님이 연명치료는 하지 않겠다고 해 두셨는데, 맞습니까?', async () => wait(1500), '해인: ……네?', '의사: 2019년에 써 두신 것이 있습니다. 모르고 계셨어요?', '처음 듣는 말이었다.\n그런데 모른다고 하면 안 될 것 같았다.');
   if (await choose(['……네, 맞습니다', '아무 말도 하지 못한다'])) await lines('의사가 기다려 주었다.\n나는 한참 있다가 고개를 끄덕였다.'); else await lines('내 목소리가 남의 목소리 같았다.');
   await lines('의사: 지금 어떻게 되신다는 말씀은 아닙니다. 치료는 다 해 드립니다.', '의사: 되돌릴 수 없는 때라고 의사 두 사람이 판단하면, 그때 하는 이야기예요. 그때도 통증을 덜어 드리는 일은 끝까지 합니다.'); await wait(500);
   await lines('커튼 안쪽에서 어머니가 물으셨다.', '어머니: 의사가 뭐래?', '해인: ……아무것도 아니래.', '어머니: 그래. 밥은 먹었어?', '그 종이 이야기를 물어보려다가 말았다.\n퇴원하시면, 나중에 물어보기로 했다.'); await wait(700); await dark(1, 1600);
 }
+/** 금요일 저녁 일곱 시의 병실. 제목도 달력도 띄우지 않음 */
+async function eve7() {
+  WARD.at(1); scene_('icu', 'dusk', { p1: 3.0, p2: 2.2 }); const me = P.me, NU = extra_('nuicu', 'nuicu'), f = F(), m = extra_('momsick', 'momsick'), [bx, by] = WARD.BED, MO = { x: WARD.MON[0], y: WARD.MON[1], h: WARD.MON[2] }; f.sign = 0; as(me); m.wear = 'bare'; m.smile = .25; WARD.set(); m.show(bx, by + .13, 0, 'recline'); WARD.attach(m, 1); put('clock', 'clock', -2.64, 2.38, 1.74); CLOCK.at(19, 0); put('gl', 'glasses', -2.52, 1.90, .711, 20); put('np', 'paper', -2.34, 1.98, .711, 8, .8); put('sh', 'shoes__mom', -2.66, .10, .003, 180); put('log', 'memo', 6.27, 2.06, 1.02, 0, 1.1); NU.show(2.25, 1.40, 0); GEAR.on(NU, { mask: 1, tag: 1 }); me.show(5.2, .1, 120); camJump(); amb({ tube: .2 }); mus('sit', .32); await wait(700); WARD.lines(m); await dark(0, 1500);
+  acts([{ id: 'log', n: '이름 적기', p: [6.27, 2.0, 1.15], to: [6.27, 1.60], r: 1.2, when: () => !f.sign, do: async () => { hero.do('reach', { h: 1.0 }); sfx('write', .5); await wait(1500); hero.do('idle'); f.sign = 1; } }]); HINTS = [[() => 0, '들어가기 전에 이름부터 적으래.']]; goal('중환자실 면회', '이름 적기'); await did(() => f.sign); goal(''); acts([]);
+  // 들어서서 먼저 화면을 봄. 간호사도 같은 화면을 보고 있음
+  const mom = { x: bx, y: by + .55, h: 1.15 }, all = () => shot([-5.0, -3.1, 1.62], [-2.88, 1.0, .90], 27); await dark(1, 600); hero.lock = 1; busy++; GEAR.on(me, GEAR_ME); NU.show(-4.72, .62, 145, 'reach', { h: 1.15 }); GEAR.on(NU, { mask: 1, tag: 1, glove: 1 }); NU.look = MO; me.show(-1.55, -.75, -140); me.look = MO; m.look = { x: -2.6, y: -2.0, h: 1.0 }; shot([-2.55, -4.9, 1.72], [-3.10, .9, 1.16], 28); cut(); await dark(0, 700); await me.go(-2.10, -.40); me.yawTo = -145; await wait(1500); NU.look = null; NU.do('idle'); NU.go(-4.88, .1).then(() => NU.go(-4.95, -.75)); me.look = mom; m.look = { x: me.x, y: me.y, h: 1.4 }; await wait(1100); busy--;
+  await dark(1, 450); NU.hide(); me.show(-2.05, .72, -115, 'sit', { gz: 0, seat: ST7 }); me.look = mom; m.look = { x: me.x, y: me.y, h: 1.15 }; m.smile = .45; all(); cut(); await dark(0, 600);
+  await lines('어머니: 회사는.', '해인: 끝나고 왔지.', '어머니: 해준이는 밥 먹었대?'); await wait(500); await lines('온 사람마다 하나씩 물으셨다. 밥은, 차는, 애들은.'); me.look = MO; await wait(900); await lines('이만하면 며칠 안에 집에 가시겠다고 생각했다.'); me.look = mom; let up = 0;
+  await touch([
+    { n: '돋보기', p: [-2.52, 1.90, .80], opt: 1, do: () => lines('신문을 보다가 접어 두셨다.') }, { n: '신발', p: [-2.66, .10, .12], opt: 1, do: () => lines('나갈 때 신기 좋게 돌려놓았다.') }, { n: '창밖', p: [-1.95, 2.4, 1.60], opt: 1, do: async () => { m.look = { x: -1.6, y: 1.6, h: 1.5 }; me.look = { x: -1.95, y: 2.4, h: 1.6 }; await wait(1800); m.look = { x: me.x, y: me.y, h: 1.15 }; me.look = mom; } },
+    { n: '어머니', p: [bx, by + .50, 1.12], do: async () => { up = 1; } }], () => up);
+  await lines('해인: 엄마, 이제 자야지. 아픈데.'); m.look = { x: -2.3, y: 1.6, h: 1.75 }; await wait(700); shot([-2.0, -2.7, 1.52], [-2.75, 2.0, 1.20], 25, 1.4); await wait(1500); await lines('어머니: 이제 7시인데 뭘 벌써 자.'); m.look = { x: me.x, y: me.y, h: 1.15 }; all(); me.smile = .5; await wait(2000);
+  await choose(['일어나기'], { warm: 1 }); me.do('idle'); me.show(-1.95, .25, 170); busy++; shot([-2.35, -4.7, 1.70], [-2.62, .9, .94], 27); await me.go(-1.62, -.62); me.yawTo = -142; busy--; m.look = { x: me.x, y: me.y, h: 1.4 }; me.look = mom; await wait(700); await lines('해인: 사랑해, 엄마. 또 올게….'); m.do('recline', { wave: 1 }); await wait(500); await lines('어머니가 손을 조금 들어 보인다. 대답 대신이다.'); M().eve7 = 1; await wait(1200); await dark(1, 1300); m.do('recline'); me.look = null; hero.lock = 0;
+  // 그날 밤, 해인의 집
+  scene_('gyeot', 'night', { gyeot: 3 }); as(me); hero.lock = 1; me.smile = 0; CLOCK.at(22, 40); me.show(-.55, 40.93, 0, 'sit', SOFA); shot([.75, 36.3, 1.5], [-.35, 40.4, .78], 27); cut(); amb({ clock: .3 }); mus(null, 0, 2); await dark(0, 900);
+  const say = L => TEL.show(phone_('smart', scr.chat('해준', L))), A_ = [1, '괜찮아 보이셔. 사람도 다 알아보시고.', '22:41']; sfx('ui', .3); say([A_]); await wait(1900); sfx('vibe', .25); say([A_, [0, '다행이다. 내일 내가 갈게.', '22:43']]); await wait(2600); TEL.close();
+  await lines('아버지는 집에 계셨다.\n고모부가 곁을 지켜 주고 계셨다.', '새벽에 다시 가 볼 생각이었다.'); await choose(['불 끄기'], { warm: 1 }); sfx('click', .5); await dark(1, 250); amb({ clock: .5 }); await wait(4000); amb({}); sfx('ring', .4); await wait(1900); sfx('ring', .4); await wait(1200); await lines('전화: 지금 출발하시면, 언제쯤 도착하실 수 있을까요?'); await wait(900);
+}
+/** 의자의 앉는 높이 */
+const ST7 = .42;
+/** 면회할 때 해인이 걸치는 것 */
+const GEAR_ME = { mask: 1, glove: 1, pass: 1 };
 async function atHospital() {
-  await er7();
-  scene_('byeong', 'hallnight', { p1: 1.6, p2: 3.4 }); step7(0); as(P.me); P.me.show(3.1, -.9, -90); P.dr.show(-1.05, -.75, 90); P.nu.show(1.35, 1.42, 0); put('cur', 'curtain', -3.35, -.75, 0); extra.set('cur', [-4.7, -2.1, -.95, -.6]); rebuild(); camJump(); amb({ tube: .55, wind: .1 }); mus('hall', .38); await dark(0);
+  await er7(); await eve7();
+  WARD.at(2); scene_('icu', 'hallnight', { p1: 2.6, p2: 3.2 }); stage_(null); const NU = extra_('nuicu', 'nuicu'), DR = extra_('dricu', 'dricu'), m = extra_('momsick', 'momsick'), [bx, by] = WARD.BED, MO = { x: WARD.MON[0], y: WARD.MON[1], h: WARD.MON[2] }, mom = { x: bx, y: by + .55, h: 1.05 }; as(P.me); m.wear = 'bare'; m.smile = -.6; m.look = null; WARD.set({ m: .5, st: [-2.05, 1.35], cart: [-5.35, -.62, 6] }); m.show(bx, by + .13, 0, 'recline', { shut: 1, turn: 5 }); WARD.attach(m, 0); P.me.show(5.9, -.75, -90); DR.show(2.25, 1.40, 0); GEAR.on(DR, { mask: 1, tag: 1 }); NU.hide(); shot([7.0, -5.6, 1.85], [4.95, .4, 1.28], 31); cut(); amb({ tube: .55, wind: .1 }); mus('hall', .38); await wait(700); WARD.lines(m); await dark(0);
   await lines('전화를 받고 삼십 분 만에 왔다.\n복도가 이상하게 밝다.');
-  const f = F(), nurse = { id: 'nu', n: '간호사', p: [1.35, 1.2, 1.4], to: [1.35, .45], do: async () => { if (f.where) return lines('간호사: 필요하신 것 있으면 말씀하세요. 물 좀 드시고요.'); await lines('간호사: 장례식장은 정하셨어요? 여기 병원에도 있고, 다른 곳으로 모셔도 됩니다.'); const r = await weigh('어느 장례식장으로 모실까', [{ n: '이 병원 장례식장', m: 'card', t: '병원 안에서 바로 모셔 갑니다.', info: [['예시', '장례식장 직원이 병실로 모시러 옵니다. 빈자리가 있는지 먼저 물어봅니다.']] }, { n: '다른 장례식장', m: 'smart', t: '집에서 가깝거나 조건이 맞는 곳으로 모십니다.', info: [['예시', '빈소가 있는지, 모시러 올 수 있는지 전화로 함께 확인합니다. 차 비용은 따로 낼 수 있습니다.'], ['예시', '장례식장 값은 e하늘 장사정보에서 견주어 볼 수 있습니다.']] }]); f.where = 1; J().move = -1; r ? await between() : await lines('간호사: 네, 연락해 두겠습니다. 곧 모시러 올 거예요.'); } };
-  acts([
-    { id: 'dr', n: '의사', p: [-1.05, -.75, 1.4], to: [-.45, -.8], do: async () => { P.dr.do('bow', { a: 16 }); await wait(900); P.dr.do('idle'); await lines('의사: 2025년 10월 18일, 오전 네 시 십이 분입니다.', '의사가 시계를 보고 말했다. 나도 따라서 시계를 보았다.\n초침이 그냥 가고 있었다.', '의사: 어머님이 적어 두신 대로 해 드렸습니다. 아프지 않으시도록 끝까지 살폈습니다.', '의사: 사망진단서는 일 층 창구에서 받으실 수 있게 써 두겠습니다.\n들어가 보셔도 됩니다. 천천히 하셔도 됩니다.'); f.dr = 1; } },
-    { id: 'bed', n: '커튼 안쪽', p: [-2.3, -.7, 1.2], to: [-1.75, -.8], when: () => f.dr, do: async () => {
-      close(hero, 3.0, -.5); if (f.bed) { await lines('이불 끝을 한 번 더 만졌다.'); return follow(); }
-      amb({ clock: .3 }, 3); await lines('기계는 꺼져 있다. 화면이 까맣고, 내 얼굴이 비친다.', '손이 아직 따뜻했다.'); let k = 0; const Q = ['이불을 어깨까지 올려 드렸다. 추우실 것 같아서.', '두 손으로 감쌌다. 손끝부터 식고 있었다.\n내 손으로 덥히면 될 것 같았다.', '이제 내 손이 더 따뜻했다.'];
+  { busy++; hero.lock = 1; await hero.go(4.1, -.80); await dark(1, 350); DR.show(2.62, 1.40, 0); GEAR.on(hero, GEAR_ME); hero.show(1.95, -.85, -90);
+    // 어제저녁의 자리로 먼저 눈이 감. 비어 있음. 그다음에 문 가까운 병상을 봄
+    const was = { x: -3.3, y: 1.1, h: .75 }; hero.look = was; shot([-.75, -2.75, 1.50], [.95, -.72, 1.17], 27); cut(); await dark(0, 500); await hero.go(.98, -.72); hero.yawTo = -78; await wait(900); shot([-2.55, -3.95, 1.66], [-3.18, 1.05, 1.22], 25, 1.0); cut(); await wait(2100); shot([-.95, -2.35, 1.46], [.98, -.72, 1.17], 25, 1.2); cut(); await wait(500); hero.look = mom; hero.yawTo = -140; await wait(1100); NU.show(-2.02, .62, 145, 'reach', { h: 1.15 }); GEAR.on(NU, { mask: 1, tag: 1, glove: 1 }); NU.look = MO; DR.show(4.4, -.95, -90); shot([.65, -4.6, 1.74], [-.42, 1.0, 1.16], 27); cut(); await hero.go(.60, -.40); hero.yawTo = -145; busy--; await wait(900); await lines('편히 주무시는 것 같았다.');
+    // 어머니에게서 화면으로 눈이 옮겨 감. 화면과 어머니, 간호사가 한자리에 보이게
+    hero.look = MO; shot([.72, -3.7, 1.72], [-.72, 1.25, 1.24], 25, 1.1); await wait(1500); await lines('해인: 저기, 화면이…….'); NU.do('idle'); NU.look = MO; await wait(1300); NU.yawTo = 100; NU.look = mom; await wait(1200); NU.look = { x: hero.x, y: hero.y, h: 1.4 }; await wait(1300);
+    busy++; shot([1.5, -5.0, 1.80], [.35, .8, 1.10], 28, 1.4); await DR.go(1.58, -.62); DR.face_(hero.x, hero.y); hero.look = null; hero.face_(DR.x, DR.y); await wait(500); hero.lock = 0; follow(); step7(0); NU.look = null; WARD.draw(1, 1900).then(() => { WARD.mode(0); WARD.bare(); take('icl'); }); NU.go(-2.05, -.80).then(() => NU.go(-4.55, -1.15)).then(() => { NU.yawTo = -120; }); await wait(900); busy--; }
+  const f = F(), nurse = { id: 'nu', n: '간호사', p: [2.25, 1.2, 1.4], to: [2.25, .22], do: async () => { if (f.where) return lines('간호사: 필요하신 것 있으면 말씀하세요. 물 좀 드시고요.'); await lines('간호사: 장례식장은 정하셨어요? 여기 병원에도 있고, 다른 곳으로 모셔도 됩니다.'); const r = await weigh('어느 장례식장으로 모실까', [{ n: '이 병원 장례식장', m: 'card', t: '병원 안에서 바로 모셔 갑니다.', info: [['예시', '장례식장 직원이 병실로 모시러 옵니다. 빈자리가 있는지 먼저 물어봅니다.']] }, { n: '다른 장례식장', m: 'smart', t: '집에서 가깝거나 조건이 맞는 곳으로 모십니다.', info: [['예시', '빈소가 있는지, 모시러 올 수 있는지 전화로 함께 확인합니다. 차 비용은 따로 낼 수 있습니다.'], ['예시', '장례식장 값은 e하늘 장사정보에서 견주어 볼 수 있습니다.']] }]); f.where = 1; J().move = -1; r ? await between() : await lines('간호사: 네, 연락해 두겠습니다. 곧 모시러 올 거예요.'); } };
+  const dp = [1.58, -.62, 1.4], dt = [.85, -.62]; acts([
+    { id: 'dr', n: '의사', p: dp, to: dt, do: async () => { DR.do('bow', { a: 16 }); await wait(900); DR.do('idle'); await lines('의사가 시계를 보고, 날짜와 시각을 말했다. 나도 따라서 시계를 보았다.\n초침이 그냥 가고 있었다.', '의사: 어머님이 적어 두신 대로 해 드렸습니다. 아프지 않으시도록 끝까지 살폈습니다.', '의사: 사망진단서는 일 층 창구에서 받으실 수 있게 써 두겠습니다.\n들어가 보셔도 됩니다. 천천히 하셔도 됩니다.'); if (!f.dr) { f.dr = 1; [dp[0], dp[1]] = [1.55, .28]; [dt[0], dt[1]] = [1.20, -.40]; DR.go(1.55, .28).then(() => { DR.yawTo = -40; }); } } },
+    { id: 'bed', n: '커튼 안쪽', p: [-.05, -.15, 1.2], to: [.25, -.65], when: () => f.dr, do: async () => {
+      const in_ = async () => { await dark(1, 450); NU.show(2.25, 1.40, 0); GEAR.on(NU, { mask: 1, tag: 1 }); hero.lock = 1; hero.show(.30, .98, -90); hero.look = { x: bx, y: by + .1, h: .7 }; }, side = () => shot([-1.72, .10, 1.56], [-.02, 1.12, .74], 43), out_ = async () => { await dark(1, 450); hero.look = null; hero.do('idle'); hero.lock = 0; hero.show(.50, -.62, 20); follow(); camJump(); await dark(0, 500); };
+      if (f.bed) { await in_(); hero.do('clasp', { w: m }); side(); cut(); await dark(0, 450); await lines('이불 끝을 한 번 더 만졌다.'); return out_(); }
+      amb({ clock: .3 }, 3); await in_(); hero.look = MO; shot([-.05, .10, 1.62], [WARD.MON[0], WARD.MON[1], WARD.MON[2] + .02], 24); cut(); await dark(0, 500); await lines('기계는 꺼져 있다. 화면이 까맣고, 내 얼굴이 비친다.'); hero.look = { x: bx, y: by + .1, h: .7 }; hero.do('clasp', { w: m }); side(); cut(); await wait(500); await lines('손이 아직 따뜻했다.'); let k = 0; const Q = ['이불을 어깨까지 올려 드렸다. 추우실 것 같아서.', '두 손으로 감쌌다. 손끝부터 식고 있었다.\n내 손으로 덥히면 될 것 같았다.', '이제 내 손이 더 따뜻했다.'];
       while (k < 3 && await choose(['간호사를 부른다', '조금 더 있는다'], { warm: 1 })) { hero.do('bow', { a: 20 }); await wait(2200 + k * 1100); await lines(Q[k++]); hero.do('idle'); }
-      await lines(k == 3 ? '더 있어도 된다고 했는데, 손을 놓아야 전화를 걸 수 있었다.' : '바로 돌아서지는 못했다.'); follow(); f.bed = 1; } },
-    { id: 'tel', n: '해준에게 전화', p: [4.6, .55, .7], to: [4.1, -.1], r: 1.2, when: () => f.dr, do: async () => { if (f.tel) return lines('해준은 오고 있다.'); hero.do('phone', { who: '해준' }); sfx('ring', .3); await wait(1500); await lines('해준: 응, 형.', '해인: …….', '해준: ……응. 지금 갈게.', '내가 말하지 않았는데도 해준은 알아들었다.\n그래서 나는 끝내 그 말을 입 밖에 내지 못했다.'); f.tel = 1; hero.do('idle'); } },
-    see('win', '병원 의자', [-.4, .4, .5], [-.3, -.2], '복도 끝 창은 아직 캄캄하다. 토요일이다. 다들 늦잠을 자고 있을 것이다.'),
+      await lines(k == 3 ? '더 있어도 된다고 했는데, 손을 놓아야 전화를 걸 수 있었다.' : '바로 돌아서지는 못했다.'); await out_(); f.bed = 1; if (!f.late && !f.tel) { f.late = 1; await wait(700); await lines('어제저녁에 조금 더 있을걸.', '휴대전화를 들고도 누구부터인지 떠오르지 않았다.'); } } },
+    { id: 'tel', n: '해준에게 전화', p: [4.92, 2.0, .7], to: [4.92, 1.35], r: 1.2, when: () => f.bed, do: async () => { if (f.tel) return lines('해준은 오고 있다.'); await dark(1, 300); GEAR.on(hero); during(() => { const i = hero.x < 3.7; if (f.tel && i != !!hero.gear.mask.visible) GEAR.on(hero, i ? GEAR_ME : {}); }); await wait(350); await dark(0, 400); hero.do('phone', { who: '해준' }); sfx('ring', .3); await wait(1500); await lines('해준: 응, 형.', '해인: …….', '해준: ……응. 지금 갈게.', '내가 말하지 않았는데도 해준은 알아들었다.\n그래서 나는 끝내 그 말을 입 밖에 내지 못했다.'); f.tel = 1; hero.do('idle'); } },
+    see('win', '병원 의자', [5.42, 2.0, .5], [5.45, 1.35], '복도 끝 창은 아직 캄캄하다. 토요일이다. 다들 늦잠을 자고 있을 것이다.'),
   ]);
   HINTS = [[() => f.tel, '형. 전화 줘.'], [() => 0, '일 층 내려가서 진단서 떼. 여러 통.']]; fade7();
   await todo('그 새벽', [[() => f.dr, '의사의 말 듣기'], [() => f.bed, '커튼 안쪽'], [() => f.tel, '해준에게 전화하기']]);
-  acts([{ id: 'ev', n: '엘리베이터', p: [3.8, 1.5, 1.2], to: [3.8, .95], r: 1.3, do: async () => { sfx('ui', .4); await wait(900); f.down = 1; } }]); await todo('서류 받으러', [[() => f.down, '엘리베이터로 일 층에 내려가기']]);
+  acts([{ id: 'ev', n: '엘리베이터', p: [7.45, 2.3, 1.2], to: [7.45, 1.75], r: 1.3, do: async () => { sfx('ui', .4); await wait(900); f.down = 1; } }]); await todo('서류 받으러', [[() => f.down, '엘리베이터로 일 층에 내려가기']]);
   await dark(1); await lobby7(); await dark(1);
-  scene_('byeong', 'dawn', { p1: 1.2, p2: 3.0 }); step7(0); as(P.me); P.me.show(3.1, .2, -60); P.nu.show(1.35, 1.42, 0); put('cur', 'curtain', -3.35, -.75, 0); extra.set('cur', [-4.7, -2.1, -.95, -.6]); rebuild(); camJump(); amb({ tube: .4 }); cv.style.filter = 'saturate(.5)'; await dark(0);
+  scene_('icu', 'dawn', { p1: 1.2, p2: 3.0 }); step7(0); as(P.me); P.me.show(2.9, -.35, -30); NU.show(2.25, 1.40, 0); WARD.set({ m: 0, cur: 1, cart: [-5.35, -.62, 6] }); GEAR.on(P.me, GEAR_ME); GEAR.on(NU, { mask: 1, tag: 1 }); camJump(); amb({ tube: .4 }); cv.style.filter = 'saturate(.5)'; await dark(0);
   await lines('간호사: 저, 보호자분. 짐을 챙겨 두었어요.', '비닐봉투 하나. 사흘을 계셨는데 봉투 하나였다.', async () => { await inspect({ n: '돌려받은 짐', m: 'glasses', text: '돋보기. 안경알에 엄지손가락 자국이 있다.\n닦지 않고 그대로 넣었다.' }); }, async () => { await inspect({ n: '신고 오신 신발', m: 'shoes__mom', text: '입원하던 날 신고 오신 신발이다. 뒤축이 바깥쪽만 닳았다.\n나갈 때 신으시라고, 침대 밑에 돌려놓아 두었던 것이다.' }); }); f.bag = 1; M().bag7 = 1;
   acts([nurse]); HINTS = [[() => 0, '간호사 선생님한테 장례식장 물어봐.']]; busy++; await wait(400); if (!F().sang) await sangjo(); busy--; await todo('장례식장 정하기', [[() => f.where, '간호사에게 장례식장 말하기']]);
   await lines(J().move < 0 ? '직원들이 와서 어머니를 다른 통로로 모셔 갔다.\n나는 봉투를 들고 본관을 나와, 옆으로 난 장례식장 입구로 돌아갔다.' : '차가 와서 어머니를 모셨다.\n나는 신발이 든 봉투를 안고 옆에 탔다.'); await dark(1); await arrive7();
 }
 async function atHome() {
-  scene_('e23', 'night', { an: 3, maru: 3 }); step7(0); as(P.me); P.me.show(-1.6, -.4, -90); put('tel', 'homephone', -2.34, .92, .580, 58); put('pl', 'pills', .30, 1.15, .713, 10); put('clock', 'clock', 1.95, 1.46, 1.7); CLOCK.at(4, 12); CAL.at(2025, 10, { 17: ['t', '해인 옴', 50], 21: ['t', '병원', 46] }); P.oldmom.show(-4.18, -.26, 0, 'sleep'); cast('me', 'oldmom', 'olddad'); put('dadbed', 'blanket', -7.98, -.42, 0, 0, 1.1); put('dadcov', 'cover', -7.98, -1.18, .132); P.olddad.show(-7.98, -1.18, 0, 'sleep', { cov: 1, bed: .135 }); camJump(); ambFn = (x, y, r) => r == 'yard' ? { night: .4 } : { fridge: .45, clock: .4 }; mus(null); await dark(0);
+  scene_('e23', 'night', { an: 3, maru: 3 }); step7(0); as(P.me); P.me.show(-1.6, -.4, -90); put('tel', 'homephone', -2.34, .92, .580, 58); put('pl', 'pills', .30, 1.15, .713, 10); CAL.at(2025, 10, { 17: ['t', '해인 옴', 50], 21: ['t', '병원', 46] }); P.oldmom.show(-4.18, -.26, 0, 'sleep'); cast('me', 'oldmom', 'olddad'); put('dadbed', 'blanket', -7.98, -.42, 0, 0, 1.1); put('dadcov', 'cover', -7.98, -1.18, .132); P.olddad.show(-7.98, -1.18, 0, 'sleep', { cov: 1, bed: .135 }); camJump(); ambFn = (x, y, r) => r == 'yard' ? { night: .4 } : { fridge: .45, clock: .4 }; mus(null); await dark(0);
   await lines('전날 밤 부모님 집에서 잤다. 새벽에 물을 마시러 나왔다가,\n안방에 불이 켜져 있는 것을 보았다.', '아버지는 건넌방에서 깊이 주무시고 계셨다.'); const f = F(); f.who = -1;
   acts([
     { id: 'mom', n: '어머니', p: [-4.1, .2, .3], to: [-3.4, -.1], r: 1.1, pri: .2, do: async () => { if (f.mom) return lines(f.po ? '사람들이 올 때까지 옆에 앉아 있어도 된다고 했다.' : '그대로 두었다. 옆에만 있었다.'); hero.do('crouch'); close(hero, 3.0, .2); await lines('해인: 엄마. 불 켜 놓고 주무시네.', '해인: ……엄마.', '숨소리를 들으려고 귀를 가까이 댔다.\n부엌의 냉장고 소리만 들렸다.'); f.mom = 1; follow(); } },
     { id: 'tel', n: '전화기', p: [-2.33, .92, .8], to: [-1.85, .5], when: () => f.mom, do: async () => { if (f.po) return lines('해준에게 걸었다. 신호가 두 번 가기 전에 받았다.', '해준: 응. ……지금 갈게.', () => { f.tel = 1; }); await phone(); } },
     { id: 'pl', n: '약봉지', p: [.30, 1.1, .85], to: [.3, .72], when: () => f.mom, do: async () => { await grab(.85); await inspect({ n: '어머니의 약봉지', doc: 'pills', text: '날짜가 적혀 있다. 17일 저녁 것까지 비어 있다.\n18일 아침 것은 그대로 있다.' }); if (!f.pill) await lines('드시던 약과 처방전은 챙겨 두면 도움이 된다고 한다.'); f.pill = 1; } },
     { id: 'id', n: '서랍장', p: [-2.15, .6, .5], to: [-1.75, .1], r: .8, when: () => f.mom, do: async () => { sfx('open', .6); await grab(.5); await doc_('어머니의 신분증', 'id', '신분증은 가계부 갈피에 꽂혀 있었다.\n찾기 쉬운 곳이었다. 늘 그런 분이었다.'); f.id = 1; } },
-    see('fr', '냉장고', [1.08, 1.0, .8], [1.08, .72], '반찬통에 이름표가 붙어 있다. "해인. 콩자반."\n어제 만드신 것이다.'), see('clock', '벽시계', [1.95, 1.45, 1.7], [1.95, 1.0], '네 시 십이 분. 나중에 여러 사람이 몇 시였느냐고 물었다.'),
+    see('fr', '냉장고', [1.08, 1.0, .8], [1.08, .72], '반찬통에 이름표가 붙어 있다. "해인. 콩자반."\n어제 만드신 것이다.'),
   ]);
   async function phone() {
     const r = await weigh('누구에게 먼저 전화할까', [
@@ -255,9 +284,9 @@ async function atHome() {
   }
   HINTS = [[() => f.mom, '안방에 불이 켜져 있잖아.'], [() => f.po, '전화부터 해야 해. 모르겠으면 119야, 형.'], [() => 0, '약봉지 치우지 말고, 신분증 찾아 놔. 나한테도 전화하고.']];
   goal('불 켜진 안방'); await did(() => f.mom); goal('전화를 해야 한다', '서랍장 위의 전화기'); await did(() => f.po); await todo('사람들이 오는 동안', [[() => f.pill, '드시던 약 챙기기'], [() => f.id, '신분증 찾기'], [() => f.tel, '해준에게 전화하기']]); busy++; await wait(400); if (!F().sang) await sangjo(); busy--;
-  busy++; hero.stop(); mood('dawn'); CLOCK.at(5, 50); P.po.show(-1.0, -1.1, 180); P.dr.show(-3.0, -.35, -60); hero.face_(P.po.x, P.po.y); P.po.face_(hero.x, hero.y); if (Math.hypot(hero.x + 1, hero.y + 1.1) < .8) await hero.go(-1.9, -.2); busy--; shot([.5, -4.6, 1.6], [-1.6, -.4, 1.0], 28);
+  busy++; hero.stop(); mood('dawn'); P.po.show(-1.0, -1.1, 180); P.dr.show(-3.0, -.35, -60); hero.face_(P.po.x, P.po.y); P.po.face_(hero.x, hero.y); if (Math.hypot(hero.x + 1, hero.y + 1.1) < .8) await hero.go(-1.9, -.2); busy--; shot([.5, -4.6, 1.6], [-1.6, -.4, 1.0], 28);
   await lines('경찰: 힘드신데 몇 가지만 여쭙겠습니다. 누구에게나 하는 확인입니다.'); const Q = [['마지막으로 말씀 나누신 게 언제예요?', '어젯밤 아홉 시요. 보일러 끄지 말라고 하셨어요.'], ['평소에 드시던 약이 있으세요?', '여기요. 봉지째 두었어요.'], ['발견하고 나서 옮기신 것이 있나요?', '아니요. 그대로예요.']]; for (const [q, a] of Q) await lines('경찰: ' + q, '해인: ' + a);
-  await lines('의심해서 묻는 것이 아닌 줄 알면서도 손이 떨렸다.\n어머니를 두고 시험을 보는 것 같았다.', '의사: 살펴보았습니다. 시체검안서를 써 드리겠습니다. 병원의 진단서와 같은 곳에 쓰시면 됩니다.', '일곱 통을 받았다. 화장장, 사망신고, 은행, 보험. 다 따로 낸다고 했다.', J().sang == 0 ? '지도사: 상조에서 연락받고 왔습니다. 정하신 장례식장까지 저희가 모시겠습니다.' : '지도사: 장례식장에서 왔습니다. 저희가 모시겠습니다.', '대문을 나설 때, 어머니 신발이 댓돌 위에 있었다.\n들고 가야 하나 한참 생각했다.', '결국 봉지에 담아 들고 나왔다.'); M().bag7 = 1; await dark(1); await arrive7();
+  await lines('의심해서 묻는 것이 아닌 줄 알면서도 손이 떨렸다.\n어머니를 두고 시험을 보는 것 같았다.', '의사: 살펴보았습니다. 시체검안서를 써 드리겠습니다. 병원의 진단서와 같은 곳에 쓰시면 됩니다.', '일곱 통을 받았다. 화장장, 사망신고, 은행, 보험. 다 따로 낸다고 했다.', J().sang == 0 ? '지도사: 상조에서 연락받고 왔습니다. 정하신 장례식장까지 저희가 모시겠습니다.' : '지도사: 장례식장에서 왔습니다. 저희가 모시겠습니다.', '고모부가 와 주셨다.\n아버지 곁에 계시겠다고 했다.', '대문을 나설 때, 어머니 신발이 댓돌 위에 있었다.\n들고 가야 하나 한참 생각했다.', '결국 봉지에 담아 들고 나왔다.'); M().bag7 = 1; await dark(1); await arrive7();
 }
 
 // ---------- 모실 곳 ----------
@@ -324,6 +353,13 @@ async function full7() {
   if (!i) return lines('해인: 어머니는 안치실에 계실 수 있는 거죠?', '지도사: 네. 어머님은 이미 편히 계십니다. 빈소만 조금 늦게 차리는 겁니다.', '기다려도 되는 것이 하나 있어서, 다행이었다.');
   j.hall = L_.length == 3 && i == 1 ? 0 : 2; await lines(j.hall ? '해준: 우리끼리 하자. 엄마는 북적이는 거 싫어하셨어.' : '해준: 작으면 어때. 엄마는 좁은 집에서 손님을 제일 많이 치렀는데.');
 }
+/** 혼자 남아 거는 전화 한 통. 상대의 말도, 설명도 쓰지 않음 */
+async function call7() {
+  room7(); mus(null, 0, 1.5); P.dj.hide(); P.hj.hide(); const S7 = { gz: 0, seat: .42 }; hero.lock = 1; hero.smile = 0; put('ph', 'smart', -.32, .20, .590, 12); hero.show(-.45, -.27, 180, 'sit', S7); hero.look = { x: -.32, y: .3, h: .6 }; shot([.62, 1.10, 1.34], [-.34, -.14, .90], 42); cut(); amb({ tube: .35 }); await dark(0, 1100); await wait(600);
+  await lines('전화할 곳이 하나 남아 있었다.\n아버지가 낮에 다니시는 곳이다.'); await choose(['전화 걸기'], { warm: 1 }); hero.do('phone', { ...S7, who: '선생님' }); hero.look = null; sfx('ring', .3); await wait(2300); TEL.open('smart', '선생님', '통화 중'); await wait(600);
+  await lines('해인: 선생님, 저 해인이에요.', '해인: 어머니가 돌아가셨어요.'); box.hidden = true; await wait(3000); await lines('해인: 그런데 부탁 하나만 드릴게요.', '해인: 아버지한테는 말씀하지 말아 주세요.', '해인: 충격받으시면 안 돼서요.'); box.hidden = true; await wait(2000);
+  hero.do('sit', S7); hero.look = { x: -.32, y: .3, h: .6 }; sfx('soft', .3); amb({}, 2); await wait(5000); await choose(['일어나기'], { warm: 1 }); hero.do('idle'); hero.look = null; hero.lock = 0; await dark(1, 1200);
+}
 async function seven3() {
   room7(); step7(2); mus('hall', .3); await dark(0); const j = J(), f = F(); await lines('지도사: 이제부터는 좀 많습니다. 하나씩 여쭐게요.'); if (j.sang == 0) await sangdeal();
   const no = () => lines('해인: 나중에 하면 안 될까요.', async () => sfx('no', .4), ['지도사: 죄송합니다, 상주님. 지금 정하셔야 합니다.', '지도사: 이것도 지금입니다. 죄송합니다.'][(f.no = (f.no || 0) + 1) % 2]);
@@ -338,7 +374,7 @@ async function seven3() {
   ]);
   HINTS = [[() => f.hall, '가격표부터 보자. 오른쪽 벽에 있어.'], [() => f.cloth, '왼쪽 진열장에 수의 있어.'], [() => f.rite, '지도사님이 종교 물어보셨어.'], [() => 0, '부고 보내야지. 형이 써 줘.']];
   await todo('지금 정해야 하는 것', [[() => f.hall, '빈소: 가격표 앞에서'], [() => f.cloth, '수의: 진열장'], [() => f.rite, '의식: 지도사와'], [() => f.obit, '부고 보내기']]); desk7(); await car7();
-  await lines('지도사: 다 되셨습니다. 고생하셨어요.', '정하고, 정하고, 또 정했다.\n울어도 된다고 말해 주는 사람은 없었다.'); await dark(1);
+  await lines('지도사: 다 되셨습니다. 고생하셨어요.', '정하고, 정하고, 또 정했다.\n울어도 된다고 말해 주는 사람은 없었다.'); await dark(1, 900); await call7();
 }
 
 // ---------- 빈소 ----------

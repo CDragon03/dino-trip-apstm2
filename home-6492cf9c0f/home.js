@@ -4,7 +4,7 @@
 const SALIM = (() => {
   const Kit = SHOES.Kit, TAU = Math.PI * 2, dk = (c, q) => '#' + new THREE.Color(c).multiplyScalar(q).getHexString(), mx = (a, b, t) => '#' + new THREE.Color(a).lerp(new THREE.Color(b), t).getHexString();
   const seed = n => () => (n = (n * 16807) % 2147483647) / 2147483647, N = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n, i));
-  const AGE = { e79: 0, e80: .05, e86: .3, e91: .45, e97: .6, e06: .85, e23: 1, e24: 1, e25: 1 };
+  const AGE = { e79: 0, e80: .05, e86: .3, e87: .33, e91: .45, e97: .6, e06: .85, e14: .92, e23: 1, e24: 1, e25: 1 };
   // ---------- 모양 만드는 연장 ----------
   /** 모서리가 둥근 상자. 자리는 가운데. o: b 둥글기, r [x, y, z] 돌림(도), ink 선 굵기. col 이 함수면 (x, y, z) 자리로 색을 정함 */
   function box(k, x, y, z, w, d, h, col, o = {}) {

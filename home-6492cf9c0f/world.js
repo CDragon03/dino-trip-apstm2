@@ -35,6 +35,7 @@ oc+=o_/nn;}
 return max(0.,1.-oc);}}
 #endif
 `);
+const EYE = { value: new THREE.Color('#fff6e2'), k: 1 };      // 사람의 흰자와 윤곽선이 받는 빛. 어두운 방에서는 함께 어두워짐
 /** kind: lit glow face plaid ink. own: 사람과 든 물건은 선만 남은 방에서도 색을 지님. cut: 서서히 사라지는 앞벽의 값 */
 function mat(kind, own, cut, key = '', gone) {
   const id = kind + (own ? 1 : 0) + key;
@@ -44,7 +45,7 @@ function mat(kind, own, cut, key = '', gone) {
   if (key == 'prop') m.shadowSide = THREE.DoubleSide;   // 얇은 소품은 앞면으로도 그림자를 지움. 뒷면만 쓰면 벽이나 상에 닿은 만큼 그림자가 사라짐
   if (kind == 'glow' && own) m.side = THREE.DoubleSide;   // 흰자와 눈동자는 면이 안쪽을 보고 있음
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { uAll: own ? { value: 1 } : U.all, uDry: own ? { value: 0 } : U.dry, uSw: U.sweep, uPit: U.pit, uB: U.blobs, uGlow: own ? { value: new THREE.Color('#fff6e2') } : key.startsWith('front') ? U.pane : U.glow, uPaper: U.paper, uFine: U.fine, uTile: U.tile, uTop: U.top, uRoom: U.room, uWin: U.win, uWinY: U.winY, uSd: U.sd, uSc_: U.sc, uTc: U.tc, uLp: U.lp, uTime: U.time, uCut: cut || { value: 0 }, uGo: gone?.p || NOGO.p, uGq: gone?.q || NOGO.q });
+    Object.assign(s.uniforms, { uAll: own ? { value: 1 } : U.all, uDry: own ? { value: 0 } : U.dry, uSw: U.sweep, uPit: U.pit, uB: U.blobs, uGlow: own ? EYE : key.startsWith('front') ? U.pane : U.glow, uPaper: U.paper, uFine: U.fine, uTile: U.tile, uTop: U.top, uRoom: U.room, uWin: U.win, uWinY: U.winY, uSd: U.sd, uSc_: U.sc, uTc: U.tc, uLp: U.lp, uTime: U.time, uCut: cut || { value: 0 }, uGo: gone?.p || NOGO.p, uGq: gone?.q || NOGO.q });
     if (WIND[key]) s.vertexShader = 'varying float vTip;uniform float uTime;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvTip=position.z*11.;vec3 iw=instanceMatrix[3].xyz;float gu=sin(uTime*1.3+iw.x*.9+iw.y*.5)*.6+sin(uTime*3.1+iw.x*3.+iw.z*4.)*.4;transformed.x+=' + WIND[key] + ';');
     const hair = own && (kind == 'lit' || kind == 'plaid'); if (hair) s.vertexShader = 'attribute vec4 hd;varying vec4 vHd;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvHd=hd;');
     s.vertexShader = 'varying vec3 vW;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n#ifdef USE_INSTANCING\nvW=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;\n#else\nvW=(modelMatrix*vec4(transformed,1.)).xyz;\n#endif');
@@ -223,10 +224,29 @@ function hair_(R, parts) {
   }
   return parts;
 }
+/** 같은 모형에 때맞춘 옷을 입힌 사람. 87 은 1987년 여름, 06 은 2006년 봄, 14 는 2014년 추석 무렵. 파일은 그대로 쓰고 옷과 머리만 wear.js 가 다시 지음 */
+const VARY = { kid87: 'kid', bro87: 'bro', mom87: 'mom', dad87: 'dad', mom14: 'oldmom', dad14: 'olddad', mom06: 'mom', dad06: 'dad', mom10: 'oldmom', dad10: 'olddad', hn73: 'hn', momsick: 'oldmom', dadthin: 'olddad', nuicu: 'nu', dricu: 'dr' };
+/** 옷을 지으면 받은 자료를 고쳐 쓰므로, 다시 지을 사람은 처음 것을 남겨 둠 */
+function rawOf_(n) { const v = VARY[n.slice(2)]; if (n[1] != '_' || n[0] != 'p' || !v) return RAW[n]; const o = RAW['p_' + v]; return RAW[n] ??= o && (LINES_[n.slice(2)] ? lines_(o, RAW['p_' + LINES_[n.slice(2)]], n) : { h: { ...o.h, name: n }, b: (o.b0 || o.b).slice(0) }); }
+/** 2006년의 두 분: 1997년 얼굴에 나이 든 얼굴의 선 묶음을 이어 붙임. 어느 주름을 남길지는 wear.js 가 고름 */
+const LINES_ = { mom06: 'oldmom', dad06: 'olddad' };
+function lines_(o, q, name) {
+  const a = o.b0 || o.b, c = q.b0 || q.b, n = a.byteLength + 7 & ~7, b = new Uint8Array(n + c.byteLength), up = m => m && [m[0], m[1] + n, m[2] + n]; b.set(new Uint8Array(a)); b.set(new Uint8Array(c), n);
+  return { h: { ...o.h, name, parts: [...o.h.parts, ...q.h.parts.filter(p => p.k == 'glow').map(p => ({ ...p, p: p.p + n, n: p.n + n, c: p.c + n, t: p.t + n, bi: p.bi + n, bw: p.bw + n, shut: up(p.shut), smile: up(p.smile), add: 1 }))] }, b: b.buffer };
+}
+/** 2026년 가을의 아버지: 같은 모형의 몸통과 팔다리, 뺨을 조금 좁힘. 뼈도 같은 만큼 옮김 */
+function slim_(R) {
+  const f = (x, y, z) => { const w = 1 - clamp((z - 1.08) / .10, 0, 1), c = Math.exp(-(((z - 1.255) / .045) ** 2)); return [x * (1 - .13 * w - .055 * c), y * (1 - .13 * w), z]; };
+  for (const { g } of R.geo) { const p = g.attributes.position.array; for (let i = 0; i < p.length; i += 3) [p[i], p[i + 1]] = f(p[i], p[i + 1], p[i + 2]); }
+  R.h.bones = R.h.bones.map(b => [b[0], f(...b[1]), f(...b[2]), ...b.slice(3)]); if (R.trim) R.trim = Object.fromEntries(Object.entries(R.trim).map(([k, v]) => [k, f(...v)])); return R.geo;
+}
+const ICU_ = {};
 function geos(name) {
+  if (name == 'p_dadthin' && !rawOf_(name).slim) { const R = rawOf_(name); R.slim = 1; geos(name); return slim_(R); }
+  if (name == 'w_icu') return ICU_.g ??= wall_(name, carve(name, SHOES.get(...SHOES.ITEM[name], 1).map(({ g, k }) => { if (!g.attributes.normal) g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3), 3)); return { g, k }; })));      // 코드로 지은 방: 벽에 창을 뚫음
   if (SHOES.ITEM[name]) return SHOES.get(...SHOES.ITEM[name], 1);
-  const R = RAW[name.split('__')[0]];      // i_form2__gyul 처럼 적으면 모양은 같고 입힌 그림만 다름
-  if (!R) throw Error('모양 없음: ' + name);
+  const R = rawOf_(name.split('__')[0]);      // i_form2__gyul 처럼 적으면 모양은 같고 입힌 그림만 다름
+  if (!R) throw Error('모양 없음: ' + name); if (!R.geo && Object.values(VARY).includes(name.slice(2))) R.b0 ??= R.b.slice(0);
   const lip = R.h.parts.find(p => p.smile), head = R.h.bones?.findIndex(b => b[0] == 'head'); let chin = null;
   if (lip && !R.geo) { chin = 9; const q = new Uint16Array(R.b, lip.p, lip.nv * 3); for (const i of new Uint32Array(R.b, lip.smile[1], lip.smile[0])) chin = Math.min(chin, lip.lo[2] + q[i * 3 + 2] / 65535 * lip.s[2]); }
   return R.geo ??= wall_(name, SALIM.clear(name.split('__')[0], hair_(R, WEAR.dress(R, HANDS.bare(R, SHOES.bare(R, tint_(round_(bare(name.split('__')[0], carve(name, R.h.parts.map(p => {
@@ -242,7 +262,7 @@ function geos(name) {
       g.morphTargetsRelative = true;
       g.morphAttributes.position = ['shut', 'smile'].map(k => { const a = new Float32Array(n * 3); if (p[k]) { const [m, i, d] = p[k], I = new Uint32Array(R.b, i, m), D = new Float32Array(R.b, d, m * 3); for (let j = 0; j < m; j++) a.set(D.subarray(j * 3, j * 3 + 3), I[j] * 3); } return new THREE.BufferAttribute(a, 3); });
     }
-    return { g, k: p.k };
+    if (p.add) g.userData.add = 1; return { g, k: p.k };
   })))))))))));
 }
 function model(name, own = false, cut = null, key = '') {
@@ -399,8 +419,8 @@ const mien = () => { const q = typeof FLOW == 'undefined' ? 0 : FLOW()[S?.part];
 const PEOPLE = [], sM_ = new THREE.Matrix4();
 class Who {
   constructor(id, name) {
-    const h = RAW['p_' + id].h, root = this.root = new THREE.Group();
-    this.id = id; this.name = name; this.sc = h.sc; this.B = {}; this.names = h.bones.map(b => b[0]); this.rest = h.bones;
+    if (id == 'dadthin') geos('p_' + id); const h = rawOf_('p_' + id).h, root = this.root = new THREE.Group(); this.raw = 'p_' + id;
+    this.id = VARY[id] || id; this.name = name; this.sc = h.sc; this.B = {}; this.names = h.bones.map(b => b[0]); this.rest = h.bones;
     root.scale.setScalar(h.sc);
     const bones = h.bones.map(([n, hd, , p]) => { const b = new THREE.Bone(); b.name = n; const q = p < 0 ? [0, 0, 0] : h.bones[p][1]; b.position.set(hd[0] - q[0], hd[1] - q[1], hd[2] - q[2]); this.B[n] = b; if (p >= 0) this.B[h.bones[p][0]].add(b); return b; });
     root.add(bones[0]); root.updateMatrixWorld(true); geos('p_' + id);
@@ -439,11 +459,11 @@ class Who {
   }
   /** 허벅지를 앞으로 든 만큼 앞자락을 들어 허벅지 위에 얹음 */
   /** 조끼 팔 구멍의 단: 팔을 앞이나 위로 뻗으면 조끼 천이 팔을 덮으므로 단을 그 속으로 넣음 */
-  trim_() { const T = RAW['p_' + this.id].trim; if (!T) return; for (const [b, s, q] of this.trim) { vA.set(0, 0, -1).applyQuaternion(this.B['uparm.' + s].quaternion); const c = clamp((Math.acos(clamp(-vA.z, -1, 1)) - .30) / .22, 0, 1), k = 1 - .34 * c * c * (3 - 2 * c); b.scale.setScalar(k); b.position.set(...T[s].map((x, i) => (x - q[i]) * (1 - k))); } }
+  trim_() { const T = RAW[this.raw].trim; if (!T) return; for (const [b, s, q] of this.trim) { vA.set(0, 0, -1).applyQuaternion(this.B['uparm.' + s].quaternion); const c = clamp((Math.acos(clamp(-vA.z, -1, 1)) - .30) / .22, 0, 1), k = 1 - .34 * c * c * (3 - 2 * c); b.scale.setScalar(k); b.position.set(...T[s].map((x, i) => (x - q[i]) * (1 - k))); } }
   hem_() { let f = 0, up = 0; for (const [b, th, p] of this.hem) { vA.set(0, 0, -1).applyQuaternion(th.quaternion); const c = clamp((-vA.y - .35) / .60, 0, 1), r = c * c * (3 - 2 * c); b.position.set(p.x, p.y - .045 * r, p.z + (.24 + Math.max(0, vA.z) * .08) * r); f += Math.atan2(-vA.y, -vA.z) / 2; up += vA.z / 2; } this.fold.rotation.x = -clamp(f, 0, 1.9); this.fold2.rotation.x = clamp(f, 0, 1.9) * .62; const c = clamp((up - .15) / .15, 0, 1), [y, z] = WEAR.FOLD, h = this.rest[0][1]; this.fold.position.set(0, y - h[1] - .018 * c, z - h[2] + .040 * c); this.fold.scale.x = 1 + .30 * c; }      // 쪼그리면 무릎이 엉덩이보다 높아지므로 앞치마를 들어 두 무릎 위에 걸침
   /** 겨울 겉옷을 입고 벗음. 속에 든 옷은 그리지 않음 */
   coat_(on) {
-    if (!!this.co == !!on) return; const R = RAW['p_' + this.id]; if (on && !this.coM) { const c = R.coat && (R.coatM ??= R.coat()); this.coM = []; if (c) { for (const m of this.root.children) if (m.isSkinnedMesh) { m.userData.g0 = m.geometry; m.userData.g1 = m.geometry.userData.co ??= c.cut(m.geometry, m.userData.k); } for (const { g, k } of c.parts) { const m = new THREE.SkinnedMesh(g, mat(k, true)); m.bind(this.sk, new THREE.Matrix4()); m.frustumCulled = false; m.castShadow = m.receiveShadow = k == 'lit'; this.root.add(m); this.coM.push(m); } } }
+    if (!!this.co == !!on) return; const R = RAW[this.raw]; if (on && !this.coM) { const c = R.coat && (R.coatM ??= R.coat()); this.coM = []; if (c) { for (const m of this.root.children) if (m.isSkinnedMesh) { m.userData.g0 = m.geometry; m.userData.g1 = m.geometry.userData.co ??= c.cut(m.geometry, m.userData.k); } for (const { g, k } of c.parts) { const m = new THREE.SkinnedMesh(g, mat(k, true)); m.bind(this.sk, new THREE.Matrix4()); m.frustumCulled = false; m.castShadow = m.receiveShadow = k == 'lit'; this.root.add(m); this.coM.push(m); } } }
     this.co = on ? 1 : 0; if (!this.coM?.length) return; for (const m of this.coM) m.visible = !!on; for (const m of this.root.children) if (m.userData.g0) m.geometry = on ? m.userData.g1 : m.userData.g0;
   }
   hide() { this.on = false; this.act = 'idle'; this.meal_(); this.root.visible = false; this.path = null; return this; }
@@ -518,7 +538,7 @@ class Who {
     this.telAct = act; this.tel?.removeFromParent(); this.tel = null;
     for (const o of Object.values(PROPS)) if (/^i_(phone06|smart)$/.test(o.name)) o.visible = !act;   // 바닥에 놓인 것을 집어 든 것이니
     this.off?.removeFromParent(); this.off = null; if (this.cord) { this.cord.removeFromParent(); this.cord.geometry.dispose(); this.cord = null; }
-    const n = 'i_' + ({ dad: 'handset86', oldmom: 'handset', olddad: act == 'phone' && 'handset', me27: 'tel06' }[this.id] || 'smart');
+    const n = 'i_' + ({ dad: 'handset86', oldmom: 'handset', olddad: act == 'phone' && 'handset', me27: 'tel06' }[this.opt?.tel ? 'me27' : this.id] || 'smart');
     for (const o of Object.values(PROPS)) if (/^i_(homephone|phone86)$/.test(o.name)) {   // 수화기를 들면 본체에는 받침만 남음
       const up = act && /^i_handset/.test(n) && RAW[n] && RAW[o.name + '_off']; o.visible = !up; if (up) { const q = this.off = model(o.name + '_off'); q.position.copy(o.position); q.quaternion.copy(o.quaternion); scene.add(q); }
     }
@@ -569,7 +589,7 @@ class Who {
     this.tel_(!this.moving && !this.opt?.book && /^(phone|read)$/.test(this.act) ? this.act : '');
     this.t += dt; this.plane_();
     this.follow(dt);
-    const A = ACTS[this.moving && this.act != 'walker' && this.act != 'tiller' ? 'walk' : this.act] || ACTS.idle, o = A(this, this.t, this.moving ? {} : this.opt) || {};
+    const keep = SUMMER.KEEP.test(this.act), A = ACTS[this.moving && !keep ? 'walk' : this.act] || ACTS.idle, o = A(this, this.t, this.moving && !keep ? {} : this.opt) || {};      // 업거나 짐을 든 채 걷는 몸짓은 걸어도 그대로
     const T = { ...STAND, ...o.t };
     const sk = !this.moving && !this.opt.eat && !this.opt.write && !this.opt.work && !this.opt.d && SKIRT[this.id]?.[this.act]; if (sk) { o.lift = (o.lift || 0) + sk[2]; if (o.hands) o.hands = Object.fromEntries(Object.entries(o.hands).map(([s, h]) => [s, h && (/^thigh/.test(h[7]) ? [h[0], h[1] - sk[0], h[2] - sk[1], ...h.slice(3)] : [h[0], h[1] - sk[1], h[2] + sk[0], ...h.slice(3)])])); }      // 치마폭 위에 손을 얹음
     if (this.arm) o.hands = { ...o.hands, ...this.arm };
@@ -687,6 +707,13 @@ const ACTS = {
         : { L: [.105, y, .765, [-.96, -.06, -.20], V3(.75, .75, -.2), [0, 1, 0], 'soft'], R: [-.095, y - .034, .785, [.96, .02, -.20], V3(-.75, .75, -.2), [0, 1, 0], 'soft'] } };
   },
   /** 넘어져 바닥에 앉음: 다리는 앞으로 풀리고 두 손은 바닥을 짚음 */
+  /** 세운 등받이에 기대어 앉음. 다리는 이불 속에 뻗고 두 손은 이불 위에. wave: 왼손을 조금 들어 보임 */
+  recline(w, t, o) { const b = Math.sin(t * 1.1), H = both2(.285, -.215, .515, [.05, -1, -.10], [0, 0, -1], 'soft'); return { k: 4, shut: o.shut, z: (o.bed ?? .45) + .10 * w.sc - .503 * w.sc, t: { hips: [-45, 0, 0], spine: [-6 + b * .5, 0, 0], neck: [o.shut ? 4 : 13, 0, 0], head: [o.shut ? 4 : 15, 0, o.turn || 0], 'thigh.L': [-37, 0, 4], 'thigh.R': [-36, 0, -4], 'shin.L': [1, 0, 0], 'shin.R': [0, 0, 0], 'foot.L': [o.shut ? 42 : 18, 0, 6], 'foot.R': [o.shut ? 42 : 18, 0, -6] }, hands: o.wave ? { L: [.300, -.225, .600 + Math.sin(t * 2.2) * .006, [.05, -.75, .75], 0, [0, -.6, -.7], 'soft', 0, 1], R: H.R } : H }; },
+  /** 앉아서 오른발에 양말을 신음. pay 0~1: 발끝에서 발목까지 올라감. hold 로 멈춤 */
+  sockon(w, t, o) { const c = ACTS.sit(w, t, { ...o }), q = o.pay ?? .3, z = .20 + q * .10; c.t = { ...c.t, spine: [44, 0, -4], chest: [18, 0, 0], neck: [4, 0, 0], head: [o.up ? -26 : 4, 0, 0], 'thigh.R': [-104, 0, -2], 'shin.R': [82, 0, 0], 'foot.R': [6, 0, 0] }; c.hands = { L: [-.01, -.42 + q * .05, z, [-.3, -.6, -.7], 0, [-1, 0, -.2], 'pinch'], R: [-.17, -.42 + q * .05, z, [.3, -.6, -.7], 0, [1, 0, -.2], 'pinch'] }; return c; },
+  /** 두 손을 내밀고 기다렸다 함께 일어섬. to: 잡아 주는 사람, k 0~1: 앉은 데서 선 데까지. old: 일어서는 쪽 */
+  rise(w, t, o) { const k = o.k_ ?? 0, e = k * k * (3 - 2 * k), M = o.mid(), h = s => { const v = w.root.worldToLocal(V3(M[0] + (o.old ? 1 : -1) * s * M[3], M[1] + (o.old ? 1 : -1) * s * M[4], M[2] + (o.old ? .012 : -.018))); return [v.x, v.y, v.z, [0, -1, o.old ? .1 : .05], 0, [0, 0, o.old ? -1 : 1], 'soft']; }; if (!o.old) return { k: 5, t: { spine: [lerp(24, 6, e), 0, 0], chest: [lerp(8, 2, e), 0, 0], neck: [4, 0, 0], head: [lerp(-6, 4, e), 0, 0], 'thigh.L': [-10 * (1 - e), 0, 4], 'shin.L': [12 * (1 - e), 0, 0] }, hands: { L: h(1), R: h(-1) } };
+    const c = ACTS.sit(w, t, o), S1 = { hips: [0, 0, 0], spine: [16, 0, 0], neck: [6, 0, 0], head: [4, 0, 0] }, mixT = {}; for (const n of ['hips', 'spine', 'neck', 'head', 'thigh.L', 'thigh.R', 'shin.L', 'shin.R', 'foot.L', 'foot.R']) { const a = c.t[n] || [0, 0, 0], b = S1[n] || [/thigh/.test(n) ? -10 : /shin/.test(n) ? 12 : 0, 0, 0]; mixT[n] = a.map((x, i) => lerp(x, b[i], e)); } mixT.spine[0] += Math.sin(Math.PI * e) * 26; return { k: 7, z: lerp(c.z, groundZ(w.x, w.y) - .012, e), t: mixT, hands: { L: h(1), R: h(-1) } }; },
   fell(w, t) { const b = Math.sin(t * 1.3); return { k: 6, z: groundZ(w.x, w.y) - .45 * w.sc, t: { ...legs_(w, 'fell', { L: [[.15, -.455, .518], [.2, 0, 1], [.25, -.45, 1], [0, 1, .4]], R: [[-.16, -.30, .530], [-.35, -.2, 1], [-.25, -1, 0], [0, 0, 1]] }), spine: [-9 + b, 0, 4], chest: [6, 0, 0], neck: [10, 0, 0], head: [14, 0, -5] }, hands: { L: [.30, .10, .500, [.25, -.30, -1], V3(.5, .8, 0), [0, .2, -1], 'flat'], R: [-.30, .06, .500, [-.25, -.30, -1], V3(-.5, .8, 0), [0, .2, -1], 'flat'] } }; },
   /** 무릎을 꿇고 앞의 의자를 짚음 */
   /** 한쪽 무릎을 꿇고 의자를 짚음. rise 0~1: 의자를 밀며 엉덩이를 들고, 뒤의 발을 앞으로 옮겨 디딤 */
@@ -707,6 +734,8 @@ const ACTS = {
   cover(w, t, o = {}) { return { k: 6, lift: -.432 + (o.bed || 0) / w.sc, t: { 'thigh.L': [-70, 0, 7], 'thigh.R': [-70, 0, -7], 'shin.L': [153, 0, 0], 'shin.R': [153, 0, 0], 'foot.L': [50, 0, 0], 'foot.R': [50, 0, 0], spine: [27, 0, 0], chest: [8, 0, 0], neck: [2, 0, 0], head: [4, 0, 0] }, hands: both2(.13, -.50, .751, [-.12, -.90, -.35], [-.20, .30, -.90], 'ring') }; },
   cheer(w, t) { const s = Math.sin(t * 9); return { lift: Math.abs(s) * .05, t: { neck: [-12, 0, s * 4] }, hands: ((H) => { H.R[2] += s * .03; H.L[2] -= s * .03; return H; })(both2(.33, -.08, 1.40, [.22, -.10, 1], [-.25, -1, 0], 'soft')) }; },
   tall(w, t) { return { t: { head: [-2, 0, 0], 'uparm.L': [0, 8, 0], 'uparm.R': [0, -8, 0], chest: [-3, 0, 0] } }; },
+  /** 난간 너머로 몸을 숙여, 누운 사람(o.w)의 왼손 위에 손을 포갬 */
+  clasp(w, t, o) { const h = o.w.B['hand.L'].localToWorld(V3(.0, -.02, -.05)); h.z += .055; w.root.worldToLocal(h); return { t: { spine: [27, 0, -4], chest: [10, 0, 0], neck: [4, 0, 0], head: [6, 0, 0] }, hands: { R: [h.x, h.y + .075, h.z + .035, [.05, -.90, -.38], 0, [0, .38, -.92], 'soft', 0, 1] } }; },
   lean(w, t, o) { return { t: { spine: [o.a ?? 48, 0, 0], chest: [10, 0, 0], neck: [6, 0, 0], head: [8, 0, Math.sin(t) * 3] }, hands: both2(.14, -.50, .54, [-.10, -.62, -.78], [-.65, .45, -.50], 'soft') }; },
   open(w, t) { return { lift: -.351, t: { 'thigh.L': [-104, 0, 14], 'thigh.R': [-104, 0, -14], 'shin.L': [118, 0, 0], 'shin.R': [118, 0, 0], 'foot.L': [-14, 0, 0], 'foot.R': [-14, 0, 0], spine: [16, 0, 0], head: [-4, 0, 0] }, hands: both2(.28, -.44, .69 + Math.sin(t * 2) * .01, [.12, -1, .10], [-.90, .05, .42], 'soft') }; },
   bow(w, t, o) { return { k: 4, t: { spine: [o.a ?? 38, 0, 0], chest: [8, 0, 0], neck: [10, 0, 0], head: [10, 0, 0] }, hands: ((a, up) => ({ L: [.075, -.205 - (up == 'L' ? .026 : 0), -.215, [-.86, -.10, -.50], 0, [0, 1, 0], 'soft', 1], R: [-.075, -.205 - (up == 'R' ? .026 : 0), -.215, [.86, -.10, -.50], 0, [0, 1, 0], 'soft', 1] }))(0, w.id == 'me_s' ? 'R' : 'L') }; },   // 공수: 두 손을 배 앞에 포갬. 상중에는 남자가 오른손을 위로
@@ -722,7 +751,7 @@ const ACTS = {
     return { k: 1.8, z: (o.gz ?? 0) + (o.seat ?? .367) - .503 * w.sc, shut: 1, t: sit_({ ...H.t, spine: [H.t.spine[0] + Math.sin(t * 1.1) * .3, 0, 0] }, w, o), hands: { L: on('L'), R: on('R') } };
   },
   beside(w, t, o) { const q = o.side || 1, b = Math.sin(t * 1.4), d = P.olddad, a = rad(d.yaw), h = d.B[q > 0 ? 'hand.R' : 'hand.L'].getWorldPosition(V3(0, 0, 0)), [x, y, z] = BESIDE; h.x += q * x * Math.cos(a) - y * Math.sin(a); h.y += q * x * Math.sin(a) + y * Math.cos(a); h.z += z; w.root.worldToLocal(h); // 손은 아버지의 손등을 따라감
-    if (o.btn) { const c = d.B.chest.getWorldPosition(V3()), u = [q * .055, -.265]; h.set(c.x + u[0] * Math.cos(a) - u[1] * Math.sin(a), c.y + u[0] * Math.sin(a) + u[1] * Math.cos(a), c.z + .015 + Math.sin(t * .9) * .045); w.root.worldToLocal(h); return { z: (o.gz ?? groundZ(w.x, w.y)) + (o.seat ?? .367) - .503 * w.sc, t: sit_({ spine: [8 + b, 0, q * 12], chest: [4, 0, q * 16], head: [8, 0, 0] }, w, o), hands: { [q > 0 ? 'L' : 'R']: [h.x, h.y, h.z, V3(q * .85, .30, .10).normalize(), 0, [0, 1, -.25], 'pinch', 0, 1], [q > 0 ? 'R' : 'L']: LAP_()[q > 0 ? 'R' : 'L'] } }; }   // 옷 단추를 채워 줌: 아버지의 가슴 앞을 따라감
+    if (o.btn) { const c = d.B.chest.getWorldPosition(V3()), u = o.col ? [q * -.05, -.285] : [q * .055, -.265]; h.set(c.x + u[0] * Math.cos(a) - u[1] * Math.sin(a), c.y + u[0] * Math.sin(a) + u[1] * Math.cos(a), c.z + (o.col ? .130 + Math.sin(t * 1.6) * .015 : .015 + Math.sin(t * .9) * .045)); w.root.worldToLocal(h); return { z: (o.gz ?? groundZ(w.x, w.y)) + (o.seat ?? .367) - .503 * w.sc, t: sit_({ spine: [8 + b, 0, q * 12], chest: [4, 0, q * 16], head: [8, 0, 0] }, w, o), hands: { [q > 0 ? 'L' : 'R']: o.col ? [h.x, h.y, h.z, V3(q * .92, .10, .25).normalize(), 0, [q * -.1, 1, 0], 'soft', 0, 1] : [h.x, h.y, h.z, V3(q * .85, .30, .10).normalize(), 0, [0, 1, -.25], 'pinch', 0, 1], [q > 0 ? 'R' : 'L']: LAP_()[q > 0 ? 'R' : 'L'] } }; }   // 옷 단추를 채워 줌: 아버지의 가슴 앞을 따라감
     return { z: (o.gz ?? groundZ(w.x, w.y)) + (o.seat ?? .367) - .503 * w.sc, t: sit_({ spine: [4 + b, 0, 0], head: [o.down || 3, 0, 0] }, w, o), hands: { [q > 0 ? 'L' : 'R']: [h.x, h.y, h.z, V3(q * .6, -1, -.69).normalize(), V3(q * -.73, -.09, .64), [q * .1, .35, -1], 'soft'], [q > 0 ? 'R' : 'L']: LAP_()[q > 0 ? 'R' : 'L'] } }; },
   measure(w, t) { return { t: { spine: [6, 0, 0], neck: [6, 0, 0], head: [14, 0, 0] }, hands: { R: [-.06, -.44, 1.08 + Math.sin(t * 8) * .008, [.12, -.62, .75], 0, [.35, -.80, -.45], 'pinch', 0, 1], L: [.15, -.40, 1.02, [-.05, -.18, 1], 0, [-.05, -1, 0], 'flat', 0, 1] } }; },
 };
@@ -730,10 +759,10 @@ const ACTS = {
 // ---------- 집의 생김새: 바닥 높이, 막힌 곳, 길 찾기 ----------
 const HOME = (x, y) => x > 2.68 && y > -2.35 ? 'factory' : y > -1.5 && x < 2.7 && x > -9.3 ? x > -2.64 ? 'maru' : x > -6.24 ? 'an' : 'ai' : y > -2.27 && x < 2.65 && x > -9.25 ? 'porch' : 'yard';
 const region = (x, y) => era == 'gyeot' ? 'gyeot' : PLACE[era]?.box ? era : HOME(x, y);
-const groundZ = (x, y) => { const p = PLACE[era]?.sets[0]; if (p == 'gyomun') return y > .54 ? .04 : y > .26 ? .08 : 0; if (p == 'binso' || p == 'binso2') return x > .2 && x < 2.9 && y > .15 ? -.06 : 0; return ['factory', 'yard'].includes(region(x, y)) ? -.25 : 0; };   // 길턱과 보도, 빈소 현관은 한 단 낮음
+const groundZ = (x, y) => { const p = PLACE[era]?.sets[0]; if (p == 'gyomun') return y > .54 ? .04 : y > .26 ? .08 : 0; if (p == 'gil73') return y > .4 ? .04 : 0; if (p == 'binso' || p == 'binso2') return x > .2 && x < 2.9 && y > .15 ? -.06 : 0; return ['factory', 'yard'].includes(region(x, y)) ? -.25 : 0; };   // 길턱과 보도, 빈소 현관은 한 단 낮음
 /** 겉옷을 입을 만큼 추운 자리. COLD 1 바깥에서, 2 안에서도(찾아간 곳). 비운 옛집은 안에서도 벗지 않음 */
 let COLD = 0;
-const chilly_ = w => { if (/^(sleep|cover|laid)$/.test(w.act)) return 0; if (COLD > 1 || era == 'e25' && /^(me|me_s|hj)$/.test(w.id)) return 1; return (COLD || era == 'e97' || WX.kind == 'snow' || WX.kind == 'sleet') && (PLACE[era].box ? PLACE[era].out : ['yard', 'porch'].includes(region(w.x, w.y))) ? 1 : 0; };
+const chilly_ = w => { if (w.outer !== undefined) return w.outer; if (/^(sleep|cover|laid)$/.test(w.act)) return 0; if (COLD > 1 || era == 'e25' && /^(me|me_s|hj)$/.test(w.id)) return 1; return (COLD || era == 'e97' || WX.kind == 'snow' || WX.kind == 'sleet') && (PLACE[era].box ? PLACE[era].out : ['yard', 'porch'].includes(region(w.x, w.y))) ? 1 : 0; };
 const WALLS = [[-9.4, 2.72, 1.42, 1.7], [-2.70, -2.58, -1.55, -.58], [-2.70, -2.58, .28, 1.6], [-6.30, -6.18, -1.5, 1.6], [-9.35, -9.18, -2.3, 1.6], [2.58, 2.74, -1.55, -.18], [2.58, 2.74, .73, 1.8], [2.62, 2.86, -2.4, -1.5],
   [2.7, 9.2, 1.66, 1.9], [9.02, 9.3, -2.4, 1.9], [2.7, 3.95, -2.42, -2.24], [7.85, 9.2, -2.42, -2.24], [-9.3, -8.14, -1.57, -1.43], [-7.26, -4.84, -1.57, -1.43], [-3.96, -.88, -1.57, -1.43], [.88, 2.7, -1.57, -1.43],
   [-10.6, -9.95, -9, 2], [9.6, 10.2, -9, 2], [-11, 11, -8.6, -8.05], [-10.4, -9.3, -2.2, 2], [9.2, 9.8, -2.4, 2],
@@ -751,7 +780,7 @@ const ERA = {
 const HS_ = ['house', 'yard', 'front', 'front2'];
 const T_ = (l, r = .2) => l.map(([x, y]) => [x - r, x + r, y - r, y + r]);
 const PLACE = {
-  e79: { sets: [...HS_, 'e79'] }, e80: { sets: [...HS_, 'spring', 'e79'], era: 'e79' }, e86: { sets: [...HS_, 'autumn', 'e86'] }, e91: { sets: [...HS_, 'summer', 'e86'], era: 'e86' },
+  e79: { sets: [...HS_, 'e79'] }, e80: { sets: [...HS_, 'spring', 'e79'], era: 'e79' }, e86: { sets: [...HS_, 'autumn', 'e86'] }, e91: { sets: [...HS_, 'summer', 'e86'], era: 'e86' }, e87: { sets: [...HS_, 'summer', 'e86'], era: 'e86' }, e14: { sets: [...HS_, 'summer', 'e06'], era: 'e06' },
   e97: { sets: [...HS_, 'e97'] }, e24: { sets: [...HS_, 'summer', 'e06'], era: 'e06' }, e06: { sets: [...HS_, 'spring', 'e06'] }, e23: { sets: [...HS_, 'autumn', 'e06'], era: 'e06' }, e25: { sets: [...HS_, 'e25'] },
   gyeot: { sets: ['gyeot'], y: 40 },
   final: { sets: ['final'], box: [-1.6, 1.75, -1.3, -.12], b: [], cam: [6.4, 21, -.3, .5, .2], p1: [1.2, -.6, 2.0] },
@@ -780,6 +809,11 @@ const PLACE = {
   sup: { sets: ['sup'], box: [-9, 9, -3.2, 2.7], b: [...T_([[-6.2, 1.6], [-3.9, .9], [-1.7, 1.9], [.9, .8], [3.2, 1.8], [5.4, .9], [7.6, 1.9]]), [-3.75, -2.25, -.68, -.05]], cam: [7.8, 20, -7, 7, .6], out: 1 },
   jandi: { sets: ['jandi'], box: [-9, 9, -3.2, 2.7], b: [[-6.3, -4.9, .75, 1.05], [-8.2, -6.6, .4, 1.2], [2.8, 6.4, -.55, 2.95], [.88, 2.32, -.1, .46]], cam: [7.8, 21, -7, 7, .5], out: 1 },
   bada: { sets: ['bada'], box: [-4.4, 4.1, -1.2, 1.38], b: [[-4.2, -2.4, -.56, 1.26], [-2.32, -.68, .95, 1.45]], cam: [7.6, 17, -1.5, 2.6, .8], out: 1 },
+  bus: { sets: ['bus'], box: [-3.2, 3.2, -.45, .2], b: [], cam: [5.4, 16, -1.2, .8, .3], p1: [-1.2, 0, 2.0], p2: [1.6, 0, 2.0], hard: 1 },
+  sijang: { sets: ['sijang'], box: [-9.6, 9.6, -2.6, .8], b: [[-9.6, -7.2, -.1, .8], [-5.75, -3.45, .15, .8], [-3.3, -2.8, .3, .8], [-1.9, .5, .25, .8], [1.6, 4.4, .25, .8], [6.1, 7.45, -.4, .8], [8.4, 9.6, -.1, .8]], cam: [6.8, 19, -8, 8, .5], p1: [-3.8, -.2, 2.4], p2: [6.8, -.2, 2.4], out: 1, hard: 1 },
+  dwit: { sets: ['dwit'], box: [-2.2, 2.2, -1.4, 1.5], b: [[-1.75, -.55, .1, 1.3], [1.6, 2.2, -.4, 1.5]], cam: [5.8, 20, -.8, .8, .3], p1: [-1.1, .2, 1.9], p2: [1, -.3, 2.1] },
+  gil73: { sets: ['gil73'], box: [-10.4, 10.4, -2.6, 1.5], b: [[-10.4, 3.4, 1.1, 1.5], [3.5, 5.2, .95, 1.5], [5.6, 10.4, 1.3, 1.5]], cam: [7.8, 17, -8, 8, .5], out: 1 },
+  sajin: { sets: ['sajin'], box: [-2.7, 2.7, -1.8, 1.2], b: [[-.3, .3, .3, .8], [-2.2, -1.7, -.6, -.1], [1.7, 2.2, -.6, -.1], [2.0, 2.5, -1.1, -.6]], cam: [6.0, 19, -.8, .8, .3], p1: [-1.6, -.4, 2.0], p2: [1.6, -.4, 2.0] },
   myo: { sets: ['myo'], box: [-9, 9, -3.3, 2.7], b: [...[-7.4, -4.4, 4.4, 7.4].map(x => [x - 1.45, x + 1, -.72, 1.95]), [-.56, .56, -.26, 2.06], [1.68, 2.92, .20, 2.12]], cam: [7.8, 21, -7, 7, .5], out: 1 },
 };
 let blocks = []; const extra = new Map();
@@ -812,7 +846,7 @@ const TRY = []; for (let r = 1; r <= 14; r++) for (let a = 0; a < 16; a++) TRY.p
 /** 머리의 실제 크기: 머리뼈에 붙은 점들의 가운데와 반지름 */
 function skull_(w) {
   const i = w.names.indexOf('head'), h = w.rest[i][1], lo = [9, 9, 9], hi = [-9, -9, -9];
-  for (const { g, k } of geos('p_' + w.id)) if (k != 'ink') { const P = g.attributes.position.array, I = g.attributes.skinIndex.array, W = g.attributes.skinWeight.array; for (let v = 0; v < P.length / 3; v++) if (I[v * 4] == i && W[v * 4] > 200) for (let c = 0; c < 3; c++) { const q = P[v * 3 + c]; if (q < lo[c]) lo[c] = q; if (q > hi[c]) hi[c] = q; } }
+  for (const { g, k } of geos(w.raw)) if (k != 'ink') { const P = g.attributes.position.array, I = g.attributes.skinIndex.array, W = g.attributes.skinWeight.array; for (let v = 0; v < P.length / 3; v++) if (I[v * 4] == i && W[v * 4] > 200) for (let c = 0; c < 3; c++) { const q = P[v * 3 + c]; if (q < lo[c]) lo[c] = q; if (q > hi[c]) hi[c] = q; } }
   return { c: V3((lo[0] + hi[0]) / 2 - h[0], (lo[1] + hi[1]) / 2 - h[1], (lo[2] + hi[2]) / 2 - h[2]), r: Math.max(hi[0] - lo[0], hi[1] - lo[1]) / 2, z: (hi[2] - lo[2]) / 2 };
 }
 const CORD = new THREE.MeshBasicMaterial({ color: '#2b2b30', side: THREE.DoubleSide });
@@ -876,7 +910,7 @@ function route(x, y, tx, ty, me) {
 
 // ---------- 세상 ----------
 let era = 'e86'; const SETS = {}, CUT = { front: { value: 0, to: 0 }, front2: { value: 0, to: 0 } };
-const set_ = n => SETS[n] ??= (() => { const o = CUT[n] ? model('w_' + n, false, CUT[n], n) : model('w_' + n); const x = SALIM.extra(n); if (x) o.add(...x.children); scene.add(o); return o; })();
+const set_ = n => SETS[n] ??= (() => { const o = CUT[n] ? model('w_' + n, false, CUT[n], n) : model('w_' + n); const x = SALIM.extra(n); if (x) o.add(...x.children); if (n == 'summer') SUMMER.lush(o); if (n == 'e06' || n == 'e25') SUMMER.grown(o); scene.add(o); return o; })();
 /** 고른 것에 따라 글씨와 사진이 달라지는 곳을 다시 붙임 */
 function redress(n) { const o = SETS[n]; if (!o) return; for (const m of [...o.children]) if (!m.material) { m.removeFromParent(); for (const c of m.children) c.geometry.dispose(); } else if (m.material.map && m.material !== MAT.plaid0) { m.removeFromParent(); m.geometry.dispose(); } dress(o, 'w_' + n); }
 function setEra(n) {
@@ -900,8 +934,8 @@ const SAC_ = [
 const SACRA = () => { const q = SAC_[RT_()]; return [...new Set([...(q.w ? [q.w] : []), ...(q.d || []), ...(q.g || [])].map(a => 'i_' + a[0]))]; };
 function sacra_(n) {
   for (const k in PROPS) if (k.startsWith('sac_')) take(k); const q = SAC_[RT_()]; if (!SACRA().every(k => RAW[k])) return; const a = ([m, ...r], w) => put('sac_' + (w ? 'gs' : m), m, ...r);
-  if (q.w && ['e06', 'e23', 'e24', 'e25'].includes(n)) a(q.w, 1);
-  if (['e06', 'e23', 'e24'].includes(n)) q.d?.forEach(p => a(p));
+  if (q.w && ['e06', 'e14', 'e23', 'e24', 'e25'].includes(n)) a(q.w, 1);
+  if (['e06', 'e14', 'e23', 'e24'].includes(n)) q.d?.forEach(p => a(p));
   if (n == 'gyeot' && moved_()) q.g?.forEach(p => a(p));
 }
 const moved_ = () => FLOW()[S.part]?.ci >= 9;
@@ -1019,7 +1053,7 @@ function step(dt) {
   const P_ = PLACE[era]; L.in = P_.box ? !P_.out : era == 'gyeot' || !!(CUT.front.to || CUT.front2.to); U.room.value = jump ? +L.in : lerp(U.room.value, +L.in, 1 - Math.exp(-dt * 2.5));
   lit(); if (jump) a.dir.copy(L.in ? b.room : b.dir); else a.dir.lerp(L.in ? b.room : b.dir, 1 - Math.exp(-dt * 2.5));
   const pz = 1 - U.all.value;
-  sun.color.copy(a.sun); sun.intensity = a.si; ambient.color.copy(a.am).multiplyScalar(1.13); ambient.groundColor.copy(a.am).multiply(BOUNCE); ambient.intensity = a.ai; U.glow.value.copy(a.glow); U.pane.value.copy(a.glow).lerp(PANE, (1 - a.glow.r) * Math.min(1, LAMPS.maru.intensity / 14));   // 밤에 마루 불을 켜면 창살문이 따뜻하게 비침
+  sun.color.copy(a.sun); sun.intensity = a.si; ambient.color.copy(a.am).multiplyScalar(1.13); ambient.groundColor.copy(a.am).multiply(BOUNCE); ambient.intensity = a.ai; U.glow.value.copy(a.glow); EYE.value.set('#fff6e2').multiplyScalar(lerp(.34, 1, clamp(Math.max(a.glow.r, LAMPS.maru.intensity / 10, LAMPS.an.intensity / 10), 0, 1)) * EYE.k); U.pane.value.copy(a.glow).lerp(PANE, (1 - a.glow.r) * Math.min(1, LAMPS.maru.intensity / 14));   // 밤에 마루 불을 켜면 창살문이 따뜻하게 비침
   (L.hz ??= SKYL.uB.value.clone()).lerp(SKYL.uB.value, jump ? 1 : e); FAR.void_(scene.background.copy(a.sky).lerp(L.hz, .62)).lerp(U.paper.value, pz * .85); scene.fog.color.copy(scene.background);
   for (const k in LAMPS) { const l = LAMPS[k]; l.intensity = lerp(l.intensity, lampTo[k] || 0, 1 - Math.exp(-dt * 4)); }
   tickWeather(dt); breathe_(dt); PHYS.step(dt); SALIM.tick(dt); TV.tick(dt); CLOCK.tick(dt);

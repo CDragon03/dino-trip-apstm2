@@ -88,7 +88,7 @@ float A=a+ci*(1.-a);gl_FragColor=vec4((l*a+.92*ci*(1.-a)),0.,0.,A);}` });
     rain: ['#8b9ca9', '#c3ced2', '#a9b7be', [.62, .68, .73], '#d4dcdf', '#8c9aa5', .25, [0, 0, 0], 1], snow: ['#b7c4d6', '#e9edf1', '#ccd6e0', [.84, .89, .98], '#f7f9fb', '#b3c0d0', .08, [0, 0, 0], .8], sleet: ['#1e2745', '#434d6c', '#30395a', [.15, .19, .30], '#4d5877', '#29324f', .95, [0, 0, 0], .8],
     hallnight: ['#22305c', '#7583ac', '#46537c', [.24, .28, .44], '#6f7ca6', '#333f6c', .85, [0, 0, 0], .7],
   };
-  const LEAF = { spring: '#a9bf72', summer: '#7f9f5a', autumn: '#cf9148', winter: '#9a8a78' }, SEASON = { gyeot: 'autumn', final: 'autumn', e25: 'winter', e97: 'summer', hwajang: 'autumn', byeong: 'autumn', jinryo: 'autumn' };
+  const LEAF = { spring: '#a9bf72', summer: '#7f9f5a', autumn: '#cf9148', winter: '#9a8a78' }, SEASON = { gyeot: 'autumn', final: 'autumn', e25: 'winter', e97: 'summer', hwajang: 'autumn', byeong: 'autumn', icu: 'autumn', jinryo: 'autumn' };
   function viewTo(n) {
     const v = T[n] || T.day, P = PLACE[era], s = n == 'snow' || n == 'sleet' ? 'winter' : SEASON[era] || ['spring', 'summer', 'autumn'].find(k => P?.sets.includes(k)) || 'summer';
     ['uA', 'uB', 'uH'].forEach((k, i) => SK[k].value.set(v[i])); SK.uL.value.setRGB(...v[3]); SK.uC1.value.set(v[4]); SK.uC2.value.set(v[5]); SK.uN.value = v[6]; SK.uS.value.set(...v[7]); SK.uCo.value = v[8]; SK.uOv.value = n == 'rain' ? 1 : n == 'snow' || n == 'sleet' ? .8 : 0; SK.uLeaf.value.set(LEAF[s]); SK.uSnow.value = n == 'snow' ? 1 : n == 'sleet' ? .55 : 0;

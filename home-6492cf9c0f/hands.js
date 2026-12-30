@@ -59,8 +59,8 @@ const HANDS = window.HANDS = (() => {
   const RAWH = () => C.raw ??= smooth(cage());
   /** 손 하나. s 1 왼손, -1 오른손. o: k 크기, skin 살빛(선형), old 나이 든 손, nb 몸 뼈의 수, ids [아래팔, 손] */
   function get(s, o) {
-    const key = [s, o.k, o.old, o.nb, ...o.ids, ...o.skin.map(x => x.toFixed(3))].join(); return C[key] ??= (() => {
-      const { V, F } = RAWH(), n = V.length, P = V.map(p => { const q = fit(o.k, p); q[0] *= s; return q; }), N = P.map(() => [0, 0, 0]), I = [], map = i => i < 2 ? o.ids[i] : o.nb + (s > 0 ? 0 : 15) + i - 2;
+    const key = [s, o.glove, o.k, o.old, o.nb, ...o.ids, ...o.skin.map(x => x.toFixed(3))].join(); return C[key] ??= (() => {
+      const { V, F } = RAWH(), n = V.length, P = V.map(p => { const q = fit(o.k * (o.glove ? 1.035 : 1), p); q[0] *= s; return q; }), N = P.map(() => [0, 0, 0]), I = [], map = i => i < 2 ? o.ids[i] : o.nb + (s > 0 ? 0 : 15) + i - 2;
       for (const [a, b, c, d] of F) for (const t of [[a, b, c], [a, c, d]]) I.push(...(s > 0 ? [t[0], t[2], t[1]] : t));
       for (let i = 0; i < I.length; i += 3) { const [a, b, c] = [I[i], I[i + 1], I[i + 2]], m = cross(sub(P[b], P[a]), sub(P[c], P[a])); for (const v of [a, b, c]) N[v] = add(N[v], m); }
       let vol = 0; for (let i = 0; i < I.length; i += 3) { const c0 = [CX * s, CY, .60], a = sub(P[I[i]], c0), b = sub(P[I[i + 1]], c0), c = sub(P[I[i + 2]], c0), m = cross(b, c); vol += a[0] * m[0] + a[1] * m[1] + a[2] * m[2]; }
@@ -71,8 +71,8 @@ const HANDS = window.HANDS = (() => {
       const L = o.line ?? .0019, ic = LINE_(sk), ink = geo(P.flatMap((p, i) => add(p, U[i], L)), U.flatMap(u => u.map(x => -x)), P.flatMap(() => ic), Array.from({ length: I.length / 3 }, (_, i) => [I[i * 3], I[i * 3 + 2], I[i * 3 + 1]]).flat(), SI, SW);
       // 손톱
       const p2 = P.flat(), n2 = U.flat(), c2 = col.flat(), i2 = [...I], s2 = [...SI], w2 = [...SW], nail = (at, ax, up, r, L_, bone) => { const sd = cross(ax, up), b0 = p2.length / 3, nu = 6, nv = 5, base = mix(sk, [1, .86, .80], .42); for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const u = i / nu * 2 - 1, v = j / nv, w = (.80 - .10 * (1 - v) ** 3 - (v > .8 ? .16 * (v - .8) / .2 : 0)) * (1 - .10 * (1 - v)), a = u * w * .98, cu = Math.abs(u) ** 4, z = lerp(-.5, .5, v) * L_ - (v < .3 ? cu * -.14 * L_ * (1 - v / .3) : 0) - (v > .7 ? cu * .16 * L_ * (v - .7) / .3 : 0), h = r * (1.0 - .10 * v * v) + (i == 0 || i == nu || j == 0 ? -.0008 : .0006), p = add(add(add(at, ax, z), up, Math.cos(a) * h), sd, Math.sin(a) * h), m = unit(add(up.map(x => x * Math.cos(a)), sd, Math.sin(a))), q = fit(o.k, p), e = i == 0 || i == nu || j == 0; p2.push(q[0] * s, q[1], q[2]); n2.push(m[0] * s, m[1], m[2]); c2.push(...(e ? [sk[0] * .74, sk[1] * .60, sk[2] * .56] : j == nv ? mix(base, [1, .95, .90], .6) : base)); s2.push(map(bone), 0, 0, 0); w2.push(1, 0, 0, 0); } for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = b0 + j * (nu + 1) + i, b = a + 1, c = a + nu + 1, d = c + 1; for (const t of [[a, b, c], [b, d, c]]) { const g = t.map(x => p2.slice(x * 3, x * 3 + 3)), m = cross(sub(g[1], g[0]), sub(g[2], g[0])), nn = n2.slice(t[0] * 3, t[0] * 3 + 3); i2.push(...(m[0] * nn[0] + m[1] * nn[1] + m[2] * nn[2] > 0 ? t : [t[0], t[2], t[1]])); } } };
-      for (let i = 0; i < 4; i++) { const [y, z, l, r] = FING[i], D = unit(dir(i)), up = unit(sub([1, 0, 0], D.map(x => x * D[0]))); nail(add([CX, CY + y, z], D, l * .885), D, up, r * .90, l * .135, 12 + i); }
-      { const ax = unit(sub(TH[3], TH[2])), e2 = unit(sub([1, 0, 0], ax.map(x => x * ax[0]))), e1 = cross(ax, e2), sg = e1[1] < 0 ? 1 : -1, up = unit(add(e2, e1, sg * .25)); nail(mix(TH[2], TH[3], .60), ax, up, .0106, .0135, 16); }
+      if (!o.glove) for (let i = 0; i < 4; i++) { const [y, z, l, r] = FING[i], D = unit(dir(i)), up = unit(sub([1, 0, 0], D.map(x => x * D[0]))); nail(add([CX, CY + y, z], D, l * .885), D, up, r * .90, l * .135, 12 + i); }
+      if (!o.glove) { const ax = unit(sub(TH[3], TH[2])), e2 = unit(sub([1, 0, 0], ax.map(x => x * ax[0]))), e1 = cross(ax, e2), sg = e1[1] < 0 ? 1 : -1, up = unit(add(e2, e1, sg * .25)); nail(mix(TH[2], TH[3], .60), ax, up, .0106, .0135, 16); }
       return [{ g: geo(p2, n2, c2, i2, s2, w2), k: 'lit' }, { g: ink, k: 'ink' }];
     })();
   }
@@ -80,11 +80,18 @@ const HANDS = window.HANDS = (() => {
   function bare(R, parts) {
     const id = R.h.bones?.map(b => b[0]); if (!id) return PROP[R.h.name] ? prop(R.h.name) : parts; const H = ['hand.L', 'hand.R', 'fing.L', 'fing.R'].map(n => id.indexOf(n)), sum = [0, 0, 0]; let m = 0;
     for (const { g, k } of parts) { const I = g.attributes.skinIndex?.array, W = g.attributes.skinWeight?.array, x = g.index.array, c = g.attributes.color, p = g.attributes.position.array, nb = id.length; if (!I) continue; const n = p.length / 3, on = new Uint8Array(n); for (let i = 0; i < n; i++) { let w = 0; for (let j = 0; j < 4; j++) { const q = I[i * 4 + j]; if (W[i * 4 + j] && (H.includes(q) || q >= nb)) w += W[i * 4 + j]; } if (w > 200) { on[i] = 1; if (k != 'ink' && p[i * 3 + 2] < .60) { sum[0] += c.getX(i); sum[1] += c.getY(i); sum[2] += c.getZ(i); m++; } } for (let j = 0; j < 4; j++) if (I[i * 4 + j] >= nb) I[i * 4 + j] = H[0]; } for (let t = 0; t < x.length; t += 3) if (on[x[t]] && on[x[t + 1]] && on[x[t + 2]]) x[t + 1] = x[t + 2] = x[t]; g.index.needsUpdate = true; }
-    if (m) R.palm = { skin: sum.map(x => x / m), k: R.h.hk || 1, old: /^p_(old|yg|gu|po|gm)/.test(R.h.name) ? 1 : 0, nb: id.length }; return parts;
+    if (m) R.palm = { skin: sum.map(x => x / m), k: R.h.hk || 1, old: /^p_(old|yg|gu|po|gm|dad14|mom14|dad10|mom10)/.test(R.h.name) ? 1 : 0, nb: id.length }; return parts;
   }
   /** 인물에게 두 손을 붙임 */
   function wear(w, sk) {
-    const o = RAW['p_' + w.id].palm; if (!o) return; for (const [s, q] of [['L', 1], ['R', -1]]) for (const { g, k } of get(q, { ...o, ids: [w.names.indexOf('forearm.' + s), w.names.indexOf('hand.' + s)] })) { const m = new THREE.SkinnedMesh(g, mat(k, true)); m.bind(sk, new THREE.Matrix4()); m.frustumCulled = false; m.castShadow = m.receiveShadow = k == 'lit'; m.userData.k = k; m.userData.palm = s; w.root.add(m); }
+    let o = RAW[w.raw].palm; if (!o) return; if (w.raw.endsWith('momsick')) { const m = (o.skin[0] + o.skin[1] + o.skin[2]) / 3; o = { ...o, old: 1, skin: o.skin.map((e, i) => lerp(e, m * [1.09, 1.08, 1.04][i], .78)) }; }      // 병상의 어머니는 손도 얼굴처럼 핏기를 덜어 냄(wear.js)
+    for (const [s, q] of [['L', 1], ['R', -1]]) for (const { g, k } of get(q, { ...o, ids: [w.names.indexOf('forearm.' + s), w.names.indexOf('hand.' + s)] })) { const m = new THREE.SkinnedMesh(g, mat(k, true)); m.bind(sk, new THREE.Matrix4()); m.frustumCulled = false; m.castShadow = m.receiveShadow = k == 'lit'; m.userData.k = k; m.userData.palm = s; w.root.add(m); }
+  }
+  /** 얇은 일회용 장갑. 처음 낄 때 만들어 두고, 그 뒤에는 맨손과 바꿔 보이기만 함 */
+  function glove(w, on) {
+    const o = RAW[w.raw].palm; if (!o || !on && !w.glM) return;
+    if (!w.glM) { w.glM = []; for (const [s, q] of [['L', 1], ['R', -1]]) for (const { g, k } of get(q, { ...o, old: 0, glove: 1, skin: new THREE.Color('#a9cbe2').toArray(), ids: [w.names.indexOf('forearm.' + s), w.names.indexOf('hand.' + s)] })) { const m = new THREE.SkinnedMesh(g, mat(k, true)); m.bind(w.sk, new THREE.Matrix4()); m.frustumCulled = false; m.castShadow = m.receiveShadow = k == 'lit'; w.root.add(m); w.glM.push(m); } }
+    for (const m of w.glM) m.visible = !!on; for (const m of w.root.children) if (m.userData.palm) m.visible = !on;
   }
   /** 마디마다의 각도. g 는 GRIP 의 한 모양, i 는 마디 번호, S 는 왼손 1 */
   function turn(g, i, S) {
@@ -112,5 +119,5 @@ const HANDS = window.HANDS = (() => {
     if (o.sl[1]) tube(yw - .030, o.y1, r0 * .95, o.sl[1], 1); tube(yw, o.y1, r0 * 1.06, o.sl[0]);
     return [...out, ...K.done()];
   }
-  return { TIP, joints, PARENT, get, bare, wear, turn, cage, smooth };
+  return { TIP, joints, PARENT, get, bare, wear, glove, turn, cage, smooth };
 })();

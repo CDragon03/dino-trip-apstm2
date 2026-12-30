@@ -63,14 +63,14 @@ const TV = (() => {
   for (const n in MAKE) { SHOES.MAKE['tv_' + n] = MAKE[n]; SHOES.ITEM['i_tv_' + n] = ['tv_' + n, {}]; }
   /** 시대마다 [모양, x, y, 돌림(도), 막힌 칸]. 돌림 0 은 정면, -90 은 왼쪽을 봄 */
   const C1 = [1.84, 2.58, .90, 1.5], C2 = [2.06, 2.58, .74, 1.24], old = ['wood', 2.16, 1.14, -38, C1], mid = ['gray', 2.13, 1.12, -36, C1], late = ['black', 2.335, .955, -84, C2];
-  const AT = { e79: old, e80: old, e86: mid, e91: mid, e97: mid, e06: late, e23: late, e24: late, gyeot: ['flat', 2.17, 39.72, -90], final: ['flat', 2.17, -.28, -90] };
+  const AT = { e79: old, e80: old, e86: mid, e87: mid, e91: mid, e97: mid, e06: late, e14: late, e23: late, e24: late, gyeot: ['flat', 2.17, 39.72, -90], final: ['flat', 2.17, -.28, -90] };
   // ---------- 켜진 화면 ----------
   /** 어머니가 계시면 드라마, 아버지 혼자면 뉴스. 새벽, 다들 주무시는 밤, 마지막 장면은 꺼 둠. 소리는 내지 않음 */
   const GLASS = { gray: [-.072, .600, .196, .156, -.170, .019, 320, 240], black: [0, .584, .206, .148, -.183, .016, 320, 240], flat: [0, .665, .518, .288, -.0112, 0, 512, 288] };
   const who = n => !!(typeof P != 'undefined' && P[n]?.on);
   function program(era, m) {
-    if (home_ == 2 || m == 'dawn' || /^(final|e79|e80|e25)$/.test(era) || m == 'night' && era != 'e06') return ''; if (era == 'gyeot') return 'news';
-    return !home_ && !who('mom') && !who('oldmom') && (who('dad') || who('olddad')) ? 'news' : 'drama';
+    if (home_ == 3) return 'view'; if (home_ == 2 || m == 'dawn' || /^(final|e79|e80|e25)$/.test(era) || m == 'night' && era != 'e06' && era != 'e87') return ''; if (era == 'gyeot') return 'news';
+    return !home_ && !who('mom') && !who('oldmom') && !who('mom06') && (who('dad') || who('olddad') || who('dad06')) ? 'news' : 'drama';
   }
   const el = (x, X, Y, a, b, c, r = 0) => { x.fillStyle = c; x.beginPath(); x.ellipse(X, Y, a, b, r, 0, TAU); x.fill(); };
   /** 화면 속 사람의 윗몸. s 얼굴 반지름 */
@@ -104,12 +104,19 @@ const TV = (() => {
     else { x.fillStyle = '#f0b98a'; x.fillRect(X, Y, w, h); for (let i = 0; i < 9; i++) { const q = .28 + .42 * h1(i + 3), a = X + i * w / 9; x.fillStyle = i % 2 ? '#6b7c92' : '#52647c'; x.fillRect(a, Y + h * (1 - q), w / 9 - 1, h * q); x.fillStyle = '#ffe2a0'; for (let j = 0; j < 4; j++) if (h1(i * 5 + j) > .4) x.fillRect(a + 3 * u + (j % 2) * 6 * u, Y + h * (1 - q) + (4 + (j >> 1) * 9) * u, 3 * u, 4 * u); } } x.restore();
     bust(x, W * .28, H * .42, 32 * u, { cloth: '#26334a', in_: '#f2f3f3', tie: '#a83a3a', talk: talk_(t, 3), blink: blink_(t, .7) }); x.fillStyle = '#c7d4dc'; x.fillRect(0, H * .795, W, 3 * u); x.fillStyle = '#1c2c44'; x.fillRect(0, H * .80, W, H * .20); x.fillStyle = '#b8322f'; const f = (s, X, w, c, z) => { x.fillStyle = c; x.textBaseline = 'middle'; let q = z; do x.font = `700 ${q}px "DoHyeon","Malgun Gothic",sans-serif`; while (x.measureText(s).width > w && (q -= .5) > 6); x.fillText(s, X, H * .895); }; x.fillRect(W * .03, H * .83, W * .29, H * .13); x.textAlign = 'center'; f(tr(/^(dusk|night|home)$/.test(now_) ? '저녁 뉴스' : '뉴스'), W * .175, W * .26, '#fff', 20 * u); x.textAlign = 'left'; f(tr('내일은 전국이 맑겠습니다'), W * .35, W * .62, '#f2f5f6', 20 * u);
   }
+  /** 글자도 상표도 없는 들판. 자전거를 배우는 사람이 언덕길에서 자꾸 넘어짐 */
+  function view(x, W, H, t) {
+    const u = H / 240, g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#8cc4e2'); g.addColorStop(.6, '#dff0ee'); x.fillStyle = g; x.fillRect(0, 0, W, H); for (let i = 0; i < 4; i++) { const a = (i * 97 + t * 3) % 420 / 320 * W - W * .15, b = (28 + i * 17 % 40) * u; el(x, a, b, 30 * u, 10 * u, '#ffffff'); el(x, a + 16 * u, b - 6 * u, 18 * u, 11 * u, '#ffffff'); }
+    el(x, W * .22, H * .98, W * .55, H * .46, '#86ab78'); el(x, W * .84, H * 1.02, W * .50, H * .44, '#739a68'); x.fillStyle = '#8fbf6c'; x.fillRect(0, H * .72, W, H * .28); x.strokeStyle = '#e2cfa0'; x.lineWidth = 15 * u; x.beginPath(); x.moveTo(-9, H * .85); x.quadraticCurveTo(W * .5, H * .76, W + 9, H * .87); x.stroke();
+    const c = t % 9, f = clamp((c - 4.6) / .35, 0, 1) * (1 - clamp((c - 7.4) / .8, 0, 1)), X = W * (.20 + Math.min(c, 4.8) * .085 + Math.max(0, c - 8.2) * .02), Y = H * .775, w = Math.sin(t * 7) * .10 * (1 - f); x.save(); x.translate(X, Y); x.rotate(w + f * 1.25); x.lineCap = 'round'; x.strokeStyle = '#3a3a42'; x.lineWidth = 2.6 * u; for (const q of [-13, 13]) { x.beginPath(); x.arc(q * u, -9 * u, 9 * u, 0, TAU); x.stroke(); } x.strokeStyle = '#c0503c'; x.beginPath(); x.moveTo(-13 * u, -9 * u); x.lineTo(-3 * u, -23 * u); x.lineTo(11 * u, -23 * u); x.lineTo(13 * u, -9 * u); x.moveTo(-3 * u, -23 * u); x.lineTo(1 * u, -9 * u); x.lineTo(11 * u, -23 * u); x.stroke(); x.strokeStyle = '#3f567c'; x.lineWidth = 6 * u; x.beginPath(); x.moveTo(-4 * u, -29 * u); x.lineTo(5 * u, -21 * u); x.lineTo(1 * u, -9 * u); x.stroke(); x.strokeStyle = '#e3b04c'; x.lineWidth = 9 * u; x.beginPath(); x.moveTo(-4 * u, -31 * u); x.lineTo(1 * u, -45 * u); x.stroke(); x.lineWidth = 4 * u; x.beginPath(); x.moveTo(1 * u, -43 * u); x.lineTo(11 * u, -29 * u); x.stroke(); el(x, 3 * u, -54 * u, 7 * u, 7.5 * u, '#efc09a'); x.fillStyle = '#3a2a22'; x.beginPath(); x.arc(3 * u, -56 * u, 7.6 * u, Math.PI, TAU); x.fill(); x.restore();
+    if (c > 4.7 && c < 5.6) for (let i = 0; i < 4; i++) el(x, X + (8 + i * 9) * u, Y - (c - 4.7) * 12 * u, 5 * u, 4 * u, `rgba(222,205,165,${.6 * (5.6 - c)})`);
+  }
   const PIC = {};
   function pic(kind) {
     return PIC[kind] ??= (() => { const [x, z, hw, hh, y, bulge, W, H] = GLASS[kind], c = document.createElement('canvas'); c.width = W; c.height = H; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const g = new THREE.PlaneGeometry(1, 1, 24, 18), p = g.attributes.position.array; for (let i = 0; i < p.length; i += 3) { const a = p[i] * 1.95, b = p[i + 1] * 1.94, e = bulge ? .045 : 0; p[i] = x + a * hw * (1 - e * b * b); p[i + 1] = y - bulge * (1 - a * a * .8) * (1 - b * b * .8) - .0012; p[i + 2] = z + b * hh * (1 - e * a * a); } g.computeBoundingSphere(); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: t, fog: false, color: kind == 'flat' ? '#e2e2e2' : '#d6d6d6' })); return { m, c, t, x: c.getContext('2d'), W, H, kind }; })();
   }
   function paint(p, what, t) {
-    const { x, W, H } = p; x.setTransform(1, 0, 0, 1, 0, 0); (what == 'news' ? news : drama)(x, W, H, t);
+    const { x, W, H } = p; x.setTransform(1, 0, 0, 1, 0, 0); (what == 'news' ? news : what == 'view' ? view : drama)(x, W, H, t);
     if (p.kind != 'flat') { x.fillStyle = 'rgba(10,14,24,.16)'; for (let j = 0; j < H; j += 3) x.fillRect(0, j, W, 1); const g = x.createRadialGradient(W / 2, H / 2, H * .35, W / 2, H / 2, H * .82); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(6,8,14,.62)'); x.fillStyle = g; x.fillRect(0, 0, W, H); x.fillStyle = `rgba(150,190,230,${.05 + .02 * Math.sin(t * 7)})`; x.fillRect(0, 0, W, H); }
     x.fillStyle = 'rgba(255,255,255,.055)'; x.beginPath(); x.moveTo(W * .08, 0); x.lineTo(W * .30, 0); x.lineTo(W * .10, H); x.lineTo(0, H); x.lineTo(0, H * .4); x.fill(); p.t.needsUpdate = true;
   }
@@ -123,5 +130,5 @@ const TV = (() => {
     if (late_ == 9) { const o = on.position; pic(kind).m.visible = !!what && (U.all.value > .5 || spots.some(s => Math.hypot(s.x - o.x, s.y - o.y, s.z - .55) < s.r - .35)); }      // 선만 남은 장면에서는 색이 돌아온 자리에서만 켜짐
     if (!what || (dt_ += dt) < .125) return; dt_ = 0; paint(pic(kind), what, t0);
   }
-  return { show, tick, mood: mood_, home: () => { home_ = 1; }, off: () => { home_ = 2; }, program, block: e => AT[e]?.[4] ? [AT[e][4]] : [], AT, get what() { return what; } };
+  return { show, tick, mood: mood_, home: () => { home_ = 1; }, view: () => { home_ = 3; }, off: () => { home_ = 2; }, program, block: e => AT[e]?.[4] ? [AT[e][4]] : [], AT, get what() { return what; } };
 })();

@@ -9,11 +9,11 @@ chapter({
   },
   board: { block: { word: 'block', q: '"아직 덜 됐어."', hint: '끝이 네모나게 깎인 나무와, 네모난 홈. 두 가지를 골라 이어 본다.', need: ['wood', 'chairx'], sol: '고치려고 빼 두셨다가, 어디서 뺐는지를 잊으신 것이다.\n그래도 고쳐야 한다는 것은 잊지 않으셨다.\n일 년이 넘도록.', no: { shoes: '오래 돌아온 발이다. 하지만 이 나무의 자리는 아니다.', persimmon: '감나무 가지로는 의자를 만들지 않는다.', stool: '그 디딤상자는 다 된 것이다. 덜 된 것을 찾아본다.' } } },
   parts: [
-    { t: '누구신가', f: ten0, gain: ['wood'], lit: ['block'] },
+    { t: '누구신가', f: ten0, thin: 1, gain: ['wood'], lit: ['block'] },
     { t: '뒷면, 두 개', f: ten1, gain: ['two'], quiet: 1 },
-    { t: '끝까지 읽기', f: ten2, quiet: 1, lit: ['here'] },
-    { t: '남은 말', f: ten3, quiet: 1 },
-    { t: '다녀왔습니다', f: ten4, quiet: 1 },
+    { t: '끝까지 읽기', f: ten2, thin: 1, quiet: 1, lit: ['here'] },
+    { t: '남은 말', f: ten3, thin: 1, quiet: 1 },
+    { t: '다녀왔습니다', f: ten4, thin: 1, quiet: 1 },
   ],
 });
 const CH1 = [-.62, .55, 8], CH2 = [.02, .55, -8], S0 = { gz: 0 };
@@ -64,10 +64,10 @@ async function ten2() {
   final10(1); P.me.show(.75, -.45, 210); hero.lock = 1; cam10(1.05); cut(); amb({ birds: .3 }); mus('sit', .6); await dark(0, 1600); await lines('의자 두 개가 다시 두 개가 되었다.', '어머니의 말투를 떠올린다. 손바닥으로 옆자리를 두드린다.'); sfx('soft'); await wait(350); sfx('soft'); P.olddad.look = { x: .5, y: -.4, h: 1.3 }; await choose(['여기 앉아'], { warm: 1 }); if (!S.lit.includes('here')) { S.lit.push('here'); save(); } sfx('link', .6); await dark(1, 600); P.me.show(...CH2, 'sit', S0); sfx('chair', .6); cam10(.95); cut(); P.olddad.look = null; await dark(0, 900);
   await lines('앉아 계신 아버지 옆에 내가 앉았다.\n"여기 앉아." 누가 누구에게 해도 뜻이 같은 말이었다.', '무릎 위에 가계부를 편다.\n이제 끝까지 읽을 수 있을 것 같다.'); take('led'); hero.hold(model('i_ledger_open', true), 'both', [0, -.30, -.06], [-22, 0, 0]); cam10(.72); const R = rows10(); for (let i = 0; i < R.length; i += 4) await sheet10(R.slice(i, i + 4));
   await lines('성적도, 효도도, 섭섭했던 일도 적혀 있지 않았다.', '나는 어떤 자식이었나.', async () => wait(1200), '그 집에서 하루하루를 함께 산 사람이었다.');
-  M().mine = await sheet10([['2025. 9. 2.', '병원. 별말 없음. 해인이한테는 말 안 함. 바쁘니까.'], ['2025. 9. 20.', '감 좀 달림. 땡감 단추 또 어긋남.'], ['2025. 10. 3.', '볕 좋음. 의자 내놓음.']], 1); if (M().mine) sfx('write'); save(); await lines(M().mine ? tr('어머니의 글씨 아래에 내 글씨가 한 줄 생겼다.') + `\n"${M().mine}"` : '비워 두었다. 빈 줄도 한 줄이다.'); await dark(1, 1200);
+  M().mine = await sheet10([['2025. 9. 2.', '병원. 별말 없음. 해인이한테는 말 안 함. 바쁘니까.'], ['2025. 9. 20.', '감 좀 달림. 땡감 단추 또 어긋남.'], ['2025. 10. 3.', '볕 좋음. 의자 내놓음.']], 1); if (M().mine) sfx('write'); save(); await lines(M().mine ? tr('어머니의 글씨 아래에 내 글씨가 한 줄 생겼다.') + `\n"${tr(M().mine)}"` : '비워 두었다. 빈 줄도 한 줄이다.'); await dark(1, 1200);
 }
 async function ten3() {
-  final10(1, 1); cam10(.78); cut(); amb({ birds: .25, clock: .2 }); mus('sit', .45); lookMe10(); P.me.look = { x: -.6, y: .2, h: 1.1 }; hero.do('beside', { ...S0, side: -1 }); await dark(0, 1200); await lines('상자에 모은 말들을 떠올린다.', '"돌아야 자."\u00a0"지나가던 길이다."\n"보일러 돌려놨다."\u00a0"반찬통 좀 가져와."', '하나같이 에둘러 온 말이었다. 나도 늘 그랬다.', '이번에는 에두르지 않기로 한다. 나는 숨을 들이쉰다.'); const T = ['미안해요, 아버지', '고맙습니다', '또 올게요. 내일도 올게요'], gone = [], A = [['해인: 미안해요, 아버지.', '아버지: …….', '아버지가 내 손을 내려다본다. 엄지가 내 손등을 한 번 문지른다.\n나무 모서리를 밀던 그 엄지다.'], ['해인: 고맙습니다.', '아버지: ……뭘.'], ['해인: 또 올게요. 내일도 올게요.', '아버지: 길 미끄럽다. 천천히 와라.']];
+  final10(1, 1); cam10(.78); cut(); amb({ birds: .25, clock: .2 }); mus('sit', .45); lookMe10(); P.me.look = { x: -.6, y: .2, h: 1.1 }; hero.do('beside', { ...S0, side: -1 }); await dark(0, 1200); await lines('상자에 모은 말들을 떠올린다.', '"돌아야 자."\u00a0"지나가던 길이다."\n"보일러 돌려놨다."\u00a0"반찬통 좀 가져와."', '하나같이 에둘러 온 말이었다. 나도 그랬다.', '사랑한다는 말 한마디가 뭐가 그렇게 어려웠을까.', ...(M().eve7 ? ['한 번은 했다.\n그날 저녁, 엄마에게.'] : []), '이번에는 에두르지 않기로 한다. 나는 숨을 들이쉰다.'); const T = ['미안해요, 아버지', '고맙습니다', '또 올게요. 내일도 올게요'], gone = [], A = [['해인: 미안해요, 아버지.', '아버지: …….', '아버지가 내 손을 내려다본다. 엄지가 내 손등을 한 번 문지른다.\n나무 모서리를 밀던 그 엄지다.'], ['해인: 고맙습니다.', '아버지: ……뭘.'], ['해인: 또 올게요. 내일도 올게요.', '아버지: 길 미끄럽다. 천천히 와라.']];
   for (let k = 0; k < 3; k++) { const i = await choose(T, { gone, warm: 1 }); gone.push(i); sfx('breath', .6); await wait(1300); await lines(...A[i]); if (!k) await lines('고른 말이, 그대로 나왔다.'); }
   await lines('말은 다 했다. 남은 것이 하나 있다.'); mus(null, 0, 3); amb({}, 3); await wait(2000); await choose(['안아드리기'], { warm: 1 }); sfx('bow', .5); P.olddad.look = P.me.look = null; shot([-.35, -2.9, 1.3], [-.33, .5, .9], 24, .5);
   { // 의자를 돌려 마주 앉고, 팔을 벌려 다가간 뒤 감쌈. 한 번에 움직이면 몸이 서로 지나감

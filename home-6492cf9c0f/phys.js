@@ -111,14 +111,14 @@ const PHYS = (() => {
   function splash(w) { if (RP && open_(w.x, w.y)) for (let i = 0; i < 2; i++) { const q = RP.p[RP.i++ % 90]; q.t = i * .2; q.big = 1; q.x = w.x + rnd(-.04, .04); q.y = w.y + rnd(-.04, .04); q.s = .2 - i * .07; } }
 
   // ---------- 향 연기와 국의 김 ----------
-  let SM = null; const RISE = { i_incense: [0, 0, .16, 1], i_soup: [0, 0, .08, .75], i_bap: [0, 0, .06, .6] };
+  let SM = null; const RISE = { i_incense: [0, 0, .16, 1], i_soup: [0, 0, .08, .75], i_bap: [0, 0, .06, .6], i_coil: [-.044, .025, .035, .7, .45] };
   function smoke(dt) {
-    const E = []; for (const k in PROPS) { const o = PROPS[k], r = RISE[o.name]; if (r) E.push([o.position.x + r[0], o.position.y + r[1], o.position.z + r[2] * o.scale.z, r[3]]); } if (era.startsWith('binso') && !noInc(J().rite)) E.push([-2.1, .8, .52, 1]);
+    const E = []; for (const k in PROPS) { const o = PROPS[k], r = RISE[o.name]; if (r) E.push([o.position.x + r[0], o.position.y + r[1], o.position.z + r[2] * o.scale.z, r[3], r[4]]); } if (era.startsWith('binso') && !noInc(J().rite)) E.push([-2.1, .8, .52, 1]);
     if (!E.length) { if (SM) SM.m.visible = false; return; }
     const N = 72; if (!SM) { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'), g = x.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, '#fff'); g.addColorStop(1, '#fff0'); x.fillStyle = g; x.fillRect(0, 0, 32, 32); SM = { m: flat(new THREE.PlaneGeometry(2, 2), '#ffffff', .20, N), p: Array.from({ length: N }, () => ({ t: Math.random() })) }; SM.m.material.map = new THREE.CanvasTexture(c); } SM.m.visible = true; const W = walkers();
     SM.p.forEach((q, i) => { const e = E[i % E.length]; q.t += dt * .34; if (q.t > 1 || q.x === undefined || Math.abs(q.x - e[0]) > 1.5 || Math.abs(q.y - e[1]) > 1.5) { q.t = q.x === undefined ? q.t % 1 : 0; q.x = e[0]; q.y = e[1]; q.z = e[2] + q.t * .5; q.vx = q.vy = 0; }
       const a = performance.now() / 1000; q.vx += (Math.sin(a * 1.1 + q.z * 6) * .5 * q.t * q.t - q.vx * 1.4) * dt; q.vy += (Math.cos(a * .8 + q.z * 5) * .10 * q.t - q.vy * 1.4) * dt; for (const p of W) { const d = Math.hypot(q.x - p.x, q.y - p.y); if (d < .7) { q.vx += p.vx_ * dt * .9; q.vy += p.vy_ * dt * .9; } }
-      q.x += q.vx * dt; q.y += q.vy * dt; q.z += dt * .20 * e[3]; dummy.position.set(q.x, q.y, q.z); dummy.quaternion.copy(cam.quaternion); dummy.scale.setScalar((.016 + q.t * .055) * (q.t > .75 ? (1 - q.t) * 4 : 1)); dummy.updateMatrix(); SM.m.setMatrixAt(i, dummy.matrix); }); SM.m.instanceMatrix.needsUpdate = true;
+      q.x += q.vx * dt; q.y += q.vy * dt; q.z += dt * .20 * e[3]; dummy.position.set(q.x, q.y, q.z); dummy.quaternion.copy(cam.quaternion); dummy.scale.setScalar((.016 + q.t * .055) * (q.t > .75 ? (1 - q.t) * 4 : 1) * (e[4] ? i % 3 ? 0 : e[4] : 1)); dummy.updateMatrix(); SM.m.setMatrixAt(i, dummy.matrix); }); SM.m.instanceMatrix.needsUpdate = true;
   }
 
   // ---------- 장소마다 놓아 둠 ----------
@@ -127,6 +127,8 @@ const PHYS = (() => {
     e79: () => { some('chip', 6, 5.6, -1.1, 1.8, .6); for (let i = 0; i < 4; i++) cloth(1.35 + i * .72, .46, .62, '#fbf7ec'); },      // 1979년: 삶아 넌 기저귀
     e80: () => { litter('petal', 90, YARD); cloth(1.5, .5, .62, '#dfe3e6'); cloth(2.4, .44, .5, '#f3d9b0'); cloth(3.6, .6, .55, '#d98a7c'); },
     e86: () => { litter('leaf', 110, YARD); loose('ph_ball', 'ball', -6.3, -6.7); some('marble', 7, -3.3, -7.0, .35, .25); some('chip', 6, 5.6, -1.1, 1.8, .6); cloth(1.5, .5, .62, '#dfe3e6', { shirt: 1 }); cloth(2.25, .42, .55, '#6d7f92'); cloth(3.95, .44, .62, '#d98a7c'); },
+    e87: () => { loose('ph_ball', 'ball', -6.3, -6.7); some('marble', 7, -3.3, -7.0, .35, .25); some('chip', 6, 5.6, -1.1, 1.8, .6); cloth(1.5, .5, .62, '#eceee9', { shirt: 1 }); cloth(2.3, .42, .50, '#6d86a6'); cloth(3.6, .46, .60, '#e9d9a8', { shirt: 1 }); },
+    e14: () => { some('chip', 3, 5.6, -1.1, 1.8, .6); cloth(1.6, .5, .6, '#dfe3e6', { shirt: 1 }); cloth(2.5, .44, .55, '#c9b7a0'); },
     e91: () => some('chip', 6, 5.6, -1.1, 1.8, .6), e97: () => some('chip', 5, 5.6, -1.1, 1.8, .6),
     e06: () => { litter('petal', 80, YARD); some('chip', 4, 5.6, -1.1, 1.8, .6); cloth(1.5, .5, .6, '#dfe3e6', { shirt: 1 }); cloth(2.4, .44, .55, '#8f9f7a'); cloth(3.6, .6, .5, '#e6c9a0', { stripe: '#c98a7a' }); },
     e23: () => { litter('leaf', 150, YARD); some('gam', 6, -5.2, -5.9, 1.2, .8); const b = ['#c4553a', '#3f6f8c', '#f1e3b8', '#4a3a34', '#7fa45c']; ['#dfe3e6', '#c9742c', '#8fa0b0', '#cdb48a'].forEach((c, i) => cloth(1.36 + i * .74, .60, .58, c, { shirt: 1, buttons: b.slice(i).concat(b) })); },

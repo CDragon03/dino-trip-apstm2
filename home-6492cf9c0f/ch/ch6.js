@@ -19,6 +19,7 @@ chapter({
     { t: '뒷면, 옆자리', f: six1 },
     { t: '약 먹는 시간', f: six3, gain: ['tape'] },
     { t: '설탕 둘', f: six6, gain: ['sugar'], load: ['i_mug', 'i_jars'] },
+    { t: '퇴근길', f: six7, load: ['i_gyul0', 'i_gyul1'] },
     { t: '우산 없는 아이', f: six4, gain: ['child'] },
     { t: '하나씩', f: six5, quiet: 1, load: ['w_summer', 'p_me27', 'p_me18', 'i_baby'] },
     { t: '아버지 곁', f: six2, told: ['gam', 2], quiet: 1 },
@@ -124,6 +125,17 @@ async function six6() {
   await memo6('2024년 10월. 이름이 안 나올 때는 기다렸다가 첫 글자만. 그러면 아심. 모르시는 게 아니라 못 꺼내시는 것. 커피에 설탕 둘은 안 잊으심. 주무시다 팔을 휘두르심. 사이에 베개를 놓고 머리맡 물건 치움. 병원에 말할 것.'); hero.lock = 0; await dark(1, 900);
 }
 /** 아버지 눈에만 보이는 아이. 같은 저녁을 두 사람의 눈으로 */
+/** 옛집 마루 문턱에서 본 구도. 「퇴근길」의 처음과 끝, 8장 빈집의 첫 순간이 똑같이 씀 */
+const SILL = { me: [-1.9, -1.4, 150], cam: () => shot([-2.9, -5.0, 1.75], [.1, .1, .75], 30) };
+async function six7() {
+  scene_('e23', 'dusk', { maru: 3.4 }, 'leaf'); TV.view(); CAL.at(2024, 11, { 19: ['t', '병원', 46] }); const me = P.me, m = P.oldmom, d = P.olddad, tv = { x: 2.2, y: .95, h: .60 }; as(me); hero.lock = 1; d.smile = .1; m.smile = .5; put('clock', 'clock', 1.95, 1.46, 1.7); CLOCK.at(19, 20); put('tel', 'homephone', -2.34, .92, .580, 58); for (const [i, x] of [-1.02, -.80, -.90].entries()) put('g' + i, 'gyul0', x, [-.10, -.02, .10][i], .302, i * 70);
+  d.show(.15, .80, 104, 'floor'); m.show(.30, .20, 104, 'floor'); d.look = m.look = tv; me.show(...SILL.me); SILL.cam(); cut(); const op = await title('6장', '퇴근길', '2024년 가을, 평일 저녁'); amb({ clock: .2, night: .15, fridge: .15 }); mus(null); await op(); await wait(1200);
+  await choose(['다녀왔습니다'], { warm: 1 }); await lines('해인: 다녀왔습니다.'); m.look = { x: me.x, y: me.y, h: 1.35 }; m.yawTo = 40; await wait(900); shot([-1.15, -3.0, 1.25], [.30, .20, .78], 22, 1.6); m.smile = .8; await lines('어머니: 아들 왔어?'); await wait(1500); me.smile = .4; await lines('회사에서 있었던 일을 말하려다가, 말할 것이 없어졌다.'); await wait(500);
+  m.yawTo = 104; m.look = tv; SILL.cam(); await wait(900); await lines('어머니: 땡감, 저거 봐요. 저 사람 또 넘어졌네.', '아버지: ……또 넘어졌네.'); m.look = { x: d.x, y: d.y, h: .85 }; d.smile = .7; await wait(600); await lines('어머니: 여보, 웃었어요, 방금?'); d.smile = .15; await lines('아버지: 안 웃었어.'); m.look = tv; await wait(500);
+  const i = await choose(['옆에 앉아 귤 까기', '옆에 앉아 텔레비전 보기'], { warm: 1 }); busy++; await me.go(-.15, -.62); busy--; await dark(1, 350); me.show(.45, -.42, 104, 'floor', { down: i ? 0 : 10 }); me.look = i ? tv : null; if (!i) { take('g1'); me.hold(model('i_gyul1', true), 'both', [0, -.33, -.06]); } shot([2.10, -1.15, 1.10], [.32, .12, .66], 42); cut(); await dark(0, 450); if (!i) sfx('peel'); await wait(1500);
+  me.look = { x: m.x, y: m.y, h: .85 }; await lines('해인: 엄마.'); m.look = { x: me.x, y: me.y, h: .85 }; await wait(350); await lines('어머니: 왜~'); await wait(700); await lines('해인: 아니, 그냥.'); m.look = tv; await wait(700); me.look = tv; await lines('어머니는 다시 텔레비전을 본다. 대답은 그걸로 됐다.');
+  SILL.cam(); cut(); box.hidden = true; await wait(4000); await photo('퇴근길'); me.drop(); hero.lock = 0; await dark(1, 1800);
+}
 async function six4() {
   const set6 = () => { bapsang([[-1.10, .16, 0, 1], [-.45, .16, 0, 1]]); put('clock', 'clock', 1.95, 1.46, 1.7); put('coat', 'coat', -2.585, -.98, 1.35, 90); };
   scene_('e06', 'dusk', { maru: 1.6 }); TV.home(); CAL.at(2025, 4, { 15: ['t', '병원', 46] }); set6(); put('tel', 'homephone', -2.34, .92, .580, 58); as(P.olddad); const d = P.olddad, m = P.oldmom, k = P.kid; d.smile = 0; d.slow = 1; d.speed = .7; d.show(-1.7, -.2, 90); k.size(k.sc0 * 1.22); k.smile = 0; k.show(2.05, -.55, -70, 'floor', { down: 16 }); flat_(put('tow', 'towel', .06, 1.07, .729), .62); camJump();

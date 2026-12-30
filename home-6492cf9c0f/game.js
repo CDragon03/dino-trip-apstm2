@@ -24,7 +24,7 @@ function initAudio() {
 }
 // 소리마다의 크기. 음악과 말이 앞에 오고, 생활 소리는 뒤에 깔리게
 const MIX = { s_no: .3, s_line: .4, s_ask: .4, s_answer: .4, s_link: .45, s_pick: .4, s_ui: .35, s_step: .3, s_soft: .3, s_slow: .35, s_ring: .22, s_vibe: .25, s_breath: .25, s_sigh: .4, s_door: .25, s_open: .3, s_click: .3, s_knob: .3, s_dish: .3, s_wood: .3, s_chair: .3, s_cry: .4, s_fridgeoff: .3, s_tape: .25, s_peel: .3, s_page: .4, s_umbrella: .3,
-  a_tube: 0, a_heart: .2, a_fridge: .28, a_boiler: .28, a_wind: .3, a_city: .3, a_far: .3, a_clock: .3, a_night: .35, a_argue: .4, a_crowd: .4, a_factory: .35, a_radio: .6, a_rain: .45, a_birds: .55 };
+  a_tube: 0, a_heart: .2, a_fridge: .28, a_boiler: .28, a_wind: .3, a_city: .3, a_far: .3, a_clock: .3, a_night: .35, a_argue: .4, a_crowd: .4, a_factory: .35, a_radio: .6, a_rain: .45, a_birds: .55, a_cicada: .22, a_fan: .34 };
 function vol() { if (ac) { gM.gain.value = 1.6 * opt.mus ** 2; gS.gain.value = 1.7 * opt.snd ** 2; } }
 async function sfx(n, v = 1) { if (!ac) return; await sound('s_' + n); if (!bufs['s_' + n]) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = bufs['s_' + n].buf; g.gain.value = v * .8 * (MIX["s_" + n] ?? .4); s.connect(g); g.connect(gS); s.start(); }
 async function loopTo(n, v, t = 1.6) {
@@ -43,7 +43,7 @@ setInterval(() => { if (ambFn && hero && ac) amb(ambFn(hero.x, hero.y, region(he
 // ---------- 말 ----------
 const box = $('#box'); let advance = null, busy = 0;
 // 말하는 이름 -> 지금 나와 있는 인물
-const NAMES = { 해인: ['me_s', 'me', 'me27', 'me18', 'kid', 'tod'], 어머니: ['oldmom', 'mom'], 아버지: ['olddad', 'dad'], 해준: ['hj', 'bro'], 의사: ['dr'], 간호사: ['nu'], 지도사: ['dj'], 경찰: ['po'], 당숙: ['ds'], 할머니: ['js'], 직원: ['staff', 'nu', 'dj'] };
+const NAMES = { 해인: ['me_s', 'me', 'me27', 'me18', 'kid', 'kid87', 'tod'], 어머니: ['oldmom', 'mom', 'mom87', 'mom14', 'mom06', 'mom10', 'momsick'], 아버지: ['olddad', 'dad', 'dad87', 'dad14', 'dad06', 'dad10'], 해준: ['hj', 'bro', 'bro87'], 의사: ['dr', 'dricu'], 간호사: ['nu', 'nuicu'], 지도사: ['dj'], 경찰: ['po'], 당숙: ['ds'], 할머니: ['js'], 직원: ['staff', 'nu', 'dj'], 정임: ['ji'], 영숙: ['ys'], 미자: ['mj'], 사진사: ['ph'], '지나던 사람': ['hn', 'hn73'] };
 const speaker = n => (NAMES[n] || []).map(k => P[k]).find(w => w?.on);
 /** 말풍선 꼬리를 말하는 사람 쪽으로. 화면에 없으면(전화, 문밖) 꼬리도 없음 */
 function tail(w) { const v = w?.on && new THREE.Vector3(w.x, w.y, 1).project(cam); box.style.setProperty('--tx', v && v.z < 1 && Math.abs(v.x) < 1.02 ? Math.max(22, Math.min(94, ((v.x + 1) * 50 - 12) / .76)) + '%' : '-99em'); }
@@ -53,7 +53,7 @@ function talk(...a) { const p = talkQ.then(() => say(...a)); talkQ = p.catch(() 
 function mind(t) {
   if (t[0] == '"') return ['nar', '']; const e = t.match(/(.)니다\.?( \[[^\]]+\])?$/); if (e && (e[1].charCodeAt() - 0xAC00) % 28 == 17) return ['nar tell', '안내'];   // 앞 글자에 ㅂ 받침이 있을 때만. "아니다"는 생각
   const n = hero?.on && Object.keys(NAMES).find(k => NAMES[k].some(q => P[q] == hero));
-  if (S.part == 4 || /^(old)?(dad|mom)$/.test(Object.keys(P).find(k => P[k] == hero)) && /아버지|어머니|아이[가는도를]|두 사람은|둘이 앉아|서로를 위해|부르는 소리가 하나/.test(t)) return ['nar', ''];   // 갓난아기 때, 그리고 부모님을 자식의 눈으로 부르는 글은 그분의 생각이 아님
+  if (S.part == 4 || /^(old)?(dad|mom)\d*$/.test(Object.keys(P).find(k => P[k] == hero)) && /아버지|어머니|아이[가는도를]|두 사람은|둘이 앉아|서로를 위해|부르는 소리가 하나/.test(t)) return ['nar', ''];   // 갓난아기 때, 그리고 부모님을 자식의 눈으로 부르는 글은 그분의 생각이 아님
   return n && !new RegExp(`(^|[^가-힣])${n}(이가|은|는|가|께서) `).test(t) ? ['nar mind', trf('{0}의 생각', n)] : ['nar', ''];
 }
 /** 지금 쓰는 기기에 맞는 넘기는 방법 */
