@@ -571,9 +571,9 @@ class Who {
     const o = /^(floor|sit)$/.test(this.act) && !this.moving && (this.opt.eat || this.opt.meal) ? this.opt : null;
     if (!o) { if (this.ml) { this.ml.sp.removeFromParent(); this.ml.ch.removeFromParent(); this.ml = null; } return; }
     const a = rad(this.yaw), f = [Math.sin(a), -Math.cos(a)], r = [-Math.cos(a), -Math.sin(a)], k = .55 + .45 * this.sc, top = o.top ?? .305, [bx, by] = o.bowl || [this.x + f[0] * .47 + r[0] * .05, this.y + f[1] * .47 + r[1] * .05];
-    const m = this.ml ??= { sp: model('i_' + (o.spoon || 'spoon'), true), ch: model('i_chops', true) }; scene.add(m.sp, m.ch); m.b = [bx, by, top]; m.k = k; m.sp.visible = o.meal != 'end'; m.sp.scale.set(k * 1.6, k * 1.1, k * 1.8); m.ch.scale.set(k * 1.9, k * 1.15, k * 2.2);
-    m.ch.position.set(bx + r[0] * .138 * k - f[0] * .02, by + r[1] * .138 * k - f[1] * .02, top); m.ch.rotation.set(0, 0, a + Math.PI);
-    if (!o.eat) { m.sp.position.set(bx + r[0] * .100 * k - f[0] * .04, by + r[1] * .100 * k - f[1] * .04, top + .004); m.sp.rotation.set(0, 0, a + Math.PI); }
+    const m = this.ml ??= { sp: model('i_' + (o.spoon || 'spoon'), true), ch: model('i_chops', true) }; scene.add(m.sp, m.ch); m.b = [bx, by, top]; m.k = k; m.sp.visible = o.meal != 'end'; m.sp.scale.set(k * 1.6, k * 1.1, k * 1.2); m.ch.scale.set(k * 1.5, k * .98, k * .9); m.sp.shade ??= under(m.sp, .034, .20, -.037); m.ch.shade ??= under(m.ch, .026, .23, 0); m.sp.shade.visible = !o.eat;
+    m.ch.position.set(bx + r[0] * .138 * k + f[0] * .03, by + r[1] * .138 * k + f[1] * .03, top); m.ch.rotation.set(0, 0, a + Math.PI);
+    if (!o.eat) { m.sp.position.set(bx + r[0] * .100 * k, by + r[1] * .100 * k, top + .004); m.sp.rotation.set(0, 0, a + Math.PI); }
   }
   /** 숟가락질 한 번: 뜨고, 입으로 가져가 머물고, 내려놓음. 손목 자리를 돌려줌(인물 안쪽 좌표) */
   scoop_() {
@@ -942,6 +942,9 @@ function sacra_(n) {
 const moved_ = () => FLOW()[S.part]?.ci >= 9;
 const PROPS = {};
 /** 물건 놓기. o: 자리, yaw, k 크기, own 늘 색이 있음 */
+/** 상에 놓인 납작한 물건 밑의 옅은 그림자. 없으면 떠 보임 */
+const UNDER = new THREE.MeshBasicMaterial({ color: '#2a1408', transparent: true, opacity: .34, depthWrite: false });
+function under(o, w, l, y) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, l), UNDER); m.position.set(.004, y, .0006); o.add(m); return m; }
 function put(id, m, x, y, z, yaw = 0, k = 1, own = false) { take(id); const o = model('i_' + m, own); o.position.set(x, y, z); o.rotation.z = rad(yaw); o.scale.setScalar(k); scene.add(o); return PROPS[id] = o; }
 function take(id) { PROPS[id]?.removeFromParent(); delete PROPS[id]; }
 function clearProps() { for (const k in PROPS) take(k); }

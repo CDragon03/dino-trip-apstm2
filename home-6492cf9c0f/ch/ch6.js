@@ -137,7 +137,7 @@ async function six7() {
   SILL.cam(); cut(); box.hidden = true; await wait(4000); await photo('퇴근길'); me.drop(); hero.lock = 0; await dark(1, 1800);
 }
 async function six4() {
-  const set6 = () => { bapsang([[-1.10, .16, 0, 1], [-.45, .16, 0, 1]]); put('clock', 'clock', 1.95, 1.46, 1.7); put('coat', 'coat', -2.585, -.98, 1.35, 90); };
+  const set6 = () => { bapsang([[-1.055, .16, 0, 1], [-.475, .16, 0, 1]]); put('clock', 'clock', 1.95, 1.46, 1.7); put('coat', 'coat', -2.585, -.98, 1.35, 90); };
   scene_('e06', 'dusk', { maru: 1.6 }); TV.home(); CAL.at(2025, 4, { 15: ['t', '병원', 46] }); set6(); put('tel', 'homephone', -2.34, .92, .580, 58); as(P.olddad); const d = P.olddad, m = P.oldmom, k = P.kid; d.smile = 0; d.slow = 1; d.speed = .7; d.show(-1.7, -.2, 90); k.size(k.sc0 * 1.22); k.smile = 0; k.show(2.05, -.55, -70, 'floor', { down: 16 }); flat_(put('tow', 'towel', .06, 1.07, .729), .62); camJump();
   const op = await title('뒷면', '우산 없는 아이', '2025년 봄, 저녁'); amb({ clock: .4, fridge: .3 }); mus('alone', .4); await op();
   await lines('옆으로 무엇이 지나갔다. 돌아보면 없다.\n요즘 자주 그런다.', '그런데 오늘은, 문 옆에 누가 앉아 있다.'); let near = 0, tow = 0, gave = 0;
@@ -155,7 +155,7 @@ async function six4() {
   acts([
     { id: 'lamp', n: '전등', p: [1.95, 1.4, 1.35], to: [1.95, 1.0], r: .9, when: () => !lit, do: async () => { hero.do('reach', { h: 1.25 }); await wait(500); sfx('click', .6); lamps({ maru: 17 }); mood('night'); CLOCK.at(19, 40); hero.do('idle'); lit = 1; await lines('구석까지 환해진다. 그늘이 있던 자리가 그냥 바닥이 된다.'); } },
     { id: 'coat', n: '벽의 외투', p: [-2.42, -.98, 1.1], to: [-2.0, -.75], r: .9, when: () => !coat, do: async () => { await grab(1.2); take('coat'); sfx('soft'); hero.do('idle'); coat = 1; await lines('어두울 때 보니 나도 사람인 줄 알겠다. 장 안에 넣었다.'); } },
-    { id: 'sp', n: '밥상', p: [-.75, -.05, .35], to: [-.75, .6], r: .9, when: () => !sp, do: async () => { await grab(.4); bapsang([[-1.10, .16, 0, 1], [-.45, .16, 0, 1], [-.69, -.27, 180, 1]]); sfx('dish', .5); hero.do('idle'); sp = 1; await lines('밥을 한 그릇 더 푸고, 숟가락도 하나 더 놓았다. 셋.', '누가 앉을지는 모른다. 안 앉아도 된다.'); } },
+    { id: 'sp', n: '밥상', p: [-.75, -.05, .35], to: [-.75, .6], r: .9, when: () => !sp, do: async () => { await grab(.4); bapsang([[-1.055, .16, 0, 1], [-.475, .16, 0, 1], [-.65, -.27, 180, 1]]); sfx('dish', .5); hero.do('idle'); sp = 1; await lines('밥을 한 그릇 더 푸고, 숟가락도 하나 더 놓았다. 셋.', '누가 앉을지는 모른다. 안 앉아도 된다.'); } },
   ]);
   HINTS = [[() => lit, '아버지 뭐 보인다고 하실 때, 엄마는 불부터 켰어.'], [() => 0, '외투 걸어 둔 거. 나도 밤에 보고 놀란 적 있어.']]; await todo('무섭지 않게', [[() => lit, '불 켜기'], [() => coat, '사람처럼 걸린 외투'], [() => sp, '숟가락 하나 더']]); acts([]); await dark(1, 700);
   // 다시 아버지의 눈
