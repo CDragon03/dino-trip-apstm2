@@ -87,7 +87,23 @@ gl_FragColor=vec4(c,1.);}`, { ...un, tA: { value: main.texture }, tO: { value: a
     if (!n) { const m = seen(); a = Math.min(a, m - .15); b = Math.max(b, m + .35); } else mt = 0;
     return [Math.max(.25, a), b, C.fix?.blur ?? (C.fix ? 1 : .45)];
   };
+  let warm_ = null;
+  const KP = gl.getContext().getExtension('KHR_parallel_shader_compile'), nap = ms => new Promise(r => setTimeout(r, ms));
+  const warmUp = async () => {
+    const t1 = performance.now() + 60000, add = (s, c, t) => { gl.setRenderTarget(t); gl.compile(s, c); };
+    try {
+      add(scene, cam, main); for (const m of [mAO, mB, mC, mR, mV, mF, mD, glow]) { q.material = m; add(sc, oc, b1); } q.material = out; add(sc, oc, null); gl.setRenderTarget(null);
+      for (const p of [...gl.info.programs]) { while (KP && !p.isReady() && performance.now() < t1) await nap(30); const t = performance.now(); p.getUniforms(); if (performance.now() - t > 30) await nap(30); }      // 뒤에서 만들지 못하는 브라우저에서는 하나씩 끊어, 사이사이 화면이 답하게 함
+      // 한 장을 그려 그림 장치가 다 마칠 때까지 기다림. 느린 컴퓨터는 새 장면의 첫 장에 몇 초가 걸려, 그 전에 걷으면 앞 화면이 남은 채 말만 나옴
+      gl.shadowMap.needsUpdate = true; POST.draw(); const g = gl.getContext(), f = g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0); g.flush(); while (f && g.getSyncParameter(f, g.SYNC_STATUS) != g.SIGNALED && performance.now() < t1) await nap(20); g.deleteSync(f);
+    } finally { gl.setRenderTarget(null); warm_ = null; }
+  };
   return {
+    get busy() { return !!warm_; },
+    /** 새로 쓸 그림 계산식(셰이더)을 미리 만듦. 그리면서 만들면 느린 컴퓨터에서 화면이 십 초 넘게 멈춤. 만드는 동안에는 그리지 않음 */
+    warm: () => warm_ ??= warmUp(),
+    /** 여러 번 겹쳐 그려 가장자리를 고르게 하는 일. 가장 느린 기기에서만 끔 */
+    set msaa(n) { if (main.samples != n) { main.samples = n; main.dispose(); } },
     draw() {
       gl.getDrawingBufferSize(S2); if (S2.x != w || S2.y != h) { w = S2.x; h = S2.y; main.setSize(w, h); const a = Math.max(2, w >> 1), b = Math.max(2, h >> 1); ao.setSize(a, b); ao2.setSize(a, b); r1.setSize(a, b); r2.setSize(a, b); v1.setSize(a, b); v2.setSize(a, b); b1.setSize(w >> 2 || 2, h >> 2 || 2); b2.setSize(w >> 2 || 2, h >> 2 || 2); f1.setSize(w >> 1 || 2, h >> 1 || 2); f2.setSize(w >> 1 || 2, h >> 1 || 2); un.uR.value.set(a, b); }
       const u = out.uniforms, k = U.all.value; TOP(); GLASS.tick(); gl.setRenderTarget(main); gl.render(scene, cam);

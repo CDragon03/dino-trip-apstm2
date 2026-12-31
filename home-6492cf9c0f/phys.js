@@ -131,7 +131,7 @@ const PHYS = (() => {
     e14: () => { some('chip', 3, 5.6, -1.1, 1.8, .6); cloth(1.6, .5, .6, '#dfe3e6', { shirt: 1 }); cloth(2.5, .44, .55, '#c9b7a0'); },
     e91: () => some('chip', 6, 5.6, -1.1, 1.8, .6), e97: () => some('chip', 5, 5.6, -1.1, 1.8, .6),
     e06: () => { litter('petal', 80, YARD); some('chip', 4, 5.6, -1.1, 1.8, .6); cloth(1.5, .5, .6, '#dfe3e6', { shirt: 1 }); cloth(2.4, .44, .55, '#8f9f7a'); cloth(3.6, .6, .5, '#e6c9a0', { stripe: '#c98a7a' }); },
-    e23: () => { litter('leaf', 150, YARD); some('gam', 6, -5.2, -5.9, 1.2, .8); const b = ['#c4553a', '#3f6f8c', '#f1e3b8', '#4a3a34', '#7fa45c']; ['#dfe3e6', '#c9742c', '#8fa0b0', '#cdb48a'].forEach((c, i) => cloth(1.36 + i * .74, .60, .58, c, { shirt: 1, buttons: b.slice(i).concat(b) })); },
+    e23: () => { litter('leaf', 150, YARD); some('gam', 6, -5.7, -5.9, .7, .8); const b = ['#c4553a', '#3f6f8c', '#f1e3b8', '#4a3a34', '#7fa45c']; ['#dfe3e6', '#c9742c', '#8fa0b0', '#cdb48a'].forEach((c, i) => cloth(1.36 + i * .74, .60, .58, c, { shirt: 1, buttons: b.slice(i).concat(b) })); },
     san: () => { litter('petal', 130, [-10, 10, -1.7, 4]); loose('ph_ball', 'ball', 3.4, .3); some('cone', 4, -4, .3, 3, .3); },
     sup: () => { litter('leaf', 80, [-9, 9, -3.4, 3]); some('cone', 9, 0, -1.2, 7, 1); }, gyomun: () => some('can', 1, 1.6, .2, .5, .3), jandi: () => some('cone', 3, -3, -1.4, 4, .4), myo: () => some('cone', 5, 0, -1.6, 6, .6),
   };

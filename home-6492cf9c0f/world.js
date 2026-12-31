@@ -1080,19 +1080,23 @@ function frame(t) {
   if (!L.cur || document.hidden && timeK == 1) return;
   if (!paused) for (let i = 0; i < timeK; i++) step(dt);
   for (const f of every) f(dt);
-  if (introOn) return;
+  if (introOn || POST.busy) return;
   tune(dt); POST.draw();
   if (snapWait) { const c = document.createElement('canvas'); c.width = 560; c.height = 350; const s = Math.min(cv.width / 560, cv.height / 350); c.getContext('2d').drawImage(cv, (cv.width - 560 * s) / 2, (cv.height - 350 * s) / 2, 560 * s, 350 * s, 0, 0, 560, 350); const w = snapWait; snapWait = null; w(c.toDataURL('image/jpeg', .76)); }
 }
 // 느린 컴퓨터에서는 그림자를 한 장 걸러 그리고 해상도를 낮춤
-let slow = 0, acc = 0, cnt = 0, fr = 0; gl.shadowMap.autoUpdate = false;
-function tune(dt) { U.fine.value = slow < 1 ? 1 : 0; U.time.value += dt; LEAF.thin([1, .6, .35, .2][slow]); gl.shadowMap.needsUpdate = slow < 1 || fr++ % 2 == 0; acc += dt; if (++cnt == 90) { if (!AUTO.off && acc / 90 > .021 && slow < 3 && !document.hidden) level(slow + 1); acc = cnt = 0; } }
+let slow = 0, acc = 0, cnt = 0, fr = 0, was = 0, bad = 0; gl.shadowMap.autoUpdate = false;
+function tune(dt) { U.fine.value = slow < 1 ? 1 : 0; U.time.value += dt; LEAF.thin([1, .6, .35, .2, .1][slow]); gl.shadowMap.needsUpdate = slow < 1 || fr++ % (slow > 3 ? 6 : 2) == 0; acc += dt;
+  const n = performance.now(), ms = n - was; was = n; bad = ms > 120 && !document.hidden ? bad + 1 : 0; if (bad == 4 && !AUTO.off && slow < 4) { level(ms > 300 ? 4 : Math.min(4, slow + 2)); acc = cnt = bad = 0; }      // 아주 느리면 90장을 기다리지 않고 바로 내림
+  if (++cnt == 90) { if (!AUTO.off && acc / 90 > .021 && slow < 3 && !document.hidden) level(slow + 1); acc = cnt = 0; } }
 const AUTO = { off: 0 };
-/** 화질 단계: 0 높음, 1 보통, 2 가벼움, 3 가장 가벼움 */
-function level(n) { const m = n ? 2048 : 4096; slow = n; if (sun.shadow.mapSize.x != m) { sun.shadow.mapSize.set(m, m); sun.shadow.map?.dispose(); sun.shadow.map = null; } resize(); }
+/** 그래픽 장치 없이 CPU 로만 그리는 브라우저인지 */
+const CPU3D = (() => { const g = gl.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return /swiftshader|llvmpipe|software|basic render/i.test(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)); })();
+/** 화질 단계: 0 높음, 1 보통, 2 가벼움, 3 가장 가벼움, 4 아주 느린 기기(자동일 때만) */
+function level(n) { const m = n > 3 ? 1024 : n ? 2048 : 4096; POST.msaa = n > 3 ? 0 : 4; slow = n; if (sun.shadow.mapSize.x != m) { sun.shadow.mapSize.set(m, m); sun.shadow.map?.dispose(); sun.shadow.map = null; } resize(); }
 /** 설정에서 고른 화질. 자동이면 속도를 보며 내려감 */
-function gfx() { AUTO.off = opt.gq || 0; level(opt.gq ? opt.gq - 1 : 0); }
+function gfx() { AUTO.off = opt.gq || 0; level(opt.gq ? opt.gq - 1 : CPU3D ? 4 : 0); }
 const snapshot = () => new Promise(r => { const q = snapWait; snapWait = u => { q?.(u); r(u); }; });
-function resize() { const r = cv.parentElement.getBoundingClientRect(); gl.setPixelRatio(Math.min(devicePixelRatio, [2, 1.5, 1.2, 1][slow])); gl.setSize(r.width, r.height, false); cam.aspect = r.width / r.height; }
+function resize() { const r = cv.parentElement.getBoundingClientRect(); gl.setPixelRatio(Math.min(devicePixelRatio, [2, 1.5, 1.2, 1, .55][slow])); gl.setSize(r.width, r.height, false); cam.aspect = r.width / r.height; }
 addEventListener('resize', resize);
 const project = (x, y, z) => { vC.set(x, y, z).project(cam); return [(vC.x + 1) / 2, (1 - vC.y) / 2, vC.z < 1]; };
