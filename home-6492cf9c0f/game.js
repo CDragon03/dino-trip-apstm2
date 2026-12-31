@@ -262,6 +262,7 @@ function dial(o) {
     let stop = 0; const set = x => { if (stop) return; const nv = clamp(x, 0, 1), dv = nv - v; if (Math.floor(nv * 12) != Math.floor(v * 12)) sfx('click', .22); v = nv; arc.style.setProperty('--v', v); k.setAttribute('aria-valuenow', Math.round(v * 100)); const r = o.tick(v, dv, m => t.textContent = m); if (r === true) end(); };
     const end = async () => { stop = 1; await sleep(700); p.hidden = true; p.replaceChildren(); busy--; fin(v); };
     let last = null; k.onpointerdown = e => { last = e.clientX + -e.clientY; k.setPointerCapture(e.pointerId) }; k.onpointermove = e => { if (last === null) return; const q = e.clientX - e.clientY; set(v + (q - last) / 260); last = q }; k.onpointerup = () => last = null; k.onkeydown = e => { const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key]; if (d) { set(v + d * .035); e.preventDefault(); e.stopPropagation(); } };
+    k.onblur = () => setTimeout(() => { if (!stop && document.activeElement == document.body && $('#panel').hidden) k.focus({ preventScroll: true }); });      // 바깥을 눌러도 글쇠와 패드가 계속 듣게
     arc.style.setProperty('--v', v); k.focus({ preventScroll: true }); p.set = set; p.val = () => v;
   });
 }
@@ -378,7 +379,9 @@ const pad = {};
 every.push(() => {
   const g = [...navigator.getGamepads?.() || []].find(Boolean); if (!g) return; const A = document.activeElement && document.activeElement != document.body ? document.activeElement : null, to = A || document.body;
   const key = (n, on, code, k) => {
+    if (on && pad[n] && /^Arrow/.test(k) && A?.matches('#dial .knob') && performance.now() - pad.t > 60) { pad.t = performance.now(); to.dispatchEvent(new KeyboardEvent('keydown', { code, key: k, bubbles: true, cancelable: true })); }      // 다이얼은 스틱을 기울이고 있으면 계속 돎
     if (on && !pad[n]) {
+      pad.t = performance.now() + 250;
       document.documentElement.classList.add('pad'); const step = { l: -1, r: 1 }[n];
       if (n == 'a' && A?.closest('#choices,#panel,#title,#view,#lang,.over' + (ACT.length ? '' : ',#tags'))) A.click();
       else if (A?.type == 'range' && step) { step > 0 ? A.stepUp() : A.stepDown(); A.dispatchEvent(new Event('input')); }
@@ -392,7 +395,8 @@ every.push(() => {
 });
 // 고르기와 메뉴를 방향 키로 오감
 addEventListener('keydown', e => {
-  const host = ['#choices', '#panel', '#title'].map($).find(h => !h.hidden); if (!host || !e.key.startsWith('Arrow') || !$('#view').hidden || document.activeElement?.type == 'range' && /Left|Right/.test(e.key)) return;
+  const host = ['#panel', '#ask', '#choices', '#title'].map($).find(h => h && !h.hidden); if (!host || !e.key.startsWith('Arrow') || !$('#view').hidden || document.activeElement?.type == 'range' && /Left|Right/.test(e.key) || host.id == 'ask' && document.activeElement?.type == 'text' && /Left|Right/.test(e.key)) return;
+  const long = /Up|Down/.test(e.key) && host.querySelector('.making .tocb,.album'); if (long) { long.scrollTop += (e.key == 'ArrowDown' ? 1 : -1) * long.clientHeight * .3; e.preventDefault(); e.stopImmediatePropagation(); return; }      // 긴 글과 사진첩은 위아래로 넘겨 봄
   const L_ = [...host.querySelectorAll('button:not(:disabled):not(.gone),input')].filter(b => b.offsetParent); if (!L_.length) return; const i = L_.indexOf(document.activeElement), d = /Down|Right/.test(e.key) ? 1 : -1; L_[i < 0 ? 0 : (i + d + L_.length) % L_.length].focus(); e.preventDefault(); e.stopImmediatePropagation();
 }, true);
 $('#bMenu').onclick = () => menu(); $('#bBox').onclick = () => { if (!busy) memory() }; $('#bHint').onclick = async () => { if (!busy) { sfx('vibe', .25); await lines(HINT()); } };

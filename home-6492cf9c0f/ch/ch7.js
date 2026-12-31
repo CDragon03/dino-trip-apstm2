@@ -113,7 +113,8 @@ async function seven0() {
 async function seven1() {
   await dark(1, 10); const op = await title('7장', '작별은 항목에 없다', '2025년 10월 18일, 토요일 새벽'); await op();
   await lines('그 새벽, 어머니는 어디에 계셨을까.\n집집마다 다르고, 그래서 아무도 미리 알려 주지 않는다.'); const n = ['병원에 계셨다', '집에 계셨다']; let k = await choose(n, { ask: '어느 쪽을 먼저 걸어 볼까요' }); J().at = k;
-  for (; ;) { await (k ? atHome : atHospital)(); const o = k ? '병원이었다면 어땠을까' : '집이었다면 어땠을까'; if (F().both) break; F().both = 1; if (!await choose(['장례식장으로', o], { ask: '이제 어머니를 모시고 장례식장으로 갑니다' })) break; k = 1 - k; F().tel = 0; }   // 해준에게 거는 전화는 길마다 따로. 상조와 도착은 한 번만
+  for (; ;) { await (k ? atHome : atHospital)(); const o = k ? '병원이었다면 어땠을까' : '집이었다면 어땠을까'; if (F().both) break; F().both = 1; if (!await choose(['장례식장으로', o], { ask: '이제 어머니를 모시고 장례식장으로 갑니다' })) break; k = 1 - k; F().tel = 0; }   // 해준에게 거는 전화는 길마다 따로. 상조는 한 번만
+  await arrive7();
 }
 /** 상조에 대해 알아 둘 것. 7장에서 고르면, 또 목차에서 언제든 봄 */
 const SANG7 = [
@@ -185,7 +186,6 @@ async function lobby7() {
 }
 /** 장례식장: 병원 옆에 입구가 따로 있고 계단으로 내려감 */
 async function arrive7() {
-  if (F().come) return; F().come = 1;   // 병원과 집을 둘 다 걸어 보면 도착은 한 번만
   scene_('jrye', 'hall', { p1: 2.4, p2: 2.4 }); step7(0); as(P.me); P.me.show(-3.6, .5, 0); P.dj.show(2.75, .85, -60); camJump(); amb({ tube: .4 }); cv.style.filter = 'saturate(.55)'; const f = F(); await dark(0);
   await lines('계단을 내려왔다. 창문이 없다. [예시]\n몇 시인지 알 수 없는 곳이었다.');
   acts([
@@ -260,14 +260,14 @@ async function atHospital() {
   scene_('icu', 'dawn', { p1: 1.2, p2: 3.0 }); step7(0); as(P.me); P.me.show(2.9, -.35, -30); NU.show(2.25, 1.40, 0); WARD.set({ m: 0, cur: 1, cart: [-5.35, -.62, 6] }); GEAR.on(P.me, GEAR_ME); GEAR.on(NU, { mask: 1, tag: 1 }); camJump(); amb({ tube: .4 }); cv.style.filter = 'saturate(.5)'; await dark(0);
   await lines('간호사: 저, 보호자분. 짐을 챙겨 두었어요.', '비닐봉투 하나. 사흘을 계셨는데 봉투 하나였다.', async () => { await inspect({ n: '돌려받은 짐', m: 'glasses', text: '돋보기. 안경알에 엄지손가락 자국이 있다.\n닦지 않고 그대로 넣었다.' }); }, async () => { await inspect({ n: '신고 오신 신발', m: 'shoes__mom', text: '입원하던 날 신고 오신 신발이다. 뒤축이 바깥쪽만 닳았다.\n나갈 때 신으시라고, 침대 밑에 돌려놓아 두었던 것이다.' }); }); f.bag = 1; M().bag7 = 1;
   acts([nurse]); HINTS = [[() => 0, '간호사 선생님한테 장례식장 물어봐.']]; busy++; await wait(400); if (!F().sang) await sangjo(); busy--; await todo('장례식장 정하기', [[() => f.where, '간호사에게 장례식장 말하기']]);
-  await lines(J().move < 0 ? '직원들이 와서 어머니를 다른 통로로 모셔 갔다.\n나는 봉투를 들고 본관을 나와, 옆으로 난 장례식장 입구로 돌아갔다.' : '차가 와서 어머니를 모셨다.\n나는 신발이 든 봉투를 안고 옆에 탔다.'); await dark(1); await arrive7();
+  await lines(J().move < 0 ? '직원들이 와서 어머니를 다른 통로로 모셔 갔다.\n나는 봉투를 들고 본관을 나와, 옆으로 난 장례식장 입구로 돌아갔다.' : '차가 와서 어머니를 모셨다.\n나는 신발이 든 봉투를 안고 옆에 탔다.'); await dark(1);
 }
 async function atHome() {
   scene_('e23', 'night', { an: 3, maru: 3 }); step7(0); as(P.me); P.me.show(-1.6, -.4, -90); put('tel', 'homephone', -2.34, .92, .580, 58); put('pl', 'pills', .30, 1.15, .713, 10); CAL.at(2025, 10, { 17: ['t', '해인 옴', 50], 21: ['t', '병원', 46] }); P.oldmom.show(-4.18, -.26, 0, 'sleep'); cast('me', 'oldmom', 'olddad'); put('dadbed', 'blanket', -7.98, -.42, 0, 0, 1.1); put('dadcov', 'cover', -7.98, -1.18, .132); P.olddad.show(-7.98, -1.18, 0, 'sleep', { cov: 1, bed: .135 }); camJump(); ambFn = (x, y, r) => r == 'yard' ? { night: .4 } : { fridge: .45, clock: .4 }; mus(null); await dark(0);
   await lines('전날 밤 부모님 집에서 잤다. 새벽에 물을 마시러 나왔다가,\n안방에 불이 켜져 있는 것을 보았다.', '아버지는 건넌방에서 깊이 주무시고 계셨다.'); const f = F(); f.who = -1;
   acts([
     { id: 'mom', n: '어머니', p: [-4.1, .2, .3], to: [-3.4, -.1], r: 1.1, pri: .2, do: async () => { if (f.mom) return lines(f.po ? '사람들이 올 때까지 옆에 앉아 있어도 된다고 했다.' : '그대로 두었다. 옆에만 있었다.'); hero.do('crouch'); close(hero, 3.0, .2); await lines('해인: 엄마. 불 켜 놓고 주무시네.', '해인: ……엄마.', '숨소리를 들으려고 귀를 가까이 댔다.\n부엌의 냉장고 소리만 들렸다.'); f.mom = 1; follow(); } },
-    { id: 'tel', n: '전화기', p: [-2.33, .92, .8], to: [-1.85, .5], when: () => f.mom, do: async () => { if (f.po) return lines('해준에게 걸었다. 신호가 두 번 가기 전에 받았다.', '해준: 응. ……지금 갈게.', () => { f.tel = 1; }); await phone(); } },
+    { id: 'tel', n: '전화기', p: [-2.33, .92, .8], to: [-1.85, .5], when: () => f.mom, do: async () => { if (f.tel) return lines('해준은 오고 있다.'); if (f.po) return lines('해준에게 걸었다. 신호가 두 번 가기 전에 받았다.', '해준: 응. ……지금 갈게.', () => { f.tel = 1; }); await phone(); } },
     { id: 'pl', n: '약봉지', p: [.30, 1.1, .85], to: [.3, .72], when: () => f.po, do: async () => { await grab(.85); await inspect({ n: '어머니의 약봉지', doc: 'pills', text: '날짜가 적혀 있다. 17일 저녁 것까지 비어 있다.\n18일 아침 것은 그대로 있다.' }); if (!f.pill) await lines('드시던 약과 처방전은 챙겨 두면 도움이 된다고 한다.'); f.pill = 1; } },
     { id: 'id', n: '서랍장', p: [-2.15, .6, .5], to: [-1.75, .1], r: .8, when: () => f.po, do: async () => { sfx('open', .6); await grab(.5); await doc_('어머니의 신분증', 'id', '신분증은 가계부 갈피에 꽂혀 있었다.\n찾기 쉬운 곳이었다. 늘 그런 분이었다.'); f.id = 1; } },
     { ...see('fr', '냉장고', [1.08, 1.0, .8], [1.08, .72], '반찬통에 이름표가 붙어 있다. "해인. 콩자반."\n어제 만드신 것이다.'), when: () => !f.mom || f.po },
@@ -283,7 +283,7 @@ async function atHome() {
   goal('불 켜진 안방'); await did(() => f.mom); goal('전화를 해야 한다', '서랍장 위의 전화기'); await did(() => f.po); await todo('사람들이 오는 동안', [[() => f.pill, '드시던 약 챙기기'], [() => f.id, '신분증 찾기'], [() => f.tel, '해준에게 전화하기']]); busy++; await wait(400); if (!F().sang) await sangjo(1); busy--;
   busy++; hero.stop(); mood('dawn'); P.po.show(-1.0, -1.1, 180); P.dr.show(-3.0, -.35, -60); hero.face_(P.po.x, P.po.y); P.po.face_(hero.x, hero.y); if (Math.hypot(hero.x + 1, hero.y + 1.1) < .8) await hero.go(-1.9, -.2); busy--; shot([.5, -4.6, 1.6], [-1.6, -.4, 1.0], 28);
   await lines('경찰: 힘드신데 몇 가지만 여쭙겠습니다. 누구에게나 하는 확인입니다.'); const Q = [['마지막으로 말씀 나누신 게 언제예요?', '어젯밤 아홉 시요. 보일러 끄지 말라고 하셨어요.'], ['평소에 드시던 약이 있으세요?', '여기요. 봉지째 두었어요.'], ['발견하고 나서 옮기신 것이 있나요?', '아니요. 그대로예요.']]; for (const [q, a] of Q) await lines('경찰: ' + q, '해인: ' + a);
-  await lines('의심해서 묻는 것이 아닌 줄 알면서도 손이 떨렸다.\n어머니를 두고 시험을 보는 것 같았다.', '의사: 살펴보았습니다. 시체검안서를 써 드리겠습니다. 병원의 진단서와 같은 곳에 쓰시면 됩니다.', '일곱 통을 받았다. 화장장, 사망신고, 은행, 보험. 다 따로 낸다고 했다.', J().sang == 0 ? '지도사: 상조에서 연락받고 왔습니다. 정하신 장례식장까지 저희가 모시겠습니다.' : '지도사: 장례식장에서 왔습니다. 저희가 모시겠습니다.', '고모부가 와 주셨다.\n아버지 곁에 계시겠다고 했다.', '대문을 나설 때, 어머니 신발이 댓돌 위에 있었다.\n들고 가야 하나 한참 생각했다.', '결국 봉지에 담아 들고 나왔다.'); M().bag7 = 1; await dark(1); await arrive7();
+  await lines('의심해서 묻는 것이 아닌 줄 알면서도 손이 떨렸다.\n어머니를 두고 시험을 보는 것 같았다.', '의사: 살펴보았습니다. 시체검안서를 써 드리겠습니다. 병원의 진단서와 같은 곳에 쓰시면 됩니다.', '일곱 통을 받았다. 화장장, 사망신고, 은행, 보험. 다 따로 낸다고 했다.', J().sang == 0 ? '지도사: 상조에서 연락받고 왔습니다. 정하신 장례식장까지 저희가 모시겠습니다.' : '지도사: 장례식장에서 왔습니다. 저희가 모시겠습니다.', '고모부가 와 주셨다.\n아버지 곁에 계시겠다고 했다.', '대문을 나설 때, 어머니 신발이 댓돌 위에 있었다.\n들고 가야 하나 한참 생각했다.', '결국 봉지에 담아 들고 나왔다.'); M().bag7 = 1; await dark(1);
 }
 
 // ---------- 모실 곳 ----------

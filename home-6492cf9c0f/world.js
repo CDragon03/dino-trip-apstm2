@@ -417,6 +417,7 @@ const STAND = { 'uparm.L': [0, 15, 0], 'uparm.R': [0, -15, 0], 'forearm.L': [-10
 /** 장면마다 기본 입 모양. 장례 동안과 그 겨울에는 웃지 않음 */
 const mien = () => { const q = typeof FLOW == 'undefined' ? 0 : FLOW()[S?.part]; return q?.ci == 7 && q.pi ? -.45 : q?.ci == 8 ? -.1 : .3; };
 const PEOPLE = [], sM_ = new THREE.Matrix4();
+const WRIST = 1.33;      // 손목이 꺾이는 한도(라디안, 76도)
 class Who {
   constructor(id, name) {
     if (id == 'dadthin') geos('p_' + id); const h = rawOf_('p_' + id).h, root = this.root = new THREE.Group(); this.raw = 'p_' + id;
@@ -526,11 +527,12 @@ class Who {
     const n = D.clone().normalize(), ca = clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1), pole = (tgt[4] || V3(q * (tgt[5] ? .5 : .7), .55, tgt[5] ? -1 : -.75)); pole.addScaledVector(n, -pole.dot(n)).normalize();
     const E = n.clone().multiplyScalar(a * ca).addScaledVector(pole, a * Math.sqrt(1 - ca * ca)), e2 = D.sub(E);
     this.W[u].setFromUnitVectors(d1.normalize(), E.normalize()); this.W[f].setFromUnitVectors(d2.normalize(), e2.normalize()); this.W[h].copy(this.W[f]);
+    const bend = F => { const g = F.normalize().angleTo(e2) - WRIST; return g > 0 ? F.applyAxisAngle(V3().crossVectors(F, e2).normalize(), g) : F; };      // 손목은 사람이 꺾을 수 있는 만큼만
     if (tgt[5]) {   // tgt[5]: 손바닥이 볼 쪽. 손목만 비틀리지 않게 아래팔이 절반을 나눠 돎
-      const F = V3(...(tgt[3].isVector3 ? tgt[3].toArray() : tgt[3])).normalize(), N = V3(...tgt[5]); N.addScaledVector(F, -N.dot(F)).normalize();
+      const F = bend(V3(...(tgt[3].isVector3 ? tgt[3].toArray() : tgt[3]))), N = V3(...tgt[5]); N.addScaledVector(F, -N.dot(F)).normalize();
       this.W[h].setFromRotationMatrix(sM_.makeBasis(N, F, V3().crossVectors(N, F))); const n0 = V3(-q, 0, 0), f0 = V3(0, 0, -1); this.W[h].multiply(qB.setFromRotationMatrix(sM_.makeBasis(n0, f0, V3().crossVectors(n0, f0))).invert());
       qB.copy(this.W[f]).invert().premultiply(this.W[h]); const c = qB.x * e2.x + qB.y * e2.y + qB.z * e2.z; let an = 2 * Math.atan2(c, qB.w); if (an > Math.PI) an -= 2 * Math.PI; if (an < -Math.PI) an += 2 * Math.PI; this.W[f].premultiply(qB.setFromAxisAngle(e2, clamp(an, -2.4, 2.4) * .5));
-    } else if (tgt[3]) this.W[h].premultiply(qB.setFromUnitVectors(e2, tgt[3])); this.W['fing.' + s].copy(this.W[h]);   // tgt[3]: 손끝이 향할 곳(없으면 팔뚝을 따라감)
+    } else if (tgt[3]) this.W[h].premultiply(qB.setFromUnitVectors(e2, bend(V3(...(tgt[3].isVector3 ? tgt[3].toArray() : tgt[3]))))); this.W['fing.' + s].copy(this.W[h]);   // tgt[3]: 손끝이 향할 곳(없으면 팔뚝을 따라감)
   }
   /** 전화할 때와 문자를 볼 때 손에 들리는 것. 인물마다 그때의 전화기 */
   tel_(act) {

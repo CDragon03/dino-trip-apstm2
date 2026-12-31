@@ -194,7 +194,8 @@ const float B=0.;
 #else
 const float B=1.3;
 #endif
-vec4 s=textureCube(uEnv,d,B),b=textureCube(uEnv,d*vec3(1.,-1.,1.),B+1.6);s=mix(b,s,smoothstep(.15,.6,s.a));return min(s.rgb,vec3(1.3));}
+vec4 s=textureCube(uEnv,d,B),b=textureCubeLodEXT(uEnv,d*vec3(1.,-1.,1.),5.5);      // 앞벽이 없는 자리: 뒷벽의 빛깔만 흐릿하게. 물건 모양은 비치지 않음
+s=mix(b,s,smoothstep(.15,.6,s.a));return min(s.rgb,vec3(1.3));}
 void main(){float on=uAll;for(int i=0;i<24;i++){if(distance(vW,uP[i].xyz)<uP[i].w)on=1.;}on*=1.-uCut;if(on<.004)discard;
 vec3 v=normalize(cameraPosition-vW),N=normalize(n);if(dot(N,v)<0.)N=-N;float id=fract(I*.618);
 #if KIND!=2
