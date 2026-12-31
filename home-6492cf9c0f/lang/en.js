@@ -221,7 +221,7 @@ TR = {
 "펜 내려놓기": "Put down the pen",
 "크게 써요. 당신 이름인데.": "Write it big. It's your own name.",
 "크게 쓴 거야.": "That is big.",
-"어머니는 더 말하지 않았다.\n그리고 자기 종이에, 내 이름만큼 작게 이름을 적었다.": "Mother said nothing more.\nThen, on her own paper, she wrote her name as small as mine.",
+"어머니는 더 말하지 않았다.\n그리고 자기 종이에, 아버지 이름만큼 작게 이름을 적었다.": "Mother said nothing more.\nThen, on her own paper, she wrote her name as small as Father's.",
 "자녀분들도 알고 계세요?": "Do your children know?",
 "나중에 말하지요. 바쁜데.": "We'll tell them later. They're busy.",
 "그래도 한번은 꼭 말씀해 두세요.": "Still, please do tell them, at least once.",
