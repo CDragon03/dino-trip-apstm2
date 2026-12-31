@@ -18,9 +18,10 @@ const WARD = (() => {
     pan(k, 0, 0, .975, .66, .90, .46, 2, undefined, undefined, -1); pan(k, 0, 0, -1.000, .535, .92, .34, 3, undefined, undefined, -1);      // 머리판과 발판
     for (const s of [-1, 1]) for (const [q, l, zz] of [[.33, .60, .60], [-.40, .66, .54]]) { const zc = q > 0 && a > 20 ? zz + .04 : zz; pan(k, 1, s * .535, q, zc, l, .225, 2, undefined, undefined, s); for (const e of [-1, 1]) box(k, s * .520, q + e * l * .30, .425, .020, .045, .13, '#b9bdbc', { b: .005, ink: .001 }); }      // 난간 네 짝
   }
+  const QH = (x, y, q, up, y0) => { const a = Math.abs(x), l = q * (up ? sm(-.96, -.46, y) : lerp(.60, 1, sm(y0, y0 + .26, y))), f = (up ? .070 : 0) * Math.exp(-(((y + .40) / .20) ** 2)); return .512 + l * ((.195 + f) * Math.exp(-(((a - .115) / .115) ** 2)) + (.050 + f * 2) * Math.exp(-((x / .11) ** 2))) + .004 * Math.sin(x * 31 + y * 17); };
   /** 이불: 다리가 있는 자리만 도톰하고 양옆으로 늘어짐 */
   function quilt(k, y0, y1, q = 1, col = [.95, .95, .935], hem = [.66, .77, .80]) {
-    const Hh = (x, y) => { const a = Math.abs(x), up = y0 < -.5, l = q * (up ? sm(-.96, -.46, y) : lerp(.60, 1, sm(y0, y0 + .26, y))), f = (up ? .070 : 0) * Math.exp(-(((y + .40) / .20) ** 2)); return .512 + l * ((.195 + f) * Math.exp(-(((a - .115) / .115) ** 2)) + (.050 + f * 2) * Math.exp(-((x / .11) ** 2))) + .004 * Math.sin(x * 31 + y * 17); };      // f 발끝이 받치는 자리
+    const Hh = (x, y) => QH(x, y, q, y0 < -.5, y0);      // f 발끝이 받치는 자리
     const row = (y, d = 0) => N(44, i => { const x = (i * 2 - 1) * .66, a = Math.abs(x), s = Math.sign(x), e = .462; return a < e ? [x, y, Hh(x, y) + d] : [s * (e + .012 + .004 * Math.sin(y * 23)), y, Math.max(.512 - (a - e) * .95 + d, .36) + .008 * Math.sin(y * 14 + s)]; });
     k.grid(N(30, t => row(lerp(y0, y1, t), -.004)), '#c9cbc6', { ink: 0, flip: 1 }); k.grid(N(30, t => row(lerp(y0, y1, t))), (j, i) => { const v = .97 + .03 * Math.sin(i * 1.7 + j * .9); return col.map(c => c * v); }, { ink: .0016 });
     k.grid(N(6, t => row(lerp(y1 - .13, y1 + .012, t), .012 + .008 * Math.sin(t * Math.PI))), () => hem, { ink: .0014 });
@@ -173,7 +174,23 @@ const WARD = (() => {
     const f = g('hand.R', [-.004, -.02, -.095]); T([f, [f[0] - .06, f[1] - .02, f[2] - .005], [BED[0] - .53, f[1] + .05, .60], [BED[0] - .66, f[1] + .3, .80], [MON[0] + .05, MON[1] + .02, MON[2] - .17]], .0030, '#8f9aa0'); box(k, f[0], f[1], f[2] + .004, .026, .040, .024, '#7fa9c4', { b: .007, ink: .0008 });
     take('icl'); const o = mesh(k, false); scene.add(o); PROPS.icl = o;
   }
-  const bare = () => { for (const o of ON) o.removeFromParent(); ON = []; }, POLE = [BX[1] - .96, 1.02], MON = [BX[1] - .54, 1.66, 1.60];
+  /** 누운 w 의 몸 위로 이불을 끌어 올림. t 0 허리, 1 어깨. 왼팔은 이불 밖에 둠. 손으로 잡을 끝자락의 자리를 돌려줌 */
+  let BODY = null;
+  function pull(w, t) {
+    const S_ = .02, NX = 51, NY = 42, X = i => (i - 25) * S_, Y = j => -.22 + j * S_, [bx, by] = BED, base = y => .512 + Math.max(0, y - HY) * .781 + .012 * sm(HY - .04, HY + .10, y);
+    if (BODY?.w != w) {      // 몸의 높이를 한 번만 잼
+      const Z = new Float32Array(NX * NY), v = V3(), out = ['neck', 'head', 'forearm.L', 'hand.L', 'fing.L'].map(n => w.names.indexOf(n)); w.root.updateMatrixWorld(true);
+      for (const m of w.root.children) if (m.isSkinnedMesh && m.visible && m.userData.k != 'ink' && m.userData.palm != 'L') { const p = m.geometry.attributes.position, I = m.geometry.attributes.skinIndex, W = m.geometry.attributes.skinWeight; for (let i = 0; i < p.count; i++) { let b = 0, q = -1; for (let c = 0; c < 4; c++) { const e = W.getComponent(i, c); if (e > q) { q = e; b = I.getComponent(i, c); } } if (out.includes(b) && b != out[2]) continue; m.applyBoneTransform(i, v.fromBufferAttribute(p, i)); v.applyMatrix4(m.matrixWorld); if (b == out[2] && v.y - by < .31) continue; const a = Math.round((v.x - bx) / S_) + 25, c = Math.round((v.y - by + .22) / S_); if (a >= 0 && a < NX && c >= 0 && c < NY) Z[c * NX + a] = Math.max(Z[c * NX + a], v.z + (m.userData.palm || v.x > bx + .12 ? .024 : .016)); } }
+      for (const n of [0, 1]) { const B = Z.slice(); for (let j = 1; j < NY - 1; j++) for (let i = 1; i < NX - 1; i++) if (i < 22) for (const e of [-1, 1, -NX, NX]) Z[j * NX + i] = Math.max(Z[j * NX + i], B[j * NX + i + e] - .004); } const at = (A, i, j) => A[clamp(j, 0, NY - 1) * NX + clamp(i, 0, NX - 1)]; for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) Z[j * NX + i] = Math.max(Z[j * NX + i], base(Y(j)));
+      let A = Z; for (let n = 0; n < 7; n++) { const B = new Float32Array(NX * NY); for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { let q = 0; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) q += at(A, i + a, j + b); B[j * NX + i] = Math.max(q / 9, Z[j * NX + i]); } A = B; } BODY = { w, A };
+    }
+    const A = BODY.A, zf = (x, y) => { const u = clamp(x / S_ + 25, 0, NX - 1.001), v = clamp((y + .22) / S_, 0, NY - 1.001), i = u | 0, j = v | 0, a = u - i, b = v - j; return lerp(lerp(A[j * NX + i], A[j * NX + i + 1], a), lerp(A[(j + 1) * NX + i], A[(j + 1) * NX + i + 1], a), b); };
+    const y1 = lerp(.20, .53, t), k = new Kit(), Hq = (x, y) => QH(x, y, 1, 1), top = (x, y) => y < -.22 ? Hq(x, y) : Math.max(y < HY ? Hq(x, y) : 0, zf(x, y)) + .003 * Math.sin(x * 31 + y * 17);
+    const row = (y, d = 0) => { const e = sm(.18, .30, y), xr = lerp(.66, .47, e), xl = lerp(lerp(.66, .165, sm(.17, .25, y)), .30, sm(.33, .42, y)); return N(48, i => { const x = lerp(-xr, xl, i), a = Math.abs(x), s = Math.sign(x), q = .462; return a < q ? [x, y, top(x, y) + d] : [s * (q + .012 + .004 * Math.sin(y * 23)), y, Math.max(.512 - (a - q) * .95 + d, .36) + (y > HY ? base(y) - .512 : 0) + .008 * Math.sin(y * 14 + s)]; }); };
+    k.grid(N(48, q => row(lerp(-.98, y1, q), -.004)), '#c9cbc6', { ink: 0, flip: 1 }); k.grid(N(48, q => row(lerp(-.98, y1, q))), (j, i) => { const v = .97 + .03 * Math.sin(i * 1.7 + j * .9); return [.95, .95, .935].map(c => c * v); }, { ink: .0016 }); k.grid(N(6, q => row(lerp(y1 - .11, y1 + .010, q), .010 + .008 * Math.sin(q * Math.PI))), () => [.66, .77, .80], { ink: .0014 });
+    take('quilt'); const o = mesh(k, false); o.position.set(bx, by, 0); scene.add(o); PROPS.quilt = o; return [bx + .15, by + y1, top(.15, y1)];
+  }
+  const bare = () => { BODY = null; for (const o of ON) o.removeFromParent(); ON = []; }, POLE = [BX[1] - .96, 1.02], MON = [BX[1] - .54, 1.66, 1.60];
   { const c_ = clearProps; clearProps = () => { bare(); GEAR.off(); c_(); }; }
   /** 어머니의 병상을 고름. 1 가운데 6번, 2 문 가까운 7번. scene_ 보다 먼저 부름 */
   function at(i) { BED[0] = PLACE.icu.p1[0] = BX[i]; POLE[0] = BX[i] - .96; MON[0] = BX[i] - .54; return BED; }
@@ -188,7 +205,7 @@ const WARD = (() => {
   function curtain(k) { const c = PROPS.cf; if (!c) return; c.visible = k > .02; c.scale.x = lerp(.10, 1, k); const r = PROPS.cr; r.visible = c.visible; r.scale.y = lerp(.10, 1, k); r.position.y = 1.40 - 1.45 * r.scale.y; if (k > .5) extra.set('cur', [BED[0] - 1.25, BED[0] + 1.25, -.14, .02]); else extra.delete('cur'); rebuild(); }
   /** 커튼을 침 */
   async function draw_(k = 1, t = 1500) { const a = (PROPS.cf.scale.x - .10) / .90, t0 = performance.now(); for (; ;) { const u = clamp((performance.now() - t0) / t, 0, 1); curtain(lerp(a, k, u * u * (3 - 2 * u))); if (u >= 1) return; await wait(16); } }
-  return { at, set, monitor, attach, lines, bare, curtain, draw: draw_, BED, MON, mode: m => { const s = LIVE.icuM; s.m = m; s.t = -1; } };
+  return { at, set, monitor, attach, lines, bare, pull, curtain, draw: draw_, BED, MON, mode: m => { const s = LIVE.icuM; s.m = m; s.t = -1; } };
 })();
 
 /** 면회객과 의료진이 병동 안에서 몸에 걸치는 것: 마스크, 장갑, 목에 거는 가족 출입증, 가슴의 직원 명찰.

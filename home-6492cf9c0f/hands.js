@@ -104,20 +104,25 @@ const HANDS = window.HANDS = (() => {
     i_hand_me: { K: 2.12, skin: '#f0c19a', g: { a: 17, b: 24, c: 2, d: 14, t: [16, 6], u: 18, s: 1 }, sl: ['#2a2b32', '#f1eee6'], y1: 1.15 },
     i_hand_baby: { K: 1.22, skin: '#f8cfb0', g: { a: 66, b: 74, c: 2, d: 46, t: [46, 26], u: 42 }, sl: ['#f7f0de'], y1: .85, fat: 1.26, grip: .021, dz: .30 },
   }, TIP = {};
-  function prop(name) {
-    const o = PROP[name], S = -1, J = joints(1).map(p => [p[0] * S, p[1], p[2]]), M = [], E = new THREE.Euler(), f = o.fat || 1, top = o.grip ? .0195 * o.K * f + o.grip : .07, z0 = o.grip ? .566 : .4945, y0 = o.grip ? 0 : -.30;
+  function prop(name, g_) {
+    const o = g_ ? { ...PROP[name], g: g_ } : PROP[name], S = -1, J = joints(1).map(p => [p[0] * S, p[1], p[2]]), M = [], E = new THREE.Euler(), f = o.fat || 1, top = o.grip ? .0195 * o.K * f + o.grip : .07, z0 = o.grip ? .566 : .4945, y0 = o.grip ? 0 : -.30;
     J.forEach((p, i) => { const [x, y] = turn(o.g, i, S), a = PARENT[i], m = new THREE.Matrix4().makeRotationFromEuler(E.set(x * Math.PI / 180, y * Math.PI / 180, 0, 'ZYX')).setPosition(...sub(p, a < 0 ? [0, 0, 0] : J[a])); M.push(a < 0 ? m : m.premultiply(M[a])); });
     const to = v => [-(v[1] - CY) * o.K * (f > 1 ? 1.10 : 1), (v[2] - z0) * o.K + y0, -(v[0] + CX) * o.K * f + top], v3 = new THREE.Vector3(), sum = (i, p, W, I, dir) => { const r = [0, 0, 0]; for (let j = 0; j < 4; j++) { const w = W[i * 4 + j], b = I[i * 4 + j] - 17; if (!w) continue; if (b < 0) v3.set(...p); else if (dir) v3.set(...p).transformDirection(M[b]); else v3.set(...sub(p, J[b])).applyMatrix4(M[b]); r[0] += v3.x * w; r[1] += v3.y * w; r[2] += v3.z * w; } return r; };
     const out = get(S, { k: 1, old: o.old, nb: 2, ids: [0, 1], skin: new THREE.Color(o.skin).toArray(), line: .0019 / Math.max(1, o.K * .62) }).map(({ g, k }) => { const p = g.attributes.position.array, n = g.attributes.normal.array, W = g.attributes.skinWeight.array, I = g.attributes.skinIndex.array, m = p.length / 3, P = new Float32Array(m * 3), N = new Float32Array(m * 3), G = new THREE.BufferGeometry();
       for (let i = 0; i < m; i++) { P.set(to(sum(i, p.slice(i * 3, i * 3 + 3), W, I)), i * 3); const q = sum(i, n.slice(i * 3, i * 3 + 3), W, I, 1); N.set(unit([-q[1], q[2], -q[0] / f]), i * 3); }
       G.setAttribute('position', new THREE.BufferAttribute(P, 3)); G.setAttribute('normal', new THREE.BufferAttribute(N, 3)); G.setAttribute('color', g.attributes.color); G.setIndex(g.index); return { g: G, k }; });
     // 손가락마다 쥘 수 있는 자리: 엄지, 검지, 중지, 약지, 새끼
-    TIP[name] = [14, 10, 11, 12, 13].map((b, i) => { const l = i ? FING[i - 1][2] * .10 : .010, d = i ? dir(i - 1) : unit(sub(TH[3], TH[2])); return to(v3.set(d[0] * S * l, d[1] * l, d[2] * l).applyMatrix4(M[b]).toArray()); });
+    if (!g_) TIP[name] = [14, 10, 11, 12, 13].map((b, i) => { const l = i ? FING[i - 1][2] * .10 : .010, d = i ? dir(i - 1) : unit(sub(TH[3], TH[2])); return to(v3.set(d[0] * S * l, d[1] * l, d[2] * l).applyMatrix4(M[b]).toArray()); });
     // 소매: 겹쳐 접은 끝단이 있고 팔꿈치 쪽으로 굵어짐
     const K = new SHOES.Kit(), yw = (.672 - z0) * o.K + y0, r0 = .0345 * o.K, tube = (a, b, r, col, in_) => { const Y = [[a + .05, -.012], [a, -.010], [a - .003, -.004], [a, 0], [a + .028, .002], [a + .033, -.003], ...Array.from({ length: 12 }, (_, i) => [lerp(a + .05, b, i / 11), .032 * (i / 11) ** .7 + .0035 * Math.sin(i * 2.1)])];
       K.grid((in_ ? Y.slice(0, 5) : Y).map(([y, q]) => Array.from({ length: 36 }, (_, i) => { const w = i / 36 * Math.PI * 2, c = o.fat ? 1.12 : 1; return [Math.cos(w) * (r + q * o.K * .5) * c - .0105 * o.K, y, top - .0125 * o.K * f * Math.max(0, 1 - Math.max(0, y - a) * 3) + Math.sin(w) * (r + q * o.K * .5) * .90 * c - (o.dz || 0) * Math.max(0, y - a) ** 1.25]; })), col, { ring: 1, flip: 1, ink: .0030 }); };
     if (o.sl[1]) tube(yw - .030, o.y1, r0 * .95, o.sl[1], 1); tube(yw, o.y1, r0 * 1.06, o.sl[0]);
     return [...out, ...K.done()];
   }
-  return { TIP, joints, PARENT, get, bare, wear, glove, turn, cage, smooth };
+  /** 놓인 손 소품의 손가락을 움직임. L 손 모양의 차례(첫째는 소품의 제 모양). 돌려주는 함수에 0부터 L.length 까지를 넣음 */
+  function live(o, name, L) {
+    const M = o.children.filter(m => m.isMesh), K = [M.map(m => m.geometry), ...L.map(g => tint_(prop(name, g)).map(q => q.g))].map(G => G.map(g => ['position', 'normal'].map(n => g.attributes[n]?.array))); M.forEach(m => { m.geometry = m.geometry.clone(); });
+    return u => { const i = Math.min(L.length - 1, Math.floor(u)), t = u - i; M.forEach((m, j) => ['position', 'normal'].forEach((n, c) => { const a = m.geometry.attributes[n], p = K[i][j][c], q = K[i + 1][j][c]; if (!a || !p || !q) return; for (let v = 0; v < a.array.length; v++) a.array[v] = p[v] + (q[v] - p[v]) * t; a.needsUpdate = true; })); };
+  }
+  return { TIP, live, joints, PARENT, get, bare, wear, glove, turn, cage, smooth };
 })();
