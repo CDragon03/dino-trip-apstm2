@@ -148,7 +148,7 @@ function palm(kind, o) {
   return new Promise(fin => {
     const d = $('#dial'), n = o.n || 6, at = typeof o.p == 'function' ? o.p : () => o.p, say = (o.say || []).slice(); let v = 0, stop = 0, down = 0, last = null, key = '', t0 = -1e9, q = 0;
     const k = el('button', 'palm ' + kind), w = el('div', 'palmsay'), t = el('p', '', o.ask); w.append(t, el('small', '', PALM[kind])); d.className = 'on'; d.replaceChildren(k, w); d.hidden = false;
-    const set = x => { if (stop) return; v = clamp(x, 0, 1); k.style.setProperty('--v', v); while (say.length && v >= say[0][0]) t.textContent = tr(say.shift()[1]); o.tick?.(v); if (v >= 1) end(); };
+    const set = x => { if (stop) return; v = x >= 1 - 1e-9 ? 1 : clamp(x, 0, 1);   /* 1/6 을 여섯 번 더하면 1 에 조금 못 미침 */ k.style.setProperty('--v', v); while (say.length && v >= say[0][0]) t.textContent = tr(say.shift()[1]); o.tick?.(v); if (v >= 1) end(); };
     const end = async () => { stop = 1; k.classList.add('done'); await sleep(700); off(); d.hidden = true; d.className = ''; d.replaceChildren(); d.set = null; busy--; fin(); };
     const beat = () => { const a = performance.now(); if (a - t0 < 380) { t0 = a; return; } t0 = a; sfx('soft', .4); k.classList.remove('hit'); void k.offsetWidth; k.classList.add('hit'); set(v + 1 / n); };
     const stroke = m => { q += m; if (q > .5) { q = 0; sfx('soft', .2); } set(v + m / n); };

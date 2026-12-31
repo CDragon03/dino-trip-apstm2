@@ -5,7 +5,8 @@ const FAST = { on: false };          // 시험할 때 글과 기다림을 빨리
 const sleep = ms => new Promise(r => setTimeout(r, FAST.on ? ms / 25 : ms));
 const until = async f => { while (!f()) await new Promise(r => setTimeout(r, 40)); };
 // 시험용 주소(TESTER)는 저장을 따로 둠. 살펴보기 주소와 같은 사이트라서 이름이 같으면 섞임
-const KEY = window.TESTER ? 'danyeo3d.t' : 'danyeo3d', OPT = KEY + '.opt', read = k => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } }, write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); window.steam?.save?.(k, JSON.stringify(v)); return true } catch { return false } };
+const KEY = window.TESTER ? 'danyeo3d.t' : 'danyeo3d', OPT = KEY + '.opt', read = k => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } }, store_ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true } catch { return false } },
+  write = (k, v) => { try { window.steam?.save?.(k, JSON.stringify(v)) } catch (e) { console.error('[다녀왔습니다] 파일로 저장하지 못함', e) } return store_(k, v) };      // PC판의 파일에는 브라우저의 저장 공간과 상관없이 늘 온전한 것을 보냄
 const opt = { mus: .7, snd: .85, fs: 1, sp: 1, calm: 0, ...read(OPT) };
 const NEW = () => ({ part: 0, clues: [], hot: [], pocket: [], words: [], lit: [], photos: [], F: {}, M: {}, got: {}, linked: {}, top: 0, time: 0, v: 3 });
 /** 직접 찾거나 이은 것. 차례로 건너뛴 장면의 것은 이야기를 잇느라 채워 두지만 여기 세지 않음 */
@@ -313,9 +314,12 @@ const note = c => typeof c.text == 'function' ? c.text() : c.text;
 async function photo(t) { if (S.photos.some(f => f.t == t)) return; const src = await snapshot(); S.photos.push({ src, t }); const f = $('#flash'); f.replaceChildren(Object.assign(el('img'), { src }), el('span', '', t)); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); sfx('click', .6); await sleep(2300); }
 
 // ---------- 멈춤, 저장, 처음 화면 ----------
+let lost_ = '';      // 저장이 모자랄 때의 알림. 같은 말은 한 번만
 function save() {
   S.time = playTime; const L_ = FLOW(), at = i => L_[i] ? L_[i].ci + L_[i].t : ''; S.at = { part: at(S.part), top: at(S.top || 0) }; if (write(KEY, S)) return; const q = { ...S, photos: [...S.photos] };       // 저장할 자리가 모자라면 오래된 사진부터 덜어 냄
-  while (q.photos.length) { q.photos.splice(0, 4); if (write(KEY, q)) return; }
+  const tell = t => { if (window.steam?.save || lost_ == t) return; lost_ = t; toast(t, null, 6000); };
+  while (q.photos.length) { q.photos.splice(0, 4); if (store_(KEY, q)) return tell('저장할 자리가 모자라 오래된 사진은 남기지 못했습니다.'); }
+  tell('진행을 저장하지 못했습니다. 브라우저의 저장 공간을 확인해 주세요.');
 }
 const look = () => { stage.style.setProperty('--fs', opt.fs); fitTitle(); };
 addEventListener('resize', () => fitTitle());
@@ -327,8 +331,9 @@ function fitTitle() {
 let HELP = `걷기: 방향 키나 W A S D, 또는 갈 곳을 누르기<br>다음에 갈 곳으로 저절로 걷기: F<br>달리기: Shift 누른 채 걷기<br>살펴보기: E, 스페이스, 또는 이름표 누르기<br>말 넘기기: 스페이스, 또는 화면 누르기<br>기억 상자: I &nbsp; 도움말: H &nbsp; 멈춤: Esc &nbsp; 가까이, 멀리: 마우스 휠<br>게임패드: 왼쪽 스틱 걷기, A 살펴보기, X 저절로 걷기, Y 기억 상자, RB 달리기, Start 멈춤`;
 /** 설정과 조작 안내. 처음 화면과 멈춤에서 함께 씀 */
 function options(d) {
-  const o = el('div'); o.innerHTML = `<label><span>음악</span><input type="range" min="0" max="1" step=".05" data-k="mus"></label><label><span>생활 소리</span><input type="range" min="0" max="1" step=".05" data-k="snd"></label><label><span>글자 크기</span><input type="range" min=".85" max="1.3" step=".05" data-k="fs"></label><label><span>글 빠르기</span><input type="range" min=".6" max="3" step=".2" data-k="sp"></label><label><span>화질</span><button class="btn" data-gq></button></label><label><span>뒤 흐리기</span><button class="btn" data-fo></button></label><label><span>길 안내</span><button class="btn" data-way></button></label><label><span>화면 흔들림</span><button class="btn" data-calm></button><button class="btn" data-full>전체 화면</button></label><h3 class="k">조작</h3><p>${HELP}</p>`;
+  const o = el('div'); o.innerHTML = `<label><span>음악</span><input type="range" min="0" max="1" step=".05" data-k="mus"></label><label><span>생활 소리</span><input type="range" min="0" max="1" step=".05" data-k="snd"></label><label><span>글자 크기</span><input type="range" min=".85" max="1.3" step=".05" data-k="fs"></label><label><span>글 빠르기</span><input type="range" min=".6" max="3" step=".2" data-k="sp"></label><label><span>화질</span><button class="btn" data-gq></button></label><label><span>뒤 흐리기</span><button class="btn" data-fo></button></label><label><span>길 안내</span><button class="btn" data-way></button></label><div class="two"><label><span>화면 흔들림</span><button class="btn" data-calm></button></label><button class="btn" data-full>전체 화면</button></div><h3 class="k">조작</h3><p>${HELP}</p>`;
   for (const i of o.querySelectorAll('input')) { i.value = opt[i.dataset.k]; i.oninput = () => { opt[i.dataset.k] = +i.value; vol(); look(); write(OPT, opt) } }
+  o.querySelectorAll('label .btn').forEach((b, i) => { const s = b.previousElementSibling; s.id = 'os' + i; b.id = 'ob' + i; b.setAttribute('aria-labelledby', s.id + ' ' + b.id); });      // 읽어 주는 프로그램이 이름과 지금 값을 함께 읽게
   const c = o.querySelector('[data-calm]'), t = () => c.textContent = opt.calm ? '없앰' : '있음'; t(); c.onclick = () => { opt.calm = opt.calm ? 0 : 1; write(OPT, opt); t() };
   const g = o.querySelector('[data-gq]'), n = () => g.textContent = ['자동', '높음', '보통', '가벼움'][opt.gq || 0]; n(); g.onclick = () => { opt.gq = ((opt.gq || 0) + 1) % 4; write(OPT, opt); n(); gfx() };
   const fb = o.querySelector('[data-fo]'), fn = () => fb.textContent = ['보통', '진하게', '없음'][opt.fo || 0]; fn(); fb.onclick = () => { opt.fo = ((opt.fo || 0) + 1) % 3; write(OPT, opt); fn() };

@@ -53,6 +53,7 @@ button:focus-visible,input:focus-visible{outline:.2cqw solid var(--gam);outline-
 .sheet h3{font-weight:400;font-size:1.5em;margin:0 0 .6em}
 .sheet label{display:flex;align-items:center;gap:1em;margin:.5em 0}
 .sheet label span{width:7em}
+.sheet .two{display:flex;align-items:center;gap:1em;margin:.5em 0}.sheet .two label{margin:0}
 .sheet input[type=range]{flex:1;accent-color:var(--gam)}
 .chs{display:grid;grid-template-columns:1fr 1fr;gap:.45em;margin:.4em 0 1em}
 .chs button{text-align:left;padding:.4em .7em;border:.1cqw solid var(--line);border-radius:.4cqw}
