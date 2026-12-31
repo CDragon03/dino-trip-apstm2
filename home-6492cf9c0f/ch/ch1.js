@@ -61,7 +61,7 @@ async function one1() {
   const big = put('hand', 'hand_dad', bx + .01, by + .27, .60, 0, 1.0); big.rotation.x = .22; shot([bx, by - .52, .92], [bx + .02, by + .16, .5], 34); cut(); await dark(0, 900);
   await lines('커다란 손이 내려온다. 가까이 오다가 멈춘다.\n거칠어서 닿아도 되는지 망설이는 손이다.');
   const N = ['엄지', '검지', '중지', '약지', '새끼손가락'], i = await choose(N, { ask: '손가락 하나를 잡는다' }); M().finger = N[i]; sfx('coo'); {   // 고른 손가락 끝을 아기 손이 아래에서 올라와 쥔다
-    big.updateMatrixWorld(); const t = big.localToWorld(new THREE.Vector3(...HANDS.TIP.i_hand_dad[i])), h = put('me', 'hand_baby', t.x, t.y - .2, t.z - .1, i > 2 ? 226 : 134);
+    big.updateMatrixWorld(); const t = big.localToWorld(new THREE.Vector3(...HANDS.TIP.i_hand_dad[i])), h = put('me', 'hand_baby', t.x, t.y - .2, t.z - .1, i ? 180 : 190, .8); if (!i) { t.x += .02; t.z += .05; }      // 남은 손가락이 다 보이게 아래에서 곧게. 엄지는 검지 위로 조금 올려 쥠
     for (let k = 0; k <= 20; k++) { const q = 1 - (1 - k / 20) ** 2; h.position.set(t.x, t.y - .2 * (1 - q), t.z - .1 * (1 - q)); await wait(30); } }
   await lines(['엄지를 잡았다.', '검지를 잡았다.', '중지를 잡았다.', '약지를 잡았다.', '새끼손가락을 잡았다.'][i], '손은 움직이지 않는다. 숨도 쉬지 않는 것 같다.', '아버지: …….', async () => { box.hidden = true; await palm('hold', { n: 5, p: [bx, by + .12, .56], ask: '꼭 쥐고 있기', say: [[.3, '굳은살이 까칠하다. 따뜻하다.'], [.7, '손이 조금 떨린다. 어느 쪽 손인지 모르겠다.']] }); }, '아버지: 여보. 얘가 안 놔.', '어머니: 그럼 그러고 있어요. 나 좀 자게.'); await photo('안 놓음'); clue('finger'); await dark(1, 1800); blur(0);
 }
