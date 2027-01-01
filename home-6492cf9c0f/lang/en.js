@@ -509,7 +509,7 @@ TR = {
 "가득 찬 상자": "A Full Box",
 "기억을 쉰 개 모으다": "Collect fifty memories",
 "미리 알아 둔 사람": "Someone Who Knew Ahead of Time",
-"상조, 알아 둘 것을 펴 보다": "Open \"Funeral Plans: What to Know\"",
+"상조 안내를 펴 보다": "Open \"Funeral Plans: What to Know\"",
 "업적: {0}": "Achievement: {0}",
 "업적": "Achievements",
 "닫기": "Close",

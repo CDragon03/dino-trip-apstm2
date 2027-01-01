@@ -352,12 +352,14 @@ kbd{display:inline-block;min-width:1.7em;text-align:center;font:inherit;font-siz
 #lang{position:absolute;inset:0;z-index:60;display:grid;place-content:center;justify-items:center;gap:1.6em;background:#efe4cd;font-family:"MaruBuri","Lang Han","Noto Thai","Hiragino Mincho ProN","Yu Mincho","Songti TC","PMingLiU",serif}
 #lang p{margin:0;font-size:1.25em;color:var(--soft)}
 #lang>div{display:flex;flex-wrap:wrap;justify-content:center;gap:1.1em;max-width:44em}
-#lang button{display:grid;justify-items:center;gap:.7em;padding:1em 1.1em .8em;width:9.6em;background:#fffaf0;border:.12cqw solid var(--line);border-radius:.6cqw;font-size:1.08em;white-space:nowrap}
+#lang button{display:grid;grid-template-columns:100%;justify-items:center;gap:.7em;padding:1em 1.1em .8em;width:9.6em;background:#fffaf0;border:.12cqw solid var(--line);border-radius:.6cqw;font-size:1.08em;white-space:nowrap}
+#lang button:lang(zh) span{margin-right:-.6em}   /* 닫는 괄호 뒤의 빈칸만큼 */
 #lang button:hover,#lang button:focus-visible,#lang .me{border-color:var(--gam);color:var(--gam)}
 #lang button:focus-visible{outline:.25cqw solid var(--gam);outline-offset:.2cqw}
 svg.thw{height:1.2em;vertical-align:-.3em;fill:currentColor;overflow:visible}
-#lang svg:not(.thw){width:6em;border:.08cqw solid #0003;border-radius:.25cqw;display:block}
-.btn.lng{position:absolute;right:1.6cqw;top:1.6cqw;width:auto;white-space:nowrap;background:var(--paper);display:inline-flex;align-items:center;gap:.55em}.lng svg:not(.thw){width:1.7em;border:.06cqw solid #0004;border-radius:.15cqw}
+.lgl{font-style:normal;line-height:1;font-family:"MaruBuri","Lang Han",serif}.lgl svg{height:1em;display:block;fill:currentColor}
+#lang .lgl{font-size:2.9em;height:1.25em;display:grid;place-items:center}
+.btn.lng{position:absolute;right:1.6cqw;top:1.6cqw;width:auto;white-space:nowrap;background:var(--paper);display:inline-flex;align-items:center;gap:.55em}.lng .lgl{display:grid;place-items:center;width:1.5em;height:1.5em;border:.08cqw solid var(--line);border-radius:.3cqw}
 /* 차례 */
 .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:.6em}
 .making .tabs{grid-template-columns:repeat(4,1fr)}.making .tabs button{padding:.45em .3em;font-size:.94em;line-height:1.25;text-wrap:balance;word-break:auto-phrase}
