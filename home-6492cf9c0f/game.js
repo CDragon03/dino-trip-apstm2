@@ -5,9 +5,10 @@ const FAST = { on: false };          // 시험할 때 글과 기다림을 빨리
 const sleep = ms => new Promise(r => setTimeout(r, FAST.on ? ms / 25 : ms));
 const until = async f => { while (!f()) await new Promise(r => setTimeout(r, 40)); };
 // 시험용 주소(TESTER)는 저장을 따로 둠. 살펴보기 주소와 같은 사이트라서 이름이 같으면 섞임
-const KEY = window.TESTER ? 'danyeo3d.t' : 'danyeo3d', OPT = KEY + '.opt', read = k => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } }, store_ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true } catch { return false } },
+// 저장을 파일로 맡아 주는 포장: PC판은 steam, 안드로이드 앱은 phoneBox. 웹에는 없음
+const BOX_ = window.steam || window.phoneBox, KEY = window.TESTER ? 'danyeo3d.t' : 'danyeo3d', OPT = KEY + '.opt', read = k => { try { return JSON.parse(BOX_?.load?.(k) ?? localStorage.getItem(k)) } catch { return null } }, store_ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true } catch { return false } },
   // PC판의 파일에는 브라우저의 저장 공간과 상관없이 늘 온전한 것을 보냄. 됐는지를 돌려줌: 던지거나, false 이거나, 약속이 깨지면 실패
-  file_ = async (k, v) => { if (!window.steam?.save) return false; try { return await window.steam.save(k, JSON.stringify(v)) !== false } catch (e) { console.error('[다녀왔습니다] 파일로 저장하지 못함', e); return false } },
+  file_ = async (k, v) => { if (!BOX_?.save) return false; try { return await BOX_.save(k, JSON.stringify(v)) !== false } catch (e) { console.error('[다녀왔습니다] 파일로 저장하지 못함', e); return false } },
   write = (k, v) => { file_(k, v); return store_(k, v) };
 const opt = { mus: .7, snd: .85, fs: 1, sp: 1, calm: 0, ...read(OPT) };
 const NEW = () => ({ part: 0, clues: [], hot: [], pocket: [], words: [], lit: [], photos: [], F: {}, M: {}, got: {}, linked: {}, top: 0, time: 0, v: 3 });
@@ -340,7 +341,7 @@ function options(d) {
   const g = o.querySelector('[data-gq]'), n = () => g.textContent = ['자동', '높음', '보통', '가벼움'][opt.gq || 0]; n(); g.onclick = () => { opt.gq = ((opt.gq || 0) + 1) % 4; write(OPT, opt); n(); gfx() };
   const fb = o.querySelector('[data-fo]'), fn = () => fb.textContent = ['보통', '진하게', '없음'][opt.fo || 0]; fn(); fb.onclick = () => { opt.fo = ((opt.fo || 0) + 1) % 3; write(OPT, opt); fn() };
   const w = o.querySelector('[data-way]'), u = () => w.textContent = opt.way === 0 ? '없음' : '발자국과 화살표'; u(); w.onclick = () => { opt.way = opt.way === 0 ? 1 : 0; write(OPT, opt); u() };
-  o.querySelector('[data-full]').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => { });
+  o.querySelector('[data-full]').hidden = !document.documentElement.requestFullscreen; o.querySelector('[data-full]').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => { });
   d.append(o);
 }
 function sheet(title, fill, btns) {

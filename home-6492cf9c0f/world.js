@@ -1088,7 +1088,7 @@ function frame(t) {
 let slow = 0, acc = 0, cnt = 0, fr = 0, was = 0, bad = 0; gl.shadowMap.autoUpdate = false;
 function tune(dt) { U.fine.value = slow < 1 ? 1 : 0; U.time.value += dt; LEAF.thin([1, .6, .35, .2, .1][slow]); gl.shadowMap.needsUpdate = slow < 1 || fr++ % (slow > 3 ? 6 : 2) == 0; acc += dt;
   const n = performance.now(), ms = n - was; was = n; bad = ms > 120 && !document.hidden ? bad + 1 : 0; if (bad == 4 && !AUTO.off && slow < 4) { level(ms > 300 ? 4 : Math.min(4, slow + 2)); acc = cnt = bad = 0; }      // 아주 느리면 90장을 기다리지 않고 바로 내림
-  if (++cnt == 90) { if (!AUTO.off && acc / 90 > .021 && slow < 3 && !document.hidden) level(slow + 1); acc = cnt = 0; } }
+  if (++cnt == 90 || acc > 1.9) { if (!AUTO.off && acc / cnt > [.021, .024, .028][slow] && !document.hidden) level(slow + 1); acc = cnt = 0; } }
 const AUTO = { off: 0 };
 /** 그래픽 장치 없이 CPU 로만 그리는 브라우저인지 */
 const CPU3D = (() => { const g = gl.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return /swiftshader|llvmpipe|software|basic render/i.test(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)); })();
@@ -1096,7 +1096,10 @@ const CPU3D = (() => { const g = gl.getContext(), e = g.getExtension('WEBGL_debu
 function level(n) { const m = n > 3 ? 1024 : n ? 2048 : 4096; POST.msaa = n > 3 ? 0 : 4; slow = n; if (sun.shadow.mapSize.x != m) { sun.shadow.mapSize.set(m, m); sun.shadow.map?.dispose(); sun.shadow.map = null; } resize(); }
 /** 설정에서 고른 화질. 자동이면 속도를 보며 내려감 */
 function gfx() { AUTO.off = opt.gq || 0; level(opt.gq ? opt.gq - 1 : CPU3D ? 4 : 0); }
+/** 장면이 바뀔 때 자동 화질을 다시 올려 봄. 첫 화면의 마당은 방 안보다 훨씬 무거워, 거기서 내려간 화질이 이야기 내내 남지 않게 함 */
+function again_(first) { if (AUTO.off || CPU3D || slow < 2) return; level(first && slow < 4 ? 1 : slow - 1); acc = cnt = bad = 0; }
 const snapshot = () => new Promise(r => { const q = snapWait; snapWait = u => { q?.(u); r(u); }; });
-function resize() { const r = cv.parentElement.getBoundingClientRect(); gl.setPixelRatio(Math.min(devicePixelRatio, [2, 1.5, 1.2, 1, .55][slow])); gl.setSize(r.width, r.height, false); cam.aspect = r.width / r.height; }
+/** 보통과 가벼움은 그리는 점의 수에 한도를 둠. 큰 창에서도 느려지지 않게 */
+function resize() { const r = cv.parentElement.getBoundingClientRect(); gl.setPixelRatio(Math.min(devicePixelRatio, [2, 1.5, 1.2, 1, .55][slow], Math.sqrt([1e9, 2.1e6, 1.4e6, 1e6, 1e6][slow] / (r.width * r.height || 1)))); gl.setSize(r.width, r.height, false); cam.aspect = r.width / r.height; }
 addEventListener('resize', resize);
 const project = (x, y, z) => { vC.set(x, y, z).project(cam); return [(vC.x + 1) / 2, (1 - vC.y) / 2, vC.z < 1]; };

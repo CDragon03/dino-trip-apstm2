@@ -122,9 +122,9 @@ function jump(i) {
 }
 const loads = q => [...(q.c.load || []), ...(q.load || [])];
 async function play(i, seq) {
-  initAudio(); await dark(1, 700); $('#title').hidden = true; $('#bar').hidden = false; busy = 0; const L_ = FLOW();
+  initAudio(); await dark(1, 700); let first = !$('#title').hidden; $('#title').hidden = true; $('#bar').hidden = false; busy = 0; const L_ = FLOW();
   const from = { part: S.part, done: S.done }; for (const list = seq || L_.map((_, k) => k).slice(i); list.length;) {
-    i = list.shift(); goOn = list; S = jump(i); (S.back ??= {})[keyOf(i)] = structuredClone({ M: S.M, pocket: S.pocket, words: S.words, lit: S.lit }); save(); const nm = loads(L_[i]); await need([...nm, 'i_clock', ...SACRA(), ...S.pocket.map(t => 'i_' + THINGS[t].m)]); bag(); cast(...nm.filter(n => n.startsWith('p_')).map(n => n.slice(2))); if (P.olddad) P.olddad = L_[i].thin ? extra_('dadthin', 'dadthin') : DAD_.p ??= P.olddad; const nx = L_[i + 1]; if (nx) setTimeout(() => load(loads(nx)).catch(() => { }), 4000);
+    i = list.shift(); goOn = list; again_(first); first = false; S = jump(i); (S.back ??= {})[keyOf(i)] = structuredClone({ M: S.M, pocket: S.pocket, words: S.words, lit: S.lit }); save(); const nm = loads(L_[i]); await need([...nm, 'i_clock', ...SACRA(), ...S.pocket.map(t => 'i_' + THINGS[t].m)]); bag(); cast(...nm.filter(n => n.startsWith('p_')).map(n => n.slice(2))); if (P.olddad) P.olddad = L_[i].thin ? extra_('dadthin', 'dadthin') : DAD_.p ??= P.olddad; const nx = L_[i + 1]; if (nx) setTimeout(() => load(loads(nx)).catch(() => { }), 4000);
     $('#bHint').hidden = !!L_[i].quiet; await L_[i].f(); acts([]); /* 다음 장면을 여는 사이에 앞 장면의 일이 눌리지 않게 */ box.hidden = true; $('#choices').hidden = true; if (L_[i].told) await told(...L_[i].told);
     const last = L_[i + 1]?.ci != L_[i].ci; holdAward = last && !!L_[i + 1] && list.length > 0; if (last) award('CH' + L_[i].ci); awardCount();
     if (window.STOP_AT === i) { window.ended = 1; return; }
@@ -142,12 +142,12 @@ function touch(L_, end) {
   });
 }
 /** 손으로 하는 일. kind: rub 문지르기, hold 누르고 있기, tap 다독이기. o: p 손 둘 곳, ask 할 일, n 몇 번(hold는 몇 초), say [[0~1, 글]], tick(v) */
-const PALM = { rub: '누른 채 이리저리 문지르기, 또는 왼쪽과 오른쪽 키를 번갈아', hold: '누르고 있기, 또는 E 키를 누르고 있기', tap: '천천히 한 번씩 누르기, 또는 E 키' };
+const PALM = { rub: '누른 채 이리저리 문지르기, 또는 왼쪽과 오른쪽 키를 번갈아', hold: '누르고 있기, 또는 E 키를 누르고 있기', tap: '천천히 한 번씩 누르기, 또는 E 키' }, PALMT = { rub: '누른 채 이리저리 문지르기', hold: '누르고 있기', tap: '천천히 한 번씩 누르기' };
 function palm(kind, o) {
   busy++;
   return new Promise(fin => {
     const d = $('#dial'), n = o.n || 6, at = typeof o.p == 'function' ? o.p : () => o.p, say = (o.say || []).slice(); let v = 0, stop = 0, down = 0, last = null, key = '', t0 = -1e9, q = 0;
-    const k = el('button', 'palm ' + kind), w = el('div', 'palmsay'), t = el('p', '', o.ask); w.append(t, el('small', '', PALM[kind])); d.className = 'on'; d.replaceChildren(k, w); d.hidden = false;
+    const k = el('button', 'palm ' + kind), w = el('div', 'palmsay'), t = el('p', '', o.ask); w.append(t, el('small', '', (touch_() ? PALMT : PALM)[kind])); d.className = 'on'; d.replaceChildren(k, w); d.hidden = false;
     const set = x => { if (stop) return; v = x >= 1 - 1e-9 ? 1 : clamp(x, 0, 1);   /* 1/6 을 여섯 번 더하면 1 에 조금 못 미침 */ k.style.setProperty('--v', v); while (say.length && v >= say[0][0]) t.textContent = tr(say.shift()[1]); o.tick?.(v); if (v >= 1) end(); };
     const end = async () => { stop = 1; k.classList.add('done'); await sleep(700); off(); d.hidden = true; d.className = ''; d.replaceChildren(); d.set = null; busy--; fin(); };
     const beat = () => { const a = performance.now(); if (a - t0 < 380) { t0 = a; return; } t0 = a; sfx('soft', .4); k.classList.remove('hit'); void k.offsetWidth; k.classList.add('hit'); set(v + 1 / n); };
