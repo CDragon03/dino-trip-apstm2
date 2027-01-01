@@ -6,7 +6,9 @@ const sleep = ms => new Promise(r => setTimeout(r, FAST.on ? ms / 25 : ms));
 const until = async f => { while (!f()) await new Promise(r => setTimeout(r, 40)); };
 // 시험용 주소(TESTER)는 저장을 따로 둠. 살펴보기 주소와 같은 사이트라서 이름이 같으면 섞임
 const KEY = window.TESTER ? 'danyeo3d.t' : 'danyeo3d', OPT = KEY + '.opt', read = k => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } }, store_ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true } catch { return false } },
-  write = (k, v) => { try { window.steam?.save?.(k, JSON.stringify(v)) } catch (e) { console.error('[다녀왔습니다] 파일로 저장하지 못함', e) } return store_(k, v) };      // PC판의 파일에는 브라우저의 저장 공간과 상관없이 늘 온전한 것을 보냄
+  // PC판의 파일에는 브라우저의 저장 공간과 상관없이 늘 온전한 것을 보냄. 됐는지를 돌려줌: 던지거나, false 이거나, 약속이 깨지면 실패
+  file_ = async (k, v) => { if (!window.steam?.save) return false; try { return await window.steam.save(k, JSON.stringify(v)) !== false } catch (e) { console.error('[다녀왔습니다] 파일로 저장하지 못함', e); return false } },
+  write = (k, v) => { file_(k, v); return store_(k, v) };
 const opt = { mus: .7, snd: .85, fs: 1, sp: 1, calm: 0, ...read(OPT) };
 const NEW = () => ({ part: 0, clues: [], hot: [], pocket: [], words: [], lit: [], photos: [], F: {}, M: {}, got: {}, linked: {}, top: 0, time: 0, v: 3 });
 /** 직접 찾거나 이은 것. 차례로 건너뛴 장면의 것은 이야기를 잇느라 채워 두지만 여기 세지 않음 */
@@ -316,10 +318,10 @@ async function photo(t) { if (S.photos.some(f => f.t == t)) return; const src = 
 // ---------- 멈춤, 저장, 처음 화면 ----------
 let lost_ = '';      // 저장이 모자랄 때의 알림. 같은 말은 한 번만
 function save() {
-  S.time = playTime; const L_ = FLOW(), at = i => L_[i] ? L_[i].ci + L_[i].t : ''; S.at = { part: at(S.part), top: at(S.top || 0) }; if (write(KEY, S)) return; const q = { ...S, photos: [...S.photos] };       // 저장할 자리가 모자라면 오래된 사진부터 덜어 냄
-  const tell = t => { if (window.steam?.save || lost_ == t) return; lost_ = t; toast(t, null, 6000); };
+  S.time = playTime; const L_ = FLOW(), at = i => L_[i] ? L_[i].ci + L_[i].t : ''; S.at = { part: at(S.part), top: at(S.top || 0) }; const filed = file_(KEY, S); if (store_(KEY, S)) return; const q = { ...S, photos: [...S.photos] };       // 저장할 자리가 모자라면 오래된 사진부터 덜어 냄
+  const tell = async t => { if (await filed || lost_ == t) return; lost_ = t; toast(t, null, 6000); };
   while (q.photos.length) { q.photos.splice(0, 4); if (store_(KEY, q)) return tell('저장할 자리가 모자라 오래된 사진은 남기지 못했습니다.'); }
-  tell('진행을 저장하지 못했습니다. 브라우저의 저장 공간을 확인해 주세요.');
+  tell('진행을 저장하지 못했습니다. 저장 공간을 확인해 주세요.');
 }
 const look = () => { stage.style.setProperty('--fs', opt.fs); fitTitle(); };
 addEventListener('resize', () => fitTitle());

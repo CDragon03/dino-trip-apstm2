@@ -569,7 +569,7 @@ TR = {
 "글 빠르기": "Text speed",
 "길 안내": "Guidance",
 "저장할 자리가 모자라 오래된 사진은 남기지 못했습니다.": "There was not enough storage, so the oldest photos could not be kept.",
-"진행을 저장하지 못했습니다. 브라우저의 저장 공간을 확인해 주세요.": "Your progress could not be saved. Please check your browser's storage space.",
+"진행을 저장하지 못했습니다. 저장 공간을 확인해 주세요.": "Your progress could not be saved. Please check your storage space.",
 "화면 흔들림": "Screen shake",
 "전체 화면": "Full screen",
 "조작": "Controls",
