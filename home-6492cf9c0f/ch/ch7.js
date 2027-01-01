@@ -292,7 +292,7 @@ async function atHome() {
 }
 
 // ---------- 모실 곳 ----------
-function room7(l = 'hall') { scene_('sangdam', l, { p1: 2.6 }); as(P.me); P.me.show(-.75, -.75, 160); P.hj.show(.95, -.75, 200); P.dj.show(0, 1.12, 0); P.dj.look = { x: -.6, y: -.7, h: 1.3 }; camJump(); amb({ tube: .45 }); step7(1); }
+function room7(l = 'hall') { scene_('sangdam', l, { p1: 2.6 }); as(P.me); P.me.show(-1.0, -.95, 150); P.hj.show(1.85, -.80, 225); P.dj.show(0, 1.12, 0); P.dj.look = { x: -.6, y: -.7, h: 1.3 }; camJump(); amb({ tube: .45 }); step7(1); }
 const desk7 = () => { shot([.3, -4.4, 1.75], [.05, .1, .95], 27); };
 async function seven2() {
   room7(); mus('hall', .3); await dark(0); desk7(); const j = J();
@@ -360,7 +360,7 @@ async function call7() {
   room7(); mus(null, 0, 1.5); P.dj.hide(); P.hj.hide(); const S7 = { gz: 0, seat: .42 }; hero.lock = 1; hero.smile = 0; put('ph', 'smart', -.32, .20, .590, 12); hero.show(-.45, -.27, 180, 'sit', S7); hero.look = { x: -.32, y: .3, h: .6 }; shot([.62, 1.10, 1.34], [-.34, -.14, .90], 42); cut(); amb({ tube: .35 }); await dark(0, 1100); await wait(600);
   await lines('전화할 곳이 하나 남아 있었다.\n아버지가 낮에 다니시는 곳이다.'); await choose(['전화 걸기'], { warm: 1 }); hero.do('phone', { ...S7, who: '선생님' }); hero.look = null; sfx('ring', .3); await wait(2300); TEL.open('smart', '선생님', '통화 중'); await wait(600);
   await lines('해인: 선생님, 저 해인이에요.', '해인: 어머니가 돌아가셨어요.'); box.hidden = true; await wait(3000); await lines('해인: 그런데 부탁 하나만 드릴게요.', '해인: 아버지한테는 말씀하지 말아 주세요.', '해인: 충격받으시면 안 돼서요.'); box.hidden = true; await wait(2000);
-  hero.do('sit', S7); hero.look = { x: -.32, y: .3, h: .6 }; sfx('soft', .3); amb({}, 2); await wait(5000); await choose(['일어나기'], { warm: 1 }); hero.do('idle'); hero.look = null; hero.lock = 0; await dark(1, 1200);
+  hero.do('sit', S7); hero.look = { x: -.32, y: .3, h: .6 }; sfx('soft', .3); amb({}, 2); await wait(5000); await choose(['일어나기'], { warm: 1 }); await dark(1, 1200); hero.do('idle'); hero.look = null; hero.lock = 0;
 }
 async function seven3() {
   room7(); step7(2); mus('hall', .3); await dark(0); const j = J(), f = F(); await lines('지도사: 이제부터는 좀 많습니다. 하나씩 여쭐게요.'); if (j.sang == 0) await sangdeal();
@@ -369,7 +369,7 @@ async function seven3() {
   acts([
     { id: 'price', n: '가격표', p: [1.35, 1.5, 1.4], to: [1.35, .9], do: async () => { if (f.hall) return doc_('가격표', 'price', '항목이 열두 줄. 처음 보는 말이 셋이다.\n모르면 물어보아도 된다고, 해준이 수첩에 적었다.'); await doc_('가격표', 'price', '빈소와 안치실은 하루마다 값이 붙는다. 음식은 품목마다 세는 단위가 다르다.\n장례식장은 값을 적어 걸어 두게 되어 있다.'); j.hall = await weigh('빈소를 어떻게 차릴까', HALL, { sub: '계약서를 받아 둡니다.' }); if (!j.hall) await lines('해준: 작은 방이면 돼?', '해인: 엄마 아는 분들, 이제 많지 않으셔. 텅 빈 큰 방에 계시게 하고 싶지 않아.'); if (j.hall == 1) await lines('해준: 큰 방으로?', '해인: 공장 식구들까지 오시면 앉을 자리는 있어야지.'); if (j.hall != 2) await full7(); f.hall = 1; await lines(['지도사: 네, 제일 작은 방으로 준비하겠습니다. 모자라면 말씀하세요.', '지도사: 넓은 방으로 준비하겠습니다.', '지도사: 네. 손님 없이 가족끼리 모시겠습니다.'][j.hall]); } },
     { id: 'case', n: '진열장', p: [-1.95, 1.15, 1.0], to: [-1.75, .72], do: async () => { if (f.cloth) return lines('같은 모양인데 값이 열 배까지 차이가 난다.\n무엇이 다르냐고 물었더니 결이 다르다고 했다.'); await lines('지도사: 수의는 어느 것으로 하시겠어요?'); const i = await pick(['제일 좋은 것', '보통 것', '어머니가 좋아하시던 옷'], { ask: '수의' }); await lines(['제일 비싼 것을 가리켰다가, 손을 내렸다.\n어머니라면 등짝을 때리셨을 것이다. 결국 보통 것으로 했다.', '보통 것. 어머니가 시장에서 늘 하시던 말이다.', '지도사: 네, 됩니다. 수의를 꼭 사야 하는 것은 아니에요. 화장하실 거면 화학섬유만 아니면 됩니다.'][i], J().how ? '관은 땅에 모실 것이라 조금 두꺼운 것으로 했다.' : '관은 화장할 것이라 얇은 것으로 했다. 지도사가 먼저 그렇게 권했다.'); await old7(); f.cloth = 1; } },
-    { id: 'desk', n: '지도사', p: [0, 1.0, 1.4], to: [.0, -.42], r: 1.1, do: async () => { if (f.rite) return lines('지도사: 식사는 하셨어요? 상주님이 드셔야 합니다. 사흘이 길어요.'); await lines('지도사: 종교가 있으셨어요? 의식을 어떻게 할지에 따라 상차림이 달라집니다.'); await askRite(); await deco7(); await lines('[관습]이라고 해준이 적었다. 집집마다 달라도 되는 것이라고.'); f.rite = 1; } },
+    { id: 'desk', n: '지도사', p: [0, 1.0, 1.4], to: [.0, -.78], r: 1.3, do: async () => { if (f.rite) return lines('지도사: 식사는 하셨어요? 상주님이 드셔야 합니다. 사흘이 길어요.'); await lines('지도사: 종교가 있으셨어요? 의식을 어떻게 할지에 따라 상차림이 달라집니다.'); await askRite(); await deco7(); await lines('[관습]이라고 해준이 적었다. 집집마다 달라도 되는 것이라고.'); f.rite = 1; } },
     { id: 'hj', n: '해준', p: () => [P.hj.x, P.hj.y, 1.4], r: 1.1, do: () => chat(P.hj, f.hjt ? '해준: 형, 물 마셔.' : '해준이 수첩에 받아 적고 있다.', f.hjt ? '종이컵을 두 손으로 쥐여 준다.' : '해준: 하나도 기억 못 할 것 같아서. ……나중에 누가 또 필요할지도 모르고.', () => { f.hjt = 1; }) },
     { id: 'cal', n: '달력', p: [2.35, 1.5, 1.4], to: [1.75, .75], r: 1.2, do: () => lines('10월 18일. 어제까지는 아무 날도 아니었는데, 이제는 어머니가 돌아가신 날이다.\n달력에는 아무 표시도 없다.') },
     { id: 'tel', n: '부고 보내기', p: [.95, -.3, .9], to: [.5, -1.15], r: 1.2, when: () => f.hall, do: async () => { if (f.obit) return lines('휴대전화가 계속 떤다. 하나하나 답하지 않아도 된다고 했다.'); hero.do('read'); await lines(j.sang == 0 ? '지도사: 부고장은 저희가 만들어서 카카오톡으로 보내 드립니다. 상조에 드셨으니까요. [예시]' : '지도사: 부고장은 저희 쪽에서 만들어 카카오톡으로 보내 드릴게요. 직접 만드시는 분도 있습니다. [예시]'); const i = await pick(j.hall == 2 ? ['가족끼리 모신다고 적는다', '모신 뒤에 알린다'] : ['조의금과 화환을 받는다', '정중히 사양한다고 적는다'], { ask: '부고' }); await lines(j.hall == 2 ? ['"가족끼리 조용히 모십니다. 마음만 감사히 받겠습니다."\n쓰고 나니 어머니가 쓴 글 같았다.', '며칠 뒤에 알리기로 했다. 서운해할 얼굴이 몇 떠올랐다.'][i] : ['어머니는 남의 집 부의금을 가계부에 다 적어 두셨다.\n갚아야 한다고. 이제 우리가 적는다.', '사양한다고 적어도 들고 오는 분들이 있을 것이라고 했다.'][i]); await obit7(i); if (!j.late) { const O = ['10월 20일(월) 새벽 5시', '10월 20일(월) 낮 12시', '10월 21일(화) 아침 7시'], no = j.hall == 2; await doc_('모바일 부고장', 'obit', '보내기를 누르는 데 오래 걸렸다.\n누르면 정말이 될 것 같아서.', { close: '보내기' }, { pic: j.photo, map: !no, R: [['상주', '아들 해인, 해준'], ['빈소', no ? '차리지 않습니다' : '장례식장 2호실'], ['발인', j.how ? '10월 20일(월) 아침 8시' : O[j.day]], ['마음', no ? '마음만 받겠습니다' : i ? '정중히 사양합니다' : '계좌 적기']] }); } else await lines('보내기를 누르는 데 오래 걸렸다.\n누르면 정말이 될 것 같아서.'); await sent7(); f.obit = 1; hero.do('idle'); } },
@@ -394,15 +394,16 @@ async function seven4() {
   const j = J(), f = F(); if (j.hall == 2) return noHall();
   altar7(); P.me_s.show(-.70, .02, -90); P.hj.show(-.70, -.80, -90); P.dj.show(.62, -.95, -70); await outside7(); camJump(); amb({ tube: .4, crowd: j.hall ? .35 : .2 }); mus('hall', .38); await dark(0); await lines('첫째 날. 상복은 팔이 조금 짧다.\n완장은 아직 달지 않는다. 입관을 마친 뒤에 다는 것이라고 했다.', trf('영정은 {0}으로 했다.\n멀리서는 유리에 비친 불빛만 보이고, 가까이 가면 차마 볼 수가 없다.', PIC[j.photo]), '지도사: 손님이 오시면 일어나서 맞으시면 됩니다. 말씀은 짧게 하셔도 되고, 안 하셔도 됩니다.');
   P.gu.show(1.60, .80, 0); P.ds.show(1.95, 2.15, 0);
+  const via = async (w, ...q) => { for (const p of q) await w.go(...p); };      // 상주와 지도사 앞을 비켜 돗자리 앞쪽으로 돌아 걸음
   const greet = async w => {      // 조문객 한 사람
-    busy++; await Promise.all([w.go(-2.1, -.35), hero.go(-.70, .02)]); hero.yawTo = -90; w.yawTo = 180; shot([-3.9, -4.4, 1.7], [-1.75, .0, .8], 30); await wait(600);
+    busy++; await Promise.all([via(w, [1.45, -1.55], [-1.5, -1.55], [-2.1, -.35]), hero.go(-.70, .02)]); hero.yawTo = -90; w.yawTo = 180; shot([-3.9, -4.4, 1.7], [-1.75, .0, .8], 30); await wait(600);
     if (BOWS()) { for (let i = 0; i < 2; i++) { w.do('kneel', { d: 1 }); sfx('soft', .5); await wait(1500); w.do('idle'); await wait(800); } if (!f.taught) await lines('고인께는 두 번 절한다. 남자는 오른손, 여자는 왼손을 위로 모아 잡았다가 엎드린다. [관습]'); await w.step(-2.45, -.30); w.yawTo = 90; await wait(500); w.do('kneel', { d: 1 }); hero.do('kneel', { d: 1 }); await wait(1700); w.do('idle'); hero.do('idle'); await wait(700); if (!f.taught) await lines('상주와는 한 번, 서로 절한다. [관습]'); }
-    else { w.do('give', { h: .7 }); put('mum' + w.id, 'mum', -2.47 + Math.random() * .2, .69, .372, 0, .7); PROPS['mum' + w.id].rotation.x = -Math.PI / 2 + .13; await wait(1100); w.do('bow', { a: 24 }); await wait(1900); w.do('idle'); if (!f.taught) await lines('국화를 놓고 고개를 숙인다. 절을 하지 않아도 된다. [관습]'); await w.step(-2.45, -.30); w.yawTo = 90; await wait(500); w.do('bow', { a: 26 }); hero.do('bow', { a: 26 }); await wait(1500); w.do('idle'); hero.do('idle'); }
+    else { w.hold(model('i_mum', true), 'both', [0, -.33, -.05], [0, 0, 0], .7); await wait(500); w.do('give', { h: .7 }); await wait(700); w.drop(); put('mum' + w.id, 'mum', -2.47 + Math.random() * .2, .69, .372, 0, .7); PROPS['mum' + w.id].rotation.x = -Math.PI / 2 + .13; await wait(500); w.do('bow', { a: 24 }); await wait(1900); w.do('idle'); if (!f.taught) await lines('국화를 놓고 고개를 숙인다. 절을 하지 않아도 된다. [관습]'); await w.step(-2.45, -.30); w.yawTo = 90; await wait(500); w.do('bow', { a: 26 }); hero.do('bow', { a: 26 }); await wait(1500); w.do('idle'); hero.do('idle'); }
     f.taught = 1; busy--;
   };
   acts([
-    { id: 'gu', n: '첫 손님', p: () => [P.gu.x, P.gu.y, 1.4], r: 1.3, when: () => !f.gu, do: async () => { await greet(P.gu); await choose(['와 주셔서 고맙습니다', '말없이 고개 숙이기']); await lines('손님: ……옛날 공장에 다니던 사람입니다. 사모님이 점심마다 국을 끓여 주셨어요.', '손님: 겨울에는 꼭 뜨거운 걸로요.', '내가 모르던 어머니 이야기를, 손님이 들려주었다.'); f.gu = 1; follow(); P.gu.go(3.4, -1.25).then(() => { P.gu.show(5.47, .42, 0, 'sit', CHAIR7); P.ds.step(1.60, .80); }); } },
-    { id: 'ds', n: '당숙 어른', p: () => [P.ds.x, P.ds.y, 1.4], r: 1.3, when: () => !f.ds && f.gu, do: async () => { await greet(P.ds); await lines('당숙: 니가 해준이냐?', '해인: 해인이에요. 해준이는 저쪽이요.', '당숙: 그래, 해준아. 많이 컸다.', '해인: ……네. 마흔여섯이에요.', '당숙: 니 엄마가 나한테 꿔 간 냄비가 있는데.', '해준이 고개를 숙인다. 우는 줄 알았는데 웃음을 참고 있다.'); f.ds = 1; follow(); P.ds.go(3.4, -1.25).then(() => { P.ds.show(7.02, .42, 0, 'sit', CHAIR7); }); } },
+    { id: 'gu', n: '첫 손님', p: () => [P.gu.x, P.gu.y, 1.4], r: 1.3, when: () => !f.gu, do: async () => { await greet(P.gu); await choose(['와 주셔서 고맙습니다', '말없이 고개 숙이기']); await lines('손님: ……옛날 공장에 다니던 사람입니다. 사모님이 점심마다 국을 끓여 주셨어요.', '손님: 겨울에는 꼭 뜨거운 걸로요.', '내가 모르던 어머니 이야기를, 손님이 들려주었다.'); f.gu = 1; follow(); via(P.gu, [-1.5, -1.55], [1.45, -1.55], [3.4, -1.25]).then(() => { P.gu.show(5.47, .42, 0, 'sit', CHAIR7); P.ds.step(1.60, .80); }); } },
+    { id: 'ds', n: '당숙 어른', p: () => [P.ds.x, P.ds.y, 1.4], r: 1.3, when: () => !f.ds && f.gu, do: async () => { await greet(P.ds); await lines('당숙: 니가 해준이냐?', '해인: 해인이에요. 해준이는 저쪽이요.', '당숙: 그래, 해준아. 많이 컸다.', '해인: ……네. 마흔여섯이에요.', '당숙: 니 엄마가 나한테 꿔 간 냄비가 있는데.', '해준이 고개를 숙인다. 우는 줄 알았는데 웃음을 참고 있다.'); f.ds = 1; follow(); via(P.ds, [-1.5, -1.55], [1.45, -1.55], [3.4, -1.25]).then(() => { P.ds.show(7.02, .42, 0, 'sit', CHAIR7); }); } },
     { id: 'hj', n: '해준', p: () => [P.hj.x, P.hj.y, 1.4], r: .95, do: () => chat(P.hj, '해준: 밥 먹었어?', '해인: 너는?', '해준: 방금 형 말투, 엄마 같았어.', '같은 집에서 자랐는데 기억이 다르다.\n해준은 어머니가 늘 웃는 사람이었다고 한다.', () => { f.hj = 1; }) },
     { id: 'book', n: '방명록', p: [.48, .64, .95], to: [1.02, .64], do: async () => { sfx('page'); await inspect({ n: '방명록', doc: 'guest', text: '이름이 빼곡하다. 시장 사람, 옛 공장 사람, 옆집 할머니.' }); f.book = 1; } },
     { id: 'box', n: '부의함', p: [.45, 1.24, 1.15], to: [1.02, 1.10], when: () => f.book, do: async () => { if (has('env')) return lines('봉투마다 이름이 있다. 가계부에 옮겨 적을 이름들이다.'); await inspectClue('env', { take: '기억하기' }); clue('env'); await lines('박정순. 처음 보는 이름이다. 해준도 모른다.', '언제 다녀가셨는지 본 사람이 없었다.'); } },
@@ -415,12 +416,12 @@ async function seven4() {
   await todo('손님 맞기', [[() => f.gu, '문 앞의 첫 손님'], [() => f.ds, '당숙 어른'], [() => f.book, '방명록 보기'], [() => has('env'), '부의함의 봉투'], [() => f.rite4, WHO7[j.rite][0]], [() => f.hj, '해준']]); await msg7('입관 시각과, 누가 들어갈지 미리 정해 달라는 말이었다.\n시계를 보지 않아도 누가 다음 일을 알려 주었다.', { t: '입관 안내', R: [['고인', NAME7], ['날짜', '10월 19일(일)'], ['모이는 곳', '입관실 앞'], ['미리 정할 것', '들어가실 분']] }); await dark(1);
 }
 async function noHall() {
-  const f = F(); scene_('sangdam', 'hall', { p1: 2.4 }); step7(3); as(P.me); P.me.show(-.9, -.7, 120); P.hj.show(.8, -.6, 200); P.dj.show(0, 1.12, 0); put('por', por7(), .0, .50, .59, 0, .72); mark7(.38, .45, .75); camJump(); amb({ tube: .4 }); mus('hall', .38); await dark(0);
+  const f = F(); scene_('sangdam', 'hall', { p1: 2.4 }); step7(3); as(P.me); P.me.show(-1.0, -.95, 150); P.hj.show(1.85, -.80, 225); P.dj.show(0, 1.12, 0); put('por', por7(), .0, .50, .59, 0, .72); mark7(.38, .45, .75); camJump(); amb({ tube: .4 }); mus('hall', .38); await dark(0);
   await lines('첫째 날. 빈소도 화환도 없다.\n지도사가 책상 위에 사진을 세워 주었다.', '손님을 맞지 않으니 할 일이 없었다.\n할 일이 없으니 어머니 생각을 했다.');
   acts([
-    { id: 'por', n: '사진', p: [0, .4, .8], to: [0, -.42], do: async () => { hero.do('bow', { a: 12 }); await wait(900); await inspectClue('pic7'); hero.do('idle'); f.por = 1; } },
+    { id: 'por', n: '사진', p: [0, .4, .8], to: [0, -.92], do: async () => { hero.do('bow', { a: 12 }); await wait(900); await inspectClue('pic7'); hero.do('idle'); f.por = 1; } },
     { id: 'hj', n: '해준', p: () => [P.hj.x, P.hj.y, 1.4], r: 1.0, do: () => chat(P.hj, '해준: 밥 먹었어?', '해인: 너는?', '해준: 방금 형 말투, 엄마 같았어.', '우리 둘이 국밥을 먹으러 나갔다.\n옆자리 사람들은 아무것도 몰랐다. 그게 이상하고, 조금 편했다.', () => { f.hj = 1; }) },
-    { id: 'dj', n: '지도사', p: [0, 1.05, 1.4], to: [.35, -.35], r: 1.2, do: async () => { if (has('env')) return lines('지도사: 입관은 내일 오후입니다. 쉬고 오세요.'); await lines('지도사: 빈소가 없다고 말씀드렸는데, 이것만 두고 가신 분이 있어요.'); await inspectClue('env', { take: '받기' }); clue('env'); await lines('박정순. 처음 보는 이름이다. 해준도 모른다.'); } },
+    { id: 'dj', n: '지도사', p: [0, 1.05, 1.4], to: [.12, -.92], r: 1.2, do: async () => { if (has('env')) return lines('지도사: 입관은 내일 오후입니다. 쉬고 오세요.'); await lines('지도사: 빈소가 없다고 말씀드렸는데, 이것만 두고 가신 분이 있어요.'); await inspectClue('env', { take: '받기' }); clue('env'); await lines('박정순. 처음 보는 이름이다. 해준도 모른다.'); } },
     { id: 'tel', n: '휴대전화', p: [-1.6, -.9, .8], to: [-1.4, -1.0], do: async () => { hero.do('read'); await doc_('쌓이는 문자', 'chat', '문자가 쌓인다. 시장 사람, 옛 공장 사람, 옆집 할머니.', { close: '닫기' }, { who: '옛 공장 김씨', L: [[0, '소식 들었습니다. 가 뵙지 못해 죄송합니다.', '14:10'], [0, '사모님이 점심마다 국을 끓여 주셨어요. 겨울에는 꼭 뜨거운 걸로요.', '14:12']] }); await lines('내가 모르는 어머니의 하루하루가 글자로 온다.'); hero.do('idle'); f.tel = 1; } },
     riteAct([.35, .45, .8], [-.45, -.85]),
   ]);
@@ -460,7 +461,7 @@ async function seven6() {
   else { await lines('지도사: 매장이시니 옷가지는 괜찮습니다만, 썩지 않는 것은 넣지 않으시는 게 좋습니다.', '편지 한 장을 접어서 놓아 드렸다. 목도리는 나더러 갖고 있으라고 해준이 말했다.'); clue('scarf7'); }
   if (j.rite == 0) await lines('지도사가 불린 쌀을 숟가락에 조금 담아 주었다.\n먼 길에 드실 양식이라고 했다. 이 일을 반함이라고 부른다. [관습]'); else if (RITE7[j.rite].inn) await lines(...RITE7[j.rite].inn);
   await lines('지도사: 빈 곳은 종이와 천으로 채워서 흔들리지 않으시게 했습니다. 꽃을 놓아 드리셔도 됩니다. [예시]');
-  const fl = [['발치에', -.30], ['손 곁에', .25], ['어깨 곁에', .88]], gone = []; while (gone.length < 3) { const i = await choose(fl.map(q => q[0]), { ask: '꽃 한 송이', gone: gone.slice(), warm: 1 }); gone.push(i); (gone.length == 2 ? P.hj : hero).do('give', { h: .85 }); put('fl' + i, 'mum', gone.length % 2 ? .12 : -.12, fl[i][1], .92, 20 + i * 70, .8); PROPS['fl' + i].rotation.x = Math.PI / 2; sfx('soft', .5); await wait(1500); hero.do('idle'); P.hj.do('idle'); }
+  const fl = [['발치에', -.30], ['손 곁에', .25], ['어깨 곁에', .88]], gone = []; while (gone.length < 3) { const i = await choose(fl.map(q => q[0]), { ask: '꽃 한 송이', gone: gone.slice(), warm: 1 }); gone.push(i); const w = gone.length == 2 ? P.hj : hero; w.hold(model('i_mum', true), 'both', [0, -.34, -.06], [0, 0, 0], .8); await wait(500); w.do('give', { h: .85 }); await wait(700); w.drop(); put('fl' + i, 'mum', gone.length % 2 ? .12 : -.12, fl[i][1], .92, 20 + i * 70, .8); PROPS['fl' + i].rotation.x = Math.PI / 2; sfx('soft', .5); await wait(500); hero.do('idle'); P.hj.do('idle'); await wait(1000); }
   await lines('지도사: 이제 인사하시지요.'); amb({}, 2.5); await dark(1, 1200); take('co'); for (let i = 0; i < 3; i++) take('fl' + i); put('q', 'quilt', 0, .45, .50, 0, 1.0); put('hm', 'hand_mom', .06, .42, .69, -8, .82); hero.hide(); P.hj.hide(); P.dj.hide(); shot([.46, -.80, 1.62], [.07, .22, .68], 25); cut(); await dark(0, 2200);
   await choose(['손 잡기'], { warm: 1 }); sfx('bow', .8); const h = put('hh', 'hand_me', .52, -.42, .86, 218, .82), W7 = { a: 10, b: 26, c: 2, d: 16, u: 20, s: 2 }, fin = HANDS.live(h, 'i_hand_me', [{ ...W7, t: [14, 8] }, { ...W7, t: [-10, -4], u: 4 }, { a: 0, b: 4, c: 1, d: 3, t: [-10, -4], u: 4, s: 3 }]);
   // A 에서 B 로 손을 옮김. [x, y, z, 손목을 든 각도, 손가락 모양]
@@ -493,7 +494,7 @@ async function pay7() {
   await lines(...[['해준: 반씩 하자. 형이 더 낸다고 하지 말고.', '수첩 맨 뒤에 낸 돈과 이름을 적었다. 어머니의 가계부처럼.'], ['은행 문이 열리려면 아직 멀었다. 통장이 어디 있는지도 몰랐다.', '우선 우리가 내고, 서류를 떼어 은행에 물어보기로 했다.'], ['해인: 저희가 지금 다 내기는 어려울 것 같은데요.', '지도사: 말씀해 주셔서 다행입니다. 나누어 내실 수 있는지 알아보고, 주민센터에 여쭤보실 것도 적어 드릴게요.', '말하기가 어려웠을 뿐, 말하고 나니 길이 있었다.']][b]);
 }
 async function seven7() {
-  const j = J(), f = F(), none = j.hall == 2, d = j.how ? '셋째 날' : j.day == 2 ? '넷째 날' : '셋째 날'; if (none) { scene_('sangdam', 'dawn', { p1: 2.4 }); as(P.me_s); put('por', por7(), 0, .50, .59, 0, .72); P.me_s.show(-.7, -.7, 160); P.hj.show(.95, -.7, 200); P.dj.show(0, 1.12, 0); } else { altar7('dawn'); P.me_s.show(-.75, -.10, -110); P.hj.show(-.70, -.95, -90); P.dj.show(-3.5, -.45, 80); }
+  const j = J(), f = F(), none = j.hall == 2, d = j.how ? '셋째 날' : j.day == 2 ? '넷째 날' : '셋째 날'; if (none) { scene_('sangdam', 'dawn', { p1: 2.4 }); as(P.me_s); put('por', por7(), 0, .50, .59, 0, .72); P.me_s.show(-1.0, -.95, 150); P.hj.show(1.85, -.80, 225); P.dj.show(0, 1.12, 0); } else { altar7('dawn'); P.me_s.show(-.75, -.10, -110); P.hj.show(-.70, -.95, -90); P.dj.show(-3.5, -.45, 80); }
   step7(5); camJump(); amb({ tube: .35, city: .2 }); mus('hall', .3); await dark(0);
   await lines(trf('{0} 아침.', d), '지도사: 상주님, 정산은 나가시기 전에 하시면 됩니다. 전날 미리 하시는 곳도 많습니다.', async () => { await inspectClue('bill', { take: '받기' }); clue('bill'); }); await pay7(); await lines('작별은 항목에 없다.');
   const pal = () => { let i = 0; return i; }; acts([
@@ -587,7 +588,7 @@ const VISIT = {
       // 산림청이 안내하는 차례: 유족 공동 제례, 추모목으로 이동, 유족 추모, 골분함 안치, 허토, 되메우기, 나무 표지 설치
       await rites('수목장', [['다 같이 인사하기', [-1.0, -.7, 1.0], [-1.2, -1.2], async () => { hero.yawTo = 180; P.hj.yawTo = 180; await lines('나무로 가기 전에 다 같이 인사를 드렸다.\n초도 향도 없이 고개만 숙였다. [예시]'); await both(22); }],
         ['어머니의 나무 앞에 서기', [.9, .7, 1.0], [.55, -.45], async () => { P.hj.show(2.05, -.45, 145); hero.yawTo = 180; hero.do('bow', { a: 14 }); await wait(2200); hero.do('idle'); await lines('어머니의 나무 앞에 섰다. 아무도 서두르지 않았다.', '직원: 자리는 미리 파 두었습니다. 그릇 위로 흙이 30센티미터 넘게 덮입니다. [법]', '흙이 파여 있다. 팔꿈치가 들어갈 만큼 깊다.'); }],
-        ['그릇 내려놓기', [1.35, .15, .1], [1.35, -.45], async () => { hero.yawTo = 180; hero.drop(); hero.do('press', { busy: 1 }); const e = put('e', 'eco', 1.35, .12, -.06, 0, .9); for (let i = 0; i <= 40; i++) { e.position.z = -.06 - i / 40 * .50; await wait(40); } sfx('soft'); await lines('흙이 되는 그릇이라고 했다.\n어머니가 쓰시던 어떤 그릇보다 얇다.'); hero.do('idle'); }],
+        ['그릇 내려놓기', [1.35, .15, .1], [1.35, -.45], async () => { PHYS.bodies.forEach(b => { if (b.kind == 'cone' && Math.hypot(b.x - 1.35, b.y - .1) < .75) { b.y = -1.25; b.z = groundZ(b.x, b.y) + b.r; b.still = 0; } }); hero.yawTo = 180; hero.drop(); hero.do('press', { busy: 1 }); const e = put('e', 'eco', 1.35, .12, -.06, 0, .9); for (let i = 0; i <= 40; i++) { e.position.z = -.06 - i / 40 * .50; await wait(40); } sfx('soft'); await lines('흙이 되는 그릇이라고 했다.\n어머니가 쓰시던 어떤 그릇보다 얇다.'); hero.do('idle'); }],
         ['흙 뿌리기', [1.35, .15, .1], [1.35, -.45], async () => { await soil3(['한 줌. 형인 내가 먼저 덮었다.', '또 한 줌. 해준이 덮었다.'], 0); }],
         ['흙 메우기', [1.35, .15, .1], [1.35, -.45], async () => { await dark(1, 700); take('e'); nook(1.35, .15, 1); sfx('soft'); await wait(500); await dark(0, 1000); await lines('나머지는 직원이 삽으로 메웠다.'); await soil3(['마지막 한 줌. 이불을 여미듯이 손바닥으로 꼭꼭 눌렀다.']); }],
         ['표지 달기', [.9, .7, 1.0], [.95, .05], async () => { hero.do('reach', { h: 1.1, both: 1 }); await wait(800); put('np', 'nameplate', .92, .635, .92); sfx('wood', .4); await lines('한정임. 손바닥만 한 나무 표지.\n나무 하나에 하나만, 못을 박지 않고 끈으로 매단다.'); hero.do('idle'); }]]);
@@ -613,7 +614,7 @@ const VISIT = {
 function bearers7() {
   const YS = [.15, .90, 1.65]; P.hj.show(.98, YS[0], -90); crowd7([['gu', -.98, YS[1], 1, 90], ['po', -.98, YS[2], 1.01, 90], ['bg', .98, YS[1], 1.0, -90], ['po', .98, YS[2], .98, -90], ['yg', -2.05, .55, 1, 90], ['ng', -2.15, 1.25, .98, 90], ['ds', -2.35, 1.95, 1.02, 100]], 'idle'); P.dj.show(0, 2.62, 0);
   const W = CROWD7, side = [[hero, W[0], W[1]], [P.hj, W[2], W[3]]], v = V3(); let ro = null, stop = null, let_ = 0;
-  W.slice(0, 4).forEach((w, i) => w.do('lower', { ph: i * 1.7 })); for (const w of W.slice(4)) w.opt.down = 12;
+  for (const w of W.slice(4)) w.opt.down = 12;
   const at = w => { const a = w.B['hand.R'].getWorldPosition(v).toArray(), b = w.B['hand.L'].getWorldPosition(v).toArray(); return [a, b]; };
   const draw = () => {
     const k = new SHOES.Kit(), z = PROPS.co?.position.z ?? 0, X = .335;
@@ -626,7 +627,7 @@ function bearers7() {
   const off = () => { stop?.(); stop = null; if (ro) { ro.removeFromParent(); ro.children.forEach(m => m.geometry.dispose()); ro = null; } for (const w of [hero, P.hj, ...W.slice(0, 4)]) w.do('idle'); nod7(12); };
   tmp.push(off);
   return {
-    tie() { draw(); stop = during(draw); }, pay(q) { for (const w of [hero, P.hj, ...W.slice(0, 4)]) w.opt.pay = q; }, off,
+    tie() { W.slice(0, 4).forEach((w, i) => w.do('lower', { ph: i * 1.7 })); draw(); stop = during(draw); }, pay(q) { for (const w of [hero, P.hj, ...W.slice(0, 4)]) w.opt.pay = q; }, off,
     /** 봉분을 올린 뒤에는 형제 뒤로 물러서서 함께 바라봄 */
     stand() { [[-2.05, -.35, 150], [-2.55, .15, 130], [2.05, -.35, 210], [2.55, .15, 230], [-3.0, .75, 115], [-3.45, .25, 110], [-3.35, 1.35, 115]].forEach(([x, y, a], i) => { W[i].show(x, y, a, 'idle'); }); nod7(10); P.dj.show(3.0, .85, 245); },
   };

@@ -18,7 +18,7 @@ const WARD = (() => {
     pan(k, 0, 0, .975, .66, .90, .46, 2, undefined, undefined, -1); pan(k, 0, 0, -1.000, .535, .92, .34, 3, undefined, undefined, -1);      // 머리판과 발판
     for (const s of [-1, 1]) for (const [q, l, zz] of [[.33, .60, .60], [-.40, .66, .54]]) { const zc = q > 0 && a > 20 ? zz + .04 : zz; pan(k, 1, s * .535, q, zc, l, .225, 2, undefined, undefined, s); for (const e of [-1, 1]) box(k, s * .520, q + e * l * .30, .425, .020, .045, .13, '#b9bdbc', { b: .005, ink: .001 }); }      // 난간 네 짝
   }
-  const QH = (x, y, q, up, y0) => { const a = Math.abs(x), l = q * (up ? sm(-.96, -.46, y) : lerp(.60, 1, sm(y0, y0 + .26, y))), f = (up ? .070 : 0) * Math.exp(-(((y + .40) / .20) ** 2)); return .512 + l * ((.195 + f) * Math.exp(-(((a - .115) / .115) ** 2)) + (.050 + f * 2) * Math.exp(-((x / .11) ** 2))) + .004 * Math.sin(x * 31 + y * 17); };
+  const QH = (x, y, q, up, y0) => { const a = Math.abs(x), l = q * (up ? sm(-.96, -.46, y) : lerp(.60, 1, sm(y0, y0 + .26, y))), f = (up ? .070 : 0) * Math.exp(-(((y + .40) / .20) ** 2)); return .512 + (up ? .135 * sm(-.30, .02, y) * Math.exp(-((x / .115) ** 2)) : 0) + l * ((.195 + f) * Math.exp(-(((a - .115) / .115) ** 2)) + (.050 + f * 2) * Math.exp(-((x / .11) ** 2))) + .004 * Math.sin(x * 31 + y * 17); };
   /** 이불: 다리가 있는 자리만 도톰하고 양옆으로 늘어짐 */
   function quilt(k, y0, y1, q = 1, col = [.95, .95, .935], hem = [.66, .77, .80]) {
     const Hh = (x, y) => QH(x, y, q, y0 < -.5, y0);      // f 발끝이 받치는 자리

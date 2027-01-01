@@ -205,7 +205,7 @@ every.push(dt => {           // 서 있는 자리가 상대와 너무 가까우�
 });
 async function goAct(a) {
   if (busy || !usable(a)) return; const p = pos(a), no = stageNo;
-  if (a.to || Math.hypot(p[0] - hero.x, p[1] - hero.y) > a.r) { let t = a.go ? a.go() : a.to || p; if (!a.go) t = !a.to && others().some(w => Math.hypot(w.x - p[0], w.y - p[1]) < .3) ? roomy(lerp(p[0], hero.x, .5 / Math.max(.5, Math.hypot(p[0] - hero.x, p[1] - hero.y))), lerp(p[1], hero.y, .5 / Math.max(.5, Math.hypot(p[0] - hero.x, p[1] - hero.y)))) : roomy(t[0], t[1]); if (Math.hypot(t[0] - hero.x, t[1] - hero.y) > .22) { const ok = await hero.go(t[0], t[1], !hero.slow && Math.hypot(t[0] - hero.x, t[1] - hero.y) > 3); if (!ok && Math.hypot(p[0] - hero.x, p[1] - hero.y) > a.r + .4) return; } }
+  if (a.to || Math.hypot(p[0] - hero.x, p[1] - hero.y) > a.r) { let t = a.go ? a.go() : a.to || p; if (!a.go) t = !a.to && others().some(w => Math.hypot(w.x - p[0], w.y - p[1]) < .3) ? roomy(lerp(p[0], hero.x, .5 / Math.max(.5, Math.hypot(p[0] - hero.x, p[1] - hero.y))), lerp(p[1], hero.y, .5 / Math.max(.5, Math.hypot(p[0] - hero.x, p[1] - hero.y)))) : roomy(t[0], t[1]); if (hero.held?.name == 'i_stool') { const d = Math.hypot(t[0] - p[0], t[1] - p[1]) || 1, k = Math.max(1, .62 / d); t = [p[0] + (t[0] - p[0]) * k, p[1] + (t[1] - p[1]) * k]; } if (Math.hypot(t[0] - hero.x, t[1] - hero.y) > .22) { const ok = await hero.go(t[0], t[1], !hero.slow && Math.hypot(t[0] - hero.x, t[1] - hero.y) > 3); if (!ok && Math.hypot(p[0] - hero.x, p[1] - hero.y) > a.r + .4) return; } }
   if (busy || no != stageNo || !usable(a)) return;   // 걷는 사이 무대가 바뀌었으면 앞 무대의 일은 하지 않음
   doAct(a);
 }

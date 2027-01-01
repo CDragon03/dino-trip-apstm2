@@ -2,7 +2,7 @@
 const Y23 = '2023년 가을';
 chapter({
   no: '6장', t: '땡감', sub: '2023년 가을',
-  load: ['w_house', 'w_yard', 'w_front', 'w_front2', 'w_autumn', 'w_spring', 'w_e06', 'w_gyeot', 'p_me', 'p_oldmom', 'p_olddad', 'p_kid', ...'chair_new gam basin clock calendar radio banchan pills note homephone homephone_off handset coat towel spoon table_food bap chops'.split(' ').map(n => 'i_' + n)],
+  load: ['w_house', 'w_yard', 'w_front', 'w_front2', 'w_autumn', 'w_spring', 'w_e06', 'w_gyeot', 'p_me', 'p_oldmom', 'p_olddad', 'p_kid', ...'cover chair_new gam basin clock calendar radio banchan pills note homephone homephone_off handset coat towel spoon table_food bap chops'.split(' ').map(n => 'i_' + n)],
   words: { gam: { text: '"땡감~"', from: '마당에서 어머니가 누군가를 부르는 말' }, here: { text: '"여기 앉아."', from: '옆자리를 두드리던 어머니', sol: '누가 누구에게 해도 뜻이 같은 말이었다.\n곁에 있으라는 말이고, 곁에 있겠다는 말이었다.' } },
   clues: {
     persimmon: { n: '마당의 감', m: 'gam', year: Y23, room: '마당', where: '감나무', text: '올해도 달린 떫은 감. 땡감이라면 이것을 말하는 게 아닐까.' },
@@ -74,14 +74,14 @@ function tape6(n) { for (let i = 0; i < n; i++) { const m = new THREE.Mesh(new T
 /** 약이 듣기 전, 듣는 동안, 떨어진 뒤의 몸 */
 async function six3() {
   scene_('e06', 'dawn', { maru: 7 }); as(P.olddad); const d = P.olddad, m = P.oldmom; d.smile = m.smile = 0; put('clock', 'clock', 1.95, 1.46, 1.7); CLOCK.at(6, 20); CAL.at(2024, 4, { 16: ['t', '병원', 46] }); put('tel', 'homephone', -2.34, .92, .580, 58); put('pill', 'pills', -.40, -.28, .302); put('nt', 'note', -1.12, .16, .302, 15); bapsang([[-.69, -.27, 180]]); put('ch', 'chair_new', .9, -5.6, -.25, 12);
-  d.show(-4.18, -.17, 0, 'sleep', { open: 1 }); m.show(-.1, .78, 180, 'cook'); shot([-3.2, -4.2, 1.9], [-3.75, .0, .3], 30); cut(); const op = await title('뒷면', '약 먹는 시간', '2024년 봄, 새벽'); amb({ clock: .45, fridge: .25 }); mus('now', .45); await op();
+  d.show(-4.18, -.17, 0, 'sleep', { open: 1 }); tuck_(d); m.show(-.1, .78, 180, 'cook'); shot([-3.2, -4.2, 1.9], [-3.75, .0, .3], 30); cut(); const op = await title('뒷면', '약 먹는 시간', '2024년 봄, 새벽'); amb({ clock: .45, fridge: .25 }); mus('now', .45); await op();
   await lines('눈은 떴는데, 몸이 아직 말을 듣지 않는다.', '밤사이에 약 기운이 다 빠지면, 아침에는 내 몸이 남의 몸 같다.\n돌아눕는 데도 순서를 정해야 한다.');
   await palm('rub', { n: 10, p: [-4.18, -.1, .35], ask: '몸을 일으킨다', say: [[.2, '팔꿈치.'], [.5, '무릎. 무릎이 어디 있더라.'], [.8, '손으로 바닥을 민다.']] });
   await dark(1, 600); d.show(-3.95, -.62, 90); d.slow = 1; d.speed = .42; follow(); camJump(); await dark(0, 800); let out = 0; acts([{ id: 'door', n: '문지방', p: [-2.64, -.15, .5], to: [-3.1, -.15], r: .55, do: async () => { out = 1; } }]); goal('마루로 나가기', '상 위에 약이 있다'); await did(() => out || hero.x > -3.16); goal(''); acts([]);
   // 문 앞에서 굳는 발
   busy++; hero.stop(); hero.x = -3.1; hero.y = -.15; hero.yaw = 90; hero.yawTo = 90; shot([-4.5, -3.5, 1.45], [-2.85, -.1, .7], 34); busy--; sfx('slow', .4); await wait(700);
   await lines('문 앞에서 발이 멈춘다.', '문은 넓다. 어제도 지나간 문이다.\n그런데 발바닥이 장판에 붙어서 떨어지지 않는다.');
-  if (!await choose(['힘껏 내딛기', '가만히 서 있기'])) { hero.do('lean', { a: 26 }); sfx('soft', .6); await wait(700); await lines('몸은 나갔는데 발이 오지 않았다. 문틀을 잡고 겨우 섰다.'); hero.do('idle'); } else await lines('기다린다. 무릎이 저 혼자 잘게 떤다. 발은 그대로다.');
+  if (!await choose(['힘껏 내딛기', '가만히 서 있기'])) { const q = (s, x) => { const v = hero.root.worldToLocal(V3(-2.70, -.15 + s * .42, .92)); return [v.x, v.y, v.z, [x * .1, -.5, .85], 0, [x * .1, -1, 0], 'flat']; }; hero.arm = { L: q(1, 1), R: q(-1, -1) }; hero.do('lean', { a: 26 }); sfx('soft', .6); await wait(700); await lines('몸은 나갔는데 발이 오지 않았다. 문틀을 잡고 겨우 섰다.'); hero.arm = null; hero.do('idle'); } else await lines('기다린다. 무릎이 저 혼자 잘게 떤다. 발은 그대로다.');
   await lines('어머니: 여보, 국 식어요. 빨리 나와요.', '빨리, 하는 말에 발이 더 굳는다.'); halt(m); m.do('idle'); busy++; await m.go(-1.55, -.15); m.yawTo = -90; busy--; m.look = { x: -3.05, y: -.15, h: .1 }; await lines('어머니: 뭐 해요, 거기서. 어서…….', async () => wait(900), '어머니가 발을 본다. 다시는 부르지 않는다.');
   m.look = null; m.do('crouch', { busy: 1 }); for (let i = 0; i < 3; i++) { sfx('tape', .45); await wait(650); } tape6(3); await wait(500); m.do('idle'); await lines('바닥에 흰 줄이 세 개 생겼다.', '어머니: 넘어갈 게 있으면 넘어간대요. 병원에서 그래.', '어머니: 밟아도 돼요. 하나씩 넘어요. 왼쪽부터. 천천히.');
   let to = hero.x; const off = during(dt => { if (hero.x < to - .01) { hero.x = Math.min(to, hero.x + dt * timeK * .5); hero.moving = 1; } });
@@ -94,10 +94,10 @@ async function six3() {
   mood('day', 1); CLOCK.at(8, 10); lamps({}); d.show(-.75, -.72, 180); d.slow = 0; d.speed = 1.35; d.smile = .5; m.show(.55, .62, 180); m.do('idle'); life(m, [[.25, .62, 180, 'idle', {}, 9], [1.7, -.6, 0, 'idle', {}, 7]]); follow(); camJump(); amb({ birds: .5 }); mus('walk', .5); await dark(0, 1000);
   await lines('몸이 돌아왔다. 손도 조용하다.\n이럴 때는 병이 다 나은 사람 같다.', '약이 듣는 동안 하고 싶은 일이 넷이다.\n셋쯤 하면 해가 기운다. 늘 하나가 남는다.'); const G = [], one = (id, f) => async () => { if (G.includes(id)) return lines('이건 했다. 오늘 했다.'); await f(); G.push(id); if (G.length == 2) CLOCK.at(12, 0, 3); if (G.length == 2) await lines('어머니: 열두 시예요. 약.', '두 번째 약은 금방 삼켰다.\n약기운이 떨어지기 전에 먹어야 한다고 했다.'); };
   acts([
-    { id: 'ch', n: '흔들리는 의자', p: [.9, -5.5, .3], to: [.9, -6.2], r: 1.1, do: one('ch', async () => { hero.do('crouch', { busy: 1 }); await wait(700); await lines('등받이 가로대가 논다. 빼서 다시 깎으면 된다.', '손바닥으로 꾹 눌러 놓았다. 하루는 가겠지.'); hero.do('idle'); }) },
+    { id: 'ch', n: '흔들리는 의자', p: [.93, -5.46, .3], to: [1.42, -5.46], r: 1.1, do: one('ch', async () => { hero.do('reach', { h: .68 }); for (let i = 0; i < 24 && hero.yawTo !== undefined; i++) await wait(50); await wait(80); { const q = hero.root.worldToLocal(V3(1.09, -5.40, new THREE.Box3().setFromObject(PROPS.ch).max.z + .03)); hero.arm = { R: [q.x, q.y, q.z, [0, -1, -.12], 0, [0, 0, -1], 'soft'] }; } await wait(700); await lines('등받이 가로대가 논다. 빼서 다시 깎으면 된다.', '손바닥으로 꾹 눌러 놓았다. 하루는 가겠지.'); hero.arm = null; hero.do('idle'); }) },
     { id: 'tel', n: '전화기', p: [-2.33, .92, .8], to: [-1.85, .85], r: 1, do: one('tel', async () => { hero.keep = 1; hero.do('reach', { h: .8 }); shot([-.4, -1.9, 1.7], [-1.95, .85, 1.0], 27); await lines('해인이 번호는 애 엄마가 크게 적어 놓았다.\n한 자씩 짚어 가며 누른다.'); for (let i = 0; i < 5; i++) { sfx('click', .4); await wait(260); } hero.do('phone'); sfx('ring', .3); await wait(1700);
       await lines('해인: 여보세요? 아버지?', '아버지: 밥은.', '해인: 네? 잘 안 들려요. 크게 말씀해 보세요.', '크게 말했다. 배에 힘을 주었다.', '아버지: ……밥은, 먹었냐고.', '해인: 전화가 이상한가. 이따 제가 할게요, 아버지. 지금 회의 들어가요.', async () => { sfx('click', .4); await wait(1100); }, '목에 손을 대 본다. 분명히 소리를 냈는데.', '글씨가 작아지더니, 목소리도 작아지는 모양이다.'); hero.do('idle'); hero.keep = 0; follow(); clue('voice'); }) },
-    { id: 'dish', n: '설거지', p: [-.1, 1.05, .95], to: [-.1, .78], r: .9, do: one('dish', async () => { hero.yawTo = 180; hero.do('cook'); await palm('rub', { n: 8, p: [-.1, .95, .95], ask: '그릇을 닦는다', say: [[.3, '물이 따뜻하다. 손이 말을 듣는다.'], [.75, '하나도 안 깼다.']] }); hero.do('idle'); await lines('어머니: 웬일이래. 해가 서쪽에서 뜨겠네.', '애 엄마가 앞치마에 손만 닦고 서 있다.\n할 일을 빼앗긴 사람처럼. 조금 웃는다.'); }) },
+    { id: 'dish', n: '설거지', p: [-.1, 1.05, .95], to: [-.1, .78], r: .9, do: one('dish', async () => { hero.yawTo = 180; hero.do('cook', { tool: 'dish' }); await palm('rub', { n: 8, p: [-.1, .95, .95], ask: '그릇을 닦는다', say: [[.3, '물이 따뜻하다. 손이 말을 듣는다.'], [.75, '하나도 안 깼다.']] }); hero.do('idle'); await lines('어머니: 웬일이래. 해가 서쪽에서 뜨겠네.', '애 엄마가 앞치마에 손만 닦고 서 있다.\n할 일을 빼앗긴 사람처럼. 조금 웃는다.'); }) },
     { id: 'tree', n: '감나무', p: [-5.4, -5.2, .8], to: [-5.4, -5.85], r: 1.1, do: one('tree', async () => { hero.do('up'); await wait(900); await lines('잎이 손톱만큼 났다. 감이 달릴 자리를 미리 세어 본다.', '열하나. 하나는 까치 것이다.'); hero.do('idle'); }) },
   ]);
   HINTS = [[() => G.length > 2, '아버지 약 기운 돌 때 있잖아. 그때는 진짜 멀쩡하셨어. 하고 싶은 거 하시게 둬.']]; await todo('약이 듣는 동안', [[() => G.length > 0, '하고 싶은 일 하나'], [() => G.length > 1, '하고 싶은 일 둘'], [() => G.length > 2, '하고 싶은 일 셋']]); acts([]); M().good = G.slice();
@@ -106,7 +106,7 @@ async function six3() {
 }
 /** 이름은 잊은 것이 아니라 못 꺼내는 것. 첫 글자만 귀띔하면 돌아옴 */
 async function six6() {
-  scene_('e06', 'dawn', { maru: 6 }); as(P.olddad); put('tel', 'homephone', -2.34, .92, .580, 58); const d = P.olddad, m = P.oldmom; d.smile = m.smile = 0; put('clock', 'clock', 1.95, 1.46, 1.7); CLOCK.at(5, 40); CAL.at(2024, 10, { 15: ['t', '병원', 46] }); m.show(-4.18, -.26, 0, 'sleep'); d.show(-1.2, -.35, 70); d.slow = 0; d.speed = .8; camJump(); const op = await title('뒷면', '설탕 둘', '2024년 가을, 새벽'); amb({ clock: .4, fridge: .3 }); mus('now', .45); await op();
+  scene_('e06', 'dawn', { maru: 6 }); as(P.olddad); put('tel', 'homephone', -2.34, .92, .580, 58); const d = P.olddad, m = P.oldmom; d.smile = m.smile = 0; put('clock', 'clock', 1.95, 1.46, 1.7); CLOCK.at(5, 40); CAL.at(2024, 10, { 15: ['t', '병원', 46] }); m.show(-4.18, -.26, 0, 'sleep'); tuck_(m); d.show(-1.50, -.55, 70); d.slow = 0; d.speed = .8; camJump(); const op = await title('뒷면', '설탕 둘', '2024년 가을, 새벽'); amb({ clock: .4, fridge: .3 }); mus('now', .45); await op();
   await lines('애 엄마는 아직 잔다. 오래 자야 한다.\n어젯밤에 나 때문에 못 잤다.', '꿈에서 톱이 튀었다. 막는다고 팔을 휘둘렀는데,\n깨 보니 그 사람 어깨였다.', '미안하다는 말은 목까지 오다가 만다.\n커피를 한 잔 타 주기로 한다. 그건 말보다 쉽다.');
   let at = 0; acts([{ id: 'kit', n: '부엌', p: [-.1, 1.1, .95], to: [-.1, .78], r: 1, do: async () => at = 1 }]); goal('커피 한 잔', '부엌'); await did(() => at); goal(''); acts([]); hero.keep = 1; hero.stop(); hero.show(-.1, .74, 180); hero.do('idle'); shot([1.75, -1.15, 1.6], [.0, .95, 1.0], 30); put('jar', 'jars', .22, 1.17, .713);
   await lines('늘 하던 것이다. 늘 하던 것인데, 처음이 무엇이더라.', '차례를 세워 본다.'); const T = ['잔에 물 붓기', '설탕 넣기', '잔 꺼내기', '커피 넣기', '물 끓이기'], done = new Set();
@@ -143,7 +143,7 @@ async function six4() {
   await lines('옆으로 무엇이 지나갔다. 돌아보면 없다.\n요즘 자주 그런다.', '그런데 오늘은, 문 옆에 누가 앉아 있다.'); let near = 0, tow = 0, gave = 0;
   acts([
     { id: 'kid', n: '모르는 아이', p: [2.05, -.55, .8], to: [1.12, -.5], r: 1.1, do: async () => { if (tow) { hero.do('crouch', { busy: 1 }); await wait(700); flat_(put('tow2', 'towel', 1.58, -.95, .019), .8); sfx('soft', .5); hero.do('idle'); await lines('수건을 내밀었다. 받지 않는다.\n옆에 반듯하게 놓아 주었다.'); gave = 1; return; } near = 1; k.look = { x: hero.x, y: hero.y, h: 1.4 }; await lines('머리가 다 젖었다. 우산이 없는 모양이다.', '아버지: 얘. 너 어느 집 애냐.', '대답이 없다. 묻는 말에 대답 안 하는 것이 꼭 누구를 닮았다.'); k.look = null; } },
-    { id: 'tow', n: '수건', p: [.06, 1.18, .95], to: [.06, .78], r: .9, when: () => near && !tow, do: async () => { await grab(.9); take('tow'); hero.hold(model('i_towel', true), 'both', [0, -.30, .02]); tow = 1; await lines('마른 수건이다. 애들은 뒤통수를 꼭 안 말린다.'); } },
+    { id: 'tow', n: '수건', p: [.06, 1.18, .95], to: [.06, .66], r: .9, when: () => near && !tow, do: async () => { await grab(.9); take('tow'); hero.hold(model('i_towel', true), 'both', [0, -.17, .03], [-76, 0, 0], .8); tow = 1; await lines('마른 수건이다. 애들은 뒤통수를 꼭 안 말린다.'); } },
     see('coat', '벽의 사람', [-2.55, -.98, 1.1], [-2.0, -.75], '벽에 사람이 서 있다.', '한참 보니 외투다. 내 외투다.'),
   ]);
   goal('문 옆의 아이', '가까이 가 보기'); await did(() => near); goal('문 옆의 아이', '머리 닦을 것'); await did(() => tow); goal('문 옆의 아이', '수건 주기'); await did(() => gave); goal(''); acts([]); hero.drop(); await lines('아버지: 여보. 여기 애가 비를 맞았어.'); await dark(1, 1100);

@@ -73,7 +73,7 @@ async function ten3() {
   { // 의자를 돌려 마주 앉고, 팔을 벌려 다가간 뒤 감쌈. 한 번에 움직이면 몸이 서로 지나감
     const a = P.olddad, b = P.me, seat = (w, c, x, y, r) => { w.x = c.position.x = x; w.y = c.position.y = y; w.yaw = r; w.yawTo = undefined; c.rotation.z = rad(r); }, soft_ = e => e * e * (3 - 2 * e);
     b.do('sit', S0); sfx('chair', .5); for (let i = 0; i <= 45; i++) { const e = soft_(i / 45); seat(a, PROPS.c1, CH1[0], lerp(CH1[1], .43, e), lerp(CH1[2], 96.6, e)); seat(b, PROPS.c2, lerp(CH2[0], .42, Math.min(1, e * 1.6)), lerp(CH2[1], .625, e), lerp(CH2[2], -91, e)); await wait(40); }
-    b.do('embrace', { with: a, open: 'LR' }); a.do('embrace', { with: b, old: 1, open: 'R' }); await wait(700); for (let i = 0; i <= 45; i++) { seat(b, PROPS.c2, lerp(.42, -.022, soft_(i / 45)), .625, -91); await wait(40); } b.opt.open = '';
+    b.do('embrace', { with: a, open: 'LR' }); a.do('embrace', { with: b, old: 1, open: 'R' }); await wait(250); for (let i = 0; i <= 45; i++) { seat(b, PROPS.c2, lerp(.42, -.022, soft_(i / 45)), .625, -91); await wait(40); } b.opt.open = '';
   }
   await palm('hold', { n: 9, p: [-.12, .34, .78], ask: '안고 있는다', say: [[.3, '등이 이렇게 작았나.'], [.65, '아버지의 손이 허공에 있다가, 천천히 내 등에 닿는다.']], tick: v => { if (v >= .65) P.olddad.opt.open = ''; } }); P.olddad.opt.open = ''; await wait(1500);
   await choose(['조금 더'], { warm: 1 }); await wait(7000); sfx('humwrong', .8); await wait(5600); await photo('안아드린 날'); await lines('아버지가 콧노래를 흥얼거린다. 음이 조금 틀린다.\n집에 들어설 때마다 대답 대신 들려오던 그 콧노래다.', '아버지: ……왔냐.', '해인: 네. 다녀왔습니다.'); await wait(900); mus('end', .9); await dark(1, 3200);

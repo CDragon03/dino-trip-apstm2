@@ -121,13 +121,24 @@ const SUMMER = (() => {
   const neckAt = (F, x = 0, y = .070, z = .062) => { F.h.updateWorldMatrix(true, false); return F.h.localToWorld(V3(x, y, z)); };
 
   // ---------- 여름 홑이불 ----------
+  const FOLK = () => Object.values(P);
   /** 누운 사람 위에 덮은 얇은 이불. (x, y) 는 가운데, y0 발치 쪽. S.wind 0~1: 발치 끝이 들려 나부끼는 만큼 */
   function sheet(id, x, y, { w = .74, l = .86, k = .75, h = .25, z = .125, c = '#eef0ea', s = '#6f9ac4', knee = .10 } = {}) {
     const A = 40, B = 44, g = new THREE.BufferGeometry(), P = new Float32Array((A + 1) * (B + 1) * 3), C = [], I = [], base = RGB(c), st = RGB(s); for (let j = 0; j <= B; j++) for (let i = 0; i <= A; i++) { const u = i / A, q = Math.abs(((u * 9) % 1) - .5) < .16 ? st : base; C.push(...q); if (i < A && j < B) { const a = j * (A + 1) + i; I.push(a, a + 1, a + A + 2, a, a + A + 2, a + A + 1); } }
     g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('hd', new THREE.BufferAttribute(new Float32Array((A + 1) * (B + 1) * 4), 4)); g.setIndex(I); g.computeVertexNormals();
-    const M = mat('lit', true, null, 'sheet'); M.side = THREE.DoubleSide; const m = new THREE.Mesh(g, M); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; scene.add(m); PROPS[id] = m; const S = { wind: 0, at: 0, m };
+    const M = mat('lit', true, null, 'sheet'); M.side = THREE.DoubleSide; const m = new THREE.Mesh(g, M); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; scene.add(m); PROPS[id] = m; m.userData.cov = { x, y }; const S = { wind: 0, at: 0, m };
     const hump = (a, b) => { const t = 1 - b, r = Math.exp(-((a / (.150 * k / .75)) ** 2)), kn = Math.exp(-(((b - .56) / .20) ** 2)) * knee, bd = lerp(.60, 1, sm(.35, 1, b)), side = sm(.5 * w, .5 * w - .13, Math.abs(a)); return (h * bd * .80 * r + kn * Math.exp(-((a / .16) ** 2)) + .010 * Math.sin(a * 26 + b * 5) * side) * lerp(.50, 1, sm(0, .16, b)); };
-    let t = 0; const upd = dt => { t += dt; S.at += (S.wind - S.at) * (1 - Math.exp(-dt * 3.2)); const W = S.at; for (let j = 0, n = 0; j <= B; j++) for (let i = 0; i <= A; i++, n += 3) { const u = i / A, b = j / B, a = (u - .5) * w, e = sm(.42, 0, b), fl = W * e, wv = Math.sin(t * 9 - b * 9 + a * 5) * .5 + Math.sin(t * 13.7 + a * 11) * .3; P[n] = x + a + .012 * Math.sin(b * 11 + a * 4); P[n + 1] = y + (b - .5) * l + fl * (.070 * e + .02 * wv); P[n + 2] = z + Math.max(.006, hump(a, b)) + fl * (.105 * e + .034 * wv * e) + W * .010 * Math.sin(t * 8 - b * 14); } g.attributes.position.needsUpdate = true; g.computeVertexNormals(); }; upd(0); during(upd); return S;
+    /* 요와 누운 몸이 얇은 이불을 뚫지 않게, 자리를 잡은 뒤 한 번 그 높이를 재어 그 위로 덮음 */
+    const U = 20, W_ = 22, low = new Float32Array((U + 1) * (W_ + 1)).fill(-9); let age = 0;
+    const fit = () => {
+      const top = z + .34, at = (i, j) => j * (U + 1) + i, v = V3(), flat = [], near = o => Math.hypot(o.position.x - x, o.position.y - y) < 1;
+      for (const o of Object.values(PROPS)) if (o != m && o.visible && o.name == 'i_blanket' && near(o)) { o.updateMatrixWorld(true); o.traverse(q => q.isMesh && q.userData.k != 'ink' && flat.push(q)); }
+      const r = new THREE.Raycaster(); r.far = .6; for (let j = 0; j <= W_; j++) for (let i = 0; i <= U; i++) { r.set(V3(x + (i / U - .5) * w, y + (j / W_ - .5) * l, top), V3(0, 0, -1)); const q = r.intersectObjects(flat, false)[0]; if (q) low[at(i, j)] = q.point.z; }
+      for (const p of FOLK()) if (p.on && p.act == 'sleep' && Math.hypot(p.x - x, p.y - y) < .6) { p.root.updateMatrixWorld(true); p.root.traverse(q => { if (!q.isSkinnedMesh || !q.visible) return; q.skeleton.update(); const n = q.geometry.attributes.position.count; for (let e = 0; e < n; e++) { q.getVertexPosition(e, v).applyMatrix4(q.matrixWorld); const i = Math.round(((v.x - x) / w + .5) * U), j = Math.round(((v.y - y) / l + .5) * W_); if (i >= 0 && j >= 0 && i <= U && j <= W_ && v.z < top && v.z > low[at(i, j)]) low[at(i, j)] = v.z; } }); }
+      const o = low.slice(); for (let j = 0; j <= W_; j++) for (let i = 0; i <= U; i++) for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) if (o[at(i + a, j + b)] > low[at(i, j)] && i + a >= 0 && i + a <= U) low[at(i, j)] = o[at(i + a, j + b)];
+    };
+    const under = (u, b) => { const X = Math.min(U - 1e-4, u * U), Y = Math.min(W_ - 1e-4, b * W_), i = X | 0, j = Y | 0, k = j * (U + 1) + i; return lerp(lerp(low[k], low[k + 1], X - i), lerp(low[k + U + 1], low[k + U + 2], X - i), Y - j) + .014; };
+    let t = 0; const upd = dt => { t += dt; if (age < 4 && ++age == 4) fit(); S.at += (S.wind - S.at) * (1 - Math.exp(-dt * 3.2)); const W = S.at; for (let j = 0, n = 0; j <= B; j++) for (let i = 0; i <= A; i++, n += 3) { const u = i / A, b = j / B, a = (u - .5) * w, e = sm(.42, 0, b), fl = W * e, wv = Math.sin(t * 9 - b * 9 + a * 5) * .5 + Math.sin(t * 13.7 + a * 11) * .3; P[n] = x + a + .012 * Math.sin(b * 11 + a * 4); P[n + 1] = y + (b - .5) * l + fl * (.070 * e + .02 * wv); P[n + 2] = Math.max(z + Math.max(.006, hump(a, b)), under(u, b)) + fl * (.105 * e + .034 * wv * e) + W * .010 * Math.sin(t * 8 - b * 14); } g.attributes.position.needsUpdate = true; g.computeVertexNormals(); }; upd(0); during(upd); return S;
   }
 
   // ---------- 입 벌린 얼굴 ----------

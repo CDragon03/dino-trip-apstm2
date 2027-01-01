@@ -69,7 +69,7 @@ const OUT = (() => {
     /** 굽 있는 신발을 신고 섬 */
     heels(w, t) { const q = ACTS.idle(w, t); return { ...q, lift: .021, t: { ...q.t, 'foot.L': [11, 0, 0], 'foot.R': [11, 0, 0] } }; },
     /** 거울을 보며 두 손으로 머리를 매만짐 */
-    comb(w, t) { const s = Math.sin(t * 3.2), h = w.root.worldToLocal(w.B.head.localToWorld(V3(0, 0, .05))); return { t: { spine: [2, 0, 0], neck: [3, 0, 0], head: [4, 0, s * 3] }, hands: { R: [-.165, h.y + .02, h.z + .035 + s * .018, [.28, .10, 1], V3(-1, .1, -.3), [1, -.1, .1], 'soft'], L: [.165, h.y + .02, h.z + .035 - s * .018, [-.28, .10, 1], V3(1, .1, -.3), [-1, -.1, .1], 'soft'] } }; },
+    comb(w, t) { const s = Math.sin(t * 3.2), h = w.root.worldToLocal(w.B.head.localToWorld(V3(0, 0, .05))); return { t: { spine: [2, 0, 0], neck: [3, 0, 0], head: [4, 0, s * 3] }, hands: { R: [-.188, h.y + .02, h.z + .035 + s * .018, [.28, .10, 1], V3(-1, .1, -.3), [1, -.1, .1], 'soft'], L: [.188, h.y + .02, h.z + .035 - s * .018, [-.28, .10, 1], V3(1, .1, -.3), [-1, -.1, .1], 'soft'] } }; },
     /** 목에 스카프를 맴 */
     knot(w, t) { const s = Math.sin(t * 2.6); return { t: { neck: [4, 0, 0], head: [8, 0, 0] }, hands: { R: [-.055 - s * .012, -.215, 1.045 + s * .010, [.62, -.10, .70], V3(-1, .2, -.5), [.1, 1, 0], 'pinch'], L: [.055 + s * .012, -.215, 1.045 - s * .010, [-.62, -.10, .70], V3(1, .2, -.5), [-.1, 1, 0], 'pinch'] } }; },
     /** 사진기를 두 손으로 얼굴 앞에 듦. 사진기는 OUT.cam 이 붙임 */
@@ -78,7 +78,7 @@ const OUT = (() => {
   /** 작은 사진기. 얼굴 앞에서 손과 함께 움직임. 돌려주는 함수를 부르면 치움 */
   const cam = w => { const o = model('i_digicam', true); w.root.add(o); o.scale.setScalar(1.25 / w.sc); const f = during(() => { const h = w.root.worldToLocal(w.B.head.localToWorld(V3(0, -.27, .035))); o.position.set(0, h.y, h.z - .03 - (w.opt.low || 0)); }), off = () => { f(); o.removeFromParent(); }; tmp.push(off); return off; };
   /** 숟가락 대신 젓가락 끝을 정한 자리에 댐. at 이 null 이면 원래대로 떠먹음 */
-  const chop = (w, at) => { if (!at) { delete w.scoop_; return; } w.scoop_ = function () { const m = this.ml; if (!m) return [-.12, -.40, .86]; const d = m.d = V3(.20, -.62, -.75).normalize(), L = .115 * m.k * 1.1 / this.sc; m.e = 0; return [...V_(this, at()).addScaledVector(d, -L).add(V3(-.018, .052, .012)).toArray(), , , , 'pinch']; }; };
+  const chop = (w, at) => { if (!at) { delete w.scoop_; return; } w.scoop_ = function () { const m = this.ml; if (!m) return [-.12, -.40, .86]; const d = m.d = V3(.20, -.62, -.75).normalize(), L = .115 * m.k * 1.1 / this.sc; m.e = 0; return TOOLS.pinch(V_(this, at()).addScaledVector(d, -L), d); }; };
   /** 창밖으로 흘러가는 봄 길. v 초속 몇 미터 */
   const road = () => { const L_ = [0, 1, 2].map(i => put('bv' + i, 'busview', -24 + i * 24, 1.35, -.35)), s = { v: 5 }; let x = 0; during(dt => { x = (x + s.v * dt * timeK) % 24; L_.forEach((o, i) => o.position.x = -24 + i * 24 - x + 12); const b = Math.sin(performance.now() * .009) * .0016 * Math.min(1, s.v / 3); for (const w of PEOPLE) if (w.on) w.root.position.z += b; }); return s; };
   /** 앞서거니 뒤서거니 걷는 사람. ahead: 주인공보다 몇 미터 앞, y 걷는 줄 */

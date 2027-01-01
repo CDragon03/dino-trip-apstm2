@@ -137,6 +137,7 @@ function neck_(P, C, face) {
     for (let i = a; i < b; i += 3) {
       const q = clamp((P[i + 1] + .06) / .04, 0, 1);
       if (face) for (let c = 0; c < 3; c++) C[i + c] = lerp(C[i + c], s[c] / k, q);
+      const u = clamp((P[i + 2] - 1.12) / .12, 0, 1); P[i] *= 1 - .3 * u; P[i + 1] -= .035 * u * clamp((P[i + 1] + .06) / .10, 0, 1);      // 숙일 때 뒤통수 밖으로 나오지 않게 위쪽을 좁히고 앞으로 당김
       if (P[i + 2] > 1.17) P[i + 2] += (P[i + 2] - 1.17) * .9;
     }
     return 1;
@@ -239,7 +240,7 @@ function lines_(o, q, name) {
 function slim_(R) {
   const f = (x, y, z) => { const w = 1 - clamp((z - 1.08) / .10, 0, 1), c = Math.exp(-(((z - 1.255) / .045) ** 2)); return [x * (1 - .13 * w - .055 * c), y * (1 - .13 * w), z]; };
   for (const { g } of R.geo) { const p = g.attributes.position.array; for (let i = 0; i < p.length; i += 3) [p[i], p[i + 1]] = f(p[i], p[i + 1], p[i + 2]); }
-  R.h.bones = R.h.bones.map(b => [b[0], f(...b[1]), f(...b[2]), ...b.slice(3)]); if (R.trim) R.trim = Object.fromEntries(Object.entries(R.trim).map(([k, v]) => [k, f(...v)])); return R.geo;
+  if (R.palm) R.palm.slim = .87; R.h.bones = R.h.bones.map(b => [b[0], f(...b[1]), f(...b[2]), ...b.slice(3)]); if (R.trim) R.trim = Object.fromEntries(Object.entries(R.trim).map(([k, v]) => [k, f(...v)])); return R.geo;
 }
 const ICU_ = {};
 function geos(name) {
@@ -266,11 +267,13 @@ function geos(name) {
     if (p.add) g.userData.add = 1; return { g, k: p.k };
   })))))))))));
 }
+/** 국과 찻상의 김. 방의 빛깔에 물들지 않음 */
+const STEAM_ = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .42, depthWrite: false });
 function model(name, own = false, cut = null, key = '') {
   const o = new THREE.Group(); o.name = name; if (!own && !key && name.startsWith('i_') && !name.startsWith('i_hand_')) key = 'prop';      // 둥근 손은 뒷면으로만 그림자를 지워야 제 몸에 얼룩이 안 짐
   for (const { g, k } of geos(name)) {
     if (own && k == 'lit' && !g.attributes.hd) g.setAttribute('hd', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 4), 4));      // 없으면 머리카락으로 그려짐
-    const m = new THREE.Mesh(g, mat(k, own, cut, key));
+    const m = new THREE.Mesh(g, k == 'glow' && /^i_(soup|sangcha)$/.test(name) ? STEAM_ : mat(k, own, cut, key));
     m.castShadow = k != 'ink' && k != 'glow' && !g.userData.thin; m.receiveShadow = k != 'ink' && k != 'glow';
     o.add(m);
   }
@@ -419,15 +422,41 @@ const STAND = { 'uparm.L': [0, 15, 0], 'uparm.R': [0, -15, 0], 'forearm.L': [-10
 const mien = () => { const q = typeof FLOW == 'undefined' ? 0 : FLOW()[S?.part]; return q?.ci == 7 && q.pi ? -.45 : q?.ci == 8 ? -.1 : .3; };
 const PEOPLE = [], sM_ = new THREE.Matrix4();
 const WRIST = 1.33;      // 손목이 꺾이는 한도(라디안, 76도)
+const APRON = /^p_(mom|mom87|mom06|mom14)$/, AP_ = [.038, .18, .046, .028, -.14];      // 앉았을 때 앞치마를 허벅지에서 띄우는 높이, 벌리는 폭, 그 위에 얹는 손을 올리는 높이(걸터앉음, 바닥), 바닥에 앉았을 때의 폭
+let TOUCH_ = null;
+/** 손이 닿을 수 있는 것들. 사람과 들린 물건, 외곽선, 비치는 것은 뺌 */
+function touchables_() {
+  setTimeout(() => TOUCH_ = null, 400); const L = [], go = q => { if (!q.visible || q.userData.who || q.userData.k == 'ink') return; const m = q.isMesh && !q.isSkinnedMesh && !q.isInstancedMesh && q.material; if (m && !Array.isArray(m) && !m.transparent && m.depthWrite && m.side != THREE.BackSide) L.push(q); q.children.forEach(go); };
+  go(scene); return L;
+}
+/** a 에서 b 까지 가는 길에 처음 닿는 면. {p 자리, n 면이 보는 쪽}. 길을 감싼 상자 밖의 세모는 바로 넘김 */
+function surf_(L, a, b, near) {
+  const A = V3(), B = V3(), ray = new THREE.Ray(), M = new THREE.Matrix4(), P = [V3(), V3(), V3()], hit = V3(), mid = a.clone().lerp(b, .5), half = a.distanceTo(b) / 2; let best = null, bd = half * 2;
+  for (const m of L) {
+    const g = m.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); const c = A.copy(g.boundingSphere.center).applyMatrix4(m.matrixWorld); if (c.distanceTo(mid) > half + g.boundingSphere.radius * m.matrixWorld.getMaxScaleOnAxis()) continue;
+    M.copy(m.matrixWorld).invert(); A.copy(a).applyMatrix4(M); B.copy(b).applyMatrix4(M); ray.origin.copy(A); ray.direction.copy(B).sub(A).normalize();
+    const p = g.attributes.position, ix = g.index?.array, F = p.array, st = p.isInterleavedBufferAttribute ? 0 : p.itemSize, n = ix ? ix.length : p.count, lo = [Math.min(A.x, B.x), Math.min(A.y, B.y), Math.min(A.z, B.z)], hi = [Math.max(A.x, B.x), Math.max(A.y, B.y), Math.max(A.z, B.z)]; if (!st || p.normalized) continue;
+    const [x0, y0, z0] = lo, [x1, y1, z1] = hi;
+    for (let i = 0; i < n; i += 3) {
+      const u = ix ? ix[i] : i, v = ix ? ix[i + 1] : i + 1, w = ix ? ix[i + 2] : i + 2, a0 = F[u * st], b0 = F[v * st], c0 = F[w * st]; if ((a0 < x0 && b0 < x0 && c0 < x0) || (a0 > x1 && b0 > x1 && c0 > x1)) continue;
+      const a1 = F[u * st + 1], b1 = F[v * st + 1], c1 = F[w * st + 1]; if ((a1 < y0 && b1 < y0 && c1 < y0) || (a1 > y1 && b1 > y1 && c1 > y1)) continue;
+      const a2 = F[u * st + 2], b2 = F[v * st + 2], c2 = F[w * st + 2]; if ((a2 < z0 && b2 < z0 && c2 < z0) || (a2 > z1 && b2 > z1 && c2 > z1)) continue;
+      P[0].fromBufferAttribute(p, u); P[1].fromBufferAttribute(p, v); P[2].fromBufferAttribute(p, w); if (!ray.intersectTriangle(P[0], P[1], P[2], false, hit)) continue;
+      hit.applyMatrix4(m.matrixWorld); const d = hit.distanceTo(a); if (d < near || d >= bd) continue;
+      bd = d; best = { p: hit.clone(), n: P[1].clone().sub(P[0]).cross(P[2].clone().sub(P[0])).normalize().transformDirection(m.matrixWorld) };
+    }
+  }
+  return best;
+}
 class Who {
   constructor(id, name) {
-    if (id == 'dadthin') geos('p_' + id); const h = rawOf_('p_' + id).h, root = this.root = new THREE.Group(); this.raw = 'p_' + id;
+    if (id == 'dadthin') geos('p_' + id); const h = rawOf_('p_' + id).h, root = this.root = new THREE.Group(); root.userData.who = 1; this.raw = 'p_' + id;
     this.id = VARY[id] || id; this.name = name; this.sc = h.sc; this.B = {}; this.names = h.bones.map(b => b[0]); this.rest = h.bones;
     root.scale.setScalar(h.sc);
     const bones = h.bones.map(([n, hd, , p]) => { const b = new THREE.Bone(); b.name = n; const q = p < 0 ? [0, 0, 0] : h.bones[p][1]; b.position.set(hd[0] - q[0], hd[1] - q[1], hd[2] - q[2]); this.B[n] = b; if (p >= 0) this.B[h.bones[p][0]].add(b); return b; });
     root.add(bones[0]); root.updateMatrixWorld(true); geos('p_' + id);
     const inv = h.bones.map(b => new THREE.Matrix4().makeTranslation(-b[1][0], -b[1][1], -b[1][2])); this.F = {};
-    for (const s of ['L', 'R']) { const S = s == 'L' ? 1 : -1, J = HANDS.joints(h.hk || 1), hd = h.bones[this.names.indexOf('hand.' + s)][1]; this.F[s] = J.map((j, i) => { const b = new THREE.Bone(), q = HANDS.PARENT[i] < 0 ? [hd[0] * S, hd[1], hd[2]] : J[HANDS.PARENT[i]]; b.position.set((j[0] - q[0]) * S, j[1] - q[1], j[2] - q[2]); return b; }); this.F[s].forEach((b, i) => { (HANDS.PARENT[i] < 0 ? this.B['hand.' + s] : this.F[s][HANDS.PARENT[i]]).add(b); bones.push(b); inv.push(new THREE.Matrix4().makeTranslation(-J[i][0] * S, -J[i][1], -J[i][2])); }); }
+    for (const s of ['L', 'R']) { const S = s == 'L' ? 1 : -1, J = HANDS.joints(h.hk || 1, rawOf_('p_' + id).palm?.slim), hd = h.bones[this.names.indexOf('hand.' + s)][1]; this.F[s] = J.map((j, i) => { const b = new THREE.Bone(), q = HANDS.PARENT[i] < 0 ? [hd[0] * S, hd[1], hd[2]] : J[HANDS.PARENT[i]]; b.position.set((j[0] - q[0]) * S, j[1] - q[1], j[2] - q[2]); return b; }); this.F[s].forEach((b, i) => { (HANDS.PARENT[i] < 0 ? this.B['hand.' + s] : this.F[s][HANDS.PARENT[i]]).add(b); bones.push(b); inv.push(new THREE.Matrix4().makeTranslation(-J[i][0] * S, -J[i][1], -J[i][2])); }); }
     this.hem = ['L', 'R'].map(s => { const b = new THREE.Bone(); this.B.hips.add(b); b.position.set(0, -h.bones[0][1][1], -h.bones[0][1][2]); bones.push(b); inv.push(new THREE.Matrix4()); return [b, this.B['thigh.' + s], b.position.clone()]; });      // 앞자락 뼈(wear.js 의 lap)
     { const [y, z] = WEAR.FOLD, b = this.fold = new THREE.Bone(); this.B.hips.add(b); b.position.set(0, y - h.bones[0][1][1], z - h.bones[0][1][2]); bones.push(b); inv.push(new THREE.Matrix4().makeTranslation(0, -y, -z)); const [y2, z2] = WEAR.DROP, d = this.fold2 = new THREE.Bone(); b.add(d); d.position.set(0, y2 - y, z2 - z); bones.push(d); inv.push(new THREE.Matrix4().makeTranslation(0, -y2, -z2)); } this.trim = ['L', 'R'].map(s => { const b = new THREE.Bone(), q = h.bones.find(e => e[0] == 'uparm.' + s)[1]; this.B['uparm.' + s].add(b); bones.push(b); inv.push(new THREE.Matrix4().makeTranslation(-q[0], -q[1], -q[2])); return [b, s, q]; });      // 앞치마를 꺾는 뼈와 무릎 앞에서 끝단을 늘어뜨리는 뼈
     const sk = new THREE.Skeleton(bones, inv);
@@ -462,23 +491,29 @@ class Who {
   /** 허벅지를 앞으로 든 만큼 앞자락을 들어 허벅지 위에 얹음 */
   /** 조끼 팔 구멍의 단: 팔을 앞이나 위로 뻗으면 조끼 천이 팔을 덮으므로 단을 그 속으로 넣음 */
   trim_() { const T = RAW[this.raw].trim; if (!T) return; for (const [b, s, q] of this.trim) { vA.set(0, 0, -1).applyQuaternion(this.B['uparm.' + s].quaternion); const c = clamp((Math.acos(clamp(-vA.z, -1, 1)) - .30) / .22, 0, 1), k = 1 - .34 * c * c * (3 - 2 * c); b.scale.setScalar(k); b.position.set(...T[s].map((x, i) => (x - q[i]) * (1 - k))); } }
-  hem_() { let f = 0, up = 0; for (const [b, th, p] of this.hem) { vA.set(0, 0, -1).applyQuaternion(th.quaternion); const c = clamp((-vA.y - .35) / .60, 0, 1), r = c * c * (3 - 2 * c); b.position.set(p.x, p.y - .045 * r, p.z + (.24 + Math.max(0, vA.z) * .08) * r); f += Math.atan2(-vA.y, -vA.z) / 2; up += vA.z / 2; } this.fold.rotation.x = -clamp(f, 0, 1.9); this.fold2.rotation.x = clamp(f, 0, 1.9) * .62; const c = clamp((up - .15) / .15, 0, 1), [y, z] = WEAR.FOLD, h = this.rest[0][1]; this.fold.position.set(0, y - h[1] - .018 * c, z - h[2] + .040 * c); this.fold.scale.x = 1 + .30 * c; }      // 쪼그리면 무릎이 엉덩이보다 높아지므로 앞치마를 들어 두 무릎 위에 걸침
+  hem_() { let f = 0, up = 0; for (const [b, th, p] of this.hem) { vA.set(0, 0, -1).applyQuaternion(th.quaternion); const c = clamp((-vA.y - .35) / .60, 0, 1), r = c * c * (3 - 2 * c); b.position.set(p.x, p.y - .045 * r, p.z + (.24 + Math.max(0, vA.z) * .08) * r); f += Math.atan2(-vA.y, -vA.z) / 2; up += vA.z / 2; } this.fold.rotation.x = -clamp(f, 0, 1.9); this.fold2.rotation.x = clamp(f, 0, 1.9) * .62; const c = clamp((up - .15) / .15, 0, 1), [y, z] = WEAR.FOLD, h = this.rest[0][1]; const e = clamp(f, 0, 1.4) / 1.4 * (1 - c); this.fold.position.set(0, y - h[1] - .018 * c, z - h[2] + .040 * c + AP_[0] * e); this.fold.scale.x = 1 + .30 * c + (this.act == 'floor' ? AP_[4] : AP_[1]) * e; }      // 쪼그리면 무릎이 엉덩이보다 높아지므로 앞치마를 들어 두 무릎 위에 걸침
   /** 겨울 겉옷을 입고 벗음. 속에 든 옷은 그리지 않음 */
   coat_(on) {
     if (!!this.co == !!on) return; const R = RAW[this.raw]; if (on && !this.coM) { const c = R.coat && (R.coatM ??= R.coat()); this.coM = []; if (c) { for (const m of this.root.children) if (m.isSkinnedMesh) { m.userData.g0 = m.geometry; m.userData.g1 = m.geometry.userData.co ??= c.cut(m.geometry, m.userData.k); } for (const { g, k } of c.parts) { const m = new THREE.SkinnedMesh(g, mat(k, true)); m.bind(this.sk, new THREE.Matrix4()); m.frustumCulled = false; m.castShadow = m.receiveShadow = k == 'lit'; this.root.add(m); this.coM.push(m); } } }
     this.co = on ? 1 : 0; if (!this.coM?.length) return; for (const m of this.coM) m.visible = !!on; for (const m of this.root.children) if (m.userData.g0) m.geometry = on ? m.userData.g1 : m.userData.g0;
   }
-  hide() { this.on = false; this.act = 'idle'; this.meal_(); this.root.visible = false; this.path = null; return this; }
+  /** 이불 속에 든 팔다리는 접어 둠. 얇은 이불을 뚫고 나오지 않게 */
+  cov_() {
+    const on = this.act == 'sleep' && Object.values(PROPS).some(o => { const p = o.userData.cov || (o.name == 'i_cover' && o.position); return p && o.visible && Math.hypot(p.x - this.x, p.y - this.y) < .5; });
+    const c = on ? 2 : this.act == 'recline' && PROPS.quilt ? 1 : 0;      // 병상에서는 두 팔을 이불 밖에 내놓으므로 다리만
+    if ((this.cv || 0) != c) { this.cv = c; for (const n of ['thigh.L', 'thigh.R']) this.B[n].scale.setScalar(c ? .01 : 1); for (const n of ['forearm.L', 'forearm.R']) this.B[n].scale.setScalar(c == 2 ? .01 : 1); }
+  }
+  hide() { this.on = false; this.act = 'idle'; this.meal_(); TOOLS.drop(this); this.root.visible = false; this.path = null; return this; }
   do(act, opt = {}) { this.act = act; this.opt = opt; return this; }
   face_(x, y) { this.yawTo = Math.atan2(x - this.x, -(y - this.y)) * 180 / Math.PI; return this; }
   hold(o, side = 'R', p = [0, -.06, -.10], r = [0, 0, 0], k = 1) { this.drop(); if (o) { o.position.set(...p); o.rotation.set(...r.map(rad)); o.scale.setScalar(k / this.sc); if (side == 'both') this.both_(o, r); else this.gs = null; (side == 'both' ? this.B.chest : this.B['hand.' + side]).add(o); this.held = o; this.heldBoth = side == 'both'; if (side != 'both') this.one = [side, /bag|bottle/.test(o.name) ? 'fist' : 'ring']; } return this; }
   /** 두 손으로 드는 물건의 손 자리. 책과 종이는 네 손가락을 뒤에 대고 엄지만 앞에 올림. 나머지는 양옆에서 감쌈. 값은 가슴뼈에서 본 것 */
   both_(o, r) {
-    const b = new THREE.Box3().setFromObject(o), c = b.getCenter(V3()), w = (b.max.x - b.min.x) / 2, book = /ledger|gido|memo|paper|note|album|phonebook/.test(o.name), a = rad(r[0]);
+    const b = new THREE.Box3().setFromObject(o), c = b.getCenter(V3()), hw = (b.max.x - b.min.x) / 2, w = o.name == 'i_stool' ? hw * .88 : hw, book = /ledger|gido|memo|paper|note|album|phonebook/.test(o.name), a = rad(r[0]);
     this.gs = {}; for (const s of ['L', 'R']) {
       const q = s == 'L' ? 1 : -1;
       if (book) { const N = V3(0, -Math.sin(a), Math.cos(a)), U = V3(0, Math.cos(a), Math.sin(a)), F = V3(-q * .62, 0, 0).addScaledVector(U, -.78).normalize(), p = V3(c.x + q * (w - .004), c.y, c.z).addScaledVector(U, .055).addScaledVector(N, -.024); this.gs[s] = [...p.toArray(), F.toArray(), 0, N.toArray(), 'book', 1]; }
-      else { const p = [c.x + q * (Math.min(w, .19) + .026), c.y + .075, clamp(b.min.z + .035, c.z - .06, c.z + .02)]; this.gs[s] = [...p, [-q * .10, -1, -.12], 0, [-q, -.10, .28], w > .10 ? 'cup' : 'ring', 1]; }
+      else { const p = [c.x + q * ((o.name == 'i_stool' ? w : Math.min(w, .19)) + .026), c.y + .075, clamp(b.min.z + .035, c.z - .06, c.z + .02)]; this.gs[s] = [...p, [-q * .10, -1, -.12], 0, [-q, -.10, .28], w > .10 ? 'cup' : 'ring', 1]; }
     }
   }
   /** 아기를 품에 안음. 머리는 왼팔 오금에 얹고, 왼팔이 등 밑을 지나 엉덩이를 받치고, 오른손은 바깥에서 감쌈. pat 이 1이면 오른손으로 토닥임 */
@@ -536,12 +571,29 @@ class Who {
     } else if (tgt[3]) this.W[h].premultiply(qB.setFromUnitVectors(e2, bend(V3(...(tgt[3].isVector3 ? tgt[3].toArray() : tgt[3]))))); this.W['fing.' + s].copy(this.W[h]);   // tgt[3]: 손끝이 향할 곳(없으면 팔뚝을 따라감)
   }
   /** 전화할 때와 문자를 볼 때 손에 들리는 것. 인물마다 그때의 전화기 */
+  /** 뻗은 빈손이 물건 속으로 들어가지 않게, 어깨에서 손끝까지 처음 닿는 겉면에 손바닥을 얹음. 자리가 바뀌거나 1초마다 다시 잼 */
+  rest_(o, dt) {
+    if (this.moving || this.fresh || !/^(crouch|reach|lean)$/.test(this.act) || this.opt.type || !o.hands) { this.rs = null; return; }
+    const key = [this.act, this.x.toFixed(2), this.y.toFixed(2), this.opt.h].join(), R = this.rs?.key == key ? this.rs : (this.rs = { key, t: .25 });
+    if ((R.t -= dt) <= 0 && this.yawTo === undefined) {
+      R.t = 1; this.root.updateMatrixWorld(true); const T = TOUCH_ ||= touchables_(); R.at = {};
+      for (const s of ['L', 'R']) {
+        const h = o.hands[s]; if (!h || h[7] || !h[3] || h[6] == 'knee' || this.B['hand.' + s].children.some(c => !c.isBone && c.visible)) continue;
+        const a = this.B['uparm.' + s].getWorldPosition(V3()), f = V3(...h[3]).normalize(), e = this.root.localToWorld(V3(h[0], h[1], h[2]).addScaledVector(f, .15)), d = e.clone().sub(a), len = d.length();
+        const q = surf_(T, a, a.clone().addScaledVector(d.normalize(), len + .07), .14 * this.sc); if (!q) continue;
+        const inv = this.root.quaternion.clone().invert(), n = q.n; if (n.dot(d) > 0) n.negate(); n.applyQuaternion(inv);
+        const p = this.root.worldToLocal(q.p), g = Math.abs(n.z) > .6 ? f.setZ(0) : f.set(f.x * .3, f.y * .3, 1); g.addScaledVector(n, -g.dot(n)).normalize();
+        R.at[s] = { p: p.addScaledVector(g, -.10).addScaledVector(n, .016), g: g.toArray(), n, h0: V3(h[0], h[1], h[2]) };
+      }
+    }
+    for (const s in R.at) { const A = R.at[s], h = o.hands[s]; if (!h) continue; const m = V3(h[0], h[1], h[2]).sub(A.h0); m.addScaledVector(A.n, -m.dot(A.n)).add(A.p); o.hands[s] = [m.x, m.y, m.z, A.g, 0, A.n.clone().negate().toArray(), 'flat', 0, 1]; }
+  }
   tel_(act) {
     if (this.telAct == act) return;
     this.telAct = act; this.tel?.removeFromParent(); this.tel = null;
     for (const o of Object.values(PROPS)) if (/^i_(phone06|smart)$/.test(o.name)) o.visible = !act;   // 바닥에 놓인 것을 집어 든 것이니
     this.off?.removeFromParent(); this.off = null; if (this.cord) { this.cord.removeFromParent(); this.cord.geometry.dispose(); this.cord = null; }
-    const n = 'i_' + ({ dad: 'handset86', oldmom: 'handset', olddad: act == 'phone' && 'handset', me27: 'tel06' }[this.opt?.tel ? 'me27' : this.id] || 'smart');
+    const n = 'i_' + ({ dad: Object.values(PROPS).some(o => o.name == 'i_homephone') ? 'handset' : 'handset86', oldmom: 'handset', mom: act == 'phone' && 'handset', olddad: act == 'phone' && 'handset', me27: 'tel06' }[this.opt?.tel ? 'me27' : this.id] || 'smart');
     for (const o of Object.values(PROPS)) if (/^i_(homephone|phone86)$/.test(o.name)) {   // 수화기를 들면 본체에는 받침만 남음
       const up = act && /^i_handset/.test(n) && RAW[n] && RAW[o.name + '_off']; o.visible = !up; if (up) { const q = this.off = model(o.name + '_off'); q.position.copy(o.position); q.quaternion.copy(o.quaternion); scene.add(q); }
     }
@@ -584,18 +636,21 @@ class Who {
     const c = (this.t / 3.9 + this.phase / 6.3) % 1, s = (a, b) => { const q = clamp((c - a) / (b - a), 0, 1); return q * q * (3 - 2 * q); }, e = s(.16, .42) - s(.62, .88), a = rad(this.yaw), dx = m.b[0] - this.x, dy = m.b[1] - this.y, L = .115 * m.k * 1.1 / this.sc;
     const D = V3((dx * Math.cos(a) + dy * Math.sin(a)) / this.sc, (-dx * Math.sin(a) + dy * Math.cos(a)) / this.sc, (m.b[2] - this.z) / this.sc + .052 * m.k / this.sc + .02 * Math.sin(Math.PI * clamp(c / .16, 0, 1)));
     const M = this.B.head.localToWorld(V3(0, -.184, .010)); this.root.worldToLocal(M); const d = m.d = V3(.42, -.30, -.80).lerp(V3(.74, .62, .04), e).normalize(); m.e = e;
-    const tip = D.lerp(M, e); tip.z += .05 * Math.sin(Math.PI * e); return [...tip.addScaledVector(d, -L).add(V3(-.018, .052, .012).lerp(V3(-.052, -.012, -.052), e)).toArray(), , , , 'pinch'];
+    const tip = D.lerp(M, e); tip.z += .05 * Math.sin(Math.PI * e); return TOOLS.pinch(tip.addScaledVector(d, -L), d);
   }
   tick(dt) {
     if (!this.on) return;
     this.meal_();
-    this.tel_(!this.moving && !this.opt?.book && /^(phone|read)$/.test(this.act) ? this.act : '');
+    this.tel_(!this.moving && !this.opt?.book && !this.opt?.palm && /^(phone|read)$/.test(this.act) ? this.act : '');
     this.t += dt; this.plane_();
     this.follow(dt);
     const keep = SUMMER.KEEP.test(this.act), A = ACTS[this.moving && !keep ? 'walk' : this.act] || ACTS.idle, o = A(this, this.t, this.moving && !keep ? {} : this.opt) || {};      // 업거나 짐을 든 채 걷는 몸짓은 걸어도 그대로
+    if (o.hands && APRON.test(this.raw)) for (const s of ['L', 'R']) { const h = o.hands[s]; if (h?.[6] == 'knee') h[1] -= AP_[2]; else if (this.act == 'floor' && h?.[6] == 'soft' && !this.opt?.write) h[2] += AP_[3]; }      // 손을 앞치마 위에 얹음
     const T = { ...STAND, ...o.t };
     const sk = !this.moving && !this.opt.eat && !this.opt.write && !this.opt.work && !this.opt.d && SKIRT[this.id]?.[this.act]; if (sk) { o.lift = (o.lift || 0) + sk[2]; if (o.hands) o.hands = Object.fromEntries(Object.entries(o.hands).map(([s, h]) => [s, h && (/^thigh/.test(h[7]) ? [h[0], h[1] - sk[0], h[2] - sk[1], ...h.slice(3)] : [h[0], h[1] - sk[1], h[2] + sk[0], ...h.slice(3)])])); }      // 치마폭 위에 손을 얹음
     if (this.arm) o.hands = { ...o.hands, ...this.arm };
+    const tl = TOOLS.hands(this); if (tl) o.hands = { ...o.hands, ...tl };      // 일하는 손에 들리는 것 (tool.js)
+    if (!tl && !this.arm) this.rest_(o, dt);
     if (this.heldBoth && this.gs) o.hands = this.gs;   // 두 손은 든 물건의 너비에 맞춤
     if (this.crad) { const h = T.head || [0, 0, 0], n = T.neck || [0, 0, 0]; T.neck = [n[0] + 9, n[1], n[2] + 7]; T.head = [h[0] + 13, h[1], h[2] + 11]; if (this.pat) { const p = Math.max(0, Math.sin(this.t * 3.4)); o.hands = { L: this.gs.L, R: [this.gs.R[0], this.gs.R[1] - .022 * p, ...this.gs.R.slice(2)] }; } }   // 고개를 숙여 아기를 봄
     const lk = this.look || this.glance;
@@ -610,8 +665,9 @@ class Who {
     if (this.yawTo !== undefined) { const d = ((this.yawTo - this.yaw + 540) % 360) - 180; this.yaw += d * (1 - Math.exp(-dt * 10)); if (Math.abs(d) < 1) this.yawTo = undefined; }
     SHOES.tick(this); this.coat_(chilly_(this)); bump_(this, dt); this.root.position.set(this.x + this.ox, this.y + this.oy, this.z + this.lf * this.sc);
     E_.set(rad(o.tilt || 0), 0, rad(this.yaw), 'ZYX'); this.root.quaternion.setFromEuler(E_); this.hem_(); this.trim_(); this.plant_(dt);
+    TOOLS.place(this); this.cov_();
     if (this.ml?.d && this.opt.eat) {   // 손에 쥔 숟가락: 자리는 손을 따르고 방향은 그릇과 입을 향함
-      this.root.updateMatrixWorld(true); const m = this.ml.sp; this.B['hand.R'].localToWorld(m.position.set(-.012, -.016, -.062)); vB.copy(this.ml.d).applyQuaternion(this.root.quaternion); vC.set(0, 0, 1).addScaledVector(vB, -vB.z).normalize(); vA.crossVectors(vB, vC); m.quaternion.setFromRotationMatrix(sM_.makeBasis(vA, vB, vC));
+      this.root.updateMatrixWorld(true); const m = this.ml.sp; this.B['hand.R'].localToWorld(m.position.set(...TOOLS.PIN)); vB.copy(this.ml.d).applyQuaternion(this.root.quaternion); vC.set(0, 0, 1).addScaledVector(vB, -vB.z).normalize(); vA.crossVectors(vB, vC); m.quaternion.setFromRotationMatrix(sM_.makeBasis(vA, vB, vC));
     }
     this.blink -= dt; if (this.blink < -.13) this.blink = rnd(1.8, 5);
     this.talk = Math.max(0, this.talk - dt);
@@ -683,13 +739,13 @@ const SKIRT = { mom: { sit: [.050, .004, 0], floor: [.050, .010, 0] }, gm: { sit
 const ACTS = {
   idle(w, t) { const b = Math.sin(t * 1.7), s = Math.sin(t * .43 + w.phase); return { t: { spine: [b * .9, 0, s * 2], chest: [b * .8, 0, 0], head: [2 + s * 2, s * 1.5, s * 5], 'uparm.L': [b, 15, 0], 'uparm.R': [b, -15, 0] }, lift: b * .002 }; },
   walk(w) {
-    const r = w.run_ ? 1 : 0, p = w.phase, a = Math.sin(p), am = w.old ? 11 : 25 + r * 14, k = w.old ? 18 : 46 + r * 34, c = Math.cos(p);
+    const r = w.run_ ? 1 : 0, p = w.phase, a = Math.sin(p), am = w.old ? 11 : w.id == 'dr' ? 15 : 25 + r * 14, k = w.old ? 18 : 46 + r * 34, c = Math.cos(p);
     const foot = (a, c) => { const tot = -am * a - 3 - r * 6 + Math.max(0, c) * k + 4, back = clamp((-a - .35) / .65, 0, 1); return -tot * (c < 0 ? 1 - back : back * .4 + .55 * clamp(a, 0, 1)) + (c < 0 ? back * 10 : 0); }, el = a => -10 - r * 50 - Math.max(0, a) * 22;
     return { k: 24, t: {
       'thigh.L': [-am * a - 3 - r * 6, 0, 0], 'thigh.R': [am * a - 3 - r * 6, 0, 0], 'shin.L': [Math.max(0, c) * k + 4, 0, 0], 'shin.R': [Math.max(0, -c) * k + 4, 0, 0], 'foot.L': [foot(a, c), 0, 0], 'foot.R': [foot(-a, -c), 0, 0],
       hips: [0, 0, a * 5], spine: [3 + r * 9 + (w.old ? 9 : 0), 0, -a * 7], chest: [1, 0, -a * 4], head: [-2 - r * 6, 0, a * 6], 'uparm.L': [4 + a * (24 + r * 20), 11, 0], 'uparm.R': [4 - a * (24 + r * 20), -11, 0], 'forearm.L': [el(-a), 0, 0], 'forearm.R': [el(a), 0, 0] }, lift: (.014 + r * .022) * Math.abs(c) };
   },
-  reach(w, t, o) { const h = o.h ?? 1.0; return { t: { spine: [h < .6 ? 34 : 6, 0, 0], chest: [h < .6 ? 14 : 2, 0, 0], head: [h < .6 ? 10 : 0, 0, 0] }, hands: (H => o.both ? H : o.left ? { L: H.L } : { R: H.R })(o.type ? both2(.10, -.40, h, [-.08, -1, -.10], [0, .1, -1], 'soft') : both2(o.both ? .135 : .09, -.42, h, [-.10, -1, h < .6 ? -.50 : .16], [-.85, 0, -.50], o.both ? 'cup' : 'soft')) }; },
+  reach(w, t, o) { const h = o.h ?? 1.0; if (o.type) return { t: { spine: [21, 0, 0], chest: [9, 0, 0], neck: [-9, 0, 0], head: [-3, 0, 0] }, hands: (H => { H.L[2] += .007 * Math.max(0, Math.sin(t * 13)); H.R[2] += .007 * Math.max(0, Math.sin(t * 11 + 2)); return H; })(both2(.085, -.262, h, [-.12, -1, -.20], [0, .1, -1], 'soft')) }; return { t: { spine: [h < .6 ? 34 : 6, 0, 0], chest: [h < .6 ? 14 : 2, 0, 0], head: [h < .6 ? 10 : 0, 0, 0] }, hands: (H => o.both ? H : o.left ? { L: H.L } : { R: H.R })(both2(o.both ? .135 : .09, -.42, h, [-.10, -1, h < .6 ? -.50 : .16], [-.85, 0, -.50], o.both ? 'cup' : 'soft')) }; },
   up(w, t) { return { lift: .072, t: { spine: [-6, 0, 0], neck: [-16, 0, 0], 'foot.L': [26, 0, 0], 'foot.R': [26, 0, 0] }, hands: ((H, d) => { H.R[2] += d; H.L[2] -= .05; return H; })(both2(.27, -.14, 1.43, [.10, -.12, 1], [-.15, -1, 0], 'soft'), Math.sin(t * 9) * .015) }; },
   /** 벽이나 유리, 나무에 오른손 바닥을 폄. gy 닿는 면의 y, h 높이 */
   against(w, t, o) { return { t: { spine: [5, 0, 0], neck: [3, 0, 0], head: [4, 0, 0] }, hands: { R: [-.12, -(o.gy - w.y) / w.sc + .012, o.h / w.sc, [.06, -.10, 1], 0, [0, -1, -.08], 'flat', 0, 1] } }; },
@@ -727,15 +783,15 @@ const ACTS = {
   },
   /** 보행기를 두 손으로 잡음 */
   /** 운구대의 손잡이를 두 손으로 잡음 */
-  tiller(w, t, o) { return { ...(w.moving ? ACTS.walk(w, t, o) : { t: { spine: [4, 0, 0], neck: [6, 0, 0], head: [6, 0, 0] } }), hands: { L: [.128 / w.sc, -.415 / w.sc, 1.022 / w.sc, [0, -1, -.25], V3(.35, .5, -1), [0, 0, -1], 'ring'], R: [-.128 / w.sc, -.415 / w.sc, 1.022 / w.sc, [0, -1, -.25], V3(-.35, .5, -1), [0, 0, -1], 'ring'] } }; },
+  tiller(w, t, o) { return { ...(w.moving ? ACTS.walk(w, t, o) : { t: { spine: [4, 0, 0], neck: [6, 0, 0], head: [6, 0, 0] } }), hands: { L: [.128 / w.sc, -.415 / w.sc, 1.044 / w.sc, [0, -1, -.25], V3(.35, .5, -1), [0, 0, -1], 'ring'], R: [-.128 / w.sc, -.415 / w.sc, 1.044 / w.sc, [0, -1, -.25], V3(-.35, .5, -1), [0, 0, -1], 'ring'] } }; },
   walker(w, t, o) { return { ...(w.moving ? ACTS.walk(w, t, o) : { t: { spine: [12, 0, 0], chest: [4, 0, 0], neck: [2, 0, 0], head: [2, 0, 0] } }), hands: { L: [.265, -.20, .865, [0, -1, -.10], V3(.5, .8, 0), [0, 0, -1], 'ring'], R: [-.265, -.20, .865, [0, -1, -.10], V3(-.5, .8, 0), [0, 0, -1], 'ring'] } }; },
   cook(w, t) { const s = Math.sin(t * 4.2); return { t: { spine: [7, 0, s * 1.5], neck: [6, 0, 0], head: [9, 0, Math.sin(t * .5) * 4] }, hands: ((H, d) => { H.R[0] += d; H.R[2] += Math.abs(d) * .4; return H; })(both2(.12, -.33, .83, [-.32, -.94, .06], [-.88, .20, -.42], 'ring'), s * .05) }; },
   plane(w, t, o = {}) { const s = Math.sin(t * 2.6); return { t: { spine: [17 + s * 6, 0, 0], chest: [5, 0, s * 4], neck: [4, 0, 0], head: [6, 0, 0], 'thigh.L': [-14 - s * 5, 0, 0], 'shin.L': [14, 0, 0], 'thigh.R': [10, 0, 0] }, hands: planeH(s * .10, o.saw) }; },
   phone(w, t) { return { t: { spine: [4, 0, 0], neck: [4, 0, 0], head: [6, -6, Math.sin(t * .8) * 3] }, hands: { L: [.245, .024, .0, [-.10, -.75, .65], V3(.62, -.12, -.78), [-1, -.12, 0], /handset/.test(w.tel?.name) ? 'ring' : 'cup', 'head'], R: [-.24, -.10, .62] } }; },
-  read(w, t) { return { t: { spine: [6, 0, 0], neck: [12, 0, 0], head: [14, 0, Math.sin(t * .6) * 2] }, hands: { R: [-.06, -.30, .86, , , , 'ring'], L: [.06, -.29, .85, , , , 'ring'] } }; },
+  read(w, t, o) { if (o.palm) return { t: { spine: [6, 0, 0], neck: [12, 0, 0], head: [15, 0, Math.sin(t * .6) * 2] }, hands: { R: [-.075, -.30, .84, [.28, -.90, .18], V3(-.8, .5, -.8), [.20, .35, 1], 'soft'], L: [.085, -.29, .83, [-.28, -.90, .18], V3(.8, .5, -.8), [-.20, .35, 1], 'soft'] } }; return { t: { spine: [6, 0, 0], neck: [12, 0, 0], head: [14, 0, Math.sin(t * .6) * 2] }, hands: { R: [-.06, -.30, .86, , , , 'ring'], L: [.06, -.29, .85, , , , 'ring'] } }; },
   listen(w, t) { return { t: { spine: [6, 0, 0], neck: [2, 0, 22], head: [4, -4, 34] }, shut: 1, hands: ((H) => { H.L[2] -= .14; return H; })(both2(.21, -.27, 1.08, [.08, -.10, 1], [0, -1, -.05], 'flat')) }; },
-  wash(w, t) { const s = Math.sin(t * 6); return { lift: -.348, t: { 'thigh.L': [-104, 0, 14], 'thigh.R': [-104, 0, -14], 'shin.L': [118, 0, 0], 'shin.R': [118, 0, 0], 'foot.L': [-14, 0, 0], 'foot.R': [-14, 0, 0], spine: [40, 0, 0], chest: [14, 0, 0], neck: [-14, 0, 0], head: [6, 0, 0] }, hands: ((H) => { H.R[1] += s * .028; H.R[2] += Math.abs(s) * .012; return H; })(both2(.075, -.585, .485, [-.40, -.80, -.45], [-.25, .30, -.90], 'fist')) }; },
-  cover(w, t, o = {}) { return { k: 6, lift: -.432 + (o.bed || 0) / w.sc, t: { 'thigh.L': [-70, 0, 7], 'thigh.R': [-70, 0, -7], 'shin.L': [153, 0, 0], 'shin.R': [153, 0, 0], 'foot.L': [50, 0, 0], 'foot.R': [50, 0, 0], spine: [27, 0, 0], chest: [8, 0, 0], neck: [2, 0, 0], head: [4, 0, 0] }, hands: both2(.13, -.50, .751, [-.12, -.90, -.35], [-.20, .30, -.90], 'ring') }; },
+  wash(w, t, o) { const s = Math.sin(t * 6); return { lift: -.348, t: { 'thigh.L': [-104, 0, 14], 'thigh.R': [-104, 0, -14], 'shin.L': [118, 0, 0], 'shin.R': [118, 0, 0], 'foot.L': [-14, 0, 0], 'foot.R': [-14, 0, 0], spine: [o.tool == 'rag' ? 56 : 40, 0, 0], chest: [o.tool == 'rag' ? 16 : 14, 0, 0], neck: [-14, 0, 0], head: [6, 0, 0] }, hands: ((H) => { H.R[1] += s * .028; H.R[2] += Math.abs(s) * .012; return H; })(both2(.075, -.585, .485, [-.40, -.80, -.45], [-.25, .30, -.90], 'fist')) }; },
+  cover(w, t, o = {}) { return { k: 6, lift: -.432 + (o.bed || 0) / w.sc, t: { 'thigh.L': [-70, 0, 7], 'thigh.R': [-70, 0, -7], 'shin.L': [153, 0, 0], 'shin.R': [153, 0, 0], 'foot.L': [50, 0, 0], 'foot.R': [50, 0, 0], spine: [27, 0, 0], chest: [8, 0, 0], neck: [2, 0, 0], head: [4, 0, 0] }, hands: both2(.13, -.50, .751 + (o.up || 0), [-.12, -.90, -.35], [-.20, .30, -.90], 'ring') }; },
   cheer(w, t) { const s = Math.sin(t * 9); return { lift: Math.abs(s) * .05, t: { neck: [-12, 0, s * 4] }, hands: ((H) => { H.R[2] += s * .03; H.L[2] -= s * .03; return H; })(both2(.33, -.08, 1.40, [.22, -.10, 1], [-.25, -1, 0], 'soft')) }; },
   tall(w, t) { return { t: { head: [-2, 0, 0], 'uparm.L': [0, 8, 0], 'uparm.R': [0, -8, 0], chest: [-3, 0, 0] } }; },
   /** 난간 너머로 몸을 숙여, 누운 사람(o.w)의 왼손을 잡음. l: 왼손으로 밑을 받침, hem: 오른손이 잡을 이불 끝(세상 자리), g: 손가락 모양, up: 손을 뗀 높이, a: 더 숙인 정도 */
@@ -756,19 +812,20 @@ const ACTS = {
   /** 마주 앉아 안음. with: 안는 상대, open: 팔을 벌리고 있음(손 이름). 손은 상대의 가슴뼈에서 본 자리를 따라감. 몸이 서로 파고들지 않게 재어서 맞춘 값(HUG) */
   embrace(w, t, o) {
     const H = HUG[o.old ? 'old' : 'me'], c = o.with.B.chest, to = (x, y, z) => w.root.worldToLocal(c.localToWorld(V3(x, y, z)));
-    const dir = (o, v) => to(o[0] + v[0], o[1] + v[1], o[2] + v[2]).sub(to(...o)).normalize(), on = s => { let [[x, y, z], e, F, N] = H[s]; if (!o.open?.includes(s)) { const p = [x, y, z]; return [...to(x, y, z).toArray(), dir(p, F), V3(...e), dir(p, N).toArray(), 'flat']; } if (o.open?.includes(s)) { x = Math.sign(x) * .37; y = -.04; } const k = clamp((y + .05) / .18, 0, 1), p = to(x, y, z); return [...p.toArray(), to(x - Math.sign(x) * k, y + (1 - k) * .8 + .1, z + .25).sub(p).normalize(), V3(...e)]; };
+    const dir = (o, v) => to(o[0] + v[0], o[1] + v[1], o[2] + v[2]).sub(to(...o)).normalize(), on = s => { let [[x, y, z], e, F, N] = H[s]; if (!o.open?.includes(s)) { const p = [x, y, z]; return [...to(x, y, z).toArray(), dir(p, F), V3(...e), dir(p, N).toArray(), 'flat']; } if (o.open?.includes(s)) { const g = clamp((1.06 - Math.hypot(w.x - o.with.x, w.y - o.with.y)) / .42, 0, 1); x = Math.sign(x) * lerp(.37, .20, g); y = lerp(-.04, .18, g); } const k = clamp((y + .05) / .18, 0, 1), p = to(x, y, z); return [...p.toArray(), to(x - Math.sign(x) * k, y + (1 - k) * .8 + .1, z + .25).sub(p).normalize(), V3(...e)]; };
     return { k: 1.8, z: (o.gz ?? 0) + (o.seat ?? .367) - .503 * w.sc, shut: 1, t: sit_({ ...H.t, spine: [H.t.spine[0] + Math.sin(t * 1.1) * .3, 0, 0] }, w, o), hands: { L: on('L'), R: on('R') } };
   },
   beside(w, t, o) { const q = o.side || 1, b = Math.sin(t * 1.4), d = P.olddad, a = rad(d.yaw), h = d.B[q > 0 ? 'hand.R' : 'hand.L'].getWorldPosition(V3(0, 0, 0)), [x, y, z] = BESIDE; h.x += q * x * Math.cos(a) - y * Math.sin(a); h.y += q * x * Math.sin(a) + y * Math.cos(a); h.z += z; w.root.worldToLocal(h); // 손은 아버지의 손등을 따라감
-    if (o.btn) { const c = d.B.chest.getWorldPosition(V3()), CC = [-.103, -.2445, .0995], u = o.col ? [q * CC[0], CC[1]] : [q * .055, -.265]; h.set(c.x + u[0] * Math.cos(a) - u[1] * Math.sin(a), c.y + u[0] * Math.sin(a) + u[1] * Math.cos(a), c.z + (o.col ? CC[2] + Math.sin(t * 1.3) * .006 : .015 + Math.sin(t * .9) * .045)); w.root.worldToLocal(h); return { z: (o.gz ?? groundZ(w.x, w.y)) + (o.seat ?? .367) - .503 * w.sc, t: sit_({ spine: [8 + b, 0, q * 12], chest: [4, 0, q * 16], head: [8, 0, 0] }, w, o), hands: { [q > 0 ? 'L' : 'R']: o.col ? [h.x, h.y, h.z, V3(q * .45, 0, .89).normalize(), 0, [q * .30, .9, -.15], 'pinch', 0, 1] : [h.x, h.y, h.z, V3(q * .85, .30, .10).normalize(), 0, [0, 1, -.25], 'pinch', 0, 1], [q > 0 ? 'R' : 'L']: LAP_()[q > 0 ? 'R' : 'L'] } }; }   // 옷 단추를 채워 줌: 아버지의 가슴 앞을 따라감
+    if (o.btn) { const c = d.B.chest.getWorldPosition(V3()), CC = [-.103, -.2445, .0995], u = o.col ? [q * CC[0], CC[1]] : [q * .055, -.290]; h.set(c.x + u[0] * Math.cos(a) - u[1] * Math.sin(a), c.y + u[0] * Math.sin(a) + u[1] * Math.cos(a), c.z + (o.col ? CC[2] + Math.sin(t * 1.3) * .006 : .015 + Math.sin(t * .9) * .045)); w.root.worldToLocal(h); return { z: (o.gz ?? groundZ(w.x, w.y)) + (o.seat ?? .367) - .503 * w.sc, t: sit_({ spine: [8 + b, 0, q * 12], chest: [4, 0, q * 16], head: [8, 0, 0] }, w, o), hands: { [q > 0 ? 'L' : 'R']: o.col ? [h.x, h.y, h.z, V3(q * .45, 0, .89).normalize(), 0, [q * .30, .9, -.15], 'pinch', 0, 1] : [h.x, h.y, h.z, V3(q * .85, .30, .10).normalize(), 0, [0, 1, -.25], 'pinch', 0, 1], [q > 0 ? 'R' : 'L']: LAP_()[q > 0 ? 'R' : 'L'] } }; }   // 옷 단추를 채워 줌: 아버지의 가슴 앞을 따라감
     return { z: (o.gz ?? groundZ(w.x, w.y)) + (o.seat ?? .367) - .503 * w.sc, t: sit_({ spine: [4 + b, 0, 0], head: [o.down || 3, 0, 0] }, w, o), hands: { [q > 0 ? 'L' : 'R']: [h.x, h.y, h.z, V3(q * .6, -1, -.69).normalize(), V3(q * -.73, -.09, .64), [q * .1, .35, -1], 'soft'], [q > 0 ? 'R' : 'L']: LAP_()[q > 0 ? 'R' : 'L'] } }; },
-  measure(w, t) { return { t: { spine: [6, 0, 0], neck: [6, 0, 0], head: [14, 0, 0] }, hands: { R: [-.06, -.44, 1.08 + Math.sin(t * 8) * .008, [.12, -.62, .75], 0, [.35, -.80, -.45], 'pinch', 0, 1], L: [.15, -.40, 1.02, [-.05, -.18, 1], 0, [-.05, -1, 0], 'flat', 0, 1] } }; },
+  measure(w, t) { return { t: { spine: [6, 0, 0], neck: [6, 0, 0], head: [14, 0, 0] }, hands: { R: [-.06, -.47, 1.18 + Math.sin(t * 8) * .008, [.12, -.62, .75], 0, [.35, -.80, -.45], 'pinch', 0, 1], L: [.175, -.38, 1.02, [-.05, -.18, 1], 0, [-.05, -1, 0], 'flat', 0, 1] } }; },
 };
 
 // ---------- 집의 생김새: 바닥 높이, 막힌 곳, 길 찾기 ----------
 const HOME = (x, y) => x > 2.68 && y > -2.35 ? 'factory' : y > -1.5 && x < 2.7 && x > -9.3 ? x > -2.64 ? 'maru' : x > -6.24 ? 'an' : 'ai' : y > -2.27 && x < 2.65 && x > -9.25 ? 'porch' : 'yard';
 const region = (x, y) => era == 'gyeot' ? 'gyeot' : PLACE[era]?.box ? era : HOME(x, y);
-const groundZ = (x, y) => { const p = PLACE[era]?.sets[0]; if (p == 'gyomun') return y > .54 ? .04 : y > .26 ? .08 : 0; if (p == 'gil73') return y > .4 ? .04 : 0; if (p == 'binso' || p == 'binso2') return x > .2 && x < 2.9 && y > .15 ? -.06 : 0; return ['factory', 'yard'].includes(region(x, y)) ? -.25 : 0; };   // 길턱과 보도, 빈소 현관은 한 단 낮음
+const STONES = [[-8.15, -7.22], [-4.88, -3.95], [-.70, .70]];      // 마루 앞 디딤돌 셋
+const groundZ = (x, y) => { const p = PLACE[era]?.sets[0]; if (p == 'gyomun') return y > .54 ? .04 : y > .26 ? .08 : 0; if (p == 'gil73') return y > .4 ? .04 : 0; if (p == 'binso' || p == 'binso2') return x > .2 && x < 2.9 && y > .15 ? -.06 : 0; const r = region(x, y); return r == 'yard' && y > -2.76 && STONES.some(([a, b]) => x > a && x < b) ? -.12 : ['factory', 'yard'].includes(r) ? -.25 : 0; };   // 길턱과 보도, 빈소 현관은 한 단 낮음
 /** 겉옷을 입을 만큼 추운 자리. COLD 1 바깥에서, 2 안에서도(찾아간 곳). 비운 옛집은 안에서도 벗지 않음 */
 let COLD = 0;
 const chilly_ = w => { if (w.outer !== undefined) return w.outer; if (/^(sleep|cover|laid)$/.test(w.act)) return 0; if (COLD > 1 || era == 'e25' && /^(me|me_s|hj)$/.test(w.id)) return 1; return (COLD || era == 'e97' || WX.kind == 'snow' || WX.kind == 'sleet') && (PLACE[era].box ? PLACE[era].out : ['yard', 'porch'].includes(region(w.x, w.y))) ? 1 : 0; };
@@ -869,6 +926,7 @@ function apart_(w, tx, ty) {
     if (d < .02) { dx = PEOPLE.indexOf(w) < PEOPLE.indexOf(p) ? 1 : -1; dy = 0; d = 1; }
     const m = (need - Math.min(d, need)) * h(w) / (h(w) + h(p)); ax += dx / d * m; ay += dy / d * m;
   }
+  if (w.act == 'idle' || w.moving) for (const p of PEOPLE) if (p !== w && p.on && p.act == 'floor' && !p.moving) { const dx = w.x - p.x, dy = w.y - p.y, d = Math.hypot(dx, dy), m = .235 * (w.sc + p.sc) + .10 - d; if (m > 0 && d > .02) { ax += dx / d * m; ay += dy / d * m; } }      // 바닥에 앉은 사람의 무릎과 겹치지 않게
   if (!ax && !ay) return [tx, ty];
   const L = Math.hypot(ax, ay), a = Math.atan2(ay, ax), B = band_(w.z + .25 * w.sc, w.z + 1.2 * w.sc);
   for (const t of [0, .5, -.5, 1, -1, 1.5, -1.5]) for (const f of t ? [1.15] : [1]) { const x = tx + Math.cos(a + t) * L * f, y = ty + Math.sin(a + t) * L * f; if (!GR || disc_(w.x + x, w.y + y, .13 * w.sc, B) <= disc_(w.x + tx, w.y + ty, .13 * w.sc, B)) return [x, y]; }
@@ -1099,7 +1157,7 @@ function gfx() { AUTO.off = opt.gq || 0; level(opt.gq ? opt.gq - 1 : CPU3D ? 4 :
 /** 장면이 바뀔 때 자동 화질을 다시 올려 봄. 첫 화면의 마당은 방 안보다 훨씬 무거워, 거기서 내려간 화질이 이야기 내내 남지 않게 함 */
 function again_(first) { if (AUTO.off || CPU3D || slow < 2) return; level(first && slow < 4 ? 1 : slow - 1); acc = cnt = bad = 0; }
 const snapshot = () => new Promise(r => { const q = snapWait; snapWait = u => { q?.(u); r(u); }; });
-/** 보통과 가벼움은 그리는 점의 수에 한도를 둠. 큰 창에서도 느려지지 않게 */
-function resize() { const r = cv.parentElement.getBoundingClientRect(); gl.setPixelRatio(Math.min(devicePixelRatio, [2, 1.5, 1.2, 1, .55][slow], Math.sqrt([1e9, 2.1e6, 1.4e6, 1e6, 1e6][slow] / (r.width * r.height || 1)))); gl.setSize(r.width, r.height, false); cam.aspect = r.width / r.height; }
+/** 높음을 직접 고른 때 말고는 그리는 점의 수에 1920x1080만큼 한도를 둠. 느려지면 이 크기는 지키고 효과부터 줄임(맨 아래 단계만 더 작게 그림) */
+function resize() { const r = cv.parentElement.getBoundingClientRect(); gl.setPixelRatio(Math.min(devicePixelRatio, [2, 1.5, 1.2, 1, .55][slow], Math.sqrt((slow || !AUTO.off ? 2.1e6 : 1e9) / (r.width * r.height || 1)))); gl.setSize(r.width, r.height, false); cam.aspect = r.width / r.height; }
 addEventListener('resize', resize);
 const project = (x, y, z) => { vC.set(x, y, z).project(cam); return [(vC.x + 1) / 2, (1 - vC.y) / 2, vC.z < 1]; };

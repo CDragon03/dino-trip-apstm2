@@ -57,6 +57,8 @@ let tmp = [];       // 장면이 끝날 때 치울 것
 /** 장면 동안만 도는 일 */
 function during(f) { every.push(f); const off = () => every = every.filter(x => x != f); tmp.push(off); return off; }
 function as(w) { hero = w; }
+/** 요에 누운 사람에게 이불을 덮어 줌. 일어나면 걷음 */
+function tuck_(w) { const id = 'cv_' + w.raw; w.opt.cov = 1; put(id, 'cover', w.x, w.y + .075, groundZ(w.x, w.y) + .12).scale.set(1.04, .87, 1.2); const off = during(() => { if (!w.on || w.act != 'sleep') { take(id); off(); } }); return PROPS[id]; }
 /** 새 장면: 장소, 빛, 전등, 주인공 */
 /** 늘어뜨린 모양(수건)을 개어 평평하게 눕힘. k: 접힌 길이 */
 function flat_(o, k) { o.rotation.x = Math.PI / 2; o.scale.z *= k; return o; }
