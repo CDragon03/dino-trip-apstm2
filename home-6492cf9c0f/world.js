@@ -486,12 +486,14 @@ class Who {
     this.wk = this.moving ? 1 : lerp(this.wk || 0, 0, 1 - Math.exp(-dt * (/^(sit|floor|kneel|crouch|wash|bed|sleep|lie)/.test(this.act) ? 14 : 5))); if (this.wk < .02) return;      // 걷기 시작하는 순간부터 발을 바닥에 맞추고, 멈춘 뒤에도 다리가 펴질 때까지 맞춤
     this.fp ??= this.shM?.length ? this.shM.filter(m => m.castShadow).flatMap(m => { const p = m.geometry.attributes.position, s = new Set(); for (let a = -75; a <= 75; a += 15) for (const x of [-.3, .3]) { const y = Math.sin(rad(a)), z = -Math.cos(rad(a)); let b = -9, k = 0; for (let i = 0; i < p.count; i++) { const d = p.getX(i) * x + p.getY(i) * y + p.getZ(i) * z; if (d > b) { b = d; k = i; } } s.add(k); } return [...s].map(i => [m, new THREE.Vector3().fromBufferAttribute(p, i)]); }) : ['foot.L', 'foot.R'].flatMap(n => { const i = this.sk.bones.indexOf(this.B[n]), I = this.sk.boneInverses[i], c = new THREE.Vector3().setFromMatrixPosition(I.clone().invert()); return [[0, .045, 0], [.03, -.075, 0], [-.03, -.075, 0], [0, -.128, .012]].map(p => [this.B[n], new THREE.Vector3(c.x + p[0], c.y + p[1], p[2]).applyMatrix4(I)]); });   // 신은 신발의 바닥에서 기울기마다 가장 낮은 점. 신발이 바뀌면 shoes.js 가 지움
     this.root.updateMatrixWorld(true); let m = 9; for (const [b, p] of this.fp) m = Math.min(m, vA.copy(p).applyMatrix4(b.matrixWorld).z);
-    this.root.position.z += (this.gw - m) * this.wk;
+    if (!this.moving) this.air = (this.air || 0) * Math.exp(-dt * 12);      // 달리다 멈출 때 몸이 뚝 떨어지지 않게 함
+    this.root.position.z += (this.gw + (this.air || 0) * this.sc - m) * this.wk;
   }
   /** 허벅지를 앞으로 든 만큼 앞자락을 들어 허벅지 위에 얹음 */
   /** 조끼 팔 구멍의 단: 팔을 앞이나 위로 뻗으면 조끼 천이 팔을 덮으므로 단을 그 속으로 넣음 */
   trim_() { const T = RAW[this.raw].trim; if (!T) return; for (const [b, s, q] of this.trim) { vA.set(0, 0, -1).applyQuaternion(this.B['uparm.' + s].quaternion); const c = clamp((Math.acos(clamp(-vA.z, -1, 1)) - .30) / .22, 0, 1), k = 1 - .34 * c * c * (3 - 2 * c); b.scale.setScalar(k); b.position.set(...T[s].map((x, i) => (x - q[i]) * (1 - k))); } }
-  hem_() { let f = 0, up = 0; for (const [b, th, p] of this.hem) { vA.set(0, 0, -1).applyQuaternion(th.quaternion); const c = clamp((-vA.y - .35) / .60, 0, 1), r = c * c * (3 - 2 * c); b.position.set(p.x, p.y - .045 * r, p.z + (.24 + Math.max(0, vA.z) * .08) * r); f += Math.atan2(-vA.y, -vA.z) / 2; up += vA.z / 2; } this.fold.rotation.x = -clamp(f, 0, 1.9); this.fold2.rotation.x = clamp(f, 0, 1.9) * .62; const c = clamp((up - .15) / .15, 0, 1), [y, z] = WEAR.FOLD, h = this.rest[0][1]; const e = clamp(f, 0, 1.4) / 1.4 * (1 - c); this.fold.position.set(0, y - h[1] - .018 * c, z - h[2] + .040 * c + AP_[0] * e); this.fold.scale.x = 1 + .30 * c + (this.act == 'floor' ? AP_[4] : AP_[1]) * e; }      // 쪼그리면 무릎이 엉덩이보다 높아지므로 앞치마를 들어 두 무릎 위에 걸침
+  hem_() { let f = 0, up = 0, go = 0; const wk = this.wk || 0; for (const [b, th, p] of this.hem) { vA.set(0, 0, -1).applyQuaternion(th.quaternion); const c = clamp((-vA.y - .35) / .60, 0, 1), r = c * c * (3 - 2 * c); const s_ = wk * clamp(-vA.y - .20, 0, .5); go = Math.max(go, s_); b.position.set(p.x, p.y - .045 * r - .16 * s_, p.z + (.24 + Math.max(0, vA.z) * .08) * r); f += Math.atan2(-vA.y, -vA.z) / 2; up += vA.z / 2; } f = Math.max(f, go * .9);      /* 걸을 때 앞으로 나온 허벅지가 옷자락을 뚫지 않고 밀고 나가게 함 */
+    this.fold.rotation.x = -clamp(f, 0, 1.9); this.fold2.rotation.x = clamp(f, 0, 1.9) * .62; const c = clamp((up - .15) / .15, 0, 1), [y, z] = WEAR.FOLD, h = this.rest[0][1]; const e = clamp(f, 0, 1.4) / 1.4 * (1 - c); this.fold.position.set(0, y - h[1] - .018 * c, z - h[2] + .040 * c + AP_[0] * e); this.fold.scale.x = 1 + .30 * c + (this.act == 'floor' ? AP_[4] : AP_[1]) * e; }      // 쪼그리면 무릎이 엉덩이보다 높아지므로 앞치마를 들어 두 무릎 위에 걸침
   /** 겨울 겉옷을 입고 벗음. 속에 든 옷은 그리지 않음 */
   coat_(on) {
     if (!!this.co == !!on) return; const R = RAW[this.raw]; if (on && !this.coM) { const c = R.coat && (R.coatM ??= R.coat()); this.coM = []; if (c) { for (const m of this.root.children) if (m.isSkinnedMesh) { m.userData.g0 = m.geometry; m.userData.g1 = m.geometry.userData.co ??= c.cut(m.geometry, m.userData.k); } for (const { g, k } of c.parts) { const m = new THREE.SkinnedMesh(g, mat(k, true)); m.bind(this.sk, new THREE.Matrix4()); m.frustumCulled = false; m.castShadow = m.receiveShadow = k == 'lit'; this.root.add(m); this.coM.push(m); } } }
@@ -539,7 +541,7 @@ class Who {
     }
     for (const [n, , , p] of this.rest) {
       const l = this.to[n].copy(this.W[n]); if (p >= 0) l.premultiply(qA.copy(this.W[this.rest[p][0]]).invert());
-      this.cur[n].slerp(l, k); this.B[n].quaternion.copy(this.cur[n]);
+      this.cur[n].slerp(l, this.kl && /^(thigh|shin|foot)/.test(n) ? Math.max(k, this.kl) : k); this.B[n].quaternion.copy(this.cur[n]);
     }
     for (const s of ['L', 'R']) {
       const g = GRIP[hands?.[s]?.[6] || (this.held && this.one?.[0] == s ? this.one[1] : 0) || (this.moving ? this.run_ ? 'fist' : 'walk' : 0)] || GRIP.rest, S = s == 'L' ? 1 : -1; this.F[s].forEach((b, i) => {
@@ -643,7 +645,7 @@ class Who {
     this.meal_();
     this.tel_(!this.moving && !this.opt?.book && !this.opt?.palm && /^(phone|read)$/.test(this.act) ? this.act : '');
     this.t += dt; this.plane_();
-    this.follow(dt);
+    this.follow(dt); this.pace_(dt);
     const keep = SUMMER.KEEP.test(this.act), A = ACTS[this.moving && !keep ? 'walk' : this.act] || ACTS.idle, o = A(this, this.t, this.moving && !keep ? {} : this.opt) || {};      // 업거나 짐을 든 채 걷는 몸짓은 걸어도 그대로
     if (o.hands && APRON.test(this.raw)) for (const s of ['L', 'R']) { const h = o.hands[s]; if (h?.[6] == 'knee') h[1] -= AP_[2]; else if (this.act == 'floor' && h?.[6] == 'soft' && !this.opt?.write) h[2] += AP_[3]; }      // 손을 앞치마 위에 얹음
     const T = { ...STAND, ...o.t };
@@ -675,6 +677,16 @@ class Who {
     const sh = o.shut ?? (this.blink < 0 ? 1 : Math.max(this.shut, .35 * clamp((pd - 20) / 12, 0, 1))), sm = this.smile + (this.talk ? .45 * Math.sin(this.t * 17) : 0);
     for (const m of this.face) { m.morphTargetInfluences[0] = lerp(m.morphTargetInfluences[0], sh, .5); m.morphTargetInfluences[1] = lerp(m.morphTargetInfluences[1], sm, .3); }
     this.fresh = 0;
+  }
+  /** 걸은 거리만큼만 발을 옮김. 시간으로 돌리면 디딘 발이 땅에서 미끄러짐. 한 걸음의 너비(st, 키 1 기준)는 빠르기에 따라 달라짐 */
+  pace_(dt) {
+    const a = rad(this.yaw), X = this.x + (this.ox || 0), Y = this.y + (this.oy || 0), dx = X - (this.gx_ ?? X), dy = Y - (this.gy_ ?? Y), d = Math.hypot(dx, dy), v = this.speed * (this.run_ ? 1.9 : 1) / this.sc; this.gx_ = X; this.gy_ = Y;
+    if (!this.moving || this.fresh) { this.gt = 0; this.kl = 0; this.rn = 0; return; }
+    if (!this.gt) this.phase = Math.round(this.phase / Math.PI) * Math.PI;      // 두 발이 몸 밑에 모인 때부터 걷기 시작
+    const st = this.stride || (this.run_ ? clamp(.05 + .28 * v, .5, 1) : this.old ? clamp(.16 + .22 * v, .2, .46) : clamp(.14 + .23 * v, .2, this.id == 'dr' ? .42 : this.sc < .8 ? .62 : .56)), e = this.gt ? 1 - Math.exp(-dt * 9) : 1;
+    this.gt += dt; this.st = lerp(this.st || st, st, e); this.rn = lerp(this.rn || 0, this.run_ ? 1 : 0, e);      // 걷다가 달릴 때 다리가 튀지 않게 천천히 바뀜
+    if (d < .4) this.phase += Math.PI * d / (this.st * this.sc) * (this.back && dx * Math.sin(a) - dy * Math.cos(a) < 0 ? -1 : 1);
+    this.kl = 1 - Math.exp(-dt * (10 + 400 * Math.min(1, this.gt / .25) ** 2));
   }
   follow(dt) {
     if (!this.path) return;
@@ -736,14 +748,29 @@ const planeH = (d, saw) => { const H = { L: [...PH.L], R: [...PH.R] }; if (saw) 
 const both2 = (x, y, z, F, N, g) => ({ L: [x, y, z, F, 0, N, g, 0, 1], R: [-x, y, z, [-F[0], F[1], F[2]], 0, [-N[0], N[1], N[2]], g, 0, 1] });
 /** 앉으면 치마가 부푸는 사람: 자세마다 [손을 올리는 높이, 앞으로, 몸을 올리는 높이] */
 const SKIRT = { mom: { sit: [.050, .004, 0], floor: [.050, .010, 0] }, gm: { sit: [.105, .010, 0], floor: [.115, .015, .026], kneel: [.045, .010, .034] }, su: { sit: [.105, .010, 0], floor: [.115, .015, .026], kneel: [.045, .010, .034] } };
+/** 한 걸음의 두 다리. 달릴 때는 뜬 동안 뒷다리가 뒤로, 앞다리가 앞으로 뻗음. 디딘 발은 땅의 한 점에 붙어 있고(뒤꿈치로 닿고 발 앞쪽으로 밀어냄) 몸이 그 위를 지나감. 무릎은 발목 자리에서 거꾸로 구함 */
+const LEG = { a: .2419, b: .2617, ta: 7.1, tb: -6.6, h: .08 };
+function gait_(w) {
+  const S = w.st || .5, r = w.rn || 0, D = Math.min(1, lerp(.56, .36, r) / S), q0 = (1 - D) / 2, [toe, heel] = w.shM?.length ? [.165, .060] : [.120, .040], up = w.old ? 10 : 24 + r * 8, hit = w.old ? 3 : 10 - r * 6, t = {}, G = LEG, R = rad, X0 = -.030;
+  const ease = k => k * k * (3 - 2 * k), stand = q => {      // q 0~1: 닿아서 떠날 때까지. 발목의 앞뒤와 높이, 발의 기울기(+ 뒤꿈치가 들림)
+    const x = X0 + S * D * (.5 - q), f = q < .18 ? -hit * (1 - ease(q / .18)) : q > .5 ? up * ease((q - .5) / .5) : 0, c = Math.cos(R(f)), s = Math.sin(R(f));
+    return f < 0 ? [x - heel + heel * c + G.h * s, G.h * c - heel * s, f] : [x + toe - toe * c + G.h * s, G.h * c + toe * s, f]; };
+  const A = stand(0), B = stand(1), at = p => { const q = (((p / Math.PI - .5) % 2) + 2) % 2, u = (q - q0) / D; if (u >= 0 && u <= 1) return stand(u); const s = ((q - q0 - D + 2) % 2) / (2 - D), e = ease(s); return [lerp(B[0], A[0], e) - r * (w.old ? .11 : .17) * Math.sin(2 * Math.PI * s), lerp(B[1], A[1], e) + (w.old ? .018 + r * .05 : .03 + r * .085) * Math.sin(Math.PI * s), lerp(B[2], A[2], ease(Math.min(1, s * 1.25)))]; };
+  const L = { L: at(w.phase), R: at(w.phase + Math.PI) }, max = (G.a + G.b) * .996, low = Math.min(...[A, B].map(([x, z]) => z + Math.sqrt(max * max - x * x))), mid = Math.min(.580, low + .045), k = Math.sin(w.phase) ** 2, H = lerp(mid, low, k);
+  w.q0 = q0; w.air = D < 1 ? .05 * r * Math.max(0, 1 - Math.abs((((w.phase / Math.PI - .5) % 1 + 1.5) % 1) - .5) / q0) : 0;
+  for (const s of ['L', 'R']) {
+    const [x, z, f] = L[s], h = H - z, d = Math.min(max, Math.hypot(x, h)), b0 = Math.atan2(x, h), b1 = b0 + Math.acos(clamp((G.a * G.a + d * d - G.b * G.b) / (2 * G.a * d), -1, 1)), kx = G.a * Math.sin(b1), kz = G.a * Math.cos(b1), b2 = Math.atan2(d * Math.sin(b0) - kx, d * Math.cos(b0) - kz);
+    const t1 = -(b1 * 180 / Math.PI - G.ta), t2 = -(b2 * 180 / Math.PI - G.tb); t['thigh.' + s] = [t1, 0, 0]; t['shin.' + s] = [t2 - t1, 0, 0]; t['foot.' + s] = [f - t2, 0, 0];
+  }
+  return t;
+}
 const ACTS = {
   idle(w, t) { const b = Math.sin(t * 1.7), s = Math.sin(t * .43 + w.phase); return { t: { spine: [b * .9, 0, s * 2], chest: [b * .8, 0, 0], head: [2 + s * 2, s * 1.5, s * 5], 'uparm.L': [b, 15, 0], 'uparm.R': [b, -15, 0] }, lift: b * .002 }; },
   walk(w) {
-    const r = w.run_ ? 1 : 0, p = w.phase, a = Math.sin(p), am = w.old ? 11 : w.id == 'dr' ? 15 : 25 + r * 14, k = w.old ? 18 : 46 + r * 34, c = Math.cos(p);
-    const foot = (a, c) => { const tot = -am * a - 3 - r * 6 + Math.max(0, c) * k + 4, back = clamp((-a - .35) / .65, 0, 1); return -tot * (c < 0 ? 1 - back : back * .4 + .55 * clamp(a, 0, 1)) + (c < 0 ? back * 10 : 0); }, el = a => -10 - r * 50 - Math.max(0, a) * 22;
-    return { k: 24, t: {
-      'thigh.L': [-am * a - 3 - r * 6, 0, 0], 'thigh.R': [am * a - 3 - r * 6, 0, 0], 'shin.L': [Math.max(0, c) * k + 4, 0, 0], 'shin.R': [Math.max(0, -c) * k + 4, 0, 0], 'foot.L': [foot(a, c), 0, 0], 'foot.R': [foot(-a, -c), 0, 0],
-      hips: [0, 0, a * 5], spine: [3 + r * 9 + (w.old ? 9 : 0), 0, -a * 7], chest: [1, 0, -a * 4], head: [-2 - r * 6, 0, a * 6], 'uparm.L': [4 + a * (24 + r * 20), 11, 0], 'uparm.R': [4 - a * (24 + r * 20), -11, 0], 'forearm.L': [el(-a), 0, 0], 'forearm.R': [el(a), 0, 0] }, lift: (.014 + r * .022) * Math.abs(c) };
+    const r = w.run_ ? 1 : 0, p = w.phase, a = Math.sin(p), c = Math.cos(p);
+    const el = a => -10 - r * 50 - Math.max(0, a) * 22;
+    return { k: 24, t: { ...gait_(w),
+      spine: [3 + r * 9 + (w.old ? 9 : 0), 0, -a * 2], chest: [1, 0, -a * 4], head: [-2 - r * 6, 0, a * 6], 'uparm.L': [4 + a * (24 + r * 20), 11, 0], 'uparm.R': [4 - a * (24 + r * 20), -11, 0], 'forearm.L': [el(-a), 0, 0], 'forearm.R': [el(a), 0, 0] }, lift: (.014 + r * .022) * Math.abs(c) };
   },
   reach(w, t, o) { const h = o.h ?? 1.0; if (o.type) return { t: { spine: [21, 0, 0], chest: [9, 0, 0], neck: [-9, 0, 0], head: [-3, 0, 0] }, hands: (H => { H.L[2] += .007 * Math.max(0, Math.sin(t * 13)); H.R[2] += .007 * Math.max(0, Math.sin(t * 11 + 2)); return H; })(both2(.085, -.262, h, [-.12, -1, -.20], [0, .1, -1], 'soft')) }; return { t: { spine: [h < .6 ? 34 : 6, 0, 0], chest: [h < .6 ? 14 : 2, 0, 0], head: [h < .6 ? 10 : 0, 0, 0] }, hands: (H => o.both ? H : o.left ? { L: H.L } : { R: H.R })(both2(o.both ? .135 : .09, -.42, h, [-.10, -1, h < .6 ? -.50 : .16], [-.85, 0, -.50], o.both ? 'cup' : 'soft')) }; },
   up(w, t) { return { lift: .072, t: { spine: [-6, 0, 0], neck: [-16, 0, 0], 'foot.L': [26, 0, 0], 'foot.R': [26, 0, 0] }, hands: ((H, d) => { H.R[2] += d; H.L[2] -= .05; return H; })(both2(.27, -.14, 1.43, [.10, -.12, 1], [-.15, -1, 0], 'soft'), Math.sin(t * 9) * .015) }; },
@@ -1106,7 +1133,7 @@ let lastT = 0, snapWait = null, every = [], paused = false, timeK = 1;
 const BOUNCE = new THREE.Color(.86, .74, .66);      // 땅에서 되비치는 따뜻한 빛
 function step(dt) {
   if (hero) { control(dt); }
-  for (const p of PEOPLE) { if (p.on && p.moving) { p.phase += dt * (p.run_ ? 13 : 8.6) * (.75 / Math.sqrt(p.sc) + .1) * (p.speed / 1.5); } p.tick(dt); }
+  for (const p of PEOPLE) p.tick(dt);
   for (const s of spots) s.r += (s.to - s.r) * (1 - Math.exp(-dt * 1.3));
   if (U.all.to !== undefined) { U.all.value = U.all.to > .5 ? (U.all.value < 1 ? U.all.value + dt * .5 : 1) : 0; if (U.all.value > 1) U.all.value = 1; }
   const B = U.blobs.value; B.forEach((b, i) => { const s = spots[i]; s ? b.set(s.x, s.y, s.z, s.r) : b.w = 0; });

@@ -237,14 +237,14 @@ const doActKey = a => a.to && Math.hypot(a.to[0] - hero.x, a.to[1] - hero.y) > .
 addEventListener('keyup', e => { if (KEYS[e.code]) down[KEYS[e.code]] = 0; }); addEventListener('blur', () => { for (const k in down) down[k] = 0; });
 function control(dt) {
   if (!busy) playTime += dt;
-  if (busy || C.fix || !hero.on || hero.lock) { if (!hero.path) hero.moving = 0; return; }
+  if (busy || C.fix || !hero.on || hero.lock) { if (!hero.path && !hero.auto) hero.moving = 0; return; }
   const dx = (down.r || 0) - (down.l || 0), dy = (down.u || 0) - (down.d || 0);
-  if (dx || dy) {
+  if (dx || dy) { const x0 = hero.x, y0 = hero.y;
     if (hero.path) hero.stop(); const d = Math.hypot(dx, dy), run = hero.run_ = !!down.run && !hero.slow, sp = hero.speed * (run ? 1.9 : 1) * dt, x = hero.x + dx / d * sp, y = hero.y + dy / d * sp, r = hero.r;
     if (free(x, y, r, hero)) { hero.x = x; hero.y = y; } else if (dx && free(x, hero.y, r, hero)) hero.x = x; else if (dy && free(hero.x, y, r, hero)) hero.y = y; else if (!free(hero.x, hero.y, r, hero) && free(x, y, .05, hero)) { hero.x = x; hero.y = y; }
-    hero.yawTo = Math.atan2(dx, -dy) * 180 / Math.PI; hero.moving = 1; hero.act = 'idle';
+    hero.yawTo = Math.atan2(dx, -dy) * 180 / Math.PI; hero.moving = hero.x != x0 || hero.y != y0 ? 1 : 0; hero.act = 'idle';      // 벽에 막혀 나아가지 못하면 제자리걸음을 하지 않음
   } else if (!hero.path) hero.moving = 0;
-  if (hero.moving) { const n = Math.floor(hero.phase / Math.PI); if (n != steps) { steps = n; PHYS.splash(hero); const g_ = region(hero.x, hero.y); sfx(['maru', 'an', 'ai', 'porch', 'gyeot', 'final', 'jachwi', 'binso', 'binso2', 'bada'].includes(g_) || PLACE[era].hard ? 'step' : 'soft', .3); } }
+  if (hero.moving) { const n = Math.floor(hero.phase / Math.PI - .5 - (hero.q0 || 0)); if (n != steps) { steps = n; PHYS.splash(hero); const g_ = region(hero.x, hero.y); sfx(['maru', 'an', 'ai', 'porch', 'gyeot', 'final', 'jachwi', 'binso', 'binso2', 'bada'].includes(g_) || PLACE[era].hard ? 'step' : 'soft', .3); } }
 }
 const ray = new THREE.Raycaster();
 cv.addEventListener('pointerdown', e => {

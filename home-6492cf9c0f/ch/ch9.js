@@ -51,22 +51,22 @@ const CANE = { h: .72, y: -.285, k: 1.07, e: .034 };      // 손잡이 높이, �
 const caneOn = w => { w.cane = 0; w.carry(model('i_cane', true), [0, 0, 0], [0, 0, 0], CANE.k); caneStep(w, 9); };
 /** 지팡이 끝은 바닥을 짚고 손잡이는 손바닥 안에 있음. 걸을 때는 짚고, 들어 옮기고, 다시 짚음 */
 function caneStep(w, dt) {
-  const c = w.phase / 6.2832 % 1, on = w.moving && c > .5, f = w.moving ? on ? 3 - c * 4 : c * 4 - 1 : 0, o = w.held; w.cane += (f * .26 - w.cane) * (1 - Math.exp(-dt * 14));
+  const c = (w.phase / 6.2832 + .75) % 1, on = w.moving && c > .5, f = w.moving ? on ? 3 - c * 4 : c * 4 - 1 : 0, o = w.held; w.cane += (f * Math.atan((w.st || .25) * w.sc / 2 / CANE.h) - w.cane) * (1 - Math.exp(-dt * 30));      // 짚은 끝이 미끄러지지 않게 한 걸음의 너비만큼만 기욺. 지팡이는 왼발과 함께 나감
   const a = w.cane, H = CANE.h, L = H + CANE.e, z = H * Math.cos(a) + (on ? .035 * Math.sin((c - .5) * 6.2832) : 0);
   o.rotation.x = a; o.position.set(-.24, CANE.y + L * Math.sin(a), z - L * Math.cos(a)); w.arm = { R: [-.24, CANE.y + .055, z + .02] };
 }
 let push9 = 0; cv.addEventListener('pointerdown', () => push9 = 1);
 /** 아버지와 팔을 끼고 걸음. 아무것도 누르지 않으면 걸으시고, 재촉하면 발이 멎음 */
 async function stroll(to) {
-  const d = P.olddad; hero.lock = 1; hero.stop(); hero.yaw = hero.yawTo = 90; d.yaw = d.yawTo = 90; hero.arm = { R: [-.27, -.23, .88] }; hero.speed = d.speed = .62; push9 = 0; let stuck = 0; const K = F();
+  const d = P.olddad, h = hero; h.auto = 1; tmp.push(() => h.auto = 0); hero.lock = 1; hero.stop(); hero.yaw = hero.yawTo = 90; d.yaw = d.yawTo = 90; hero.arm = { R: [-.27, -.23, .88] }; hero.speed = d.speed = .62; push9 = 0; let stuck = 0; const K = F();
   const off = during(dt => {
     hero.x = d.x - .37; hero.y = d.y + .42; if (busy) { d.moving = hero.moving = 0; return; }
     if (stuck > 0) { stuck -= dt; d.moving = hero.moving = 0; push9 = 0; return; }
     if (down.r || down.l || down.u || down.d || push9) { push9 = 0; stuck = 2.6; K.rush = (K.rush || 0) + 1; M().rush = (M().rush || 0) + 1; sfx('breath', .6); lines('해인: 아버지, 조금만 더요.', ['아버지의 발이 바닥에 붙는다. 길을 잃은 얼굴이 된다.', '발이 더 굳는다. 서두르면 더 멀어진다.', '손을 떼고 숨을 골랐다. 발은 저절로 떨어진다.'][Math.min(2, K.rush - 1)]); return; }
     d.x += dt * .40; d.moving = hero.moving = 1;
   }), cane = during(dt => caneStep(d, dt));
-  let n = 0; const beat = during(() => { const k = Math.floor(d.phase / Math.PI); if (d.moving && k != n) { n = k; sfx(k % 2 ? 'slow' : 'soft', .35); } });
-  await until(() => d.x >= to); off(); beat(); d.moving = 0; await wait(260); cane(); d.moving = hero.moving = 0; hero.speed = d.speed = 1.5;
+  let n = 0; const beat = during(() => { const k = Math.floor(d.phase / Math.PI - .5); if (d.moving && k != n) { n = k; sfx(k % 2 ? 'slow' : 'soft', .35); } });
+  await until(() => d.x >= to); off(); beat(); d.moving = 0; await wait(260); cane(); h.auto = d.moving = hero.moving = 0; hero.speed = d.speed = 1.5;
 }
 async function nine1() {
   scene_('san', 'spring', {}, 'petal'); as(P.me); const d = P.olddad; d.show(-7.9, -.62, 90); caneOn(d); P.me.show(-8.9, -.2, 90); camJump(); amb({ birds: .6, wind: .1 }); mus('walk', .7); await dark(0, 1600); await lines('저기 긴 의자까지. 내 걸음으로는 이 분 거리다.'); let go = 0;
@@ -74,7 +74,7 @@ async function nine1() {
   HINTS = [[() => go, '형, 먼저 가지 말고. 팔 내어 드려.'], [() => 0, '아무것도 안 해도 돼. 그냥 옆에 있어.']]; goal('저기 긴 의자까지', '아버지께 팔 내어 드리기'); await did(() => go); acts([]); goal('저기 긴 의자까지', '재촉하지 않기'); $('#hint').textContent = '아무것도 누르지 않고 기다리면 아버지가 걸으십니다.'; $('#hint').hidden = false;
   await stroll(-5.7); $('#hint').hidden = true; await lines('한 발. 지팡이. 또 한 발.', '아버지의 숨소리가 들린다.'); await stroll(-3.4); shot([-2.6, -4.0, 1.35], [-3.5, -.4, .9], 27); await wait(700); await lines('꽃잎이 아버지 어깨에 앉았다.\n떼려다 그냥 두었다.'); await photo('어깨의 꽃잎'); follow(); await stroll(-1.35);
   d.look = { x: -.8, y: -1.0, h: 0 }; shot([-.2, -3.4, .95], [-1.05, -.75, .35], 28); await wait(600); await lines('아버지: ……개미.', '멈춰 서서 개미를 봤다. 언제부터 개미를 안 봤더라.'); clue('ant'); d.look = null; follow(); await stroll(.6);
-  const r = P.me27, b = P.bro; r.show(-4.0, .45, 90); r.run_ = 1; r.speed = 2.6; r.go(9.6, .45).then(() => r.hide()); setTimeout(() => { if (era == 'san') { b.show(-4.4, .1, 90); b.run_ = 1; b.speed = 2.2; b.go(9.6, .5).then(() => b.hide()); } }, 1500); await stroll(2.0); await lines('사람들이 우리를 앞질러 간다. 한 사람, 또 한 사람.', '아무도 우리를 재촉하지 않는다.\n재촉하던 것은 나 하나였다.');
+  const r = P.me27, b = P.bro; r.show(-4.0, .45, 90); r.speed = 2.6 / 1.9; r.go(9.6, .45, true).then(() => r.hide()); setTimeout(() => { if (era == 'san') { b.show(-4.4, .1, 90); b.speed = 2.2 / 1.9; b.go(9.6, .5, true).then(() => b.hide()); } }, 1500); await stroll(2.0); await lines('사람들이 우리를 앞질러 간다. 한 사람, 또 한 사람.', '아무도 우리를 재촉하지 않는다.\n재촉하던 것은 나 하나였다.');
   { const b0 = PHYS.bodies.find(q => q.id == 'ph_ball'); if (b0) { b0.x = 5.4; b0.y = -.2; b0.vx = -2.1; b0.vy = -.25; b0.still = 0; b0.z = b0.r + .4; b0.vz = .8; shot([3.4, -4.6, 1.3], [2.7, -.45, .55], 28); await wait(2400); b0.x = 2.42; b0.y = -.72; b0.vx = b0.vy = 0; await lines('공이 하나 굴러와 아버지 발 앞에 멎었다.\n저쪽에서 아이가 손을 흔든다.', '아이: 아저씨! 공이요!'); const i = await choose(['아버지가 차실 때까지 기다리기', '내가 차 주기'], { warm: 1 }); d.look = { x: 2.42, y: -.72, h: 0 }; await wait(i ? 500 : 2400); if (!i) await lines('아버지가 공을 내려다본다. 오래 내려다본다.\n내 팔을 꼭 붙잡고, 발을 조금 든다.'); b0.vx = i ? 4.2 : 2.6; b0.vy = .5; b0.vz = i ? 1.6 : .7; b0.still = 0; sfx('soft', .7); await wait(1800); await lines(...(i ? ['공은 잘 갔다. 아이가 꾸벅 인사를 했다.', '아버지는 아직 발을 반쯤 들고 계셨다.\n차시려던 것이었다. 또 내가 빨랐다.'] : ['툭. 공이 세 걸음쯤 굴러갔다.\n아이가 달려와 주워 들고 꾸벅 인사를 했다.', '아버지: ……옛날에는 잘 찼어.', '해인: 지금도 잘 차시는데요.'])); d.look = null; follow(); } }
   await stroll(4.1);
   shot([4.9, -4.0, 1.35], [4.0, -.4, .9], 27); lookAt9(); await wait(700); await lines('아버지: 천천히 와라.', async () => wait(900), '아버지: ……안 도망간다.', '나는 바로 옆에서 걷고 있는데, 아버지는 그렇게 말씀하셨다.'); say1('slow'); d.look = null; follow(); await stroll(6.0); goal(''); await lines(M().rush ? '의자에 닿았다. 이십 분이 걸렸다.' : '의자에 닿았다. 이십 분이 걸렸다.\n한 번도 재촉하지 않았다. 그것이 조금 자랑스러웠다.'); await dark(1);
@@ -87,9 +87,9 @@ async function nine2() {
   await inspectClue('step', { take: '기억하기' }); clue('step'); await join('slow'); await dark(1, 1600);
 }
 async function nine3() {
-  scene_('e80', 'spring', {}); as(P.dad); const d = P.dad, t = P.tod; d.show(-4.15, -5.05, 90, 'open'); d.smile = .2; t.show(-1.75, -5.05, -90); t.speed = .5; P.mom.show(2.47, -4.07, -106, 'wash'); put('ba', 'basin', 2.0, -3.9, -.243); hero.lock = 1; const cam = (k = 1) => shot([-3.0, -5.05 - 4.6 * k, .95], [-2.95, -5.0, .22], 27); cam(); cut(); const op = await title('뒷면', '한나절', '1980년 4월 15일, 옛집 마당'); amb({ birds: .55, far: .4 }); mus('baby', .6); await op();
+  scene_('e80', 'spring', {}); as(P.dad); const d = P.dad, t = P.tod; d.show(-4.15, -5.05, 90, 'open'); d.smile = .2; t.show(-2.28, -5.05, -90); t.speed = .5; t.stride = .28 / t.sc; tmp.push(() => t.stride = 0); P.mom.show(2.47, -4.07, -106, 'wash'); put('ba', 'basin', 2.0, -3.9, -.243); hero.lock = 1; const cam = (k = 1) => shot([-3.0, -5.05 - 4.6 * k, .95], [-2.95, -5.0, .22], 27); cam(); cut(); const op = await title('뒷면', '한나절', '1980년 4월 15일, 옛집 마당'); amb({ birds: .55, far: .4 }); mus('baby', .6); await op();
   await lines('마당에 쪼그리고 앉아 두 팔을 벌린다.\n아이가 저만치 서서 이쪽을 본다.'); t.look = { x: -4.1, y: -5.05, h: .7 }; let k = 0, tired = 0; const T = ['아이가 한 발을 든다. 도로 내린다.\n다리가 저려 온다. 움직이면 놀랄 것이다.', '한 발. 넘어질 뻔한다.\n손이 먼저 나가려는 것을 참는다.', '또 한 발.', '세 발짝.', '네 발짝.'];
-  const step9 = async () => { const x0 = t.x, x1 = x0 + (-.42); t.moving = 1; for (let i = 0; i <= 24; i++) { t.x = lerp(x0, x1, i / 24); await wait(38); } t.moving = 0; sfx('soft', .6); };
+  const step9 = async () => { const x0 = t.x, x1 = x0 - .28; t.moving = 1; for (let i = 0; i <= 24; i++) { t.x = lerp(x0, x1, i / 24); await wait(38); } t.moving = 0; sfx('soft', .6); };
   while (k < 5) {
     const i = await choose(k < 4 ? ['손 뻗기', '기다리기'] : ['기다리기'], { warm: 1 });
     if (k < 4 && !i) { d.do('give', { h: .5 }); d.do('crouch', { busy: 1 }); await wait(700); t.do('floor', {}); sfx('soft'); await wait(500); await lines(['아이가 손을 보고 그만 주저앉는다.\n잡을 것이 있으면 걷지 않는다.', '손을 뻗으면 그리로 넘어진다.\n도로 거두고 처음 자리로 돌아간다.', '아버지: ……아직이다.\n나에게 하는 말이다.'][Math.min(2, tired++)]); t.do('idle'); d.do('open'); await wait(500); continue; }

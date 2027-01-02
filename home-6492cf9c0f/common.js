@@ -23,7 +23,7 @@ function bapsang(Q) {
   Q.forEach(([x, y, a, spoon], i) => { put('bab' + i, 'bap', x, y, .302, a, .92); if (!spoon) return; const c = Math.cos(rad(a)), s = Math.sin(rad(a)); put('bsp' + i, 'spoon', x - c * .085, y - s * .085, .306, a + 180).scale.set(1.45, 1, 1.2); put('bch' + i, 'chops', x - c * .118 + s * .03, y - s * .118 - c * .03, .304, a + 180).scale.set(1.5, .96, .9); });
 }
 const clearSang = () => { take('food'); for (let i = 0; i < 4; i++) for (const k of ['bab', 'bsp', 'bch']) take(k + i); };
-function pair(w, dx, dy) { return during(() => { w.x = hero.x + (typeof dx == 'function' ? dx() : dx); w.y = hero.y + dy; w.yaw = hero.yaw; w.moving = hero.moving; w.phase = hero.phase + 1; w.run_ = 0; }); }
+function pair(w, dx, dy) { return during(() => { w.x = hero.x + (typeof dx == 'function' ? dx() : dx); w.y = hero.y + dy; w.yaw = hero.yaw; w.moving = hero.moving; w.speed = hero.speed; w.run_ = 0; }); }
 /** 가계부에서 날짜를 골라 찾음 */
 async function pages(PG, key, ask, other) { const k = Object.keys(PG), seen = {}; for (; ;) { const i = await choose(k.map(q => q + (seen[q] ? ' (읽음)' : '')), { ask, days: k, key }); seen[k[i]] = 1; for (const t of [].concat(PG[k[i]])) await led(t); box.hidden = true; if (k[i] == key) return; await lines(other[k[i]] || '이날은 아니다.'); } }
 const say1 = id => word(id, WORDS[id].text, WORDS[id].from);
