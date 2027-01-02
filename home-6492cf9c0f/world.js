@@ -6,6 +6,10 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 THREE.Object3D.DEFAULT_UP.set(0, 0, 1);
 
 // ---------- 재질 ----------
+/** 손으로 만지는 기기(휴대폰, 태블릿, 안드로이드 앱). 그림 장치의 기억 자리가 작아 그림자와 가장자리 다듬기를 줄임 */
+const PHONE = !!window.phoneBox || matchMedia('(pointer:coarse)').matches;
+/** 휴대폰에서 쓰는 무늬 그림. 나뭇결, 종이 결, 머릿결을 점마다 셈하지 않고 여기서 읽음. 초록 칸에는 (37,17) 옮긴 자리의 값을 넣어 두 층을 한 번에 읽음 */
+const NZ = { value: PHONE ? (() => { const n = 256, v = new Uint8Array(n * n), d = new Uint8Array(n * n * 4); let q = 11; for (let i = 0; i < n * n; i++) v[i] = (q = q * 16807 % 2147483647) >> 7 & 255; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) d.set([v[y * n + x], v[(y + 17) % n * n + (x + 37) % n], 0, 255], (y * n + x) * 4); const t = new THREE.DataTexture(d, n, n); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t; })() : null };
 const U = { all: { value: 1 }, dry: { value: 0 }, pit: { value: new THREE.Vector4() }, sweep: { value: new THREE.Vector4(0, 0, 0, 0) }, blobs: { value: Array.from({ length: 24 }, () => new THREE.Vector4(0, 0, 0, 0)) }, glow: { value: new THREE.Color(1, 1, 1) }, pane: { value: new THREE.Color(1, 1, 1) }, paper: { value: new THREE.Color('#f6efe0') }, tint: { value: new THREE.Color(1, 1, 1) }, fine: { value: 1 }, tile: { value: 0 }, top: { value: null }, room: { value: 0 }, win: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, winY: { value: new Float32Array(8) }, sd: { value: V3(-.3, .75, .65) }, sc: { value: new THREE.Color(0, 0, 0) }, tc: { value: V3() }, lp: { value: new THREE.Vector4(0, 0, 0, 0) }, time: { value: 0 } };
 const ramp = a => { const t = new THREE.DataTexture(new Uint8Array(a.flatMap(v => [v, v, v, 255])), a.length, 1); t.needsUpdate = true; return t; };
 /** 물건과 옷의 명암. 그늘에서 밝은 쪽으로 부드럽게 넘어가고, 넘어가는 자리에는 따뜻한 빛이 돎 */
@@ -22,9 +26,13 @@ const PLAID = (() => {
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t;
 })();
 const NOGO = { p: { value: 0 }, q: { value: new THREE.Vector4(0, 0, 1, 0) } };      // 흩어지는 정도와 방향(dust.js)
-const MAT = {}, WIND = { grass: 'gu*.22*position.z', leaf: 'gu*.012' };
+const LN = 14, MAT = {}, WIND = { grass: 'gu*.22*position.z', leaf: 'gu*.012' };
 /** 해 그림자: 물건에 가까우면 또렷하고 멀어질수록 번짐. 가까운 가림(28cm 안)과 먼 가림을 따로 재서 합침: 한데 평균 내면 사람이 지나갈 때 상판 밑의 또렷한 그림자가 번져 사라짐. 느린 기기(uFine 0)에서는 원래의 고른 그림자 */
 THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fragment.replace('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )', `#elif defined( SHADOWMAP_TYPE_PCF_SOFT )
+#ifdef LITE
+vec2 lp_=shadowCoord.xy*shadowMapSize-1.,lf=fract(lp_),lb=(floor(lp_)+.5)/shadowMapSize,ls=1./shadowMapSize;vec3 lx=vec3(1.-lf.x,1.,lf.x),ly=vec3(1.-lf.y,1.,lf.y);float lo=0.;
+for(int j=0;j<3;j++)for(int i=0;i<3;i++)lo+=lx[i]*ly[j]*texture2DCompare(shadowMap,lb+vec2(float(i),float(j))*ls,shadowCoord.z);return lo*.25;
+#endif
 #ifdef FINE
 if(uFine>.5){float ga=6.2832*fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584)))),bs=0.,bn=0.;vec3 sx=dFdx(shadowCoord.xyz),sy=dFdy(shadowCoord.xyz);float dt_=sx.x*sy.y-sx.y*sy.x;vec2 gz=abs(dt_)<1e-14?vec2(0.):clamp(vec2(sy.y*sx.z-sx.y*sy.z,sx.x*sy.z-sy.x*sx.z)/dt_,-5.,5.);
 float bf=0.,fn_=0.;for(int i=0;i<18;i++){float k=pow((float(i)+.5)/18.,1.4),g=float(i)*2.39996;vec2 of=vec2(cos(g),sin(g))*k*.021;float z=unpackRGBAToDepth(texture2D(shadowMap,shadowCoord.xy+of)),r=shadowCoord.z+dot(gz,of);if(z<r-.00022){if(z>r-.0085){bs+=z;bn+=1.;}else{bf+=z;fn_+=1.;}}}
@@ -36,6 +44,23 @@ return max(0.,1.-oc);}}
 #endif
 `);
 const EYE = { value: new THREE.Color('#fff6e2'), k: 1 };      // 사람의 흰자와 윤곽선이 받는 빛. 어두운 방에서는 함께 어두워짐
+/** 휴대폰에서만: 이 장면에서 쓰지 않는 계산(땅 파임, 선으로 된 방, 눈, 창 햇살, 등불 그늘)을 재질에서 뺌. 조건문으로 건너뛰기만 해도 휴대폰의 그림 장치는 갑절 넘게 느려짐.
+ *  새 장면을 준비할 때(POST.warm) 꼭 맞게 줄이고, 장면 도중에 필요해지면 그때 더함. 도중에 더하면 잠깐 멈추므로, 이 장면에서 곧 쓸 것(실내의 창 햇살, 켜질 스탠드, 유골을 묻을 자리)은 미리 셈 */
+const TRIM = {
+  on: 31, cut: [[2, 'if(uAll<.999)'], [4, 'if(uDry>.01&&vW.z<1.7&&vW.y<7.6)'], [8, 'if(uRoom>.01&&uSc_.r>.004)'], [16, 'if(uLp.w>0.)']],
+  set(fresh) {
+    if (!PHONE) return; fresh ||= this.no != stageNo; this.no = stageNo; /* 무대를 새로 차린 첫 장에서도 앞 무대의 것은 버림 */
+    const dry = U.dry.value > .01, f = (U.pit.value.z > 0 || !dry && (era == 'sup' || era == 'jandi') ? 1 : 0) | (U.all.value < .999 ? 2 : 0) | (dry ? 4 : 0) | (!PLACE[era].out || U.win.value[0].z > 0 && U.sc.value.r > .004 ? 8 : 0) | (era == 'gyeot' && (U.lp.value.w > 0 || lampTo.gyeot > .05) ? 16 : 0), t = fresh ? f : this.on | f;
+    if (t != this.on) { this.on = t; for (const k in MAT) if (MAT[k].customProgramCacheKey) MAT[k].needsUpdate = true; }
+  },
+  /** 물건이 톱밥으로 흩어지는 장면(dust.js 의 crumble 을 쓰는 38 39 70 71)에서는 흩어지는 재질도 막이 덮여 있을 때 만들어 둠. 그때 가서 만들면 휴대폰이 1초 넘게 멈춤 */
+  kept: [],
+  dust(add) {
+    const old = this.kept, drop = () => { for (const m of old) m.dispose(); }; this.kept = []; if (!PHONE || ![38, 39, 70, 71].includes(S.part)) return drop();
+    const by = new Map(), was = []; scene.traverse(o => { const m = o.isMesh && o.material; if (!m?.userData?.again) return; was.push([o, m]); if (!by.has(m)) by.set(m, m.userData.again(NOGO)); o.material = by.get(m); });
+    add(); for (const [o, m] of was) o.material = m; this.kept = [...by.values()]; drop();      // 새것을 만든 뒤에 놓아야 같은 것을 다시 만들지 않음
+  },
+};
 /** kind: lit glow face plaid ink. own: 사람과 든 물건은 선만 남은 방에서도 색을 지님. cut: 서서히 사라지는 앞벽의 값 */
 function mat(kind, own, cut, key = '', gone) {
   const id = kind + (own ? 1 : 0) + key;
@@ -45,7 +70,7 @@ function mat(kind, own, cut, key = '', gone) {
   if (key == 'prop') m.shadowSide = THREE.DoubleSide;   // 얇은 소품은 앞면으로도 그림자를 지움. 뒷면만 쓰면 벽이나 상에 닿은 만큼 그림자가 사라짐
   if (kind == 'glow' && own) m.side = THREE.DoubleSide;   // 흰자와 눈동자는 면이 안쪽을 보고 있음
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { uAll: own ? { value: 1 } : U.all, uDry: own ? { value: 0 } : U.dry, uSw: U.sweep, uPit: U.pit, uB: U.blobs, uGlow: own ? EYE : key.startsWith('front') ? U.pane : U.glow, uPaper: U.paper, uFine: U.fine, uTile: U.tile, uTop: U.top, uRoom: U.room, uWin: U.win, uWinY: U.winY, uSd: U.sd, uSc_: U.sc, uTc: U.tc, uLp: U.lp, uTime: U.time, uCut: cut || { value: 0 }, uGo: gone?.p || NOGO.p, uGq: gone?.q || NOGO.q });
+    Object.assign(s.uniforms, { uAll: own ? { value: 1 } : U.all, uDry: own ? { value: 0 } : U.dry, uSw: U.sweep, uPit: U.pit, uB: U.blobs, uGlow: own ? EYE : key.startsWith('front') ? U.pane : U.glow, uPaper: U.paper, uFine: U.fine, uTile: U.tile, uTop: U.top, uRoom: U.room, uWin: U.win, uWinY: U.winY, uSd: U.sd, uSc_: U.sc, uTc: U.tc, uLp: U.lp, uTime: U.time, uCut: cut || { value: 0 }, uGo: gone?.p || NOGO.p, uGq: gone?.q || NOGO.q, uNz: NZ });
     if (WIND[key]) s.vertexShader = 'varying float vTip;uniform float uTime;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvTip=position.z*11.;vec3 iw=instanceMatrix[3].xyz;float gu=sin(uTime*1.3+iw.x*.9+iw.y*.5)*.6+sin(uTime*3.1+iw.x*3.+iw.z*4.)*.4;transformed.x+=' + WIND[key] + ';');
     const hair = own && (kind == 'lit' || kind == 'plaid'); if (hair) s.vertexShader = 'attribute vec4 hd;varying vec4 vHd;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvHd=hd;');
     s.vertexShader = 'varying vec3 vW;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n#ifdef USE_INSTANCING\nvW=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;\n#else\nvW=(modelMatrix*vec4(transformed,1.)).xyz;\n#endif');
@@ -54,7 +79,7 @@ function mat(kind, own, cut, key = '', gone) {
     if (WIND[key]) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0'));   // 얇은 잎은 어느 쪽에서 보아도 같은 밝기
     // 방 안에서 빛이 스치기만 하는 벽과 문에는 그림자 가장자리가 톱니처럼 끊기므로 고르게 어둡게 함
     if (kind == 'lit' && !own) s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin.replace(/(directLight\.color \*= \( directLight\.visible && receiveShadow \) \? getShadow\( directionalShadowMap[^;]*;)/, 'vec3 c0_ = directLight.color; $1 directLight.color = mix( directLight.color, c0_ * .6, uRoom * ( 1. - smoothstep( .1, .3, abs( dot( normal, directLight.direction ) ) ) ) );'));
-    s.fragmentShader = `#define FINE
+    s.fragmentShader = `#define ${PHONE ? 'LITE' : 'FINE'}
 ${WIND[key] ? 'varying float vTip;' : ''}
 ${hair ? 'varying vec4 vHd;' : ''}
 ${wall ? 'varying vec2 vWl;' : ''}uniform vec4 uWin[8];uniform float uWinY[8];uniform vec3 uSd,uSc_;
@@ -62,9 +87,9 @@ varying vec3 vW;uniform vec4 uSw;uniform vec4 uPit;uniform float uDry,uAll,uCut,
 float gone_=1.;
 /* 창으로 드는 햇살: 이 자리에서 해 쪽으로 가는 줄이 창을 지나면 빛을 받음. 가운데 창살과 옆의 가구가 가림 */
 float shine(vec3 n){float nl=dot(n,uSd);if(nl<.02)return 0.;float o=0.,T=0.;for(int i=0;i<8;i++){if(uWin[i].z<=0.)break;float t=(uWinY[i]-vW.y)/uSd.y;if(t<.02||t>7.)continue;vec3 p=vW+uSd*t;vec2 q=p.xz-uWin[i].xy,d=uWin[i].zw-.05-abs(q);float s=.008+.020*t;float a=smoothstep(-s,s,d.x)*smoothstep(-s,s,d.y)*smoothstep(-s,s,abs(q.x)-.035)*(1.-.75*smoothstep(s,-s,abs(q.y-uWin[i].w*.22)-.012));if(a>o){o=a;T=t;}}
-if(o<.01||uTc.z<=0.)return o*nl;float j=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));vec2 b=(vW.xy-uTc.xy)/14.+.5;for(int i=0;i<14;i++){float t=.05+(float(i)+j)/14.*min(T-.16,1.9);if(t>T-.14)break;vec2 k=b+uSd.xy*t/14.;if(min(k.x,k.y)<.01||max(k.x,k.y)>.99)break;float h=texture2D(uTop,k).r-(vW.z+uSd.z*t);if(h>.012&&h<1.1){o*=.72;if(o<.05)return 0.;}}return o*nl;}
-float h3(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
-float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+if(o<.01||uTc.z<=0.)return o*nl;float j=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));vec2 b=(vW.xy-uTc.xy)/14.+.5;for(int i=0;i<${LN};i++){float t=.05+(float(i)+j)/${LN}.*min(T-.16,1.9);if(t>T-.14)break;vec2 k=b+uSd.xy*t/14.;if(min(k.x,k.y)<.01||max(k.x,k.y)>.99)break;float h=texture2D(uTop,k).r-(vW.z+uSd.z*t);if(h>.012&&h<1.1){o*=${'.72'};if(o<.05)return 0.;}}return o*nl;}
+${PHONE ? `uniform sampler2D uNz;float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);vec2 k=texture2D(uNz,(i.xy+vec2(37.,17.)*i.z+f.xy+.5)/256.).rg;return mix(k.x,k.y,f.z);}` : `float h3(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}`}
 ` + s.fragmentShader.replace('void main() {', 'void main() {\n' + (own || key == 'prop' ? '' : key == 'grass' ? 'if(uPit.z>0.&&uPit.z<.4&&abs(vW.x-uPit.x)<uPit.z+.02&&abs(vW.y-uPit.y)<uPit.w+.02&&vW.z<.4)discard;\n' : 'if(uPit.z>0.&&abs(vW.x-uPit.x)<uPit.z&&abs(vW.y-uPit.y)<uPit.w&&vW.z<.03&&vW.z>-.62)discard;\n') + 'if(uGo>0.){gone_=clamp(dot(vW,uGq.xyz)-uGq.w,0.,1.)*.6+n3(vW*30.)*.2+n3(vW*8.)*.2-uGo;if(gone_<0.)discard;}\nif(uCut>.01&&fract(52.9829*fract(dot(floor(gl_FragCoord.xy),vec2(.06711,.00584))))<uCut)discard;')
       .replace('#include <opaque_fragment>', `${kind == 'glow' ? 'outgoingLight*=uGlow;' : ''}
 float gloss=0.;${kind == 'face' ? 'outgoingLight+=diffuseColor.rgb*uGlow*vec3(.075,.028,.010);' : ''}${hair ? `if(vHd.w>.5){vec3 q=vHd.xyz;vec2 e=normalize(q.xy+1e-4);float s=n3(vec3(e*13.,q.z*7.)),s2=n3(vec3(e*34.,q.z*11.+5.));outgoingLight*=.74+.34*s+.24*s2;
@@ -76,11 +101,11 @@ vec3 fn=normalize((vec4(normal,0.)*viewMatrix).xyz);float up=step(.6,abs(fn.z)),
 float mx_=max(vColor.r,max(vColor.g,vColor.b)),mn_=min(vColor.r,min(vColor.g,vColor.b)),sat=1.-mn_/max(mx_,.004);
 vec3 V_=normalize(cameraPosition-vW);if(dot(fn,V_)<0.)fn=-fn;
 if(uw>0.&&V_.z>0.){vec2 tq=(vW.xy-uTc.xy)/14.+.5;if(uTc.z>0.&&min(tq.x,tq.y)>.02&&max(tq.x,tq.y)<.98){float oc=0.,ow=0.,ta=6.2832*fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
-for(int i=0;i<20;i++){if(uFine<.5&&i>=10)break;float k=sqrt((float(i)+.5)/(uFine<.5?10.:20.)),g=ta+float(i)*2.39996,h=texture2D(uTop,tq+vec2(cos(g),sin(g))*k*.0082).r-vW.z,w=1.2-k;oc+=smoothstep(.006,.03,h)*smoothstep(1.9,1.0,h)*w;ow+=w;}
+for(int i=0;i<${PHONE ? '10' : '20'};i++){${PHONE ? '' : 'if(uFine<.5&&i>=10)break;'}float k=sqrt((float(i)+.5)/${PHONE ? '10.' : '(uFine<.5?10.:20.)'}),g=ta+float(i)*2.39996,h=texture2D(uTop,tq+vec2(cos(g),sin(g))*k*.0082).r-vW.z,w=1.2-k;oc+=smoothstep(.006,.03,h)*smoothstep(1.9,1.0,h)*w;ow+=w;}
 float ct=smoothstep(0.,.95,oc/ow);vec3 cd=mix(vec3(1.),vec3(.52,.47,.54),ct);
-float nc=0.,nw=0.;for(int i=0;i<14;i++){float k=sqrt((float(i)+.5)/14.),g=ta+float(i)*2.39996,h=texture2D(uTop,tq+vec2(cos(g),sin(g))*k*.0030).r-vW.z,w=1.25-k;nc+=smoothstep(.004,.016,h)*smoothstep(.9,.45,h)*w;nw+=w;}
+float nc=0.,nw=0.;for(int i=0;i<${LN};i++){float k=sqrt((float(i)+.5)/${LN}.),g=ta+float(i)*2.39996,h=texture2D(uTop,tq+vec2(cos(g),sin(g))*k*.0030).r-vW.z,w=1.25-k;nc+=smoothstep(.004,.016,h)*smoothstep(.9,.45,h)*w;nw+=w;}
 float c2=smoothstep(.02,.62,nc/nw);cd*=mix(vec3(1.),vec3(.50,.43,.48),c2);ct=max(ct,c2);
-if(uLp.w>0.){vec2 ld=uLp.xy-vW.xy;float ll=length(ld),sh=0.,j0=fract(ta*.7);for(int i=0;i<12;i++){float t=(float(i)+j0)/12.*.34;if(ll-t<.15)break;float h=texture2D(uTop,tq+ld/ll*t/14.).r-vW.z,rz=(uLp.z-vW.z)*t/ll;sh=max(sh,smoothstep(.002,.022,h-rz)*smoothstep(.8,.5,h)*(1.-t/.36));}
+if(uLp.w>0.){vec2 ld=uLp.xy-vW.xy;float ll=length(ld),sh=0.,j0=fract(ta*.7);for(int i=0;i<${PHONE ? 6 : 12};i++){float t=(float(i)+j0)/${PHONE ? 6 : 12}.*.34;if(ll-t<.15)break;float h=texture2D(uTop,tq+ld/ll*t/14.).r-vW.z,rz=(uLp.z-vW.z)*t/ll;sh=max(sh,smoothstep(.002,.022,h-rz)*smoothstep(.8,.5,h)*(1.-t/.36));}
 sh*=uLp.w;cd*=mix(vec3(1.),vec3(.60,.50,.50),sh);ct=max(ct,sh);}
 float mo=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b));outgoingLight*=mix(vec3(1.),cd*mix(1.,.82/max(mo,.82),ct),uw);}}
 if(vWl.x>.5){float hh=vW.z-vWl.y,c=abs(fn.x)>.5?vW.y:vW.x,fw=max(fwidth(c),fwidth(vW.z));outgoingLight*=mix(.84,1.,smoothstep(0.,1.0,hh))*mix(1.,.90,smoothstep(1.4,2.6,hh));
@@ -110,8 +135,12 @@ if(uAll<.999){float on=uAll,ed=n3(vW*4.)*.45+nz*.12;for(int i=0;i<24;i++){vec3 q
 if(gone_<.05)outgoingLight=mix(vec3(.62,.36,.13)*uGlow,outgoingLight,.25+gone_*15.);
 #include <opaque_fragment>
 gl_FragColor.a=1.-gloss*uAll;`);
+    if (PHONE && !gone) {
+      for (const [b, c] of TRIM.cut) if (!(TRIM.on & b)) s.fragmentShader = s.fragmentShader.replace(c, 'if(false)');
+      s.fragmentShader = s.fragmentShader.replace(/if\(uGo>0\..*?\n/, '\n'); if (!(TRIM.on & 1)) s.fragmentShader = s.fragmentShader.replace(/if\(uPit.*?discard;/, ''); if (!cut) s.fragmentShader = s.fragmentShader.replace(/if\(uCut.*?discard;/, '');      // discard 는 글자만 남아 있어도 가려진 면까지 다 칠하게 됨
+    }
   };
-  m.customProgramCacheKey = () => kind + (own ? 1 : 0) + (WIND[key] || key == 'prop' ? key : ''); m.userData = { again: g => mat(kind, own, cut, key, g) };
+  m.customProgramCacheKey = () => kind + (own ? 1 : 0) + (WIND[key] || key == 'prop' ? key : '') + (PHONE ? gone ? 'g' : TRIM.on + (cut ? 'c' : '') : ''); m.userData = { again: g => mat(kind, own, cut, key, g) };
   return gone ? m : MAT[id] = m;
 }
 
@@ -371,7 +400,7 @@ async function load(names, tick) {
 
 // ---------- 화면, 빛 ----------
 const cv = document.getElementById('cv');
-const gl = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
+const gl = new THREE.WebGLRenderer({ canvas: cv, antialias: !PHONE, powerPreference: 'high-performance' });
 gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 16 / 9, .1, 90);
 scene.background = new THREE.Color('#f6efe0'); scene.fog = new THREE.Fog('#f6efe0', 17, 56);
@@ -1107,8 +1136,6 @@ function camGoal() {
   const z = groundZ(h.x, h.y) + .62 + h.sc * .22;
   return { t: V3(tx, ty, z), p: V3(tx + .55, ty - d * Math.cos(a), z + d * Math.sin(a)), fov: 30, k: 3.2 };
 }
-/** 손으로 만지는 기기(휴대폰, 태블릿, 안드로이드 앱). 그림 장치의 기억 자리가 작아 그림자와 가장자리 다듬기를 줄임 */
-const PHONE = !!window.phoneBox || matchMedia('(pointer:coarse)').matches;
 /** 위에서 내려다본 높이. 사람과 물건이 바닥이나 상에 닿는 자리에 그늘을 둠(응달과 방 안에서도) */
 const TOP = (() => {
   const N = PHONE ? 1024 : 2048, rt = new THREE.WebGLRenderTarget(N, N, { type: THREE.HalfFloatType, generateMipmaps: false }), c = new THREE.OrthographicCamera(-7, 7, 7, -7, .1, 4), hid = [], col = new THREE.Color(), low = new THREE.Color().setRGB(-9, 0, 0);

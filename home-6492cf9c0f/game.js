@@ -68,7 +68,7 @@ function mind(t) {
   return n && !new RegExp(`(^|[^가-힣])${n}(이가|은|는|가|께서) `).test(t) ? ['nar mind', trf('{0}의 생각', n)] : ['nar', ''];
 }
 /** 지금 쓰는 기기에 맞는 넘기는 방법 */
-const nextKey = () => touch_() ? tr('화면을 누르면 다음') : document.documentElement.classList.contains('pad') ? `<kbd>A</kbd>${tr('다음')}` : `${tr('다음')} <kbd>${tr('스페이스')}</kbd>${tr('또는 클릭')}`;
+const nextKey = () => touch_() ? tr('터치하면 다음') : document.documentElement.classList.contains('pad') ? `<kbd>A</kbd>${tr('다음')}` : `${tr('다음')} <kbd>${tr('스페이스')}</kbd>${tr('또는 클릭')}`;
 async function say(who, text, cls = '') {
   if (who && typeof TEL != 'undefined') TEL.say(who); if (cls == 'nar') [cls, who] = mind(text); text = tr(text); $('#next').innerHTML = nextKey();
   $('#choices').hidden = true; box.hidden = false; box.className = cls; $('#who').textContent = tr(who || '');

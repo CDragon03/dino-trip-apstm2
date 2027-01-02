@@ -75,7 +75,12 @@ float vb=max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b));c=mix(c,mix(vec3(l),c,1.24-
 vec2 q=v-.5;c*=1.-uK*.24*smoothstep(.30,.82,length(q*vec2(1.,.86)));
 c=mix(c*12.92,1.055*pow(max(c,vec3(0.)),vec3(1./2.4))-.055,step(.0031308,c));
 c*=1.+(n2(gl_FragCoord.xy*.55)-.5)*.022+(h(floor(gl_FragCoord.xy))-.5)*.012;
-gl_FragColor=vec4(c,1.);}`, { ...un, tA: { value: main.texture }, tO: { value: ao.texture }, tG: { value: b1.texture }, uAO: { value: 1 }, uG: { value: .3 }, uK: { value: 1 }, uS: { value: 1 }, uSky: { value: new THREE.Color() }, tF: { value: f1.texture }, tR: { value: r1.texture }, uRf: { value: 0 }, uFo: { value: 0 }, uF: fz, tCl: { value: cloudTex() }, uCw: { value: cam.matrixWorld }, uC1: SKYL.uC1, uC2: SKYL.uC2, uCo: SKYL.uCo, uOv: SKYL.uOv, uZ: SKYL.uA, uSd: { value: new THREE.Vector3() }, uSc: { value: new THREE.Color() }, tV: { value: v1.texture }, uVc: { value: new THREE.Color() }, uVk: { value: 0 } });
+gl_FragColor=vec4(c,1.);}`, { ...un, tA: { value: main.texture }, tO: { value: ao.texture }, tG: { value: b1.texture }, uAO: { value: 1 }, uG: { value: .3 }, uK: { value: 1 }, uS: { value: 1 }, uSky: { value: new THREE.Color() }, tF: { value: f1.texture }, tR: { value: r1.texture }, uRf: { value: 0 }, uFo: { value: 0 }, uF: fz, tCl: { value: cloudTex() }, uCw: { value: cam.matrixWorld }, uC1: SKYL.uC1, uC2: SKYL.uC2, uCo: SKYL.uCo, uOv: SKYL.uOv, uZ: SKYL.uA, uSd: { value: new THREE.Vector3() }, uSc: { value: new THREE.Color() }, tV: { value: v1.texture }, uVc: { value: new THREE.Color() }, uVk: { value: 0 }, uNz: NZ });
+  // 휴대폰에서는 지금 켜진 것만 넣어 만듦(world.js 의 TRIM 과 같은 까닭). 종이 결은 무늬 그림에서 읽음
+  const CUT_ = ['if(uFo>0.)', 'if(uRf>0.)', 'if(uAO>0.)', 'if(uVk>0.)', 'if(uG>0.)', 'if(d>=1.)']; let bits = 63;
+  /** 화질 단계와 자리만 보고 정함. 켜지고 꺼질 때마다 바꾸면 걷는 도중에 새로 만드느라 멈춤 */
+  const fit = () => { const b = (slow < 2 ? 13 : 0) | (slow < 1 ? 2 : 0) | (slow < 3 ? 16 : 0) | (PLACE[era].box && !PLACE[era].out || era == 'gyeot' || era == 'gn' ? 0 : 32); if (PHONE && b != bits) { bits = b; out.needsUpdate = true; } };
+  if (PHONE) { out.onBeforeCompile = s => { s.fragmentShader = 'uniform sampler2D uNz;\n' + s.fragmentShader.replace('n2(gl_FragCoord.xy*.55)', 'texture2D(uNz,gl_FragCoord.xy*.55/256.).r'); CUT_.forEach((c, i) => { if (!(bits >> i & 1)) s.fragmentShader = s.fragmentShader.replace(c, 'if(false)'); }); }; out.customProgramCacheKey = () => 'out' + bits; }
   const run = (m, t) => { q.material = m; gl.setRenderTarget(t); gl.render(sc, oc); }, S2 = new THREE.Vector2(); let w = 0, h = 0, fo = 0, fn = 0, ff = 0, mid = 0, mt = 0; const lp = V3(), dv = V3(), pv = V3();
   // 사람이 없는 장면은 화면 가운데에 실제로 보이는 것까지의 거리를 재어 맞춤. 열 장에 한 번만 읽음
   const d1 = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false }), mD = M_(D + 'void main(){float d=1e3,e=0.;for(int i=0;i<9;i++){float z=dep(vec2(.5)+vec2(float(i%3)-1.,float(i/3)-1.)*.05);d=min(d,z);e+=z;}d=mix(d,e/9.,.5);float k=clamp(log2(max(d,.25))/8.+.25,0.,.9999)*255.;gl_FragColor=vec4(floor(k)/255.,fract(k),0.,1.);}', un), B4 = new Uint8Array(4);
@@ -92,7 +97,7 @@ gl_FragColor=vec4(c,1.);}`, { ...un, tA: { value: main.texture }, tO: { value: a
   const warmUp = async () => {
     const t1 = performance.now() + 60000, add = (s, c, t) => { gl.setRenderTarget(t); gl.compile(s, c); };
     try {
-      add(scene, cam, main); for (const m of [mAO, mB, mC, mR, mV, mF, mD, glow]) { q.material = m; add(sc, oc, b1); } q.material = out; add(sc, oc, null); gl.setRenderTarget(null);
+      TRIM.set(1); TRIM.dust(() => add(scene, cam, main)); add(scene, cam, main); for (const m of [mAO, mB, mC, mR, mV, mF, mD, glow]) { q.material = m; add(sc, oc, b1); } fit(); q.material = out; add(sc, oc, null); gl.setRenderTarget(null);
       for (const p of [...gl.info.programs]) { while (KP && !p.isReady() && performance.now() < t1) await nap(30); const t = performance.now(); p.getUniforms(); if (performance.now() - t > 30) await nap(30); }      // 뒤에서 만들지 못하는 브라우저에서는 하나씩 끊어, 사이사이 화면이 답하게 함
       // 한 장을 그려 그림 장치가 다 마칠 때까지 기다림. 느린 컴퓨터는 새 장면의 첫 장에 몇 초가 걸려, 그 전에 걷으면 앞 화면이 남은 채 말만 나옴
       gl.shadowMap.needsUpdate = true; POST.draw(); const g = gl.getContext(), f = g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0); g.flush(); while (f && g.getSyncParameter(f, g.SYNC_STATUS) != g.SIGNALED && performance.now() < t1) await nap(20); g.deleteSync(f);
@@ -105,7 +110,7 @@ gl_FragColor=vec4(c,1.);}`, { ...un, tA: { value: main.texture }, tO: { value: a
     /** 여러 번 겹쳐 그려 가장자리를 고르게 하는 일. 가장 느린 기기에서만 끔 */
     set msaa(n) { if (main.samples != n) { main.samples = n; main.dispose(); } },
     draw() {
-      gl.getDrawingBufferSize(S2); if (S2.x != w || S2.y != h) { w = S2.x; h = S2.y; main.setSize(w, h); const a = Math.max(2, w >> 1), b = Math.max(2, h >> 1); ao.setSize(a, b); ao2.setSize(a, b); r1.setSize(a, b); r2.setSize(a, b); v1.setSize(a, b); v2.setSize(a, b); b1.setSize(w >> 2 || 2, h >> 2 || 2); b2.setSize(w >> 2 || 2, h >> 2 || 2); f1.setSize(w >> 1 || 2, h >> 1 || 2); f2.setSize(w >> 1 || 2, h >> 1 || 2); un.uR.value.set(a, b); }
+      TRIM.set(); gl.getDrawingBufferSize(S2); if (S2.x != w || S2.y != h) { w = S2.x; h = S2.y; main.setSize(w, h); const a = Math.max(2, w >> 1), b = Math.max(2, h >> 1); ao.setSize(a, b); ao2.setSize(a, b); r1.setSize(a, b); r2.setSize(a, b); v1.setSize(a, b); v2.setSize(a, b); b1.setSize(w >> 2 || 2, h >> 2 || 2); b2.setSize(w >> 2 || 2, h >> 2 || 2); f1.setSize(w >> 1 || 2, h >> 1 || 2); f2.setSize(w >> 1 || 2, h >> 1 || 2); un.uR.value.set(a, b); }
       const u = out.uniforms, k = U.all.value; if (slow < 1 || !gl.shadowMap.needsUpdate) TOP(); /* 높음이 아니면 해 그림자를 새로 그리지 않는 장에만 */ GLASS.tick(); gl.setRenderTarget(main); gl.render(scene, cam);
       un.uN.value.set(cam.near, cam.far); const t = Math.tan(rad(cam.fov) / 2); un.uP.value.set(t * cam.aspect, t); gl.shadowMap.needsUpdate = false;
       u.uAO.value = slow < 2 ? k * .95 : 0; u.uG.value = slow < 3 ? .24 * k : 0; u.uK.value = .35 + .65 * k; u.uS.value = PLACE[era].box && !PLACE[era].out || era == 'gyeot' || era == 'gn' ? 0 : k; u.uSky.value.copy(scene.background); u.uSd.value.copy(sun.position).sub(sun.target.position).normalize(); u.uSc.value.copy(sun.color).multiplyScalar(sun.intensity * .5);
@@ -120,7 +125,7 @@ gl_FragColor=vec4(c,1.);}`, { ...un, tA: { value: main.texture }, tO: { value: a
       const [na, fb, st] = aim(), W = [1, 2, 0][opt.fo || 0], on = W && slow < 2 && k > .99, sn = Math.abs(fb - ff) > 2.5 || !ff || lp.distanceTo(C.p) > .5 ? 1 : .09; lp.copy(C.p); fn += (na - fn) * sn; ff += (fb - ff) * sn;
       fo += ((on ? W * st : 0) - fo) * (on && !fo ? 1 : .12); u.uFo.value = fo > .02 ? fo : 0;
       if (u.uFo.value) { const far = 1 - .55 * Math.min(1, Math.max(0, (ff - 7) / 9)); fz.value.set(fn, ff, .042 * fo * far / (2 * t), Math.min(.024, .013 * fo)); mF.uniforms.uAs.value = h / w; mF.uniforms.uNs.value = slow ? 26 : 44; run(mF, f1); }
-      run(out, null);
+      fit(); run(out, null);
     }
   };
 })();
