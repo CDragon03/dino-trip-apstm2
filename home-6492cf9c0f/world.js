@@ -1107,13 +1107,15 @@ function camGoal() {
   const z = groundZ(h.x, h.y) + .62 + h.sc * .22;
   return { t: V3(tx, ty, z), p: V3(tx + .55, ty - d * Math.cos(a), z + d * Math.sin(a)), fov: 30, k: 3.2 };
 }
+/** 손으로 만지는 기기(휴대폰, 태블릿, 안드로이드 앱). 그림 장치의 기억 자리가 작아 그림자와 가장자리 다듬기를 줄임 */
+const PHONE = !!window.phoneBox || matchMedia('(pointer:coarse)').matches;
 /** 위에서 내려다본 높이. 사람과 물건이 바닥이나 상에 닿는 자리에 그늘을 둠(응달과 방 안에서도) */
 const TOP = (() => {
-  const rt = new THREE.WebGLRenderTarget(2048, 2048, { type: THREE.HalfFloatType, generateMipmaps: false }), c = new THREE.OrthographicCamera(-7, 7, 7, -7, .1, 4), hid = [], col = new THREE.Color(), low = new THREE.Color().setRGB(-9, 0, 0);
+  const N = PHONE ? 1024 : 2048, rt = new THREE.WebGLRenderTarget(N, N, { type: THREE.HalfFloatType, generateMipmaps: false }), c = new THREE.OrthographicCamera(-7, 7, 7, -7, .1, 4), hid = [], col = new THREE.Color(), low = new THREE.Color().setRGB(-9, 0, 0);
   const m = new THREE.ShaderMaterial({ vertexShader: '#include <common>\n#include <skinning_pars_vertex>\nvarying float vZ;void main(){vec3 transformed=position;\n#include <skinbase_vertex>\n#include <skinning_vertex>\nvec4 w=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nw=instanceMatrix*w;\n#endif\nw=modelMatrix*w;vZ=w.z;gl_Position=projectionMatrix*viewMatrix*w;}', fragmentShader: 'varying float vZ;void main(){gl_FragColor=vec4(vZ,0.,0.,1.);}', toneMapped: false });
   c.up.set(0, 1, 0); U.top.value = rt.texture;
   return () => {
-    const q = 14 / 2048, x = Math.round(C.t.x / q) * q, y = Math.round(C.t.y / q) * q; U.tc.value.set(x, y, 0);
+    const q = 14 / N, x = Math.round(C.t.x / q) * q, y = Math.round(C.t.y / q) * q; U.tc.value.set(x, y, 0);
     c.position.set(x, y, 2.3); c.lookAt(x, y, 0); c.updateMatrixWorld();
     scene.traverseVisible(o => { if ((o.isMesh || o.isPoints || o.isLine || o.isSprite) && !o.castShadow) hid.push(o); }); for (const o of hid) o.visible = false;
     const bg = scene.background, nu = gl.shadowMap.needsUpdate, a = gl.getClearAlpha(); gl.getClearColor(col); scene.background = null; scene.overrideMaterial = m; gl.shadowMap.needsUpdate = false;
@@ -1166,24 +1168,25 @@ function frame(t) {
   if (!L.cur || document.hidden && timeK == 1) return;
   if (!paused) for (let i = 0; i < timeK; i++) step(dt);
   for (const f of every) f(dt);
-  if (introOn || POST.busy) return;
+  if (introOn || POST.busy) { hold_ = 0; return; }
   tune(dt); POST.draw();
   if (snapWait) { const c = document.createElement('canvas'); c.width = 560; c.height = 350; const s = Math.min(cv.width / 560, cv.height / 350); c.getContext('2d').drawImage(cv, (cv.width - 560 * s) / 2, (cv.height - 350 * s) / 2, 560 * s, 350 * s, 0, 0, 560, 350); const w = snapWait; snapWait = null; w(c.toDataURL('image/jpeg', .76)); }
 }
 // 느린 컴퓨터에서는 그림자를 한 장 걸러 그리고 해상도를 낮춤
-let slow = 0, acc = 0, cnt = 0, fr = 0, was = 0, bad = 0; gl.shadowMap.autoUpdate = false;
+let slow = 0, acc = 0, cnt = 0, fr = 0, was = 0, bad = 0, hold_ = 0; gl.shadowMap.autoUpdate = false;
 function tune(dt) { U.fine.value = slow < 1 ? 1 : 0; U.time.value += dt; LEAF.thin([1, .6, .35, .2, .1][slow]); gl.shadowMap.needsUpdate = slow < 1 || fr++ % (slow > 3 ? 6 : 2) == 0; acc += dt;
-  const n = performance.now(), ms = n - was; was = n; bad = ms > 120 && !document.hidden ? bad + 1 : 0; if (bad == 4 && !AUTO.off && slow < 4) { level(ms > 300 ? 4 : Math.min(4, slow + 2)); acc = cnt = bad = 0; }      // 아주 느리면 90장을 기다리지 않고 바로 내림
+  const n = performance.now(), ms = n - was; was = n; hold_ ||= n + 2500; if (n < hold_) { acc = cnt = bad = 0; return; }      // 켠 직후와 새 장면의 첫 2.5초는 준비하느라 잠깐 버벅이는 때라 재지 않음
+  bad = ms > 120 && !document.hidden ? bad + 1 : 0; const end = PHONE ? 3 : 4; if (bad == 4 && !AUTO.off && slow < end) { level(ms > 300 ? end : Math.min(end, slow + 2)); acc = cnt = bad = 0; }      // 아주 느리면 90장을 기다리지 않고 바로 내림
   if (++cnt == 90 || acc > 1.9) { if (!AUTO.off && acc / cnt > [.021, .024, .028][slow] && !document.hidden) level(slow + 1); acc = cnt = 0; } }
 const AUTO = { off: 0 };
 /** 그래픽 장치 없이 CPU 로만 그리는 브라우저인지 */
 const CPU3D = (() => { const g = gl.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return /swiftshader|llvmpipe|software|basic render/i.test(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)); })();
-/** 화질 단계: 0 높음, 1 보통, 2 가벼움, 3 가장 가벼움, 4 아주 느린 기기(자동일 때만) */
-function level(n) { const m = n > 3 ? 1024 : n ? 2048 : 4096; POST.msaa = n > 3 ? 0 : 4; slow = n; if (sun.shadow.mapSize.x != m) { sun.shadow.mapSize.set(m, m); sun.shadow.map?.dispose(); sun.shadow.map = null; } resize(); }
+/** 화질 단계: 0 높음, 1 보통, 2 가벼움, 3 가장 가벼움, 4 아주 느린 컴퓨터(자동일 때만. 휴대폰과 태블릿은 3까지) */
+function level(n) { const m = n > 3 || PHONE && n ? 1024 : n || PHONE ? 2048 : 4096; POST.msaa = n > 3 ? 0 : PHONE && n ? 2 : 4; slow = n; if (sun.shadow.mapSize.x != m) { sun.shadow.mapSize.set(m, m); sun.shadow.map?.dispose(); sun.shadow.map = null; } resize(); }
 /** 설정에서 고른 화질. 자동이면 속도를 보며 내려감 */
-function gfx() { AUTO.off = opt.gq || 0; level(opt.gq ? opt.gq - 1 : CPU3D ? 4 : 0); }
+function gfx() { AUTO.off = opt.gq || 0; level(opt.gq ? opt.gq - 1 : CPU3D ? 4 : PHONE ? 1 : 0); }
 /** 장면이 바뀔 때 자동 화질을 다시 올려 봄. 첫 화면의 마당은 방 안보다 훨씬 무거워, 거기서 내려간 화질이 이야기 내내 남지 않게 함 */
-function again_(first) { if (AUTO.off || CPU3D || slow < 2) return; level(first && slow < 4 ? 1 : slow - 1); acc = cnt = bad = 0; }
+function again_(first) { hold_ = 0; if (AUTO.off || CPU3D || slow < 2) return; level(first && slow < 4 ? 1 : slow - 1); acc = cnt = bad = 0; }
 const snapshot = () => new Promise(r => { const q = snapWait; snapWait = u => { q?.(u); r(u); }; });
 /** 높음을 직접 고른 때 말고는 그리는 점의 수에 1920x1080만큼 한도를 둠. 느려지면 이 크기는 지키고 효과부터 줄임(맨 아래 단계만 더 작게 그림) */
 function resize() { const r = cv.parentElement.getBoundingClientRect(); gl.setPixelRatio(Math.min(devicePixelRatio, [2, 1.5, 1.2, 1, .55][slow], Math.sqrt((slow || !AUTO.off ? 2.1e6 : 1e9) / (r.width * r.height || 1)))); gl.setSize(r.width, r.height, false); cam.aspect = r.width / r.height; }

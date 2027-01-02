@@ -386,7 +386,7 @@ function options(d) {
   const g = o.querySelector('[data-gq]'), n = () => g.textContent = ['자동', '높음', '보통', '가벼움'][opt.gq || 0]; n(); g.onclick = () => { opt.gq = ((opt.gq || 0) + 1) % 4; write(OPT, opt); n(); gfx() };
   const fb = o.querySelector('[data-fo]'), fn = () => fb.textContent = ['보통', '진하게', '없음'][opt.fo || 0]; fn(); fb.onclick = () => { opt.fo = ((opt.fo || 0) + 1) % 3; write(OPT, opt); fn() };
   const w = o.querySelector('[data-way]'), u = () => w.textContent = opt.way === 0 ? '없음' : '발자국과 화살표'; u(); w.onclick = () => { opt.way = opt.way === 0 ? 1 : 0; write(OPT, opt); u() };
-  o.querySelector('[data-full]').hidden = !document.fullscreenEnabled; o.querySelector('[data-full]').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => { });
+  o.querySelector('[data-full]').hidden = !document.fullscreenEnabled || !!window.phoneBox; o.querySelector('[data-full]').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => { });
   d.append(o);
 }
 function sheet(title, fill, btns) {
