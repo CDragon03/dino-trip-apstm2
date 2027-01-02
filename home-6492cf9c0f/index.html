@@ -6,18 +6,19 @@
 <meta name="author" content="Dragon Choi"><meta name="robots" content="noindex, nofollow, noarchive">
 <title>다녀왔습니다</title>
 <meta name="description" content="태어나서, 보내 드리고, 다시 곁에 앉기까지. 부모님의 하루하루로 돌아가는 이야기 게임.">
-<meta name="theme-color" content="#1c1618"><link rel="icon" href="icon.png?v=213b522a"><link rel="apple-touch-icon" href="icon.png?v=213b522a">
+<meta name="theme-color" content="#1c1618"><link rel="icon" href="icon.png?v=3d650090"><link rel="apple-touch-icon" href="icon.png?v=3d650090">
 <script>
 // 시작을 지키는 코드. 다른 파일이 하나도 오지 않아도 돌아가야 해서 여기에 바로 적음. 글도 언어 파일이 못 올 수 있어 여섯 언어를 함께 둠
 const nap_ = ms => new Promise(r => setTimeout(r, ms));
 /** 코드 파일 받기. 못 받으면 짧게 쉬었다가 네 번까지 다시 */
 async function js_(u, n = 4) {
   for (let i = 1; ; i++) {
-    try { return await new Promise((ok, no) => { const s = document.createElement('script'); s.src = u + (i > 1 ? (u.includes('?') ? '&' : '?') + 'r=' + i : ''); s.onload = ok; s.onerror = () => { s.remove(); no(Object.assign(Error('파일을 받지 못함: ' + u), { net: 1 })); }; document.head.append(s); }); }
+    try { return await new Promise((ok, no) => { const s = document.createElement('script'); s.src = u + (i > 1 ? (u.includes('?') ? '&' : '?') + 'r=' + i : ''); const t = setTimeout(() => fail_(Error('오래 답이 없음: ' + u)), 25000);      /* 끊지는 않음. 늦게라도 오면 이어서 열림 */ s.onload = () => { clearTimeout(t); ok(); }; s.onerror = () => { clearTimeout(t); s.remove(); no(Object.assign(Error('파일을 받지 못함: ' + u), { net: 1 })); }; document.head.append(s); }); }
     catch (e) { console.error(`[다녀왔습니다] ${u} 받기 ${i}번째 실패`); if (i >= n) throw e; await nap_(400 * 2 ** i); }
   }
 }
 function css_(l, i = 1) { console.error(`[다녀왔습니다] ${l.href} 받기 ${i}번째 실패`); if (i > 3) return; setTimeout(() => { const k = document.createElement('link'); k.rel = 'stylesheet'; k.href = l.href + (l.href.includes('?') ? '&' : '?') + 'r=' + i; k.onerror = () => css_(k, i + 1); l.replaceWith(k); }, 400 * 2 ** i); }
+setTimeout(() => { const l = document.querySelector('link[rel=stylesheet]'); if (l && !l.sheet) css_(l); }, 15000);      // 모양 파일이 답하지 않으면 뒤의 코드가 모두 멈춰 있으므로 떼고 다시 받음
 const FAIL = {
   ko: ['게임을 불러오지 못했습니다. 인터넷 연결이 잠시 불안정할 수 있습니다. 잠시 뒤 다시 시도해 주세요.', '이 브라우저에서는 3D 화면을 열 수 없습니다. 크롬이나 엣지, 사파리의 최신판으로 열어 주세요. 최신판인데도 열리지 않으면 브라우저 설정에서 하드웨어 가속을 켜 주세요.', '다시 시도', '언어 다시 선택'],
   en: ['The game could not be loaded. Your connection may be unstable for the moment. Please try again shortly.', 'This browser cannot show 3D graphics. Please use the latest Chrome, Edge or Safari. If it is already up to date, turn on hardware acceleration in the browser settings.', 'Try again', 'Change language'],
@@ -50,7 +51,7 @@ function fail_(e) {
   m.dataset.raw = ''; m.replaceChildren(p, again, b(F[3], () => { try { localStorage.removeItem('dany_lang') } catch { } location.reload(); })); again.focus({ preventScroll: true });
 }
 </script>
-<link rel="stylesheet" href="style.css?v=213b522a" onerror="css_(this)">
+<link rel="stylesheet" href="style.css?v=3d650090" onerror="css_(this)">
 </head>
 <body>
 <div id="stage">
@@ -77,7 +78,7 @@ function fail_(e) {
 <script>{ let k; try { k = localStorage.getItem('dany_lang'); if (sessionStorage.getItem('dany_go') || sessionStorage.getItem('dany_np')) { PRE_ = Promise.resolve(); preOk_._shown(); sessionStorage.removeItem('dany_np'); k = ''; } } catch { } if (PRE[k]) pre_(k); }</script>
 <div id="turn"><b class="ph">휴대전화를 옆으로 눕혀 주세요</b><span class="ph">화면 돌림 잠금이 켜져 있으면 풀어 주세요</span><b class="pc">창을 가로로 넓혀 주세요</b><span class="pc">가로로 긴 화면에 맞춘 게임입니다</span><button class="btn" onclick="this.parentNode.classList.add('off')">이대로 하기</button></div>
 <script>
-(async () => { const L = ["lib/three.min.js?v=213b522a","i18n.js?v=213b522a","hit.js?v=213b522a","world.js?v=213b522a","view.js?v=213b522a","shoes.js?v=213b522a","hands.js?v=213b522a","wear.js?v=213b522a","fabric.js?v=213b522a","home.js?v=213b522a","tv.js?v=213b522a","summer.js?v=213b522a","ward.js?v=213b522a","outing.js?v=213b522a","clock.js?v=213b522a","baby.js?v=213b522a","sign.js?v=213b522a","tool.js?v=213b522a","goods.js?v=213b522a","dust.js?v=213b522a","leaf.js?v=213b522a","far.js?v=213b522a","phys.js?v=213b522a","post.js?v=213b522a","game.js?v=213b522a","steam.js?v=213b522a","common.js?v=213b522a","photos.js?v=213b522a","frames.js?v=213b522a","papers.js?v=213b522a","guide.js?v=213b522a","making.js?v=213b522a","web.js?v=213b522a","ch/ch0.js?v=213b522a","ch/ch1.js?v=213b522a","ch/ch2.js?v=213b522a","ch/ch3.js?v=213b522a","ch/ch4.js?v=213b522a","ch/ch5.js?v=213b522a","ch/ch6.js?v=213b522a","ch/ch7.js?v=213b522a","ch/ch8.js?v=213b522a","ch/ch9.js?v=213b522a","ch/ch10.js?v=213b522a","survey.js?v=213b522a","intro.js?v=213b522a","hand.js?v=213b522a","main.js?v=213b522a"], pre = i => { if (L[i]) document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'script', href: L[i] })); };
+(async () => { const L = ["lib/three.min.js?v=3d650090","i18n.js?v=3d650090","hit.js?v=3d650090","world.js?v=3d650090","view.js?v=3d650090","shoes.js?v=3d650090","hands.js?v=3d650090","wear.js?v=3d650090","fabric.js?v=3d650090","home.js?v=3d650090","tv.js?v=3d650090","summer.js?v=3d650090","ward.js?v=3d650090","outing.js?v=3d650090","clock.js?v=3d650090","baby.js?v=3d650090","sign.js?v=3d650090","tool.js?v=3d650090","goods.js?v=3d650090","dust.js?v=3d650090","leaf.js?v=3d650090","far.js?v=3d650090","phys.js?v=3d650090","post.js?v=3d650090","game.js?v=3d650090","steam.js?v=3d650090","common.js?v=3d650090","photos.js?v=3d650090","frames.js?v=3d650090","papers.js?v=3d650090","guide.js?v=3d650090","making.js?v=3d650090","web.js?v=3d650090","ch/ch0.js?v=3d650090","ch/ch1.js?v=3d650090","ch/ch2.js?v=3d650090","ch/ch3.js?v=3d650090","ch/ch4.js?v=3d650090","ch/ch5.js?v=3d650090","ch/ch6.js?v=3d650090","ch/ch7.js?v=3d650090","ch/ch8.js?v=3d650090","ch/ch9.js?v=3d650090","ch/ch10.js?v=3d650090","survey.js?v=3d650090","intro.js?v=3d650090","hand.js?v=3d650090","main.js?v=3d650090"], pre = i => { if (L[i]) document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'script', href: L[i] })); };
   for (let i = 0; i < 6; i++) pre(i); for (let i = 0; i < L.length; i++) { pre(i + 6); await js_(L[i]); } })().catch(fail_);
 </script>
 </body>

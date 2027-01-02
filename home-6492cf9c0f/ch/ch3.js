@@ -86,7 +86,7 @@ async function three2() {
 async function three3() {
   await beside(); await lines('해인: 아버지. 나 열두 살 때, 학교 앞에 우산 갖고 오셨잖아요.', '아버지: …….', '해인: 그때 모르는 아저씨라고 했어요. 내가.'); nowCam.dad(); await wait(1200); await lines('아버지: ……다 젖었네.', '해인: 네?'); lookAtMe(); await lines('아버지: 애는. 애는 안 젖었나.'); nowCam.near();
   if (await choose(['안 젖었어요. 하나도.', '……'], { warm: 1 })) await lines('목이 메어서 말이 나오지 않았다.\n대신 고개를 저었다. 안 젖었다고.'); else await lines('해인: 안 젖었어요. 하나도.');
-  P.olddad.smile = 1; sfx('line', .7); await lines('아버지: ……그럼 됐다.'); await handOn(); await lines('아버지의 왼쪽 어깨에 손을 얹었다. 오래전 일이니 물론 말라 있었다.'); await palm('rub', { n: 10, p: [-.44, 40.95, .98], ask: '그래도 문질러 드린다', say: [[.35, '뼈가 만져진다. 이 어깨가 우산 밖에 있던 어깨다.'], [.75, '손바닥이 뜨끈해진다. 비가 마르는 것처럼.']] }); await photo('그럼 됐다'); await dark(1, 1800);
+  P.olddad.smile = 1; sfx('line', .7); await lines('아버지: ……그럼 됐다.'); hero.look = null; hero.do('beside', { ...SOFA, side: 1, sh: 1 }); during(dt => { hero.x = Math.min(-.72, hero.x + dt * .16); }); nowCam.near(); await wait(900); sfx('soft', .6); await lines('아버지의 왼쪽 어깨에 손을 얹었다. 오래전 일이니 물론 말라 있었다.'); await palm('rub', { n: 10, p: [-.03, 40.9, .88], ask: '그래도 문질러 드린다', say: [[.35, '뼈가 만져진다. 이 어깨가 우산 밖에 있던 어깨다.'], [.75, '손바닥이 뜨끈해진다. 비가 마르는 것처럼.']] }); await photo('그럼 됐다'); await dark(1, 1800);
 }
 
 /** 새 우산을 샀는데 비가 오지 않음. 이번에는 아이가 우산을 기울임 */

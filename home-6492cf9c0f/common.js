@@ -9,7 +9,7 @@ const DAD_ = {};      // 야위기 전의 아버지. 2026년 가을 장면(thin)
 const wait = ms => sleep(ms), kid = () => P.kid;
 const did = f => until(() => f() && !busy);
 /** 필요한 모양을 불러옴 */
-async function need(names) { if (names.every(n => RAW[n.split('__')[0]])) return; const e = $('#wait'); e.hidden = false; await load(names, v => e.textContent = trf('불러오는 중 {0}%', Math.round(v * 100))); e.hidden = true; }
+async function need(names) { if (names.every(n => RAW[n.split('__')[0]])) return; const e = $('#wait'); e.textContent = trf('불러오는 중 {0}%', 0); e.hidden = false; await load(names, v => e.textContent = trf('불러오는 중 {0}%', Math.round(v * 100))).catch(x => { e.hidden = $('#bar').hidden = true; fail_(x); throw x; }); e.hidden = true; }
 /** 인물을 준비함 */
 function cast(...ks) { for (const k of ks) if (!P[k]) { P[k] = new Who(k, k); P[k].sc0 = P[k].sc; } }
 /** 같은 모습의 다른 사람(지나가는 아이, 문상객) */
@@ -23,7 +23,7 @@ function bapsang(Q) {
   Q.forEach(([x, y, a, spoon], i) => { put('bab' + i, 'bap', x, y, .302, a, .92); if (!spoon) return; const c = Math.cos(rad(a)), s = Math.sin(rad(a)); put('bsp' + i, 'spoon', x - c * .085, y - s * .085, .306, a + 180).scale.set(1.45, 1, 1.2); put('bch' + i, 'chops', x - c * .118 + s * .03, y - s * .118 - c * .03, .304, a + 180).scale.set(1.5, .96, .9); });
 }
 const clearSang = () => { take('food'); for (let i = 0; i < 4; i++) for (const k of ['bab', 'bsp', 'bch']) take(k + i); };
-function pair(w, dx, dy) { return during(() => { w.x = hero.x + (typeof dx == 'function' ? dx() : dx); w.y = hero.y + dy; w.yaw = hero.yaw; w.moving = hero.moving; w.speed = hero.speed; w.run_ = 0; }); }
+function pair(w, dx, dy) { w.pal = 1; return during(() => { w.x = hero.x + (typeof dx == 'function' ? dx() : dx); w.y = hero.y + dy; w.yaw = hero.yaw; w.moving = hero.moving; w.speed = hero.speed; w.run_ = 0; }); }
 /** 가계부에서 날짜를 골라 찾음 */
 async function pages(PG, key, ask, other) { const k = Object.keys(PG), seen = {}; for (; ;) { const i = await choose(k.map(q => q + (seen[q] ? ' (읽음)' : '')), { ask, days: k, key }); seen[k[i]] = 1; for (const t of [].concat(PG[k[i]])) await led(t); box.hidden = true; if (k[i] == key) return; await lines(other[k[i]] || '이날은 아니다.'); } }
 const say1 = id => word(id, WORDS[id].text, WORDS[id].from);
@@ -52,7 +52,7 @@ const halt = w => { w.life = null; w.stop(); };
 async function chat(w, ...a) { w.stop(); const y = w.yaw, ac = w.act, o = w.opt; if (!['floor', 'sit', 'sleep', 'kneel', 'beside'].includes(ac)) { w.do('idle'); w.face_(hero.x, hero.y); } w.look = { x: hero.x, y: hero.y, h: hero.sc * 1.25 }; await wait(250); await lines(...a); w.look = null; if (w.on) { w.do(ac, o); w.yawTo = y; } }
 /** 다이얼을 돌리는 동안 시간도 흐르게 함 */
 async function turn(o) { const t = setInterval(() => $('#dial').set?.($('#dial').val()), 150); const v = await dial(o); clearInterval(t); return v; }
-function clearStage() { stageNo++; for (const p of PEOPLE) { p.life = null; p.wear = null; p.outer = undefined; p.keep = 0; p.look = null; p.lock = 0; p.arm = null; p.drop(); p.stop(); p.hide(); p.smile = mien(); p.slow = 0; p.shut = 0; p.old = p.id == 'olddad'; p.speed = 1.5; if (p.sc0) p.size(p.sc0); } clearProps(); acts([]); follow(); goal(''); ambFn = null; stage_(null); weather(); cv.style.filter = ''; C.shake = 0; $('#hint').hidden = true; for (const f of tmp) f(); tmp = []; }
+function clearStage() { stageNo++; for (const p of PEOPLE) { p.life = null; p.wear = null; p.outer = undefined; p.pal = p.keep = 0; p.look = null; p.lock = 0; p.arm = null; p.drop(); p.stop(); p.hide(); p.smile = mien(); p.slow = 0; p.shut = 0; p.old = p.id == 'olddad'; p.speed = 1.5; if (p.sc0) p.size(p.sc0); } clearProps(); acts([]); follow(); goal(''); ambFn = null; stage_(null); weather(); cv.style.filter = ''; C.shake = 0; $('#hint').hidden = true; for (const f of tmp) f(); tmp = []; }
 let tmp = [];       // 장면이 끝날 때 치울 것
 /** 장면 동안만 도는 일 */
 function during(f) { every.push(f); const off = () => every = every.filter(x => x != f); tmp.push(off); return off; }
@@ -109,29 +109,34 @@ async function handOn() { hero.do('beside', { ...SOFA, side: 1 }); nowCam.near()
 
 // ---------- 장을 이어 감 ----------
 let goOn = [];
+/** 차례의 '이어서 보기'를 마치거나 그만두면 보기 전의 자리와 기억으로 되돌림. 그 사이 직접 찾은 기억과 사진은 남김 */
+function back_() { const f = S.from; if (!f) return; const c = [...S.clues, ...(S.hid || [])].filter(mine); Object.assign(S, f, { clues: [...new Set([...f.clues, ...c])], from: undefined }); }
 /** 지금 장면을 건너뛰고 다음 장면부터. 화면을 새로 열어 깨끗이 이어 감 */
-function skipTo() { const n = goOn[0]; if (n === undefined) { save(); return location.reload(); } S = jump(n); save(); try { sessionStorage.setItem('dany_go', JSON.stringify(goOn)); } catch { } location.reload(); }
+let gone_ = 0;      // 화면을 새로 여는 사이에 단추가 또 눌려도 한 번만
+function skipTo() { if (gone_) return; gone_ = 1; const n = goOn[0]; if (n === undefined) { back_(); save(); return location.reload(); } S = jump(n); save(); try { sessionStorage.setItem('dany_go', JSON.stringify(goOn)); } catch { } location.reload(); }
 const keyOf = i => FLOW()[i].ci + FLOW()[i].t;
 /** 지금 장면(0)이나 앞 장면(-1)을 처음부터 다시. 그 장면을 시작하던 때의 물건과 고른 것으로 되돌림 */
-function redo(d) { const i = S.part + d, b = S.back?.[keyOf(i)]; if (b) Object.assign(S, structuredClone(b)); goOn = [...(d ? [i] : []), S.part, ...goOn]; skipTo(); }
+function redo(d) { if (gone_) return; const i = S.part + d, b = S.back?.[keyOf(i)]; if (b) Object.assign(S, structuredClone(b)); S.M.skip7 = 0; goOn = [...(d ? [i] : []), S.part, ...goOn]; skipTo(); }
 /** i 번째 장면을 시작할 때 가지고 있어야 하는 것까지 챙김 */
 function jump(i) {
   const L_ = FLOW(), q = L_[i], s = { ...NEW(), ...S, part: i, top: Math.max(S.top || 0, i), F: {}, pocket: [...(q.pocket || [])], done: 0 };
   s.clues = [...new Set([...S.clues, ...L_.slice(0, i).flatMap(p => p.gain || [])])];
-  const all = [...new Set([...s.clues, ...(S.hid || [])])]; s.hid = all.filter(c => S.got?.[c] == keyOf(i)); s.clues = all.filter(c => !s.hid.includes(c));   // 다시 하는 장면에서 얻은 기억은 그 장면에서 다시 얻고, 지나가면 돌려놓음
+  const all = [...new Set([...s.clues, ...(S.hid || [])])]; s.hid = all.filter(c => S.got?.[c] == keyOf(i) || (q.gain || []).includes(c)); s.clues = all.filter(c => !s.hid.includes(c));   // 다시 하는 장면에서 얻은 기억은 그 장면에서 다시 얻고, 지나가면 돌려놓음
   for (const p of L_.slice(0, i)) { for (const w of p.words || []) if (!s.words.some(x => x.id == w)) s.words = [...s.words, { id: w, ...WORDS[w], sol: undefined }]; for (const w of p.lit || []) if (!s.lit.includes(w)) s.lit = [...s.lit, w]; }
+  s.words = s.words.filter(w => !(q.words || []).includes(w.id)); s.lit = s.lit.filter(w => !(q.lit || []).includes(w));   // 이 장면에서 듣고 이을 말은 다시 하면 처음부터. 지나가면 위에서 도로 채움
   if (q.carry) for (const t of q.carry) if (S.pocket.includes(t)) s.pocket.push(t); return s;
 }
-const loads = q => [...(q.c.load || []), ...(q.load || [])];
+const loads = q => [...(q.c.load || []), ...(q.c.parts[q.pi].load || [])];      // FLOW 가 펼쳐 둔 값은 시작할 때의 것이라, 고른 의식에 따라 달라지는 목록은 원래 장면에서 다시 읽음
 async function play(i, seq) {
   initAudio(); await dark(1, 700); let first = !$('#title').hidden; $('#title').hidden = true; $('#bar').hidden = false; busy = 0; const L_ = FLOW();
-  const from = { part: S.part, done: S.done }; for (const list = seq || L_.map((_, k) => k).slice(i); list.length;) {
+  if (!seq) S.from = undefined; else S.from ??= structuredClone({ part: S.part, done: S.done || 0, top: S.top || 0, clues: S.clues, hid: S.hid || [], pocket: S.pocket, words: S.words, lit: S.lit, M: S.M }); for (const list = seq || L_.map((_, k) => k).slice(i); list.length;) {
     i = list.shift(); goOn = list; again_(first); first = false; S = jump(i); (S.back ??= {})[keyOf(i)] = structuredClone({ M: S.M, pocket: S.pocket, words: S.words, lit: S.lit }); save(); const nm = loads(L_[i]); await need([...nm, 'i_clock', ...SACRA(), ...S.pocket.map(t => 'i_' + THINGS[t].m)]); bag(); cast(...nm.filter(n => n.startsWith('p_')).map(n => n.slice(2))); if (P.olddad) P.olddad = L_[i].thin ? extra_('dadthin', 'dadthin') : DAD_.p ??= P.olddad; const nx = L_[i + 1]; if (nx) setTimeout(() => load(loads(nx)).catch(() => { }), 4000);
-    $('#bHint').hidden = !!L_[i].quiet; await L_[i].f(); acts([]); /* 다음 장면을 여는 사이에 앞 장면의 일이 눌리지 않게 */ box.hidden = true; $('#choices').hidden = true; if (L_[i].told) await told(...L_[i].told);
+    HINTS = []; $('#bHint').hidden = !!L_[i].quiet; await L_[i].f(); acts([]); /* 다음 장면을 여는 사이에 앞 장면의 일이 눌리지 않게 */ box.hidden = true; $('#choices').hidden = true; if (L_[i].told) await told(...L_[i].told);
     const last = L_[i + 1]?.ci != L_[i].ci; holdAward = last && !!L_[i + 1] && list.length > 0; if (last) award('CH' + L_[i].ci); awardCount();
     if (window.STOP_AT === i) { window.ended = 1; return; }
+    if (touch_() && last && L_[i + 1] && !seq && gl.info.memory.geometries > 1500) { opt.help = 1; write(OPT, opt); await dark(1); return skipTo(); }      // 휴대전화의 메모리가 넘치지 않게, 쌓였으면 장이 바뀔 때 화면을 새로 열어 이어 감
   }
-  if (seq) { Object.assign(S, from); save(); await dark(1); return location.reload(); }
+  if (seq) { back_(); save(); await dark(1); return location.reload(); }
   S.done = 1; save();
 }
 /** 걷지 않는 장면에서 눈에 보이는 것을 고름. L: [{n, p, do, opt 안 봐도 됨}] 다 볼 때까지(또는 end가 참일 때까지) */
@@ -149,9 +154,9 @@ function palm(kind, o) {
   busy++;
   return new Promise(fin => {
     const d = $('#dial'), n = o.n || 6, at = typeof o.p == 'function' ? o.p : () => o.p, say = (o.say || []).slice(); let v = 0, stop = 0, down = 0, last = null, key = '', t0 = -1e9, q = 0;
-    const k = el('button', 'palm ' + kind), w = el('div', 'palmsay'), t = el('p', '', o.ask); w.append(t, el('small', '', (touch_() ? PALMT : PALM)[kind])); d.className = 'on'; d.replaceChildren(k, w); d.hidden = false;
-    const set = x => { if (stop) return; v = x >= 1 - 1e-9 ? 1 : clamp(x, 0, 1);   /* 1/6 을 여섯 번 더하면 1 에 조금 못 미침 */ k.style.setProperty('--v', v); while (say.length && v >= say[0][0]) t.textContent = tr(say.shift()[1]); o.tick?.(v); if (v >= 1) end(); };
-    const end = async () => { stop = 1; k.classList.add('done'); await sleep(700); off(); d.hidden = true; d.className = ''; d.replaceChildren(); d.set = null; busy--; fin(); };
+    const k = el('button', 'palm ' + kind), w = el('div', 'palmsay'), t = el('p', '', o.ask), how = el('small', '', (touch_() ? PALMT : PALM)[kind]), R = reel(t, how); w.append(t, how); d.className = 'on'; d.replaceChildren(k, w); d.hidden = false;
+    const set = x => { if (stop) return; v = x >= 1 - 1e-9 ? 1 : clamp(x, 0, 1);   /* 1/6 을 여섯 번 더하면 1 에 조금 못 미침 */ k.style.setProperty('--v', v); while (say.length && v >= say[0][0]) R.put(say.shift()[1]); o.tick?.(v); if (v >= 1) end(); };
+    const end = async () => { stop = 1; k.classList.add('done'); await R.end(); off(); d.hidden = true; d.className = ''; d.replaceChildren(); d.set = null; busy--; fin(); };
     const beat = () => { const a = performance.now(); if (a - t0 < 380) { t0 = a; return; } t0 = a; sfx('soft', .4); k.classList.remove('hit'); void k.offsetWidth; k.classList.add('hit'); set(v + 1 / n); };
     const stroke = m => { q += m; if (q > .5) { q = 0; sfx('soft', .2); } set(v + m / n); };
     k.onpointerdown = e => { e.preventDefault(); k.focus({ preventScroll: true }); k.setPointerCapture(e.pointerId); down = 1; last = [e.clientX, e.clientY]; if (kind == 'tap') beat(); };
@@ -159,7 +164,7 @@ function palm(kind, o) {
     k.onpointerup = k.onpointercancel = k.onblur = () => down = 0; k.onclick = e => e.stopPropagation();
     k.onkeydown = e => { const g = e.code == 'KeyE' || e.code == 'Space' || e.key == 'Enter', r = e.key.startsWith('Arrow'); if (!g && !r) return; e.preventDefault(); e.stopPropagation(); if (kind == 'rub') { if (r && e.key != key) { key = e.key; stroke(1); } else if (g && !e.repeat) stroke(1); } else if (g) { down = 1; if (kind == 'tap' && !e.repeat) beat(); } };
     k.onkeyup = e => { if (!e.key.startsWith('Arrow')) down = 0; };
-    let low = 1; const off = during(dt => { if (document.activeElement == document.body && $('#panel').hidden) k.focus({ preventScroll: true });   /* 바깥을 눌러도 글쇠와 패드가 계속 듣게 */  if (kind == 'hold' || o.side) { const H = d.getBoundingClientRect(), r = w.getBoundingClientRect(); low = Math.min(low, Math.max(.055, (r.left - H.left - k.offsetWidth * .68) / H.width)); k.style.left = low * 100 + '%'; k.style.top = Math.min(.88, (r.top + r.height / 2 - H.top) / H.height) * 100 + '%'; k.classList.toggle('down', !!down); if (down && kind == 'hold') set(v + dt * timeK / n); return; }   /* 가만히 대고 있는 일은 손과 얼굴이 보이게 글 옆에 */  const [x, y] = project(...at()); k.style.left = clamp(x, .1, .9) * 100 + '%'; const H = d.getBoundingClientRect(), top_ = (w.getBoundingClientRect().top - H.top - k.offsetHeight * .62) / H.height; k.style.top = clamp(y, .14, Math.min(.72, top_)) * 100 + '%';   /* 글상자에 가리지 않게 */  k.classList.toggle('down', !!down); });
+    let low = 1; const off = during(dt => { if (document.activeElement == document.body && $('#panel').hidden) k.focus({ preventScroll: true });   /* 바깥을 눌러도 글쇠와 패드가 계속 듣게 */  if (kind == 'hold' || o.side) { const H = d.getBoundingClientRect(), r = w.getBoundingClientRect(); low = Math.min(low, Math.max(.055, k.offsetWidth * .5 / H.width, (r.left - H.left - k.offsetWidth * .68) / H.width)); k.style.left = low * 100 + '%'; k.style.top = Math.min(.88, (r.top + r.height / 2 - H.top) / H.height) * 100 + '%'; k.classList.toggle('down', !!down); if (down && kind == 'hold') set(v + dt * timeK / n); return; }   /* 가만히 대고 있는 일은 손과 얼굴이 보이게 글 옆에 */  const [x, y] = project(...at()); k.style.left = clamp(x, .1, .9) * 100 + '%'; const H = d.getBoundingClientRect(), top_ = (w.getBoundingClientRect().top - H.top - k.offsetHeight * .62) / H.height; k.style.top = clamp(y, .14, Math.min(.72, top_)) * 100 + '%';   /* 글상자에 가리지 않게 */  k.classList.toggle('down', !!down); });
     d.set = set; d.val = () => v; k.style.setProperty('--v', 0); k.focus({ preventScroll: true });
   });
 }

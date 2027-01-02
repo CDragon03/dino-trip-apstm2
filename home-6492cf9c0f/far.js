@@ -133,7 +133,7 @@ const FAR = (() => {
   /** 눈 쌓인 높이. 처마 밑은 비어 있음 */
   const snowZ = (x, y) => -.262 + clamp((-3.05 - y) / .8, 0, 1) * (.044 + .012 * Math.sin(x * 1.7 + y) + .010 * Math.sin(y * 2.3 - x * .8));
   const MADE = {}, WHICH = { e79: [1979, 'autumn'], e80: [1980, 'spring'], e86: [1986, 'autumn'], e87: [1987, 'summer'], e91: [1991, 'summer'], e97: [1997, 'winter'], e06: [2006, 'spring'], e14: [2014, 'summer'], e23: [2023, 'autumn'], e24: [2025, 'summer'], e25: [2025, 'winter'] };
-  const BUILD = { san: () => field('spring', 1), sup: () => field('autumn'), jandi: () => field('summer'), myo: () => field('summer'), gil73: eup, sijang: arcade, gyomun: street, gil97: () => street(1) };
+  const BUILD = { san: () => field('spring', 1), sup: () => field('autumn'), jandi: () => field('summer'), myo: () => field('summer'), gil73: eup, dwit: () => { const k = kit(); box(k, 0, 3.4, 0, 9, .05, 2.1, '#f1ead4', 0); return done(k); }, sijang: arcade, gyomun: street, gil97: () => street(1) };
   let on = null;
   // 방 안 장면에서 바닥과 벽이 끝난 자리의 색. 밝은 허공 대신 방의 그늘로 둠
   const SHADE = { gyeot: '#6e5443', final: '#6e5443', jachwi: '#5d4f42', dwit: '#5d4838', sajin: '#4a3a32' }, HALL = new THREE.Color('#5a5f6b'), tone = new THREE.Color();

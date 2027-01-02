@@ -41,7 +41,7 @@ async function open1() {
     { n: '손톱', p: [-.36, 40.62, .60], do: () => lines('손톱 밑에 나무 물이 들어 있다.\n나무 일을 놓으신 지 오래인데 아직 빠지지 않았다.') },
     { n: '쥐고 계신 것', p: [-.12, 40.60, .56], do: () => lines('네모난 나뭇조각이다. 모서리가 닳아서 둥글다.\n달라고 하면 손을 더 꼭 쥐신다.') },
     { n: '무릎', p: [-.14, 40.5, .36], do: () => lines('바지가 헐렁하다. 접어 올린 밑단의 높이가 양쪽이 다르다.\n오늘 아침에 내가 접어 드린 것이다.') },
-  ]); nowCam.two(); await lines('옆에 앉으니 아버지의 발이 조금씩 움직인다.\n앉은 채로 걷는 사람처럼.'); nowCam.hands(); const o = P.olddad.opt; P.olddad.opt = { ...o, swing: 1 }; sfx('slow', .5); await wait(1600);
+  ]); nowCam.two(); await lines('옆에 앉으니 아버지의 발이 조금씩 움직인다.\n앉은 채로 걷는 사람처럼.'); nowCam.hands(); const o = P.olddad.opt; P.olddad.opt = { ...o, swing: 1 }; sfx('slow', .5); await wait(1600); nowCam.two();
   await lines('해인: 어디 가세요?', '아버지: 돌아야지. ……돌아야 자.', '해인: 누가요?', '아버지: 쉿.'); say1('turn'); P.olddad.opt = o; nowCam.two();
   await lines('알아듣지 못한 말이 하나 늘었다.\n까닭은 아마 옛집 어딘가에 있을 것이다.');
   toast('알아듣지 못한 말은 기억 상자의 "말" 칸에 적힙니다');

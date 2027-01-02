@@ -13,7 +13,7 @@ function award(id) {
 }
 /** 모은 것이 늘 때마다 살핌 */
 function awardCount() {
-  if (S.lit.some(linked)) award('WORD1'); if (S.words.length > 8 && S.words.every(w => linked(w.id))) award('WORDS');
+  if (S.lit.some(linked)) award('WORD1'); if (S.words.length > 8 && S.words.every(w => linked(w.id) || !BOARD[w.id])) award('WORDS');
   if (S.clues.some(i => mine(i) && CLUES[i]?.secret)) award('SECRET1'); if (S.clues.filter(mine).length >= 50) award('THINGS50');
 }
 function awards() {

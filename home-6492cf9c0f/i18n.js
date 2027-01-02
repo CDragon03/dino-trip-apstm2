@@ -40,6 +40,8 @@ function pickLang() {
     o.innerHTML = `<p>언어 · Language · 言語 · 語言 · ${thai_('ภาษา')}</p>`; o.append(g);
     for (const k in LANGS) { const b = document.createElement('button'); b.lang = LANGS[k][1]; b.innerHTML = lmark(k) + `<span>${lname(k)}</span>`; if (k == me) b.className = 'me'; b.onclick = () => { o.remove(); fin(k); }; g.append(b); }
     document.body.append(o); g.querySelector('.me').focus({ preventScroll: true });
+    // 처음 켠 때는 game.js 의 게임패드 살피기가 아직 돌지 않아 여기서 따로 봄
+    let was = 1; const pd = setInterval(() => { if (!o.isConnected) return clearInterval(pd); const p = window.ready ? null : [...navigator.getGamepads?.() || []].find(Boolean), A = document.activeElement; if (!p) return; const B = i => p.buttons[i]?.pressed, [x, y] = p.axes, d = B(13) || B(15) || x > .5 || y > .5 ? 'ArrowRight' : B(12) || B(14) || x < -.5 || y < -.5 ? 'ArrowLeft' : ''; if (!was && d) A.dispatchEvent(new KeyboardEvent('keydown', { key: d, bubbles: true, cancelable: true })); else if (!was && B(0) && g.contains(A)) A.click(); was = !!d || !!B(0); }, 50);
     o.onkeydown = e => { const d = /Right|Down/.test(e.key) ? 1 : /Left|Up/.test(e.key) ? -1 : 0; if (d) { const B = [...g.children]; B[(B.indexOf(document.activeElement) + d + B.length) % B.length].focus(); e.preventDefault(); } e.stopPropagation(); };
   });
 }

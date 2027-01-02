@@ -82,7 +82,7 @@ const lookMe10 = () => { P.olddad.look = { x: .02, y: .1, h: 1.2 }; };
 async function ten4() {
   scene_('e23', 'dusk', { maru: 4 }, 'leaf'); as(P.oldmom); pairYard(); hero.lock = 1; P.oldmom.smile = .9; P.olddad.smile = .7; mus('end', .85); shot([-.8, -13.0, 1.9], [-.2, -5.4, .7], 29); cut(); await dark(0, 3200); yardCam(1.0); C.fix.k = .16; await wait(5000); P.oldmom.look = { x: .3, y: -6, h: .9 }; P.olddad.look = { x: -.4, y: -6, h: .9 }; await wait(3500); await dark(1, 2600);
   final10(1, 1); P.me.look = null; P.olddad.smile = .8; P.me.smile = .8; cam10(1.15); cut(); await dark(0, 2600); await lines('기억은 돌아오지 않는다.\n그래도 다시 앉을 수는 있다. 흩어지면, 또 이어 드리면 된다.', '상자의 마지막 말, "그거 거기 뒀다."는 끝내 풀지 못했다.', '그 칸은 비워 두기로 했다.'); await wait(1800); await dark(1, 2600); await roll10();
-  const c = $('#card'); c.querySelector('small').textContent = '오늘 하실 수 있다면'; c.querySelector('h2').textContent = '여기, 앉아 보세요'; c.querySelector('p').innerHTML = '부모님 곁에 한 번. 이제 곁에 안 계신다면, 마음으로 한 번.<br><br>다녀왔습니다'; c.classList.remove('off'); c.hidden = false; S.done = 1; save(); await wait(9000); while (await choose(['처음 화면으로', '자료와 출처'], { warm: 1, ask: ' ' })) { mk_ = 1; await new Promise(r => making('자료와 출처', r)); } if (!FAST.on) location.reload();
+  const c = $('#card'); c.querySelector('small').textContent = '오늘 하실 수 있다면'; c.querySelector('h2').textContent = '여기, 앉아 보세요'; c.querySelector('p').innerHTML = '부모님 곁에 한 번. 이제 곁에 안 계신다면, 마음으로 한 번.<br><br>다녀왔습니다'; c.classList.remove('off'); c.hidden = false; S.done = 1; save(); award('CH10'); await wait(9000); while (await choose(['처음 화면으로', '자료와 출처'], { warm: 1, ask: ' ' })) { mk_ = 1; await new Promise(r => making('자료와 출처', r)); } if (!FAST.on) location.reload();
 }
 /** 지나온 날의 사진과 만든이 */
 async function roll10() {
@@ -92,5 +92,5 @@ async function roll10() {
   o.classList.add('ink'); o.replaceChildren(); mus(null, 0, 3); amb({}, 3); await wait(3600); o.replaceChildren(el('p', 'by', '만든이의 편지')); await wait(4400);
   for (const t of LETTER) { o.replaceChildren(el('p', 'letter', t), el('small', '', '누르면 넘어갑니다')); await wait(1800); skip = 0; while (!skip && !FAST.on) await wait(100); }
   o.replaceChildren(); await wait(3000); mus('end', .4, 5);
-  for (const t of [...tr(CREDIT).split('\n\n'), ...REFS]) { skip = 0; o.replaceChildren(el('p', 'credit', t)); for (let k = 0, n = Math.max(75, t.split('\n').length * 18); k < n && !skip; k++) await wait(100); } o.remove(); busy--;
+  for (const t of [...tr(CREDIT).split('\n\n'), ...REFS]) { skip = 0; o.replaceChildren(el('p', 'credit', t), el('small', '', '누르면 넘어갑니다')); for (let k = 0, n = Math.max(75, t.split('\n').length * 18, readMs(tr(t)) / 100); k < n && !skip; k++) await wait(100); } o.remove(); busy--;
 }

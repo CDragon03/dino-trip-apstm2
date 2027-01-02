@@ -38,7 +38,7 @@ const LETTER = [
   `이 세상의 모든 자녀분들께. 이 게임을 하시면서, 부모님이 어디서 어떤 삶을 사셨는지 한 번쯤 기억 상자를 열어 보시면 어떨까요?
 
 2026년 12월 Dragon`];
-const OPEN_ALL = !window.TESTER;      // 살펴보기용: 모든 장면을 바로 고름. 시험용 주소와 팔 때는 false
+const OPEN_ALL = !window.TESTER && !BOX_ && location.protocol != 'dany:';      // 살펴보기용: 모든 장면을 바로 고름. 시험용 주소와 파는 판(스팀, 안드로이드, 애플 앱)에서는 꺼짐
 // 차례: 큰 묶음 셋. 추억하기는 누구와의 추억인지로 다시 나눔. '장.차례' 로 적음
 const PARTS = [
   { t: '돌아가시기 전', s: '태어나서 자라고, 부모님의 하루를 알아 갑니다', chs: [0, 1, 2, 3, 4, 5, 6] },
@@ -51,7 +51,7 @@ function contents(top) {
   const L_ = FLOW(), ok = f => OPEN_ALL || f <= top;
   sheet('차례', d => {
     d.classList.add('wide', 'toc'); const nav = el('div', 'tabs'), sub = el('p', 'tocs'), body = el('div', 'tocb'); d.append(nav, sub, body);
-    const go = (i, seq) => { $('#panel').close(); start(i, 0, seq) }, scene = f => { const b = el('button', '', L_[f].t); b.disabled = !ok(f); b.onclick = () => go(f); return b };
+    const go = (i, seq) => { $('#panel').close(); S.M.skip7 = 0; start(i, 0, seq) }, scene = f => { const b = el('button', '', L_[f].t); b.disabled = !ok(f); b.onclick = () => go(f); return b };
     const row = (no, t, s, fs, all) => { const r = el('div', 'prt'), h = el('p'), g = el('div'); if (no) h.append(el('b', '', no)); h.append(el('span', '', t)); if (s) h.append(el('small', '', s)); if (all && fs.some(ok)) { const b = el('button', 'all', '이어서 보기'); b.onclick = () => { const l = fs.filter(ok); go(l[0], l) }; h.append(b); } g.append(...fs.map(scene)); r.append(h, g); return r };
     const show = k => { part_ = k; const q = PARTS[k]; [...nav.children].forEach((b, i) => { b.classList.toggle('sel', i == k); b.setAttribute('aria-pressed', i == k) }); sub.textContent = tr(q.s); body.replaceChildren(...(q.mem ? q.mem.map(([t, fs]) => row('', t, '', fs.map(k => L_.findIndex(p => p.ci + '.' + p.pi == k)), 1)) : q.chs.map(c => row(CHS[c].no, CHS[c].t, CHS[c].sub, L_.flatMap((p, f) => p.ci == c ? [f] : []))))); body.scrollTop = 0; };
     PARTS.forEach((q, k) => { const b = el('button', '', q.t); b.onclick = () => { sfx('page', .5); show(k) }; nav.append(b) }); show(part_);
@@ -62,17 +62,17 @@ function titleScreen() {
   const old = read(KEY); if (old && (old.v || 1) < 3) { for (const k of ['part', 'top']) { let n = old[k]; if (!old.v && n > 38) n++; old[k] = n + (n > 0) + (n > 41) + (n > 45) + 3 * (n > 50); } old.v = 3; }   // 장면이 늘기 전의 저장(7장 하나, 그다음 여는 장, 8장, 9장)
   if (old?.at) { for (const k of ['part', 'top']) { const n = FLOW().findIndex(p => p.ci + p.t == old.at[k]); if (n >= 0) old[k] = n; } } else if (old) for (const k of ['part', 'top']) { const n = old[k]; let m = n + (n > 5) + (n > 17) + (n > 21) + (n > 24) + 4 * (n > 27) + 3 * (n > 53); m += m > 55; m += m > 67; m += (m > 55) + 5 * (m > 67); old[k] = { 64: 65, 65: 66, 66: 71, 67: 64, 68: 67, 69: 68, 70: 69, 71: 70 }[m] ?? m; old[k] += old[k] >= 15; old[k] += 2 * (old[k] >= 31); old[k] += old[k] >= 55; old[k] += old[k] >= 37; }   // 장면이 늘어도 하던 자리에서 이어짐
   if (old?.clues && !old.linked) { old.linked = Object.fromEntries((old.lit || []).map(w => [w, 1])); old.got = { ...Object.fromEntries(old.clues.map(c => [c, 'old'])), ...old.got }; }   // 직접 찾은 것을 따로 세기 전의 저장은 모두 직접 찾은 것으로
-  if (old?.clues) { S = { ...NEW(), ...old }; playTime = S.time || 0; } const L_ = FLOW(), m = $('#title .m'); m.replaceChildren();
+  if (old?.clues) { S = { ...NEW(), ...old }; if (S.from && !sessionStorage.getItem('dany_go')) { back_(); Object.assign(old, S); } playTime = S.time || 0; } const L_ = FLOW(), m = $('#title .m'); m.replaceChildren();
   const mk = (t, f, c = '') => { const b = el('button', 'btn ' + c, t); b.onclick = f; m.append(b); return b }, on = old && !old.done && old.part !== undefined;
   if (on) mk(trf('이어서 하기: {0} {1}', L_[S.part].c.no, L_[S.part].t), () => start(S.part), 'main'), m.append(el('p', 'cont', '이 장면의 처음부터 이어집니다'));
-  mk('처음부터', () => { if (!on) return start(0, 1); sheet('처음부터 할까요', d => d.append(el('p', '', '지금까지 모은 기억과 사진, 고른 것이 모두 지워집니다.')), [['그만두기'], ['처음부터', c => { c(); start(0, 1) }, 1]]) }, on ? '' : 'main');
+  mk('처음부터', () => { if (!on && !S.clues.length && !S.photos.length) return start(0, 1); sheet('처음부터 할까요', d => d.append(el('p', '', '지금까지 모은 기억과 사진, 고른 것이 모두 지워집니다.')), [['그만두기'], ['처음부터', c => { c(); start(0, 1) }, 1]]) }, on ? '' : 'main');
   if (OPEN_ALL || old?.top > 0) mk('차례', () => contents(old?.top || 0));
   if (S.clues.length) mk('기억 상자', () => { initAudio(); memory() });
   mk('설정', () => { initAudio(); sheet('설정', options, [['닫기', null, 1]]) }); if (window.TESTER) mk('설문', survey); mk('업적', awards); mk('제작기', making); mk('만든이와 알림', () => sheet('만든이와 알림', d => d.append(el('p', 'credit', CREDIT)), [['닫기', null, 1]]));
   const lb = mk('', async () => { const k = await pickLang(); if (k != LANG) { try { localStorage.setItem('dany_lang', k); sessionStorage.setItem('dany_np', 1) } catch { } location.reload(); } }, 'lng'); lb.innerHTML = lmark(LANG) + `<span data-raw>${lname(LANG)}</span>`; lb.setAttribute('aria-label', 'Language'); $('#title').append(lb); if (window.steam?.quit) mk('게임 끝내기', () => steam.quit()); { const b = document.querySelectorAll('#title .m .btn:not(.main)'); if (b.length) b[b.length - 1].style.gridColumn = 'span ' + (3 - (b.length - 1) % 3); }      // 마지막 버튼이 남은 칸을 채움
   fitTitle(); document.fonts.ready.then(fitTitle);
   if (window.TESTER && old?.done && !opt.srv) { opt.srv = 1; write(OPT, opt); survey(); }
-  let go; try { go = JSON.parse(sessionStorage.getItem('dany_go')); sessionStorage.removeItem('dany_go') } catch { } if (go?.length && on) start(go[0], 0, go.at(-1) == L_.length - 1 && go.length == L_.length - go[0] ? null : go);
+  let go; try { go = JSON.parse(sessionStorage.getItem('dany_go')); sessionStorage.removeItem('dany_go') } catch { } if (go?.length && on) start(go[0], 0, !S.from && go.at(-1) == L_.length - 1 && go.length == L_.length - go[0] ? null : go);
 }
 (async () => {
   if (!LANG && !window.NOLANG) LANG = await pickLang(); await setLang(LANG || 'ko'); const pre = pre_(LANG || 'ko'); await preOk_.shown;
@@ -83,5 +83,5 @@ function titleScreen() {
     initAudio(); mus('title', .6); await Promise.race([ac.resume(), new Promise(r => setTimeout(r, 400))]);
     if (ac.state != 'running') { $('#title .m').replaceChildren(el('button', 'btn main', '화면을 눌러 주세요')); await new Promise(r => { for (const k of ['click', 'keydown']) addEventListener(k, r, { once: true }) }); ac.resume(); }
   }
-  titleScreen(); window.ready = 1;
+  $('#title').classList.remove('fail'); titleScreen(); window.ready = 1;
 })().catch(fail_);
